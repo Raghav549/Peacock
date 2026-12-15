@@ -169,7 +169,7 @@ dH = -180 degree branch) was fixed as part of this plan.
 |---|---|---|
 | C11 codegen for verified subset, `peacock_run` ABI, 8 AOT tests | completed-verified | deterministic generation, unsupported-opcode rejection |
 | Whole-language AOT, `अन्ते`/objects/modules parity, thread-safe runtime, cross-platform builds | missing | documented |
-| Reproducible native vs VM performance report | partial | `benchmarks/reference-machine.json` exists; methodology doc exists; native-vs-VM differential benchmark still required before any speed claim |
+| Reproducible native vs VM performance report | completed-verified | `benchmarks/differential-vm-native.json` (both columns, hardware/cc/flags/input size, stdout SHA-256) + `benchmarks/differential.py` + `docs/benchmarks/differential.md`; VM ~2.07 s vs native ~0.055 s (38x) on the checksum kernel |
 
 ## 8. Ecosystem tooling (Phase 10)
 
@@ -250,6 +250,17 @@ report and no "deployed" claim is made.
 same program), record hardware/compiler/flags/input size and the reproduction
 command in `benchmarks/`. *Acceptance:* checked-in JSON with both columns and
 a `docs/benchmarks/` note; if native is slower, publish that number too.
+
+Delivered: `benchmarks/differential_kernel.सूत्र` (integer checksum kernel,
+byte-identical stdout on both backends), `benchmarks/differential.py`
+(regenerates the JSON; fails on stdout divergence),
+`benchmarks/differential-vm-native.json` with vm/native columns, medians,
+samples, C flags, compiler version, hardware, input size and reproduction
+commands, plus `docs/benchmarks/differential.md`. Result on the reference
+machine: VM median ~2.07 s, native ~0.055 s (38x, native build ~0.50 s
+recorded separately). 3 tests in `tests/benchmarks/test_differential.py`.
+The slower-native case is covered by policy in the note: both columns are
+always recorded.
 
 ## 13. Testing (requirement 14) — baseline inventory
 
