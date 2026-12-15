@@ -1,12 +1,12 @@
 # PEACOCK website
 
 The website application is written in **`site.सूत्र`**, not Python, JavaScript,
-TypeScript or a UI framework. `site.सूत्र` defines twelve page functions, a small
+TypeScript or a UI framework. `site.सूत्र` defines thirteen page functions, a small
 reusable `UiNode` component tree, route/navigation state, HTML escaping, a
 semantic HTML renderer and responsive CSS. The pages embed `.सूत्र` source files
 read from `examples/` at build time.
 
-There is no user-file module/import system yet, so all twelve page definitions
+There is no user-file module/import system yet, so all thirteen page definitions
 are compiled together in this one genuine PEACOCK compilation unit. The Python
 bootstrap compiles and runs it. `सञ्चय` is the explicit host boundary used to read
 examples/logo data and write the generated site. The browser performs ordinary
@@ -22,10 +22,15 @@ From the repository root with Python 3.11+:
 ./bin/peacock build website/site.सूत्र -o /tmp/peacock-website.बीज
 ./bin/peacock run website/site.सूत्र \
   --grant सञ्चय --root . --max-steps 10000000 -- website/dist
+# The playground runner is a separate document with a binary WebAssembly
+# package; site.सूत्र writes text only, so copy the runner as a build step:
+mkdir -p website/dist/playground
+cp docs/playground/index.html docs/playground/peacock-pkg.zip website/dist/playground/
+cp assets/peacock-64.png website/dist/assets/
 ```
 
 The website generator currently needs the explicit 10,000,000-step budget
-because it renders twelve pages and escapes the real example source text inside
+because it renders thirteen pages and escapes the real example source text inside
 the reference VM. `सञ्चय` must be granted by the host and declared in `main`; the
 output remains confined to the selected sandbox root. `website/dist/` is a
 build artifact and is ignored by Git.
@@ -42,9 +47,12 @@ it does not generate application pages. In a container preview, bind to
 
 ## Routes and interactions
 
-The export contains twelve independent routes: Home, Language, Compiler, AI
-Engine, Frontend Studio, Docs, Examples, Research, Roadmap, Security, Get Started
-and Community. Every page has the same navigation, and the current route is
+The export contains thirteen independent routes: Home, Language, Compiler, AI
+Engine, Frontend Studio, Docs, Examples, Playground, Research, Roadmap,
+Security, Get Started and Community. The Playground route links and embeds the
+Pyodide-based browser runner (a separate HTML document that *does* contain
+JavaScript — it is copied into `dist/playground/` by the build step above; the
+site pages themselves remain script-free). Every page has the same navigation, and the current route is
 marked with `aria-current="page"`. The Examples page offers keyboard-accessible
 category filter links that jump to language, AI and graphics examples. Code is
 selectable text so the browser's normal copy command can be used. Native
@@ -54,7 +62,7 @@ script.
 The design includes responsive breakpoints, visible keyboard focus, a skip link,
 semantic landmarks/headings, labelled navigation, image alternative text and a
 `prefers-reduced-motion` fallback. The integration test builds the app through
-the real PEACOCK CLI, verifies all twelve routes, checks internal paths and
+the real PEACOCK CLI, verifies all thirteen routes, checks internal paths and
 fragments, checks source examples and accessibility markers, and checks the
 responsive/reduced-motion CSS. These are source-level checks; no browser-based
 visual regression suite has been run.

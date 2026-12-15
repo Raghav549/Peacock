@@ -236,10 +236,10 @@ Delivered: `peacock/security/` (chacha20, ed25519, hkdf, keyfile) + artifact con
 
 | Item | Class | Evidence |
 |---|---|---|
-| Whole site authored as `website/site.सूत्र`, 12 routes, no runtime JS | completed-verified | `tests/integration/test_website.py`, website/README |
+| Whole site authored as `website/site.सूत्र`, 13 routes, no runtime JS | completed-verified | `tests/integration/test_website.py`, website/README |
 | Interactive playground executing real `.सूत्र` in a resource-limited isolated env | completed-verified (local) | `docs/playground/` Pyodide runner, verified hello/tour/PE3002/xor/vyakarana |
-| Playground reachable from the deployed site | partial → **plan F** | playground is a separate page under `docs/`; site routes do not link/embed it |
-| Deployment to authorised Vercel project | external-dependent | connector `get_authenticated_user` OK; project/deployment reads returned *Access denied*; `create_deployment` not yet attempted with project name `peacock-website` |
+| Playground reachable from the deployed site | completed-verified (local) | `playground.html` route (Plan F) links **and** embeds the runner (`dist/playground/` copied by the documented build step); all 13 routes + runner assets return 200 on the local export server |
+| Deployment to authorised Vercel project | external-dependent | `create_deployment` **attempted** 2026-12-15 with `git_source` (branch `arena/c1075bae-peacock`, repoId 1423501284, build command = documented export + runner copy) → **Access denied**: "Your token may not have the required permissions. The account lacks permission for this action or scope." `list_projects`/`list_deployments` also denied (state unverifiable) → **no deployment claimed**; needs token scope/team review in Vercel |
 
 **Plan F — website/playground integration + deploy.**
 (1) Add a `उदाहरण`/`प्रयोगशाला` (playground) route to `website/site.सूत्र` that
@@ -251,6 +251,23 @@ links/embeds the playground runner and a Sanskrit quick-tour; (2) regenerate
 serves all routes with 200; deployment result recorded honestly — if the
 connector still denies writes, the exact API error is recorded in the final
 report and no "deployed" claim is made.
+
+Delivered: (1) `playground.html` route in `website/site.सूत्र` — cards on
+the WebAssembly runner, an "Open the full playground" link plus an embedded
+`<iframe>` of `playground/index.html`, and a three-step Sanskrit
+quick-tour (check → run → the program itself); nav and in-page route
+counts updated 12 → 13. (2) `website/dist` regenerated through the
+documented export, plus a documented copy step for the binary runner
+assets (`site.सूत्र` writes text only): `dist/playground/{index.html,
+peacock-pkg.zip}` and `dist/assets/peacock-64.png`. `test_website.py`
+now pins 13 routes, copies the runner in setup, and stays green (4/4);
+every route and asset returns HTTP 200 on the local export server
+(live preview). (3) `create_deployment` attempted with `git_source`
+(branch pushed, repoId 1423501284, build command = export + copy step)
+→ **Access denied** (exact error in the table above); project/deployment
+reads also denied, so state is unverifiable and **no deployment is
+claimed**. (4) HTTPS verification therefore pending on a working Vercel
+token scope; local 200s recorded instead.
 
 ## 12. Performance (requirement 13)
 
