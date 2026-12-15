@@ -90,8 +90,8 @@ milestone** and stays classified `partial` until it exists.
 | `.ज्ञान` v1 container, SHA-256, int8 quantisation | completed-verified (quantise = analysis-only) | `serialization.py`, corruption tests |
 | Seeded RNG (uniform/normal/permutation) | completed-verified | `intelligence/random.py` |
 | OpenCL kernels | external-dependent | 2 parity tests skipped (no device) |
-| Convolution, embedding/sequence loaders, mixed precision, beam/KV-cache | missing | correctly listed "Still planned" |
-| **conv2d with AD + LU/solve linear algebra** | missing → **plan C** | baseline grep: no `conv`, no `lu` |
+| Convolution, embedding/sequence loaders, mixed precision, beam/KV-cache | partial | `conv2d` delivered (plan C); sequence loaders, mixed precision and beam/KV-cache still missing |
+| **conv2d with AD + LU/solve linear algebra** | completed-verified | `conv2d` direct convolution with reverse-mode grads (FD check <1e-6, fixed seed, Float64); `lu_decomposition`/`lu_solve`/`solve` with partial pivoting (4x4 vs exact-rational reference <=1e-4, PA=LU <=1e-12, singular raises); natives `तन्त्रजाल.संवहनद्विक`/`तन्त्रजाल.समाधाय` (`tests/ai/test_conv_linalg.py`, 16 tests); no NumPy/PyTorch import (test-enforced) |
 
 **Plan C — native math/AI increments.**
 Add `conv2d` (im2col or direct, stride/padding, reverse-mode gradient) and
@@ -100,6 +100,17 @@ Add `conv2d` (im2col or direct, stride/padding, reverse-mode gradient) and
 table allows. *Acceptance:* finite-difference gradient check for conv2d on a
 fixed seed; LU solve matches analytic solution to 1e-4 on a 4×4 system and
 on a singular matrix raises; ≥8 new tests; no NumPy/PyTorch import anywhere.
+
+Delivered: `conv2d` in `intelligence/tensor.py` (NCHW x OIHW, stride, zero
+padding, optional bias, gradients to all three inputs) and
+`intelligence/linalg.py` (`lu_decomposition`, `lu_solve`, `solve`, partial
+pivoting, singular-matrix `TensorError`); natives `nn.conv2d` /
+`nn.solve` (`तन्त्रजाल.संवहनद्विक` / `तन्त्रजाल.समाधाय`, capability
+`गणना`); SPEC 8.9 rows added and the "Not in 0.4" bullet amended;
+16 tests in `tests/ai/test_conv_linalg.py`. Acceptance met: fixed-seed
+finite-difference gradient check <1e-6; 4x4 solve <=1e-4 vs exact-rational
+reference; singular raises; 16 >= 8 tests; a test asserts no
+NumPy/PyTorch/SciPy import anywhere under `peacock/`.
 
 ## 4. Frontend, colour, graphics (Phase 5, requirement 7)
 

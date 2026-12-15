@@ -260,6 +260,28 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     "nn.predict": (
         NativeSignature((_p("model", MODEL), _p("x", T.TensorType("Float32", None))), T.TensorType("Float32", None), capability="compute"),
     ),
+    "nn.conv2d": (
+        NativeSignature(
+            (
+                _p("input", T.TensorType("Float32", None)),
+                _p("weight", T.TensorType("Float32", None)),
+                _p("stride", I, 1),
+                _p("padding", I, 0),
+            ),
+            T.TensorType("Float32", None),
+            capability="compute",
+        ),
+    ),
+    "nn.solve": (
+        NativeSignature(
+            (
+                _p("a", T.TensorType("Float32", None)),
+                _p("b", T.TensorType("Float32", None)),
+            ),
+            T.TensorType("Float32", None),
+            capability="compute",
+        ),
+    ),
     "nn.save": (
         NativeSignature((_p("model", MODEL), _p("path", S)), U, capability="fs"),
     ),
@@ -577,6 +599,8 @@ NATIVE_DOCS: dict[str, str] = {
     "nn.accuracy": "Accuracy of a trained model on a dataset.",
     "nn.loss": "Loss of a trained model on a dataset for a named objective.",
     "nn.predict": "Logits for one input tensor.",
+    "nn.conv2d": "2-D convolution (NCHW input, OIHW weight, zero padding) with reverse-mode gradients.",
+    "nn.solve": "Solve A x = b for a square matrix A via LU with partial pivoting; singular matrices fault.",
     "nn.save": "Serialise a model to a .ज्ञान file. Requires fs and compute.",
     "nn.load": "Load a model from a .ज्ञान file. Requires fs and compute.",
     # process and text

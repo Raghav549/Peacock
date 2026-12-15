@@ -8,7 +8,11 @@
 * **Ops:** broadcasting, elementwise arithmetic, matmul (rank 2 and batched
   N-D), reductions, reshape, transpose (including last-2 transpose), select rows,
   softmax/log-softmax, activations, scaled dot-product attention with causal
-  masking (`causal_mask`, `scaled_dot_product_attention`).
+  masking (`causal_mask`, `scaled_dot_product_attention`), 2-D convolution
+  (`conv2d`: NCHW × OIHW, stride/zero-padding, optional per-channel bias,
+  reverse-mode gradients to input/weight/bias) and dense linear solves
+  (`intelligence/linalg.py`: `lu_decomposition` with partial pivoting,
+  `lu_solve`, `solve`; numerically singular matrices raise `TensorError`).
 * **Autodiff:** reverse-mode; each op records parents and a backward closure.
   `backward()` topologically sorts the graph and accumulates gradients;
   `zero_grad()` clears them. Non-scalar outputs need an explicit gradient.
@@ -39,12 +43,18 @@
   format yet.
 
 Gradient checks: tests compare analytic gradients to central finite differences
-for matmul/softmax/MSE and a small MLP, with tolerances appropriate to Float32.
-That is numerical evidence, not a proof.
+for matmul/softmax/MSE, a small MLP and `conv2d` (fixed seed, Float64, central
+differences against reverse-mode gradients, relative error < 1e-6), with
+tolerances appropriate to Float32 elsewhere. That is numerical evidence, not a
+proof. `solve` is checked against an independent exact-rational Gaussian
+elimination on a 4×4 system (≤1e-4) and against `P A = L U` reconstruction
+(≤1e-12); singular inputs raise.
 
 Limits: one input/output per declared model, small datasets, and no
-convolution layers yet. Attention variants (causal, cross) are implemented and
-tested; beam search, KV-cache and distributed training remain open. Trainable
+declarative convolution model layers (the `संवहनद्विक`/`nn.conv2d` native
+operation is available and differentiable). Attention variants (causal, cross)
+are implemented and tested; beam search, KV-cache and distributed training
+remain open. Trainable
 tensors require the `गणना` capability. Accelerated operations below are separate
 from autodiff/training and do not provide GPU gradients or GPU model execution.
 

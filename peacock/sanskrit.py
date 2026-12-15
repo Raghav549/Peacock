@@ -148,6 +148,10 @@ _LEXICON: dict[str, str] = {
     "split_lines": "पङ्क्तिविभाजन",
     # Neural-network construction, training and evaluation.
     "parameter": "प्राचल",
+    "conv2d": "संवहनद्विक",
+    "solve": "समाधाय",
+    "weight": "भार",
+    "stride": "चाल",
     "mse": "माध्यवर्गदोष",
     "cross_entropy": "अन्तरएन्ट्रॉपी",
     "max_abs_diff": "अधिकतमनिरपेक्षान्तर",

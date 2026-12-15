@@ -474,6 +474,8 @@ Unknown easing names are runtime faults. Names include `रैखिक`,
 ### 8.9 `तन्त्रजाल` (capability `गणना`)
 
 `प्राचल(दत्त)`, `माध्यवर्गदोष(पूर्वानुमानानि, लक्ष्याणि)`, `अन्तरएन्ट्रॉपी(असंस्कृतमान, चिह्न)`,
+`संवहनद्विक(निवेश, भार, चाल, अन्तराल)` (2-D convolution with reverse-mode
+gradients), `समाधाय(अ, ब)` (LU solve; a singular matrix faults PE6001),
 `अधिकतमनिरपेक्षान्तर(a, b)`, `असमानयोग()`, `सर्पिल(प्रतिवर्ग, विक्षोभ, बीज)`,
 `दत्तरचना(विशेषक, चिह्न)`, `अभ्यासय(प्रतिमानमूल्य, दत्त, दोष:, अनुकूलक:, आवृत्ति:,
 अधिगमदर:, समूहमान:, बीज:)`, `शुद्धता(प्रतिमानमूल्य, दत्त)`, `दोष(प्रतिमानमूल्य, दत्त,
@@ -669,8 +671,10 @@ The following are **not** part of this version and must not be assumed to work:
 * garbage collection tuning, arenas, manual memory management;
 * whole-language native AOT, LLVM or Wasm. The separate C backend implements
   only the subset in [docs/native.md](docs/native.md) and rejects other opcodes;
-* multiple model inputs/outputs, convolution layers, beam-search/KV-cache,
-  distributed training, optimisers other than SGD/Adam;
+* multiple model inputs/outputs, declarative convolution layers in model
+  declarations (the `संवहनद्विक`/`nn.conv2d` native operation exists),
+  beam-search/KV-cache, distributed training, optimisers other than
+  SGD/Adam;
 * GPU autodiff/training, CUDA/Metal/Vulkan, asynchronous device graphs, or
   GPU/ray-traced 3D; smooth-normal interpolation, textures and mesh formats;
 * complete native complex-script text shaping/accessibility, text-input widgets,

@@ -670,6 +670,30 @@ def _nn_predict(ctx, args):
     return _wrap_engine_errors(model.predict, x)
 
 
+def _nn_conv2d(ctx, args):
+    inp = _need_tensor(args[0], "nn.conv2d input")
+    weight = _need_tensor(args[1], "nn.conv2d weight")
+    stride = _need_int(args[2], "nn.conv2d stride")
+    padding = _need_int(args[3], "nn.conv2d padding")
+    try:
+        from peacock.intelligence.tensor import conv2d
+
+        return conv2d(inp, weight, stride=stride, padding=padding)
+    except TensorError as exc:
+        raise VMFault(str(exc), "PE6001") from exc
+
+
+def _nn_solve(ctx, args):
+    a = _need_tensor(args[0], "nn.solve a")
+    b = _need_tensor(args[1], "nn.solve b")
+    try:
+        from peacock.intelligence.linalg import solve
+
+        return solve(a, b)
+    except TensorError as exc:
+        raise VMFault(str(exc), "PE6001") from exc
+
+
 def _nn_save(ctx, args):
     model = _need_model(args[0], "nn.save model")
     path = _need_str(args[1], "nn.save path")
@@ -1565,6 +1589,8 @@ _IMPLS = {
     "nn.accuracy": _nn_accuracy,
     "nn.loss": _nn_loss,
     "nn.predict": _nn_predict,
+    "nn.conv2d": _nn_conv2d,
+    "nn.solve": _nn_solve,
     "nn.save": _nn_save,
     "nn.load": _nn_load,
     "process.args": _process_args,
