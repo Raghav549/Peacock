@@ -26,7 +26,7 @@ Security issues: [private advisories](https://github.com/Raghav549/Peacock/secur
 
 ```bash
 python3 --version                 # 3.11+
-./bin/peacock test                # full suite — must stay green (668+)
+./bin/peacock test                # full suite — must stay green (788+)
 ./bin/peacock check examples/*.सूत्र
 # … your change …
 ./bin/peacock test

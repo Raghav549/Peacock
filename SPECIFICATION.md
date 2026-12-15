@@ -36,7 +36,10 @@ use-decl       = "उपयोग" IDENT { "." IDENT } [ "रूपेण" IDENT
   marks (categories `Mn`, `Mc`, `Me`). Identifier identity is normalised to NFC,
   so canonically equivalent spellings denote the same name. Sanskrit reserved
   words may not be identifiers. Withdrawn English keywords and standard names
-  produce PE1007; other user-defined Unicode names are preserved.
+  produce PE1007; other user-defined Unicode names are preserved. Every mode
+  enforces the identifier script rules of §2.4 (PE1102/PE1103); the strict
+  source mode of §2.5 (`--strict-source`) additionally enforces
+  PE1101/PE1104/PE1105.
 
 Reserved for future versions and rejected with a targeted diagnostic (PE2001):
 `असामकालिक प्रतीक्षा स्थिर सूचीभेद कार्यान्वयन आयात मिलान सार्वजनिक जनय उत्पादय`.
@@ -79,6 +82,47 @@ measured in Unicode code points, not bytes, and are immutable.
 `!`, `&`, `|`, `^`, `~` and `<<`/`>>` are **not** PEACOCK operators; they
 produce PE1003/PE1004 with an explanation. Logical negation is the keyword
 `न`, conjunction `तथा`, disjunction `वा`.
+
+### 2.4 Identifiers and script rules
+
+An identifier starts with `_` or a letter and continues with letters,
+decimal digits, `_` or combining marks; identity is the NFC spelling (§1).
+Letters are classified with UTS #39 style script detection as Devanagari
+(blocks U+0900–U+097F and U+A8E0–U+A8FF), Latin (ASCII and the Latin
+Extended ranges) or **other**. Digits, `_` and combining marks are
+Common/Inherited and carry no script.
+
+Two script rules apply in **every** mode, including the default mode:
+
+| Rule | Diagnostic | Examples |
+|---|---|---|
+| An identifier may not use a script outside Devanagari and Latin (confusable-script protection). | PE1102 | `тест`, `λ` |
+| One identifier, one script: Devanagari and Latin letters may not be mixed in a single name. | PE1103 | `model_नाम` |
+
+### 2.5 Strict source mode (`--strict-source`)
+
+`check`, `run`, `build` and `lint` accept `--strict-source`, which requires
+executable source to be Devanagari throughout:
+
+* **Identifiers and keywords** use Devanagari letters and Devanagari digits
+  only — no Latin letters and no ASCII digits (PE1101). Withdrawn English
+  words still report PE1007 with their Sanskrit replacement rather than a
+  second diagnostic.
+* **Numeric literals** use Devanagari digits only; radix prefixes
+  (`0x`/`0b`/`0o`) and exponent markers (`e`/`E`) are not available
+  (PE1104). Outside strict mode numeric values stay script-independent
+  (§2.2).
+* **Input must be NFC**: an identifier whose raw spelling is not its NFC
+  form is PE1105 (the default mode normalises silently).
+* **Defined escapes:** string literals (text, URLs, enum values, FFI
+  names), comments, and ASCII operators/punctuation may contain any
+  Unicode — multilingual data never depends on the source profile.
+* Imported files inherit strict mode from their importing program.
+
+The default mode keeps Latin identifiers and ASCII digits so the bootstrap
+and existing corpus remain valid; `tests/compiler/test_strict_source.py`
+gates all examples, self-hosting programs and the repository corpus on
+compiling without the flag.
 
 ---
 
@@ -430,6 +474,8 @@ Unknown easing names are runtime faults. Names include `रैखिक`,
 ### 8.9 `तन्त्रजाल` (capability `गणना`)
 
 `प्राचल(दत्त)`, `माध्यवर्गदोष(पूर्वानुमानानि, लक्ष्याणि)`, `अन्तरएन्ट्रॉपी(असंस्कृतमान, चिह्न)`,
+`संवहनद्विक(निवेश, भार, चाल, अन्तराल)` (2-D convolution with reverse-mode
+gradients), `समाधाय(अ, ब)` (LU solve; a singular matrix faults PE6001),
 `अधिकतमनिरपेक्षान्तर(a, b)`, `असमानयोग()`, `सर्पिल(प्रतिवर्ग, विक्षोभ, बीज)`,
 `दत्तरचना(विशेषक, चिह्न)`, `अभ्यासय(प्रतिमानमूल्य, दत्त, दोष:, अनुकूलक:, आवृत्ति:,
 अधिगमदर:, समूहमान:, बीज:)`, `शुद्धता(प्रतिमानमूल्य, दत्त)`, `दोष(प्रतिमानमूल्य, दत्त,
@@ -625,8 +671,10 @@ The following are **not** part of this version and must not be assumed to work:
 * garbage collection tuning, arenas, manual memory management;
 * whole-language native AOT, LLVM or Wasm. The separate C backend implements
   only the subset in [docs/native.md](docs/native.md) and rejects other opcodes;
-* multiple model inputs/outputs, convolution layers, beam-search/KV-cache,
-  distributed training, optimisers other than SGD/Adam;
+* multiple model inputs/outputs, declarative convolution layers in model
+  declarations (the `संवहनद्विक`/`nn.conv2d` native operation exists),
+  beam-search/KV-cache, distributed training, optimisers other than
+  SGD/Adam;
 * GPU autodiff/training, CUDA/Metal/Vulkan, asynchronous device graphs, or
   GPU/ray-traced 3D; smooth-normal interpolation, textures and mesh formats;
 * complete native complex-script text shaping/accessibility, text-input widgets,

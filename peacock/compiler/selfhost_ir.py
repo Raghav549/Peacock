@@ -13,7 +13,7 @@ import io
 import re
 from pathlib import Path
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS
+from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS, generated_ident
 
 from . import types as T
 from .ir import build_ir, IRModule, IRFunction, IRInstr
@@ -232,7 +232,7 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
     _counter = 0
     for fn_name, fn in ir.functions.items():
         surf_fn = _surface_name(fn_name)
-        bvar = f"b_{fn_name.replace('.','_')}"
+        bvar = generated_ident("b_", fn_name)
         tk = _peacock_type_key(fn.return_type)
         lines.append(f'    स्थापय {bvar} = new_builder({_quote(surf_fn)}, {fn.decl.slot_count}, {_quote(tk)});')
         for instr in fn.instrs:
@@ -353,10 +353,10 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
                 lines.append(f'    emit_finally_resume({bvar});')
             else:
                 lines.append(f'    // skipped op {op}')
-        lines.append(f'    स्थापय kary_{fn_name.replace(".","_")} = builder_finish({bvar});')
-        lines.append(f'    module_add_function(mod, kary_{fn_name.replace(".","_")});')
+        lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = builder_finish({bvar});')
+        lines.append(f'    module_add_function(mod, {generated_ident("kary_", fn_name)});')
         # verification
-        lines.append(f'    निश्चिनु(verify_function(kary_{fn_name.replace(".","_")}) == "");')
+        lines.append(f'    निश्चिनु(verify_function({generated_ident("kary_", fn_name)}) == "");')
     for sname, fields in ir.structs.items():
         surf_s = _surface_name(sname)
         surf_fields = " ".join(_surface_name(f) for f in fields)

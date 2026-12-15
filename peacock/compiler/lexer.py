@@ -10,6 +10,7 @@ from peacock.sanskrit import (
     INTERNAL_TO_SOURCE,
     LEGACY_STANDARD_WORDS,
     ascii_digits,
+    identifier_scripts,
     internalise,
     is_decimal_digit,
     is_identifier_continue,
@@ -69,9 +70,10 @@ _PUNCT1 = {
 
 
 class Lexer:
-    def __init__(self, source: str, file: str = "<source>"):
+    def __init__(self, source: str, file: str = "<source>", *, strict: bool = False):
         self.source = source
         self.file = file
+        self.strict = strict
         self.diag = DiagnosticBag()
         self.pos = 0
         self.line = 1
@@ -203,6 +205,13 @@ class Lexer:
         text = self.source[start : self.pos]
         normalised = normalize_identifier(text)
         span = self._span_from(start, line, col)
+        if self.strict and text != normalised:
+            self.diag.error(
+                "PE1105",
+                f"identifier '{text}' is not in NFC normal form",
+                span,
+                hint="write the identifier in its precomposed (NFC) spelling",
+            )
         kind = KEYWORDS.get(normalised)
         if kind is not None:
             return Token(kind, text, None, span)
@@ -216,9 +225,50 @@ class Lexer:
                 span,
                 hint="PEACOCK has one native Sanskrit source language, not an English compatibility dialect",
             )
+        scripts = identifier_scripts(normalised)
+        if "other" in scripts:
+            self.diag.error(
+                "PE1102",
+                f"identifier '{text}' uses a script outside Devanagari and Latin",
+                span,
+                hint="confusable-script identifiers are rejected (UTS #39); use Devanagari or Latin letters only",
+            )
+        elif "devanagari" in scripts and "latin" in scripts:
+            self.diag.error(
+                "PE1103",
+                f"identifier '{text}' mixes Devanagari and Latin letters in one name",
+                span,
+                hint="one identifier, one script (UTS #39); spell the name wholly in Devanagari or wholly in Latin",
+            )
+        elif self.strict and legacy_replacement is None and (
+            "latin" in scripts or any(ch.isascii() and ch.isdigit() for ch in text)
+        ):
+            self.diag.error(
+                "PE1101",
+                f"identifier '{text}' violates strict source mode",
+                span,
+                hint="strict identifiers use Devanagari letters and digits only; strings, comments, URLs and FFI names stay exempt",
+            )
         # Standard Sanskrit names canonicalise to stable internal identifiers;
         # all user-defined Unicode names retain their NFC spelling.
         return Token(TokenKind.IDENT, text, internalise(normalised), span)
+
+    def _check_strict_number(self, text: str, start: int, line: int, col: int) -> None:
+        """Strict source mode accepts Devanagari digits in numeric literals.
+
+        ASCII digits and the Latin letters used by radix prefixes
+        (``0x``/``0b``/``0o``) and exponent markers (``e``/``E``) are
+        rejected; Devanagari numerals are the canonical representation.
+        """
+        if not self.strict:
+            return
+        if any(ch.isascii() and ch.isalnum() for ch in text):
+            self.diag.error(
+                "PE1104",
+                f"numeric literal '{text}' violates strict source mode",
+                self._span_from(start, line, col),
+                hint="use Devanagari digits (०-९) only; radix prefixes (0x/0b/0o) and exponent markers (e/E) are not available in strict source",
+            )
 
     def _number(self, start: int, line: int, col: int) -> Token | None:
         # Radix prefixes.
@@ -262,7 +312,9 @@ class Lexer:
                     self._span_from(start, line, col),
                 )
                 return None
-            return Token(TokenKind.INT, self.source[start : self.pos], value, self._span_from(start, line, col))
+            text = self.source[start : self.pos]
+            self._check_strict_number(text, start, line, col)
+            return Token(TokenKind.INT, text, value, self._span_from(start, line, col))
 
         while self.pos < self.length and (is_decimal_digit(self._peek()) or self._peek() == "_"):
             self._advance()
@@ -302,6 +354,7 @@ class Lexer:
                 self._span_from(start, line, col),
             )
             return None
+        self._check_strict_number(text, start, line, col)
         try:
             if is_float:
                 return Token(TokenKind.FLOAT, text, float(clean), self._span_from(start, line, col))
@@ -398,9 +451,14 @@ class Lexer:
             self._advance()
 
 
-def lex(source: str, file: str = "<source>") -> tuple[list[Token], DiagnosticBag]:
-    """Lex ``source`` and return tokens (always ending with EOF) plus diagnostics."""
-    lexer = Lexer(source, file)
+def lex(source: str, file: str = "<source>", *, strict: bool = False) -> tuple[list[Token], DiagnosticBag]:
+    """Lex ``source`` and return tokens (always ending with EOF) plus diagnostics.
+
+    With ``strict=True`` the lexer enforces the strict source profile:
+    Devanagari identifiers and digits only, NFC input (PE1101/PE1104/PE1105).
+    """
+
+    lexer = Lexer(source, file, strict=strict)
     tokens = lexer.scan()
     return tokens, lexer.diag
 

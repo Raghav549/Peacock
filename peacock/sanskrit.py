@@ -13,6 +13,7 @@ specification.  User identifiers outside this reserved vocabulary are preserved
 
 from __future__ import annotations
 
+import hashlib
 import unicodedata
 
 SOURCE_EXTENSION = ".सूत्र"
@@ -147,6 +148,10 @@ _LEXICON: dict[str, str] = {
     "split_lines": "पङ्क्तिविभाजन",
     # Neural-network construction, training and evaluation.
     "parameter": "प्राचल",
+    "conv2d": "संवहनद्विक",
+    "solve": "समाधाय",
+    "weight": "भार",
+    "stride": "चाल",
     "mse": "माध्यवर्गदोष",
     "cross_entropy": "अन्तरएन्ट्रॉपी",
     "max_abs_diff": "अधिकतमनिरपेक्षान्तर",
@@ -299,6 +304,8 @@ _V03_LEXICON: dict[str, str] = {
     "mix_many": "बहुमिश्रय",
     "delta_e": "वर्णान्तर",
     "gamut_map": "वर्णक्षेत्रीकरण",
+    "adapt": "सामञ्जस्य",
+    "tone_map": "प्रकाशमापन",
     "subtractive": "व्यवकलन",
     # Native UI builder.
     "create": "सृज",
@@ -529,6 +536,59 @@ def normalize_identifier(text: str) -> str:
     """Return the canonical NFC spelling used for symbol identity."""
 
     return unicodedata.normalize("NFC", text)
+
+
+# Script ranges used by the strict-source profile (UTS #39 style detection).
+# Digits, combining marks and underscore are Common/Inherited and do not
+# contribute a script to an identifier.
+_DEVANAGARI_RANGES = ((0x0900, 0x097F), (0xA8E0, 0xA8FF))
+_LATIN_RANGES = (
+    (0x0041, 0x005A),  # ASCII A-Z
+    (0x0061, 0x007A),  # ASCII a-z
+    (0x00C0, 0x024F),  # Latin-1 Supplement, Latin Extended-A/B
+    (0x1E00, 0x1EFF),  # Latin Extended Additional
+    (0x2C60, 0x2C7F),  # Latin Extended-C
+    (0xA720, 0xA7FF),  # Latin Extended-D
+)
+
+
+def identifier_scripts(text: str) -> set[str]:
+    """Return the letter scripts present in *text*.
+
+    Letters are classified as ``"devanagari"``, ``"latin"`` or ``"other"``.
+    Characters whose Unicode category is not a letter (digits, combining
+    marks, underscore, punctuation) are ignored, following UTS #39 script
+    detection where Common and Inherited characters do not participate.
+    """
+
+    scripts: set[str] = set()
+    for ch in text:
+        if not unicodedata.category(ch).startswith("L"):
+            continue
+        cp = ord(ch)
+        if any(lo <= cp <= hi for lo, hi in _DEVANAGARI_RANGES):
+            scripts.add("devanagari")
+        elif any(lo <= cp <= hi for lo, hi in _LATIN_RANGES):
+            scripts.add("latin")
+        else:
+            scripts.add("other")
+    return scripts
+
+
+def generated_ident(prefix: str, name: str) -> str:
+    """Form a single-script generated identifier from *prefix* and *name*.
+
+    Harness-generated PEACOCK sources are compiled under the always-on
+    script rules (PE1103), so a Latin prefix may not be joined to a
+    Devanagari function name. ASCII names keep the readable form; any
+    other spelling gets a stable digest suffix instead.
+    """
+
+    safe = name.replace(".", "_")
+    if safe.isascii() and safe.isidentifier():
+        return f"{prefix}{safe}"
+    digest = hashlib.sha1(name.encode("utf-8")).hexdigest()[:12]
+    return f"{prefix}{digest}"
 
 
 def internalise(text: str) -> str:

@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: 668 tests passing" /></a>
-  <img src="https://img.shields.io/badge/version-0.4.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.4.0 Fledgling" />
+  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: 788 tests passing" /></a>
+  <img src="https://img.shields.io/badge/version-0.5.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.5.0 Fledgling" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
-  <img src="https://img.shields.io/badge/tests-668_passing-059669" alt="668 tests passing" />
+  <img src="https://img.shields.io/badge/tests-788_passing-059669" alt="788 tests passing" />
   <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
   <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-16_pages-2563EB?logo=github" alt="Wiki" /></a>
@@ -317,7 +317,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- `./bin/peacock test` → **668 tests, OK** (2 environment-gated skips: OpenCL parity, X11) in 75.08 s
+- `./bin/peacock test` → **788 tests, OK** (2 environment-gated skips: OpenCL parity, X11) in 81.9 s
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
 - All **21 examples** pass `./bin/peacock check`
@@ -333,7 +333,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 | **[SPECIFICATION.md](SPECIFICATION.md)** | Normative language description |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System design and phase map |
 | **[STATUS.md](STATUS.md)** · **[ROADMAP.md](ROADMAP.md)** | Honest current state and plans |
-| **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
+| **[docs/release-notes/v0.5.0.md](docs/release-notes/v0.5.0.md)** · **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
 | **[🎮 Playground](https://raghav549.github.io/Peacock/playground/)** | Run PEACOCK in your browser (WebAssembly Python) |
 
 ---
@@ -341,7 +341,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 ## 🛠️ Development
 
 ```bash
-./bin/peacock test     # full suite (668 tests)
+./bin/peacock test     # full suite (788 tests)
 ./bin/peacock bench    # performance report
 ./bin/peacock fuzz     # crash-finding harness
 ./bin/peacock check examples/*.सूत्र
@@ -356,7 +356,7 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (v0.4.0)
+## ⚠️ Known limitations (v0.5.0)
 
 - **Not self-hosting** — the bootstrap toolchain is Python; PEACOCK-written kernels
   exist (`selfhost/`) but the compiler still runs on CPython ([STATUS.md](STATUS.md)).
@@ -392,5 +392,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.4.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.5.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -19,6 +20,7 @@ ROUTES = {
     "frontend-studio.html",
     "docs.html",
     "examples.html",
+    "playground.html",
     "research.html",
     "roadmap.html",
     "security.html",
@@ -107,12 +109,24 @@ class PeacockWebsiteTests(unittest.TestCase):
             cls._temp.cleanup()
             raise AssertionError(f"PEACOCK website build failed:\n{result.stderr}\n{result.stdout}")
         cls.build_output = result.stdout
+        # Plan F: the playground runner is a separate document with a binary
+        # WebAssembly package; site.सूत्र writes text only, so the export copies
+        # the runner as a documented build step (see website/README.md).
+        runner_src = REPO_ROOT / "docs" / "playground"
+        runner_dst = cls.output_dir / "playground"
+        runner_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy(runner_src / "index.html", runner_dst / "index.html")
+        shutil.copy(runner_src / "peacock-pkg.zip", runner_dst / "peacock-pkg.zip")
+        shutil.copy(
+            REPO_ROOT / "assets" / "peacock-64.png",
+            cls.output_dir / "assets" / "peacock-64.png",
+        )
 
     @classmethod
     def tearDownClass(cls):
         cls._temp.cleanup()
 
-    def test_site_source_is_genuine_sutra_and_builds_twelve_routes(self):
+    def test_site_source_is_genuine_sutra_and_builds_thirteen_routes(self):
         source = (REPO_ROOT / "website/site.सूत्र").read_text(encoding="utf-8")
         self.assertIn("कार्य render_page(", source)
         self.assertIn("कार्य site_pages(", source)
@@ -122,7 +136,7 @@ class PeacockWebsiteTests(unittest.TestCase):
         self.assertEqual(pages, ROUTES)
         self.assertTrue((self.output_dir / "styles.css").is_file())
         self.assertTrue((self.output_dir / "assets/peacock.svg").is_file())
-        self.assertIn("Built 12 PEACOCK-authored pages", self.build_output)
+        self.assertIn("Built 13 PEACOCK-authored pages", self.build_output)
         self.assertFalse(list(self.output_dir.rglob("*.js")))
 
     def test_all_routes_have_accessible_navigation_and_no_broken_internal_links(self):
@@ -137,7 +151,7 @@ class PeacockWebsiteTests(unittest.TestCase):
                 self.assertEqual(parser.main_ids, ["main"])
                 self.assertEqual(parser.nav_labels, ["Primary"])
                 self.assertEqual(parser.current_routes, 1)
-                self.assertEqual(parser.nav_link_count, 12)
+                self.assertEqual(parser.nav_link_count, 13)
                 self.assertEqual(parser.script_count, 0)
                 self.assertTrue(parser.images_have_alt)
                 for href in parser.links:

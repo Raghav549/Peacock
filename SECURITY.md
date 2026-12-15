@@ -109,6 +109,41 @@ The JSON parser used for artifacts is Python's standard library `json`; deeply
 nested payloads are bounded by the container length and digest checks. This is
 not a formally verified parser.
 
+### Signed and encrypted artifacts (experimental)
+
+`peacock keygen` creates a local Ed25519 keyfile (mode 0600, no network).
+`peacock build --sign KEYFILE` emits a container-format v2 artifact with a
+signature trailer covering the header and stored payload; `peacock run
+--trust-root KEYFILE` verifies that signature and **rejects unsigned
+artifacts** (PE5011). A signature by a different key is PE5011; a corrupt
+signature or keyid is PE5010. Format v1 artifacts (everything built without
+`--sign`) still load unchanged.
+
+`peacock build --encrypt --passphrase-env VAR` encrypts the payload with
+ChaCha20-Poly1305 under an HKDF-SHA256 key derived from the passphrase;
+`peacock run --passphrase-env VAR` decrypts it. A missing or wrong
+passphrase, or a forged ciphertext with a recomputed outer digest, is
+PE5012. Encryption is deterministic for reproducible builds. Passphrases
+are read only from the named environment variable — never from source,
+command arguments or committed files.
+
+Threat model:
+
+* **Signatures give authenticity only on an uncompromised host.** They let a
+  consumer detect a tampered or wrong-signer `.बीज` when the trust root is
+  intact. They do not protect a machine whose keyfile or Python runtime is
+  attacker-controlled, and they reveal the signer's public key and keyid.
+* **Encryption protects data at rest only.** It defends a stolen or
+  synced `.बीज` file against offline reading when the passphrase is strong
+  and the host is uncompromised. It does not protect against a malicious
+  host, a logged passphrase, or memory inspection during `peacock run`.
+* **The primitives are experimental.** ChaCha20-Poly1305, Ed25519 and
+  HKDF-SHA256 are validated byte-exact against RFC 8439, RFC 8032 and
+  RFC 5869 vectors, but the pure-Python implementation has had **no
+  independent cryptographic review**. Do not treat it as production-grade
+  cryptography until a reviewer signs off; the module ships as
+  experimental for exactly this reason.
+
 ### Memory and arithmetic
 
 Integer arithmetic is checked; overflow is a fault, not wraparound. Division and
@@ -172,6 +207,8 @@ primary mitigations, not a complete process-memory quota.
 * protection from a compromised Python interpreter or OS;
 * denial of service from heavy but in-budget computation (e.g. large matmuls);
 * production-grade multi-tenant isolation;
+* production-grade cryptography: the signed/encrypted artifact module
+  (`peacock/security/`) is RFC-vector-tested but not independently reviewed;
 * verified Android/iOS packages, actual X11/OpenCL hardware behavior, or mobile
   platform store/signing guarantees in the current Linux headless environment;
 * safety or semantic correctness of an externally hosted LLM/model.
@@ -183,7 +220,14 @@ denials, caught denials, sandboxed nested directory creation and attempted
 `सञ्चय.निधिरचना` escapes, traversal/nested traversal/absolute/Windows-style
 paths, NUL bytes, symlink escapes, file-size limits, step/depth/output/tensor/
 dataset/epoch limits, unknown grants, panic non-catchability, unknown natives,
-unknown capabilities in tampered images, and artifact digest tampering. The
+unknown capabilities in tampered images, and artifact digest tampering.
+`tests/security/test_crypto_primitives.py` checks ChaCha20,
+ChaCha20-Poly1305, HKDF-SHA256 and Ed25519 byte-exact against the RFC 8439,
+RFC 8032 and RFC 5869 published vectors (including tamper, malleability and
+wrong-key rejection); `tests/security/test_signed_artifacts.py` covers keyfile
+0600 enforcement, signing/encryption round-trips, the PE5010/PE5011/PE5012
+rejection paths, format v1 compatibility and the `keygen`/`build`/`run` CLI
+surface. The
 fuzzers (`tests/integration/test_fuzzing.py`, `peacock fuzz`) exercise the lexer,
 parser, artifact and model loaders with deterministic malformed inputs. Additional
 integration tests cover native-library recoverable faults/output failures,

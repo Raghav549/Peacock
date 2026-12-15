@@ -136,6 +136,8 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     ),
     "colour.delta_e": (NativeSignature((_p("a", COLOR), _p("b", COLOR)), F),),
     "colour.gamut_map": (NativeSignature((_p("color", COLOR),), COLOR),),
+    "colour.adapt": (NativeSignature((_p("color", COLOR), _p("white", S)), COLOR),),
+    "colour.tone_map": (NativeSignature((_p("color", COLOR), _p("method", S)), COLOR),),
     # -- graphics --------------------------------------------------------
     "graphics.canvas": (NativeSignature((_p("width", I), _p("height", I)), CANVAS),),
     "graphics.clear": (NativeSignature((_p("canvas", CANVAS), _p("color", COLOR)), U),),
@@ -257,6 +259,28 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     ),
     "nn.predict": (
         NativeSignature((_p("model", MODEL), _p("x", T.TensorType("Float32", None))), T.TensorType("Float32", None), capability="compute"),
+    ),
+    "nn.conv2d": (
+        NativeSignature(
+            (
+                _p("input", T.TensorType("Float32", None)),
+                _p("weight", T.TensorType("Float32", None)),
+                _p("stride", I, 1),
+                _p("padding", I, 0),
+            ),
+            T.TensorType("Float32", None),
+            capability="compute",
+        ),
+    ),
+    "nn.solve": (
+        NativeSignature(
+            (
+                _p("a", T.TensorType("Float32", None)),
+                _p("b", T.TensorType("Float32", None)),
+            ),
+            T.TensorType("Float32", None),
+            capability="compute",
+        ),
     ),
     "nn.save": (
         NativeSignature((_p("model", MODEL), _p("path", S)), U, capability="fs"),
@@ -472,6 +496,8 @@ NATIVE_DOCS: dict[str, str] = {
     "colour.mix_many": "Mix weighted colours in Oklab, Oklch, linear sRGB, encoded sRGB or approximate subtractive mode.",
     "colour.delta_e": "CIEDE2000 perceptual colour difference in CIELAB/D65.",
     "colour.gamut_map": "Reduce Oklch chroma until a colour fits sRGB.",
+    "colour.adapt": "CAT02 chromatic adaptation to a standard white (D65, D50, A, C, E, D75, B).",
+    "colour.tone_map": "Tone-map linear channels to display-linear [0, 1] ('aces' or 'reinhard').",
     # Sanskrit grammar
     "vyakarana.sutra": "Return one of all 3,983 attributed Aṣṭādhyāyī sūtra texts by numeric ID.",
     "vyakarana.sutra_count": "Number of sūtra texts in the local complete text corpus (3,983).",
@@ -573,6 +599,8 @@ NATIVE_DOCS: dict[str, str] = {
     "nn.accuracy": "Accuracy of a trained model on a dataset.",
     "nn.loss": "Loss of a trained model on a dataset for a named objective.",
     "nn.predict": "Logits for one input tensor.",
+    "nn.conv2d": "2-D convolution (NCHW input, OIHW weight, zero padding) with reverse-mode gradients.",
+    "nn.solve": "Solve A x = b for a square matrix A via LU with partial pivoting; singular matrices fault.",
     "nn.save": "Serialise a model to a .ज्ञान file. Requires fs and compute.",
     "nn.load": "Load a model from a .ज्ञान file. Requires fs and compute.",
     # process and text

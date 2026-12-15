@@ -73,7 +73,7 @@ All 21 examples pass `./bin/peacock check`.
 ## Verify your checkout
 
 ```bash
-./bin/peacock test          # 668 tests, ~75 s (2 env-gated skips)
+./bin/peacock test          # 788 tests, ~85 s (2 env-gated skips)
 ./bin/peacock bench         # performance report
 ./bin/peacock fuzz --iterations 200 --seed 1
 ```

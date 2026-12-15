@@ -155,6 +155,42 @@ measured and reported honestly, including where it is slower than Python —
 partial, 10 selfhost kernels + 17 example programs parity, full FINALLY/Cleanup
 and native tensor dispatch still Python.
 
+### Stage 6a — Pipeline mode (`--pipeline`) — **done**
+
+`python -m peacock.tools.bootstrap --pipeline` runs the seven-stage kernel
+chain on a fixed mini-corpus (`examples/hello.सूत्र`, `examples/xor.सूत्र`,
+`examples/tour.सूत्र`) and proves artifact parity:
+
+| Stage | Kernel | Bridge | Gate |
+|---|---|---|---|
+| tokenizer | `parser.सूत्र` `lex` | `selfhost_parser.shadow_tokenizer_check` (strict `kind\|text` stream) | equality |
+| parser | `parser.सूत्र` `parse_program` | `selfhost_parser.shadow_parser_check` (canonical AST vs Python renderer) | equality |
+| type model | `type_model.सूत्र` | `compile_source(semantic_mode="shadow")` | raises on mismatch |
+| IR | `ir.सूत्र` | `selfhost_ir.shadow_ir_check` | digest equality |
+| bytecode | `bytecode.सूत्र` | `selfhost_bytecode.shadow_bytecode_check` | digest equality (strict) |
+| optimizer | `optimizer.सूत्र` | `selfhost_optimizer.shadow_optimizer_check` | verified; digest match recorded (`py_vs_peacock_match`) during convergence |
+| VM | `vm.सूत्र` | `selfhost_vm.shadow_vm_check` | verified; digest match recorded during convergence |
+
+The chain-verified image is serialized to `build/bootstrap/pipeline/<name>.बीज`
+and executed under the Python VM; stdout and artifact bytes are compared
+byte-for-byte with the Python-compiled reference, and SHA-256 digests are
+recorded in `build/bootstrap/pipeline-parity.json`.  All three programs pass:
+stdout identical (hello prints its greeting; xor trains to accuracy 1.0;
+tour exercises structs, loops, try/catch and asserts), artifacts identical.
+
+The tokenizer/parser renderer recovers *raw* lexemes from node spans
+because the Python AST stores internalised identifiers (`SOURCE_TO_INTERNAL`),
+which is ambiguous for source-level Latin identifiers that collide with
+internal names (source `label` and source `नामपट्ट` both store `label`).
+Unsupported constructs raise `SelfHostParserMismatch` with the node kind so
+the supported subset grows explicitly.
+
+Acceptance (Plan B) met: ≥3 programs compiled by the PEACOCK pipeline,
+byte-identical stdout under the Python VM, digests recorded,
+`--pipeline` mode in `bootstrap.py`, parity test in
+`tests/integration/test_pipeline_parity.py`.  The tag-chain/hash gate on
+`selfhost/pipeline.सूत्र` remains the digest check for 60K-class sources.
+
 ### Stage 6 — Fixed point and retirement
 
 1. Python bootstrap compiles the PEACOCK compiler → stage 1 binary.

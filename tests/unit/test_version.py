@@ -7,7 +7,7 @@ from peacock.compiler import builtins
 
 class VersionTests(unittest.TestCase):
     def test_package_metadata(self):
-        self.assertEqual(peacock.__version__, "0.4.0")
+        self.assertEqual(peacock.__version__, "0.5.0")
         self.assertEqual(peacock.LANGUAGE_VERSION, "0.4")
         self.assertEqual(peacock.__codename__, "Fledgling")
 

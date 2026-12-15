@@ -40,17 +40,44 @@ def linear_to_srgb(c: float) -> float:
     return 1.055 * (c ** (1.0 / 2.4)) - 0.055
 
 
+_LINEAR_RGB_TO_XYZ = (
+    (0.4124564, 0.3575761, 0.1804375),
+    (0.2126729, 0.7151522, 0.0721750),
+    (0.0193339, 0.1191920, 0.9503041),
+)
+
+
+def _mat3_inverse(matrix):
+    (a, b, c), (d, e, f), (g, h, i) = matrix
+    det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+    if abs(det) < 1e-12:
+        raise ColorError("singular 3x3 matrix")
+    return (
+        ((e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det),
+        ((f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det),
+        ((d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det),
+    )
+
+
+#: Exact inverse of the sRGB matrix above, so linear->xyz->linear round-trips
+#: stay at machine precision (a rounded published inverse drifts by ~1e-7,
+#: which amplifies to ~1e-5 in Lab and flips CIEDE2000 boundary cases).
+_XYZ_TO_LINEAR_RGB = _mat3_inverse(_LINEAR_RGB_TO_XYZ)
+
+
 def _linear_rgb_to_xyz(r: float, g: float, b: float) -> tuple[float, float, float]:
-    x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b
-    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
-    z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b
+    m = _LINEAR_RGB_TO_XYZ
+    x = m[0][0] * r + m[0][1] * g + m[0][2] * b
+    y = m[1][0] * r + m[1][1] * g + m[1][2] * b
+    z = m[2][0] * r + m[2][1] * g + m[2][2] * b
     return x, y, z
 
 
 def _xyz_to_linear_rgb(x: float, y: float, z: float) -> tuple[float, float, float]:
-    r = 3.2404542 * x - 1.5371385 * y - 0.4985314 * z
-    g = -0.9692660 * x + 1.8760108 * y + 0.0415560 * z
-    b = 0.0556434 * x - 0.2040259 * y + 1.0572252 * z
+    m = _XYZ_TO_LINEAR_RGB
+    r = m[0][0] * x + m[0][1] * y + m[0][2] * z
+    g = m[1][0] * x + m[1][1] * y + m[1][2] * z
+    b = m[2][0] * x + m[2][1] * y + m[2][2] * z
     return r, g, b
 
 
@@ -468,3 +495,204 @@ def delta_e_2000(a: Color, b: Color) -> float:
     Rt = -math.sin(math.radians(2.0 * dtheta)) * Rc
     l_term, c_term, h_term = dLp / Sl, dCp / Sc, dHp / Sh
     return math.sqrt(max(0.0, l_term * l_term + c_term * c_term + h_term * h_term + Rt * c_term * h_term))
+
+
+# ---------------------------------------------------------------------------
+# White points and chromatic adaptation (CAT02, complete adaptation)
+# ---------------------------------------------------------------------------
+
+#: CIECAM02/CAT02 cone-response matrix (Luo et al. 2002).
+CAT02: tuple[tuple[float, float, float], ...] = (
+    (0.7328, 0.4296, -0.1624),
+    (-0.7036, 1.6975, 0.0061),
+    (0.0030, 0.0136, 0.9834),
+)
+
+
+def _mat3_vec(matrix, vector):
+    return (
+        matrix[0][0] * vector[0] + matrix[0][1] * vector[1] + matrix[0][2] * vector[2],
+        matrix[1][0] * vector[0] + matrix[1][1] * vector[1] + matrix[1][2] * vector[2],
+        matrix[2][0] * vector[0] + matrix[2][1] * vector[1] + matrix[2][2] * vector[2],
+    )
+
+
+#: Standard illuminant CIE XYZ tristimuli (Y = 1, CIE 1931 2 degree observer).
+WHITE_POINTS: dict[str, tuple[float, float, float]] = {
+    "D65": (0.95045593, 1.0, 1.08905775),
+    "D50": (0.96429568, 1.0, 0.82510460),
+    "A": (1.09849061, 1.0, 0.35579826),
+    "C": (0.98070597, 1.0, 1.18224949),
+    "E": (1.0, 1.0, 1.0),
+    "D75": (0.94966336, 1.0, 1.22614964),
+    "B": (0.99092745, 1.0, 0.85313273),
+}
+
+
+def white_point(name: str) -> tuple[float, float, float]:
+    """CIE XYZ of a standard illuminant: D65, D50, A, C, E, D75 or B."""
+    try:
+        return WHITE_POINTS[name.upper() if name.upper() in WHITE_POINTS else name]
+    except KeyError:
+        raise ColorError(
+            f"unknown white point {name!r} (use {', '.join(sorted(WHITE_POINTS))})"
+        ) from None
+
+
+def chromaticity(xyz: tuple[float, float, float]) -> tuple[float, float]:
+    """CIE xy chromaticity coordinates of an XYZ triple."""
+    total = xyz[0] + xyz[1] + xyz[2]
+    if abs(total) < 1e-12:
+        raise ColorError("chromaticity undefined for a zero tristimulus")
+    return (xyz[0] / total, xyz[1] / total)
+
+
+def cat02_adapt(
+    xyz: tuple[float, float, float],
+    src_white: str | tuple[float, float, float],
+    dst_white: str | tuple[float, float, float],
+) -> tuple[float, float, float]:
+    """Adapt an XYZ triple between whites with CAT02 von Kries scaling.
+
+    Complete adaptation (degree D = 1): cone responses are scaled
+    element-wise from the source white to the destination white inside the
+    CAT02 space. Whites are illuminant names or XYZ triples.
+    """
+    src = white_point(src_white) if isinstance(src_white, str) else src_white
+    dst = white_point(dst_white) if isinstance(dst_white, str) else dst_white
+    if len(src) != 3 or len(dst) != 3:
+        raise ColorError("white points must be XYZ triples")
+    cone_src = _mat3_vec(CAT02, src)
+    cone_dst = _mat3_vec(CAT02, dst)
+    if any(abs(v) < 1e-9 for v in cone_src):
+        raise ColorError("source white has a degenerate CAT02 cone response")
+    stimulus = _mat3_vec(CAT02, xyz)
+    scaled = tuple(
+        stimulus[i] * (cone_dst[i] / cone_src[i]) for i in range(3)
+    )
+    return _mat3_vec(_mat3_inverse(CAT02), scaled)
+
+
+def adapt(
+    color: Color,
+    dst_white: str | tuple[float, float, float],
+    src_white: str | tuple[float, float, float] = "D65",
+) -> Color:
+    """View a colour under a different illuminant with CAT02 adaptation."""
+    xyz = _linear_rgb_to_xyz(color.r, color.g, color.b)
+    adapted = cat02_adapt(xyz, src_white, dst_white)
+    r, g, b = _xyz_to_linear_rgb(*adapted)
+    return Color(r, g, b, color.alpha)
+
+
+# ---------------------------------------------------------------------------
+# Tone mapping (scene-linear HDR to display-linear LDR)
+# ---------------------------------------------------------------------------
+
+#: Narkowicz (2016) ACES filmic fit coefficients.
+ACES_A, ACES_B, ACES_C, ACES_D, ACES_E = 2.51, 0.03, 2.43, 0.59, 0.14
+
+
+def tone_map_aces(x: float, exposure: float = 1.0, clamp: bool = True) -> float:
+    """ACES filmic tone curve (Narkowicz fit) on a scene-linear value.
+
+    The input is pre-exposed by 1/0.6 as in the published fit; the result is
+    display-linear and asymptotes just above 1, so ``clamp`` (default)
+    constrains it to [0, 1]. Negative inputs map to 0.
+    """
+    v = max(0.0, x) * max(0.0, exposure) / 0.6
+    y = (v * (ACES_A * v + ACES_B)) / (v * (ACES_C * v + ACES_D) + ACES_E)
+    if clamp:
+        return min(1.0, max(0.0, y))
+    return y
+
+
+def tone_map_reinhard(
+    x: float, white: float | None = None, clamp: bool = True
+) -> float:
+    """Reinhard tone curve on a scene-linear value.
+
+    ``x / (1 + x)`` when ``white`` is None, otherwise the extended form
+    ``x (1 + x / white^2) / (1 + x)`` which reaches exactly 1 at ``x = white``.
+    Negative inputs map to 0.
+    """
+    v = max(0.0, x)
+    if white is None:
+        y = v / (1.0 + v)
+    else:
+        if white <= 0.0:
+            raise ColorError("reinhard white point must be positive")
+        y = v * (1.0 + v / (white * white)) / (1.0 + v)
+    if clamp:
+        return min(1.0, max(0.0, y))
+    return y
+
+
+def tone_map(
+    color: Color,
+    method: str = "aces",
+    exposure: float = 1.0,
+    white: float | None = None,
+) -> Color:
+    """Tone-map a colour's linear channels to display-linear [0, 1].
+
+    ``method`` is ``"aces"`` (Narkowicz fit) or ``"reinhard"``; ``white``
+    applies only to Reinhard's extended form. Encode the result with the
+    sRGB transfer function for display.
+    """
+    if method == "aces":
+        mapped = [tone_map_aces(v, exposure) for v in (color.r, color.g, color.b)]
+    elif method == "reinhard":
+        mapped = [tone_map_reinhard(v, white) for v in (color.r, color.g, color.b)]
+    else:
+        raise ColorError(f"unknown tone mapping method {method!r} (use 'aces' or 'reinhard')")
+    return Color(mapped[0], mapped[1], mapped[2], color.alpha)
+
+
+# ---------------------------------------------------------------------------
+# Wide-gamut RGB <-> XYZ (linear light, D65 white)
+# ---------------------------------------------------------------------------
+
+#: Published linear RGB to XYZ matrices (colour-science / CIE data, D65).
+GAMUTS: dict[str, tuple[tuple[float, ...], ...]] = {
+    "srgb": _LINEAR_RGB_TO_XYZ,
+    "display-p3": (
+        (0.4865709486, 0.2656676932, 0.1982172852),
+        (0.2289745641, 0.6917385218, 0.0792869141),
+        (0.0, 0.0451133819, 1.0439443689),
+    ),
+    "rec2020": (
+        (0.6369580483, 0.1446169036, 0.1688809752),
+        (0.262700212, 0.6779980715, 0.0593017165),
+        (0.0, 0.028072693, 1.0609850577),
+    ),
+}
+
+_GAMUT_XYZ_TO_RGB = {
+    name: _mat3_inverse(matrix) for name, matrix in GAMUTS.items()
+}
+
+
+def _gamut(gamut: str):
+    try:
+        return GAMUTS[gamut], _GAMUT_XYZ_TO_RGB[gamut]
+    except KeyError:
+        raise ColorError(
+            f"unknown gamut {gamut!r} (use {', '.join(sorted(GAMUTS))})"
+        ) from None
+
+
+def rgb_to_xyz(
+    r: float, g: float, b: float, gamut: str = "srgb"
+) -> tuple[float, float, float]:
+    """Convert linear-light RGB in the named gamut to CIE XYZ (D65)."""
+    matrix, _ = _gamut(gamut)
+    return _mat3_vec(matrix, (r, g, b))
+
+
+def xyz_to_rgb(
+    x: float, y: float, z: float, gamut: str = "srgb"
+) -> tuple[float, float, float]:
+    """Convert CIE XYZ (D65) to linear-light RGB in the named gamut."""
+    _, inverse = _gamut(gamut)
+    return _mat3_vec(inverse, (x, y, z))

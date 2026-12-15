@@ -1239,3 +1239,176 @@ def select_rows(t: Tensor, indices: Sequence[int]) -> Tensor:
         start = idx * columns
         data.extend(t.data[start : start + columns])
     return Tensor._wrap(data, (len(indices), columns), t.dtype)
+
+
+def conv2d(
+    input: "Tensor",
+    weight: "Tensor",
+    bias: "Tensor | None" = None,
+    stride: int = 1,
+    padding: int = 0,
+) -> Tensor:
+    """2-D convolution (cross-correlation) over NCHW input with OIHW kernels.
+
+    ``input`` has shape ``[N, C_in, H, W]``, ``weight`` shape
+    ``[C_out, C_in, KH, KW]`` and optional ``bias`` shape ``[C_out]``.
+    Output shape is ``[N, C_out, H_out, W_out]`` with
+    ``H_out = (H + 2*padding - KH) // stride + 1``. Padding is zero.
+    Reverse-mode gradients flow to input, weight and bias.
+    """
+    x = ensure_tensor(input)
+    w = ensure_tensor(weight)
+    if x.rank != 4:
+        raise TensorError(f"conv2d input must be rank 4 [N, C, H, W], got {x.shape}")
+    if w.rank != 4:
+        raise TensorError(
+            f"conv2d weight must be rank 4 [C_out, C_in, KH, KW], got {w.shape}"
+        )
+    n, cin, height, width = x.shape
+    cout, cin_w, kh, kw = w.shape
+    if cin != cin_w:
+        raise TensorError(
+            f"conv2d channel mismatch: input has {cin}, weight expects {cin_w}"
+        )
+    if stride < 1:
+        raise TensorError("conv2d stride must be >= 1")
+    if padding < 0:
+        raise TensorError("conv2d padding must be >= 0")
+    if height + 2 * padding < kh or width + 2 * padding < kw:
+        raise TensorError(
+            f"conv2d kernel {kh}x{kw} does not fit input {height}x{width} "
+            f"with padding {padding}"
+        )
+    out_h = (height + 2 * padding - kh) // stride + 1
+    out_w = (width + 2 * padding - kw) // stride + 1
+    bias_tensor = None
+    if bias is not None:
+        bias_tensor = ensure_tensor(bias)
+        if bias_tensor.rank != 1 or bias_tensor.shape[0] != cout:
+            raise TensorError(
+                f"conv2d bias must have shape [{cout}], got {bias_tensor.shape}"
+            )
+    out_dtype = promote_dtype(x.dtype, w.dtype)
+    if bias_tensor is not None:
+        out_dtype = promote_dtype(out_dtype, bias_tensor.dtype)
+    xd = x.data
+    wd = w.data
+    bd = bias_tensor.data if bias_tensor is not None else None
+    out_size = n * cout * out_h * out_w
+    out: list = [0.0] * out_size
+    for ni in range(n):
+        x_plane = ni * cin * height * width
+        for co in range(cout):
+            bias_value = float(bd[co]) if bd is not None else 0.0
+            w_plane = co * cin * kh * kw
+            for ho in range(out_h):
+                out_row = ((ni * cout + co) * out_h + ho) * out_w
+                hi_base = ho * stride - padding
+                for wo in range(out_w):
+                    total = bias_value
+                    wi_base = wo * stride - padding
+                    for ci in range(cin):
+                        x_ch = x_plane + ci * height * width
+                        w_ch = w_plane + ci * kh * kw
+                        for kh_i in range(kh):
+                            hi = hi_base + kh_i
+                            if hi < 0 or hi >= height:
+                                continue
+                            x_row = x_ch + hi * width
+                            w_row = w_ch + kh_i * kw
+                            for kw_i in range(kw):
+                                wi = wi_base + kw_i
+                                if wi < 0 or wi >= width:
+                                    continue
+                                total += xd[x_row + wi] * wd[w_row + kw_i]
+                    out[out_row + wo] = total
+    parents: tuple = (x, w)
+    if bias_tensor is not None:
+        parents = (x, w, bias_tensor)
+    requires = x.requires_grad or w.requires_grad or (
+        bias_tensor is not None and bias_tensor.requires_grad
+    )
+    backward = None
+    if requires:
+        def backward(g: Tensor):
+            gd = g.data
+            if x.requires_grad:
+                gx = [0.0] * x.size
+                if w.requires_grad:
+                    gw = [0.0] * w.size
+                else:
+                    gw = None
+                for ni in range(n):
+                    x_plane = ni * cin * height * width
+                    for co in range(cout):
+                        w_plane = co * cin * kh * kw
+                        for ho in range(out_h):
+                            out_row = ((ni * cout + co) * out_h + ho) * out_w
+                            hi_base = ho * stride - padding
+                            for wo in range(out_w):
+                                g_val = gd[out_row + wo]
+                                if g_val == 0.0:
+                                    continue
+                                wi_base = wo * stride - padding
+                                for ci in range(cin):
+                                    x_ch = x_plane + ci * height * width
+                                    w_ch = w_plane + ci * kh * kw
+                                    for kh_i in range(kh):
+                                        hi = hi_base + kh_i
+                                        if hi < 0 or hi >= height:
+                                            continue
+                                        x_row = x_ch + hi * width
+                                        w_row = w_ch + kh_i * kw
+                                        for kw_i in range(kw):
+                                            wi = wi_base + kw_i
+                                            if wi < 0 or wi >= width:
+                                                continue
+                                            gx[x_row + wi] += g_val * wd[w_row + kw_i]
+                                            if gw is not None:
+                                                gw[w_row + kw_i] += xd[x_row + wi] * g_val
+                _accumulate(x, Tensor._wrap(gx, x.shape, x.dtype))
+                if gw is not None:
+                    _accumulate(w, Tensor._wrap(gw, w.shape, w.dtype))
+            elif w.requires_grad:
+                gw = [0.0] * w.size
+                for ni in range(n):
+                    x_plane = ni * cin * height * width
+                    for co in range(cout):
+                        w_plane = co * cin * kh * kw
+                        for ho in range(out_h):
+                            out_row = ((ni * cout + co) * out_h + ho) * out_w
+                            hi_base = ho * stride - padding
+                            for wo in range(out_w):
+                                g_val = gd[out_row + wo]
+                                if g_val == 0.0:
+                                    continue
+                                wi_base = wo * stride - padding
+                                for ci in range(cin):
+                                    x_ch = x_plane + ci * height * width
+                                    w_ch = w_plane + ci * kh * kw
+                                    for kh_i in range(kh):
+                                        hi = hi_base + kh_i
+                                        if hi < 0 or hi >= height:
+                                            continue
+                                        x_row = x_ch + hi * width
+                                        w_row = w_ch + kh_i * kw
+                                        for kw_i in range(kw):
+                                            wi = wi_base + kw_i
+                                            if wi < 0 or wi >= width:
+                                                continue
+                                            gw[w_row + kw_i] += xd[x_row + wi] * g_val
+                _accumulate(w, Tensor._wrap(gw, w.shape, w.dtype))
+            if bias_tensor is not None and bias_tensor.requires_grad:
+                gb = [0.0] * bias_tensor.size
+                for co in range(cout):
+                    total = 0.0
+                    for ni in range(n):
+                        for ho in range(out_h):
+                            out_row = ((ni * cout + co) * out_h + ho) * out_w
+                            for wo in range(out_w):
+                                total += gd[out_row + wo]
+                    gb[co] = total
+                _accumulate(bias_tensor, Tensor._wrap(gb, bias_tensor.shape, bias_tensor.dtype))
+    return Tensor._wrap(
+        out, (n, cout, out_h, out_w), out_dtype, requires, parents, backward, "conv2d"
+    )

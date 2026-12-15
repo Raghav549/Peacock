@@ -10,9 +10,11 @@ peacock <command> [options]
 | Command | Purpose |
 |---|---|
 | `version` | versions, extension, implementation status |
-| `check <file.सूत्र>` | full pipeline; `--json`, `--no-opt`, `--quiet`, experimental `--semantic-shadow` |
-| `run <file.सूत्र\|file.बीज>` | compile if needed, execute; grants/root/budgets, frame/UI hosts and optional host-configured LLM provider |
-| `build <file.सूत्र> [-o file.बीज]` | verified image + SHA-256; optional experimental `--semantic-shadow` |
+| `check <file.सूत्र>` | full pipeline; `--json`, `--no-opt`, `--quiet`, `--strict-source`, experimental `--semantic-shadow` |
+| `run <file.सूत्र\|file.बीज>` | compile if needed, execute; grants/root/budgets, `--strict-source`, frame/UI hosts and optional host-configured LLM provider |
+| `build <file.सूत्र> [-o file.बीज]` | verified image + SHA-256; optional experimental `--semantic-shadow`, `--strict-source` |
+| `fmt <file.सूत्र>` | deterministic formatting; `--check` exits non-zero when reformatting is needed |
+| `lint <file.सूत्र>` | `check` + `fmt --check`; `--json`, `--strict-source` |
 | `native <file.सूत्र> -o BIN` | compile the documented AOT subset to an executable or `--library` shared library; `--cc`, `--keep-c`, `--max-steps`, `--no-opt` |
 | `disasm <file>` | human-readable instructions, models, training declarations |
 | `audit <file.सूत्र>` | static capability report; `--json` |
@@ -31,6 +33,7 @@ peacock <command> [options]
 | `agent [file]` | list or run agents |
 | `scene [file]` | list or run 3D scenes |
 | `colour [value]` | colour parsing and conversion |
+| `keygen KEYFILE` | create a local Ed25519 signing keyfile (mode 0600) |
 
 ## Sanskrit grammar operations
 
@@ -62,6 +65,69 @@ shadow pass before emitting `.बीज`.
 
 This remains experimental: field/method semantics, native overloads,
 model/training checks, diagnostics, IR, bytecode and VM are not migrated.
+
+## Strict Sanskrit source mode
+
+`check`, `run`, `build` and `lint` accept `--strict-source`, which requires
+the executable source to be Devanagari throughout:
+
+* identifiers and keywords use Devanagari letters and Devanagari digits only
+  (PE1101; withdrawn English words still report PE1007 with their Sanskrit
+  replacement);
+* numeric literals use Devanagari digits only — radix prefixes
+  (`0x`/`0b`/`0o`) and exponent markers (`e`/`E`) are unavailable (PE1104);
+* identifier input must be NFC (PE1105; the default mode normalises
+  silently);
+* identifiers may not mix scripts (PE1103) or use scripts outside
+  Devanagari/Latin (PE1102) — these two rules apply in **every** mode.
+
+String literals (text, URLs, enum values, FFI names), comments and ASCII
+operators are defined escapes and may contain any Unicode. Imported files
+inherit strict mode from their importer. The default mode keeps Latin
+identifiers and ASCII digits for bootstrap compatibility.
+
+```bash
+./bin/peacock check --strict-source app.सूत्र
+./bin/peacock run --strict-source app.सूत्र --grant गणना
+# PE1101: error: identifier 'foo' violates strict source mode
+```
+
+See [SPECIFICATION §2.4–2.5](../SPECIFICATION.md) for the full rules.
+
+## Signed and encrypted artifacts (experimental)
+
+Create a local Ed25519 keyfile once, then sign builds with it and verify them
+at run time against the public key:
+
+```bash
+./bin/peacock keygen signing.json            # mode 0600, never committed
+./bin/peacock build app.सूत्र --sign signing.json
+# built app.बीज (724 bytes)
+# sha256 <file fingerprint>
+# signed keyid b6f052ee8bc32881
+./bin/peacock run app.बीज --trust-root signing.json
+# Hello from PEACOCK
+```
+
+`run --trust-root` rejects unsigned artifacts (PE5011) and artifacts signed
+by any other key (PE5011); a corrupt signature or keyid is PE5010. Plain
+builds are unchanged: format v1 artifacts keep their exact bytes and the
+trust flag is opt-in.
+
+Encrypt the payload with a passphrase supplied through an environment
+variable (never on the command line):
+
+```bash
+export PEACOCK_PASSPHRASE='correct horse battery staple'
+./bin/peacock build app.सूत्र --encrypt --passphrase-env PEACOCK_PASSPHRASE
+./bin/peacock run app.बीज --passphrase-env PEACOCK_PASSPHRASE
+```
+
+A missing or wrong passphrase is PE5012 (exit 3). Signing and encryption
+combine (`--sign` + `--encrypt`); decryption happens before signature
+verification. The primitives (ChaCha20-Poly1305, Ed25519, HKDF-SHA256) are
+validated against RFC 8439/8032/5869 vectors but are **experimental and not
+independently reviewed** — see [SECURITY.md](../SECURITY.md).
 
 ## Grants and sandbox
 
