@@ -36,7 +36,7 @@ from peacock.compiler.parser import parse
 from peacock.compiler.tokens import SOURCE_CAPABILITIES
 from peacock.compiler.pipeline import InternalCompilerError, compile_source
 from peacock.compiler import builtins as B
-from peacock.runtime.artifact import ArtifactFormatError, artifact_fingerprint, load_image, save_image
+from peacock.runtime.artifact import ArtifactFormatError, artifact_fingerprint, emit_artifact, load_image, save_image
 from peacock.runtime.disasm import disassemble
 from peacock.runtime.errors import format_error
 from peacock.runtime.host import HostPolicy
@@ -107,13 +107,40 @@ def _print_diagnostics(result, source: str) -> None:
         print(f"{warnings} warning(s)", file=sys.stderr)
 
 
-def _load_image(path: Path) -> dict:
+def _load_image(
+    path: Path, *, passphrase: bytes | None = None, trust_root: Path | None = None
+) -> dict:
     if path.suffix != ARTIFACT_EXTENSION:
         raise CLIError(f"'{path}' is not a PEACOCK bytecode artifact ('{ARTIFACT_EXTENSION}')")
+    verify_public = None
+    require_signature = False
+    if trust_root is not None:
+        from peacock.security.keyfile import KeyError_, load_keyfile
+
+        try:
+            key = load_keyfile(trust_root)
+        except KeyError_ as exc:
+            raise CLIError(str(exc), EXIT_USAGE)
+        verify_public = key["public"]
+        require_signature = True
     try:
-        return load_image(str(path))
+        return load_image(
+            str(path),
+            passphrase=passphrase,
+            verify_public=verify_public,
+            require_signature=require_signature,
+        )
     except ArtifactFormatError as exc:
         raise CLIError(f"invalid artifact '{path}': {exc}", EXIT_RUNTIME)
+
+
+def _passphrase_from_env(name: str | None) -> bytes | None:
+    if name is None:
+        return None
+    value = os.environ.get(name)
+    if not value:
+        raise CLIError(f"environment variable {name!r} is not set or empty")
+    return value.encode("utf-8")
 
 
 def _grant_set(values: list[str]) -> frozenset[str]:
@@ -265,6 +292,19 @@ def cmd_run(argv: list[str]) -> int:
         action="store_true",
         help="enforce the strict Sanskrit source profile when compiling from .सूत्र",
     )
+    parser.add_argument(
+        "--trust-root",
+        type=Path,
+        default=None,
+        metavar="KEYFILE",
+        help="verify .बीज signatures against KEYFILE and reject unsigned artifacts",
+    )
+    parser.add_argument(
+        "--passphrase-env",
+        default=None,
+        metavar="VAR",
+        help="environment variable holding the artifact decryption passphrase",
+    )
     args = parser.parse_args(main_argv)
     if sum(option is not None for option in (args.present, args.serve, args.ui_serve, args.window)) > 1:
         raise CLIError("--present, --serve, --ui-serve and --window are mutually exclusive; choose one backend")
@@ -290,9 +330,17 @@ def cmd_run(argv: list[str]) -> int:
     grants = _grant_set(args.grant)
     source = None
     if args.file.suffix == ARTIFACT_EXTENSION:
-        image = _load_image(args.file)
+        image = _load_image(
+            args.file,
+            passphrase=_passphrase_from_env(args.passphrase_env),
+            trust_root=args.trust_root,
+        )
         stats = {}
     else:
+        if args.trust_root is not None:
+            raise CLIError("--trust-root applies to .बीज artifacts, not to source files")
+        if args.passphrase_env is not None:
+            raise CLIError("--passphrase-env applies to .बीज artifacts, not to source files")
         result, source = _compile(args.file, optimize=not args.no_opt, strict_source=args.strict_source)
         _print_diagnostics(result, source)
         if not result.ok:
@@ -435,7 +483,29 @@ def cmd_build(argv: list[str]) -> int:
         action="store_true",
         help="enforce the strict Sanskrit source profile (Devanagari identifiers and digits only)",
     )
+    parser.add_argument(
+        "--sign",
+        type=Path,
+        default=None,
+        metavar="KEYFILE",
+        help="sign the artifact with an Ed25519 keyfile (container format v2)",
+    )
+    parser.add_argument(
+        "--encrypt",
+        action="store_true",
+        help="encrypt the artifact payload with a passphrase (requires --passphrase-env)",
+    )
+    parser.add_argument(
+        "--passphrase-env",
+        default=None,
+        metavar="VAR",
+        help="environment variable holding the encryption passphrase",
+    )
     args = parser.parse_args(argv)
+    if args.encrypt and not args.passphrase_env:
+        raise CLIError("--encrypt requires --passphrase-env VAR")
+    if args.passphrase_env and not args.encrypt:
+        raise CLIError("--passphrase-env requires --encrypt")
     result, source = _compile(
         args.file,
         optimize=not args.no_opt,
@@ -446,10 +516,33 @@ def cmd_build(argv: list[str]) -> int:
     if not result.ok:
         return EXIT_DIAGNOSTICS
     output = args.output or args.file.with_suffix(ARTIFACT_EXTENSION)
-    size = save_image(result.image, str(output))
-    digest = artifact_fingerprint(result.image)
+    seed = None
+    keyid = None
+    if args.sign is not None:
+        from peacock.security.keyfile import KeyError_, load_keyfile
+
+        try:
+            key = load_keyfile(args.sign, require_private=True)
+        except KeyError_ as exc:
+            raise CLIError(str(exc), EXIT_USAGE)
+        seed = key["private"]
+        keyid = key["keyid"]
+    passphrase = _passphrase_from_env(args.passphrase_env)
+    if seed is not None or passphrase is not None:
+        data = emit_artifact(result.image, seed=seed, passphrase=passphrase)
+        with open(output, "wb") as fh:
+            fh.write(data)
+        size = len(data)
+        digest = hashlib.sha256(data).hexdigest()
+    else:
+        size = save_image(result.image, str(output))
+        digest = artifact_fingerprint(result.image)
     print(f"built {output} ({size} bytes)")
     print(f"sha256 {digest}")
+    if keyid is not None:
+        print(f"signed keyid {keyid}")
+    if passphrase is not None:
+        print("encrypted payload (ChaCha20-Poly1305, HKDF key)")
     print(
         f"module {result.image.get('module')!r}: {result.stats.get('functions')} function(s), "
         f"{result.stats.get('instructions')} instructions, language {result.image['language_version']}"
@@ -1212,12 +1305,30 @@ def cmd_colour(argv: list[str]) -> int:
 
 
 
+def cmd_keygen(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="peacock keygen")
+    parser.add_argument("path", type=Path, help="keyfile to create (written with mode 0600)")
+    args = parser.parse_args(argv)
+    from peacock.security.keyfile import KeyError_, generate_keyfile
+
+    try:
+        document = generate_keyfile(args.path)
+    except KeyError_ as exc:
+        raise CLIError(str(exc))
+    print(f"keyfile {args.path}")
+    print(f"keyid {document['keyid']}")
+    print(f"public {document['public']}")
+    print("private seed stored in the keyfile (keep it private; chmod 600)")
+    return EXIT_OK
+
+
 COMMANDS = {
     "version": cmd_version,
     "व्याकरण": cmd_vyakarana,
     "check": cmd_check,
     "run": cmd_run,
     "build": cmd_build,
+    "keygen": cmd_keygen,
     "native": cmd_native,
     "disasm": cmd_disasm,
     "audit": cmd_audit,
@@ -1250,7 +1361,8 @@ usage: peacock <command> [options]
 commands:
   run <file.सूत्र|file.बीज>   compile (if needed) and execute
   check <file.सूत्र>          lex, parse, type check, lower and verify
-  build <file.सूत्र>          write a .बीज bytecode artifact
+  build <file.सूत्र>          write a .बीज bytecode artifact (--sign KEYFILE, --encrypt)
+  keygen KEYFILE           create an Ed25519 signing keyfile (mode 0600)
   native <file.सूत्र> -o BIN  AOT-compile the supported subset to an executable/library
   disasm <file>             disassemble a source file or artifact
   audit <file.सूत्र>          static capability audit
@@ -1277,9 +1389,11 @@ commands:
   version                   print versions and status
 
 Run options: --grant सञ्चय,गणना,दृश्य,सञ्जाल  --root DIR  --max-steps N  --json  --report FILE
+             [--trust-root KEYFILE] [--passphrase-env VAR]
              [--llm-url URL --llm-model NAME [--llm-key-env VAR]]
              --present DIR | --serve PORT | --ui-serve PORT | --window
              [--serve-host ADDR] [--linger SECONDS]
+Build options: --sign KEYFILE  --encrypt  --passphrase-env VAR  --emit-c  --emit-ir
 Program arguments: peacock run app.सूत्र --grant सञ्चय -- arg1 arg2
 """
 

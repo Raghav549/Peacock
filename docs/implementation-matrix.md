@@ -171,10 +171,10 @@ example script, with the reproduction command recorded.
 | Item | Class | Evidence |
 |---|---|---|
 | Capability model, budgets, sandbox, tamper-evident artifacts | completed-verified | SECURITY.md + tests |
-| Independent standard crypto primitives with published test vectors | missing → **plan E** | baseline: `hashlib` only; no in-repo ChaCha20-Poly1305/Ed25519/HKDF |
-| Signed compiler outputs / authenticated bytecode | missing → **plan E** | `.बीज` has SHA-256 integrity, explicitly "not authenticity" |
-| Encrypted `.सूत्र`/`.बीज`/`.ज्ञान` at rest | missing → **plan E (bounded)** | |
-| Local key management (offline, no external KMS) | missing → **plan E** | |
+| Independent standard crypto primitives with published test vectors | completed-verified (experimental) | `peacock/security/`: ChaCha20-Poly1305, Ed25519, HKDF-SHA256 pure Python; RFC 8439 A.1/§2.8.2, RFC 8032 §7.1, RFC 5869 App. A vectors byte-exact (`tests/security/test_crypto_primitives.py`) |
+| Signed compiler outputs / authenticated bytecode | completed-verified (experimental) | `build --sign KEYFILE` (container v2, `PKSIG1` trailer) + `run --trust-root KEYFILE`; tamper → PE5010, trust violations → PE5011; format v1 byte-identical (`tests/security/test_signed_artifacts.py`) |
+| Encrypted `.सूत्र`/`.बीज`/`.ज्ञान` at rest | partial — `.बीज` delivered | `build --encrypt --passphrase-env VAR` ChaCha20-Poly1305 payload (HKDF key), PE5012 on wrong/missing passphrase; source and model at-rest encryption not implemented (documented) |
+| Local key management (offline, no external KMS) | completed-verified | `peacock keygen KEYFILE`: Ed25519 keyfile, mode 0600, O_EXCL, no network |
 | Post-quantum / superconducting hardware track | experimental-research | documentation only; no hardware claims permitted |
 
 **Plan E — independent crypto + signed artifacts.**
@@ -192,6 +192,8 @@ tampered signature/ ciphertext rejected with a dedicated diagnostic; v1
 artifacts still load; ≥20 new tests; SECURITY.md threat model updated;
 **no claim of production-grade cryptography without independent review** —
 the module ships as `experimental` until a reviewer signs off.
+
+Delivered: `peacock/security/` (chacha20, ed25519, hkdf, keyfile) + artifact container v2 in `peacock/runtime/artifact.py` (flags for signed/encrypted, `PKSIG1` trailer, PE5010–PE5012 diagnostics) + CLI `keygen` / `build --sign|--encrypt|--passphrase-env` / `run --trust-root|--passphrase-env` + 46 tests in `tests/security/`; SECURITY.md threat model updated. Format v1 artifacts and `image_to_bytes` remain byte-identical; unsigned builds are unchanged. Source (`.सूत्र`) and model (`.ज्ञान`) at-rest encryption remain open (bounded gap above).
 
 ## 11. Website (requirement 12)
 

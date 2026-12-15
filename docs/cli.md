@@ -33,6 +33,7 @@ peacock <command> [options]
 | `agent [file]` | list or run agents |
 | `scene [file]` | list or run 3D scenes |
 | `colour [value]` | colour parsing and conversion |
+| `keygen KEYFILE` | create a local Ed25519 signing keyfile (mode 0600) |
 
 ## Sanskrit grammar operations
 
@@ -92,6 +93,41 @@ identifiers and ASCII digits for bootstrap compatibility.
 ```
 
 See [SPECIFICATION §2.4–2.5](../SPECIFICATION.md) for the full rules.
+
+## Signed and encrypted artifacts (experimental)
+
+Create a local Ed25519 keyfile once, then sign builds with it and verify them
+at run time against the public key:
+
+```bash
+./bin/peacock keygen signing.json            # mode 0600, never committed
+./bin/peacock build app.सूत्र --sign signing.json
+# built app.बीज (724 bytes)
+# sha256 <file fingerprint>
+# signed keyid b6f052ee8bc32881
+./bin/peacock run app.बीज --trust-root signing.json
+# Hello from PEACOCK
+```
+
+`run --trust-root` rejects unsigned artifacts (PE5011) and artifacts signed
+by any other key (PE5011); a corrupt signature or keyid is PE5010. Plain
+builds are unchanged: format v1 artifacts keep their exact bytes and the
+trust flag is opt-in.
+
+Encrypt the payload with a passphrase supplied through an environment
+variable (never on the command line):
+
+```bash
+export PEACOCK_PASSPHRASE='correct horse battery staple'
+./bin/peacock build app.सूत्र --encrypt --passphrase-env PEACOCK_PASSPHRASE
+./bin/peacock run app.बीज --passphrase-env PEACOCK_PASSPHRASE
+```
+
+A missing or wrong passphrase is PE5012 (exit 3). Signing and encryption
+combine (`--sign` + `--encrypt`); decryption happens before signature
+verification. The primitives (ChaCha20-Poly1305, Ed25519, HKDF-SHA256) are
+validated against RFC 8439/8032/5869 vectors but are **experimental and not
+independently reviewed** — see [SECURITY.md](../SECURITY.md).
 
 ## Grants and sandbox
 
