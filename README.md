@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/tests-668_passing-059669" alt="668 tests passing" />
   <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
-  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-14_pages-2563EB?logo=github" alt="Wiki" /></a>
+  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-16_pages-2563EB?logo=github" alt="Wiki" /></a>
 </p>
 
 <p align="center">
