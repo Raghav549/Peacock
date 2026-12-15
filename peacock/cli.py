@@ -79,11 +79,15 @@ def _read_source(path: Path, require_extension: bool = True) -> str:
         raise CLIError(f"'{path}' is not valid UTF-8: {exc}")
 
 
-def _compile(path: Path, optimize: bool = True, semantic_mode: str = "python"):
+def _compile(path: Path, optimize: bool = True, semantic_mode: str = "python", strict_source: bool = False):
     source = _read_source(path)
     try:
         return compile_source(
-            source, str(path), optimize_ir=optimize, semantic_mode=semantic_mode
+            source,
+            str(path),
+            optimize_ir=optimize,
+            semantic_mode=semantic_mode,
+            strict_source=strict_source,
         ), source
     except InternalCompilerError as exc:
         print(f"internal compiler error: {exc}", file=sys.stderr)
@@ -168,11 +172,17 @@ def cmd_check(argv: list[str]) -> int:
     )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument(
+        "--strict-source",
+        action="store_true",
+        help="enforce the strict Sanskrit source profile (Devanagari identifiers and digits only; strings, comments and URLs stay exempt)",
+    )
     args = parser.parse_args(argv)
     result, source = _compile(
         args.file,
         optimize=not args.no_opt,
         semantic_mode="shadow" if args.semantic_shadow else "python",
+        strict_source=args.strict_source,
     )
     if args.json:
         payload = {
@@ -250,6 +260,11 @@ def cmd_run(argv: list[str]) -> int:
         metavar="SECONDS",
         help="keep the HTTP host alive after the program ends; -1 serves until interrupted",
     )
+    parser.add_argument(
+        "--strict-source",
+        action="store_true",
+        help="enforce the strict Sanskrit source profile when compiling from .सूत्र",
+    )
     args = parser.parse_args(main_argv)
     if sum(option is not None for option in (args.present, args.serve, args.ui_serve, args.window)) > 1:
         raise CLIError("--present, --serve, --ui-serve and --window are mutually exclusive; choose one backend")
@@ -278,7 +293,7 @@ def cmd_run(argv: list[str]) -> int:
         image = _load_image(args.file)
         stats = {}
     else:
-        result, source = _compile(args.file, optimize=not args.no_opt)
+        result, source = _compile(args.file, optimize=not args.no_opt, strict_source=args.strict_source)
         _print_diagnostics(result, source)
         if not result.ok:
             return EXIT_DIAGNOSTICS
@@ -415,11 +430,17 @@ def cmd_build(argv: list[str]) -> int:
         action="store_true",
         help="require the experimental PEACOCK semantic shadow checks before emitting bytecode",
     )
+    parser.add_argument(
+        "--strict-source",
+        action="store_true",
+        help="enforce the strict Sanskrit source profile (Devanagari identifiers and digits only)",
+    )
     args = parser.parse_args(argv)
     result, source = _compile(
         args.file,
         optimize=not args.no_opt,
         semantic_mode="shadow" if args.semantic_shadow else "python",
+        strict_source=args.strict_source,
     )
     _print_diagnostics(result, source)
     if not result.ok:
@@ -901,9 +922,14 @@ def cmd_lint(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="peacock lint")
     parser.add_argument("file", type=Path)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--strict-source",
+        action="store_true",
+        help="enforce the strict Sanskrit source profile during the check phase",
+    )
     args = parser.parse_args(argv)
     # lint is check + fmt --check
-    result, source = _compile(args.file)
+    result, source = _compile(args.file, strict_source=args.strict_source)
     from peacock.tools.formatter import format_source
 
     formatted = format_source(source)

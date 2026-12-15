@@ -29,7 +29,7 @@ with **measurable acceptance criteria**. Classifications:
 | Module system (`उपयोग`, dotted paths, `रूपेण`) | completed-verified | `docs/language/modules.md`, `examples/modules/` |
 | Generics, enums, pattern matching, closures, traits, concurrency | missing | SPECIFICATION §12 "Not in 0.4" — correctly documented |
 | Parser error-recovery parity (`PE2xxx` on negative corpus) | partial | selfhost parser has no recovery; bootstrap negative-corpus parity pending |
-| **Sanskrit-only strict source mode** (reject Latin identifiers outside strings/URLs/FFI, mixed-script and confusable rejection, Devanagari-numeral canonicality) | partial → **plan A** | baseline: legacy English *keywords* rejected (PE1007), but arbitrary Latin (`foo`, `total`) and Cyrillic (`тест`) identifiers are accepted — see plan A |
+| **Sanskrit-only strict source mode** (reject Latin identifiers outside strings/URLs/FFI, mixed-script and confusable rejection, Devanagari-numeral canonicality) | **delivered** (Plan A) | `--strict-source` on check/run/build/lint: PE1101 (Latin letters/ASCII digits in identifiers), PE1104 (ASCII digits, radix prefixes, exponent markers in numerals), PE1105 (non-NFC input); PE1102/PE1103 always-on in every mode; Sanskrit messages; strings/comments/URLs/FFI exempt; imports inherit strict; 14 positive + 12 negative fixtures in `tests/compiler/test_strict_source.py`, examples/selfhost corpus gate green |
 
 **Plan A — strict Sanskrit source mode.**
 Implement `peacock check --strict-source` (and an equivalent env/pragma) that:
@@ -43,6 +43,19 @@ digits in identifiers. Diagnostics: new `PE11xx` codes with Sanskrit messages.
 *Acceptance:* a corpus of ≥12 positive and ≥12 negative fixtures; Latin, mixed
 and Cyrillic identifiers rejected under `--strict-source`; all 21 examples and
 the Linguist sample corpus still pass without the flag; new unit tests green.
+
+**Status: delivered.** `Lexer(strict=…)` → `lex(…, strict=…)` →
+`compile_source(strict_source=…)`, threaded through import resolution so
+imported files inherit the profile, surfaced as `--strict-source` on
+`check`/`run`/`build`/`lint`. PE1101/PE1104/PE1105 are strict-only;
+PE1102 (foreign script) and PE1103 (mixed script) apply in every mode with
+Sanskrit messages. The ten mixed-script identifiers in
+`selfhost/bytecode.सूत्र` were renamed to pure Devanagari
+(`प्रतिमाननाम`, `संघटननाम`, `लक्ष्यस्थान`), and the shadow harnesses form
+generated locals through `generated_ident()` so a Latin prefix never joins
+a Devanagari name. Acceptance met: 14 positive + 12 negative fixtures,
+examples/selfhost corpus gate, import inheritance, and CLI coverage for all
+four commands (`tests/compiler/test_strict_source.py`, 23 tests).
 
 ## 2. Self-hosting / Python independence (Phase 9)
 

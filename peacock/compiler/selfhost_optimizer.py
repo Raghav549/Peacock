@@ -17,7 +17,7 @@ from pathlib import Path
 from .optimizer import optimize as py_optimize
 from .ir import build_ir
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS
+from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS, generated_ident
 
 _GENERATED_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
@@ -110,7 +110,7 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
             surf_fn = _surface_name(fn_name)
             ret_key = _peacock_type_key(fn.return_type)
             # optimizer's IRFunction: (नाम, slot_count, return_type_key, instrs)
-            lines.append(f'    स्थापय kary_{fn_name.replace(".","_")} = IRFunction({_quote(surf_fn)}, {fn.slot_count}, {_quote(ret_key)}, []);')
+            lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = IRFunction({_quote(surf_fn)}, {fn.slot_count}, {_quote(ret_key)}, []);')
             # Emit each instr as IRInstr
             for instr in fn.instrs:
                 op = instr.op
@@ -207,9 +207,9 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
                 a2_q = _quote(arg2)
                 dt_q = _quote(dt_key)
                 ch_q = _quote(chihna)
-                fn_var = f"kary_{fn_name.replace('.','_')}"
+                fn_var = generated_ident("kary_", fn_name)
                 lines.append(f'    {fn_var}.instrs.योजय(IRInstr({_quote(op)}, {dest}, {a0_q}, {a1_q}, {a2_q}, {dt_q}, {ch_q}));')
-            var_name = f"kary_{fn_name.replace('.','_')}"
+            var_name = generated_ident("kary_", fn_name)
             lines.append(f'    module_add_function(mod, {var_name});')
         lines.append("    स्थापय stats = optimize_module(mod);")
         lines.append("    मुद्रय(module_digest(mod));")

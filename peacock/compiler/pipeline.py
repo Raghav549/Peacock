@@ -49,6 +49,7 @@ def compile_source(
     *,
     optimize_ir: bool = True,
     semantic_mode: str = "python",
+    strict_source: bool = False,
 ) -> CompileResult:
     if semantic_mode not in {"python", "shadow"}:
         raise ValueError("semantic_mode must be 'python' or 'shadow'")
@@ -56,7 +57,7 @@ def compile_source(
     start_total = time.perf_counter()
 
     t0 = time.perf_counter()
-    tokens, lex_diag = lex(source, path)
+    tokens, lex_diag = lex(source, path, strict=strict_source)
     result.stats["tokens"] = len(tokens) - 1
     result.stats["lex_ms"] = (time.perf_counter() - t0) * 1000.0
     result.diagnostics.extend(lex_diag)
@@ -80,7 +81,7 @@ def compile_source(
     # the compiler. Builtin namespaces (fs/net/ui etc.) are preserved;
     # file imports are merged flat (their top-level decls become available).
     try:
-        _resolve_file_imports(module, path, result)
+        _resolve_file_imports(module, path, result, strict_source=strict_source)
     except Exception as exc:
         raise InternalCompilerError(f"import resolution failed: {exc}") from exc
     if result.diagnostics.has_errors:
@@ -171,7 +172,7 @@ def _find_import_file(base_path: str, import_path: list[str]) -> Path | None:
     return None
 
 
-def _resolve_file_imports(module, base_path: str, result: CompileResult) -> None:
+def _resolve_file_imports(module, base_path: str, result: CompileResult, *, strict_source: bool = False) -> None:
     """Merge file-based `use` imports into `module` in-place.
 
     Only `use` entries whose first component is not a known builtin namespace
@@ -206,7 +207,7 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult) -> None
         except OSError as exc:
             result.diagnostics.error("PE3006", f"cannot read import '{imported_path}': {exc}", parent_module.span if hasattr(parent_module, "span") else None)
             return
-        toks, lex_diag = lex(src, str(imported_path))
+        toks, lex_diag = lex(src, str(imported_path), strict=strict_source)
         result.diagnostics.extend(lex_diag)
         if lex_diag.has_errors:
             return

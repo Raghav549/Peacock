@@ -17,7 +17,7 @@ import io
 import re
 from pathlib import Path
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE
+from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident
 
 from .bytecode import compile_bytecode
 from .ir import build_ir
@@ -110,7 +110,7 @@ def _emit_bc_module(ir) -> list[str]:
         desc = f"(struct {_surface_name(sname)} {' '.join(_surface_name(f) for f in fields)})"
         lines.append(f'    bc_module_add_struct(mod, {_quote(desc)});')
     for fn_name, fn in ir.functions.items():
-        bvar = f"b_{fn_name.replace('.','_')}"
+        bvar = generated_ident("b_", fn_name)
         caps = ",".join(sorted(fn.capabilities))
         ret_key = fn.return_type.display() if hasattr(fn.return_type, 'display') else str(fn.return_type)
         # surface ret type
@@ -238,7 +238,7 @@ def _emit_bc_module(ir) -> list[str]:
             else:
                 lines.append(f'    // skipped bc op {op}')
         # finish function
-        fn_var = f"kary_{fn_name.replace('.','_')}"
+        fn_var = generated_ident("kary_", fn_name)
         lines.append(f'    स्थापय {fn_var} = bc_builder_finish({bvar});')
         lines.append(f'    निश्चिनु(bc_verify_function({fn_var}) == "");')
         lines.append(f'    bc_module_add_function(mod, {fn_var});')

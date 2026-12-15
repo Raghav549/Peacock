@@ -102,14 +102,14 @@
 कार्य bc_method(b: BCBuilder, method: अक्षरमाला, argc: पूर्णाङ्क) {
     bc_emit_raw(b, "METHOD", method, पाठ्यीकरण(argc), "");
 }
-कार्य bc_model_init(b: BCBuilder, model_नाम: अक्षरमाला, argc: पूर्णाङ्क) {
-    bc_emit_raw(b, "MODEL_INIT", model_नाम, पाठ्यीकरण(argc), "");
+कार्य bc_model_init(b: BCBuilder, प्रतिमाननाम: अक्षरमाला, argc: पूर्णाङ्क) {
+    bc_emit_raw(b, "MODEL_INIT", प्रतिमाननाम, पाठ्यीकरण(argc), "");
 }
 कार्य bc_training_method(b: BCBuilder, abhyasa: अक्षरमाला, method: अक्षरमाला, argc: पूर्णाङ्क) {
     bc_emit_raw(b, "TRAINING_METHOD", abhyasa, method, पाठ्यीकरण(argc));
 }
-कार्य bc_struct_new(b: BCBuilder, struct_नाम: अक्षरमाला, argc: पूर्णाङ्क) {
-    bc_emit_raw(b, "STRUCT_NEW", struct_नाम, पाठ्यीकरण(argc), "");
+कार्य bc_struct_new(b: BCBuilder, संघटननाम: अक्षरमाला, argc: पूर्णाङ्क) {
+    bc_emit_raw(b, "STRUCT_NEW", संघटननाम, पाठ्यीकरण(argc), "");
 }
 कार्य bc_field_get(b: BCBuilder, field: अक्षरमाला, kind: अक्षरमाला) {
     bc_emit_raw(b, "FIELD_GET", field, kind, "");
@@ -242,9 +242,9 @@
     bc_push_slot(b, slot);
     bc_store_slot(b, dest);
 }
-कार्य bc_on_slot_set(b: BCBuilder, लक्ष्य_slot: पूर्णाङ्क, src: पूर्णाङ्क) {
+कार्य bc_on_slot_set(b: BCBuilder, लक्ष्यस्थान: पूर्णाङ्क, src: पूर्णाङ्क) {
     bc_push_slot(b, src);
-    bc_store_slot(b, लक्ष्य_slot);
+    bc_store_slot(b, लक्ष्यस्थान);
 }
 कार्य bc_on_move(b: BCBuilder, dest: पूर्णाङ्क, src: पूर्णाङ्क) {
     bc_push_slot(b, src);
@@ -289,13 +289,13 @@
     bc_method(b, method, १ + दैर्घ्य(तर्कावली));
     bc_store_slot(b, dest);
 }
-कार्य bc_on_model_init(b: BCBuilder, dest: पूर्णाङ्क, model_नाम: अक्षरमाला, तर्कावली: सूची<पूर्णाङ्क>) {
+कार्य bc_on_model_init(b: BCBuilder, dest: पूर्णाङ्क, प्रतिमाननाम: अक्षरमाला, तर्कावली: सूची<पूर्णाङ्क>) {
     स्थापय परिवर्तनीय i = ०;
     यावत् i < दैर्घ्य(तर्कावली) {
         bc_push_slot(b, तर्कावली.प्राप्नु(i));
         i += १;
     }
-    bc_model_init(b, model_नाम, दैर्घ्य(तर्कावली));
+    bc_model_init(b, प्रतिमाननाम, दैर्घ्य(तर्कावली));
     bc_store_slot(b, dest);
 }
 कार्य bc_on_training_method(b: BCBuilder, dest: पूर्णाङ्क, abhyasa: अक्षरमाला, method: अक्षरमाला, तर्कावली: सूची<पूर्णाङ्क>) {
@@ -307,13 +307,13 @@
     bc_training_method(b, abhyasa, method, दैर्घ्य(तर्कावली));
     bc_store_slot(b, dest);
 }
-कार्य bc_on_struct_new(b: BCBuilder, dest: पूर्णाङ्क, struct_नाम: अक्षरमाला, तर्कावली: सूची<पूर्णाङ्क>) {
+कार्य bc_on_struct_new(b: BCBuilder, dest: पूर्णाङ्क, संघटननाम: अक्षरमाला, तर्कावली: सूची<पूर्णाङ्क>) {
     स्थापय परिवर्तनीय i = ०;
     यावत् i < दैर्घ्य(तर्कावली) {
         bc_push_slot(b, तर्कावली.प्राप्नु(i));
         i += १;
     }
-    bc_struct_new(b, struct_नाम, दैर्घ्य(तर्कावली));
+    bc_struct_new(b, संघटननाम, दैर्घ्य(तर्कावली));
     bc_store_slot(b, dest);
 }
 कार्य bc_on_field_get(b: BCBuilder, dest: पूर्णाङ्क, आधार: पूर्णाङ्क, field: अक्षरमाला) {
