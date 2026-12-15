@@ -37,7 +37,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory website/dist
 ```
 
 The optional Python standard-library HTTP server is only a static-file host;
-it does not generate application pages. In an Arena/container preview, bind to
+it does not generate application pages. In a container preview, bind to
 `0.0.0.0` instead of `127.0.0.1`.
 
 ## Routes and interactions

@@ -1,0 +1,86 @@
+# API Reference
+
+[Home](Home.md) · [CLI Reference](CLI-Reference.md) · [AI Engine](AI-Engine.md)
+
+PEACOCK embeds in Python via the `peacock` package (install from GitHub; pure
+stdlib). Below: the stable integration surfaces. For internals, read the
+module docstrings — they are part of the evidence trail.
+
+## Package layout
+
+```
+peacock/
+  cli.py            # every CLI command (cmd_* functions)
+  compiler/         # lexer, parser, types, PIR, bytecode, verifier
+  runtime/          # VM, frames, faults, host policy
+  intelligence/     # tensors, autodiff, layers, training, agents
+  frontend/         # colour, canvas, ui, scene3d, motion
+  vyakarana/        # sūtra corpus + derivation engine
+  intelligence/…    # attention/transformers
+  tools/            # bench, fuzz, bootstrap, package
+```
+
+## Compile & run (embedding)
+
+```python
+from peacock.compiler import …      # pipeline entry points
+from peacock.runtime import …       # VM + HostPolicy
+```
+
+Practical recipe — reuse the CLI layers rather than hand-wiring:
+
+```python
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "peacock.cli", "run", "app.सूत्र",
+                "--grant", "गणना"], check=True)
+```
+
+## AI engine
+
+```python
+from peacock.intelligence import (
+    tensor, matmul, softmax, scaled_dot_product_attention, causal_mask,
+    Dense, Sequential, Model, LayerNorm, MultiHeadAttention,
+    TransformerBlock, CrossAttention, DecoderBlock,
+)
+```
+
+- Reverse-mode autodiff: build with ops, call `backward()`, read `.grad`,
+  `zero_grad()` between steps.
+- Serialisation: `Model.architecture()` → dict → `.ज्ञान` file; `build_model()`
+  restores.
+
+## Agents
+
+```python
+from peacock.intelligence.agent import (
+    create as agent_create, plan, run, trace,   # names mirror अभिकर्तृ.*
+)
+```
+
+Blackboard facts are `key=value` strings; rules = condition + label + effect +
+salience + cost. Planning is Dijkstra over sorted fact states (deterministic).
+
+## Grammar
+
+```python
+from peacock.vyakarana import …     # sutra lookup, pratyhara, sandhi
+```
+
+3,983 sūtra texts, 3,983 ordered rules, 46 executable transformations — fully
+offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
+
+## Exit codes & JSON
+
+- `check --json`, `audit --json`, `bench --json`, `fuzz --json` emit
+  machine-readable reports.
+- Exit codes and full flag list: [`docs/cli.md`](https://github.com/Raghav549/Peacock/blob/main/docs/cli.md).
+
+## Versioning contract
+
+- Package version: `peacock.__version__` (currently `0.4.0`).
+- Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
+- Bytecode images carry `compiler_version` + `language_version`; the verifier
+  rejects mismatches.
+
+**Next:** [Contributing](Contributing.md) · [Troubleshooting](Troubleshooting.md)

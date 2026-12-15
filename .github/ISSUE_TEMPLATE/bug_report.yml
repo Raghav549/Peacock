@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible defect in the compiler, runtime, AI engine, or graphics stack
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the defect.
+      placeholder: The VM raised … when running …
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Smallest `.सूत्र` snippet and exact commands. Please run `./bin/peacock check` first.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PEACOCK version
+      placeholder: "e.g. 0.4.0 (Fledgling) — output of ./bin/peacock version"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, CPU/OpenCL if relevant"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I ran `./bin/peacock test` and searched existing issues
+          required: true
+        - label: This reproduces with the latest commit on main
+          required: true

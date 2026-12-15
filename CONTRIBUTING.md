@@ -1,5 +1,10 @@
 # Contributing to PEACOCK
 
+Thank you for contributing! Use the [issue templates](https://github.com/Raghav549/Peacock/issues/new/choose)
+(bug · feature · question) and the pull request template — every PR should keep
+`./bin/peacock test` green and update docs/status as needed. Notable changes belong in
+[CHANGELOG.md](CHANGELOG.md).
+
 PEACOCK is an evidence-first project. A feature is not "done" because the code
 exists; it is done when the specification, positive tests, negative tests,
 diagnostics, documentation and status report agree.

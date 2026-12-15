@@ -1,5 +1,11 @@
 # PEACOCK documentation index
 
+> **Start here:** [Quick start](../README.md#-quick-start) ·
+> **[Wiki](https://github.com/Raghav549/Peacock/wiki)** (tutorials → reference → troubleshooting) ·
+> **[Playground](https://raghav549.github.io/Peacock/playground/)** ·
+> **[Release v0.4.0](https://github.com/Raghav549/Peacock/releases/tag/v0.4.0)** ·
+> [CLI](cli.md) · [Changelog](../CHANGELOG.md)
+
 | Document | What it covers |
 |---|---|
 | [compiler/bootstrap.md](compiler/bootstrap.md) | Python bootstrap boundary and staged self-hosting plan |

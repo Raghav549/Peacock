@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PEACOCK Playground — run .सूत्र in your browser</title>
+<meta name="description" content="Run PEACOCK (Sanskrit-source AI-native language) programs entirely in your browser via WebAssembly Python." />
+<style>
+  :root {
+    --midnight: #050E1F; --navy: #0B2545; --emerald: #059669; --emerald-l: #34D399;
+    --sapphire: #2563EB; --violet: #7C3AED; --gold: #F59E0B; --gold-l: #FDE68A;
+    --ink: #E2E8F0; --dim: #94A3B8; --line: rgba(52,211,153,.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: linear-gradient(160deg, var(--midnight) 0%, var(--navy) 60%, #064E3B 160%);
+    color: var(--ink);
+    font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    background: rgba(5,14,31,.72); backdrop-filter: blur(6px);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header img { width: 40px; height: 40px; }
+  header h1 { font-size: 19px; margin: 0; letter-spacing: 3px; font-weight: 700; }
+  header h1 span { color: var(--emerald-l); font-weight: 400; letter-spacing: .5px; font-size: 13px; margin-left: 8px; }
+  header .spacer { flex: 1; }
+  header a { color: var(--gold-l); text-decoration: none; font-size: 13px; }
+  header a:hover { text-decoration: underline; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 22px; min-height: 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { display: flex; flex-direction: column; min-height: 340px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(11,37,69,.55); }
+  .panel .bar {
+    display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+    background: rgba(5,14,31,.85); border-bottom: 1px solid var(--line);
+    font-size: 12.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--dim);
+  }
+  .panel .bar .grow { flex: 1; }
+  textarea {
+    flex: 1; resize: none; border: 0; outline: 0; padding: 14px 16px;
+    background: transparent; color: #DCFCE7; caret-color: var(--gold);
+    font: 14px/1.6 "Cascadia Code", "Fira Code", Consolas, monospace;
+    min-height: 300px; white-space: pre; overflow: auto;
+  }
+  #output {
+    flex: 1; margin: 0; padding: 14px 16px; overflow: auto; white-space: pre-wrap;
+    font: 13.5px/1.6 "Cascadia Code", "Fira Code", Consolas, monospace;
+    color: var(--ink); min-height: 300px;
+  }
+  #output .err { color: #FCA5A5; }
+  #output .ok { color: var(--emerald-l); }
+  #output .dim { color: var(--dim); }
+  #output .gold { color: var(--gold-l); }
+  select, button {
+    font: 13px system-ui, sans-serif; border-radius: 8px; border: 1px solid var(--line);
+    background: rgba(5,14,31,.9); color: var(--ink); padding: 7px 12px; cursor: pointer;
+  }
+  button.primary {
+    background: linear-gradient(135deg, var(--emerald), var(--sapphire));
+    border: 0; font-weight: 600; color: white; letter-spacing: .3px;
+  }
+  button.primary:disabled { opacity: .45; cursor: wait; }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); cursor: pointer; background: transparent; }
+  .chip.on { color: var(--midnight); background: var(--gold-l); border-color: var(--gold-l); font-weight: 600; }
+  footer { padding: 10px 22px 16px; font-size: 12.5px; color: var(--dim); border-top: 1px solid var(--line); }
+  footer a { color: var(--emerald-l); }
+  #status { font-size: 12.5px; color: var(--gold-l); }
+</style>
+</head>
+<body>
+<header>
+  <img src="../assets/peacock-64.png" alt="PEACOCK logo" />
+  <h1>PEACOCK <span>playground · .सूत्र in your browser</span></h1>
+  <div class="spacer"></div>
+  <span id="status">loading runtime…</span>
+  <a href="https://github.com/Raghav549/Peacock">GitHub ↗</a>
+  <a href="https://github.com/Raghav549/Peacock/wiki">Wiki ↗</a>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="bar">
+      <span>source · hello.सूत्र</span>
+      <div class="grow"></div>
+      <select id="examples" title="Load an example">
+        <option value="">load example…</option>
+        <option value="hello">hello</option>
+        <option value="tour">tour</option>
+        <option value="xor">xor (train · गणना)</option>
+        <option value="check">check demo</option>
+        <option value="vyakarana">vyakarana sandhi</option>
+      </select>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="PEACOCK source code">प्रकरण hello
+
+कार्य मुख्य() -> एकक {
+    मुद्रय("Hello from PEACOCK");
+}</textarea>
+    <div class="bar">
+      <div class="chips" id="grants">
+        <button class="chip" data-g="गणना" title="compute grant">grant गणना</button>
+        <button class="chip" data-g="सञ्चय" title="storage grant (sandboxed in-memory FS)">grant सञ्चय</button>
+        <button class="chip" data-g="दृश्य" title="display grant">grant दृश्य</button>
+      </div>
+      <div class="grow"></div>
+      <button class="primary" id="run" disabled>▶ Run</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="bar"><span>output</span><div class="grow"></div><span id="exit">exit —</span></div>
+    <pre id="output"><span class="dim">PEACOCK runs here via WebAssembly CPython — nothing leaves your browser.
+Press Run to compile and execute the program on the left.</span></pre>
+  </section>
+</main>
+
+<footer>
+  Zero-dependency toolchain · capability-sandboxed VM · runtime loaded once from the CDN,
+  program packed with the site — see <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a>.
+</footer>
+
+<script type="module">
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.mjs";
+
+const $ = (id) => document.getElementById(id);
+const status = $("status"), out = $("output"), exitEl = $("exit");
+const codeEl = $("code"), runBtn = $("run");
+const grants = new Set();
+
+document.querySelectorAll(".chip").forEach((c) =>
+  c.addEventListener("click", () => {
+    const g = c.dataset.g;
+    grants.has(g) ? grants.delete(g) : grants.add(g);
+    c.classList.toggle("on", grants.has(g));
+  })
+);
+
+const EXAMPLES = {
+  hello: `प्रकरण hello
+
+कार्य मुख्य() -> एकक {
+    मुद्रय("Hello from PEACOCK");
+}`,
+  tour: `प्रकरण tour
+
+कार्य योग(values: सूची<पूर्णाङ्क>) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय total = ०;
+    प्रति मूल्य मध्ये values { total += मूल्य; }
+    प्रत्यानय total;
+}
+
+कार्य मुख्य() -> एकक {
+    स्थापय परिवर्तनीय squares: सूची<पूर्णाङ्क> = [];
+    प्रति i मध्ये १..६ { squares.योजय(i * i); }
+    मुद्रय("squares: " + पाठ्यीकरण(squares));
+    मुद्रय("sum: " + पाठ्यीकरण(योग(squares)));
+    निश्चिनु(योग(squares) == ५५, "sum of squares should be 55");
+}`,
+  xor: `प्रकरण xor_net
+
+उपयोग तन्त्रजाल
+
+प्रतिमान XorNet {
+    निवेश क्ष: आयाम<दशमलव३२, [२]>
+    निर्गम य: आयाम<दशमलव३२, [२]>
+    क्रम {
+        सघन(एककानि: ८, सक्रियण: धनाङ्क)
+        सघन(एककानि: २)
+    }
+}
+
+अभ्यास XorTraining {
+    उद्देश्य: "अन्तरएन्ट्रॉपी"
+    अनुकूलक: "आदम"
+    आवृत्ति: ४००
+    अधिगमदर: ०.०५
+    समूहमान: ४
+    बीज: ७
+}
+
+कार्य मुख्य() -> एकक {
+    अधिकार गणना;
+    स्थापय दत्त = तन्त्रजाल.असमानयोग();
+    स्थापय net = XorNet.प्रारम्भ(बीज: ७);
+    स्थापय losses = XorTraining.चलाय(net, दत्त);
+    स्थापय शुद्धता = XorTraining.मूल्याङ्कय(net, दत्त);
+    मुद्रय("epochs: " + पाठ्यीकरण(दैर्घ्य(losses)));
+    मुद्रय("final loss: " + पाठ्यीकरण(तन्त्रजाल.दोष(net, दत्त, दोष: "अन्तरएन्ट्रॉपी")));
+    मुद्रय("accuracy: " + पाठ्यीकरण(शुद्धता));
+}`,
+  check: `प्रकरण check_demo
+
+कार्य विभाजय(अ: पूर्णाङ्क, ब: पूर्णाङ्क) -> पूर्णाङ्क {
+    यदि ब == ० { क्षिप "शून्येन विभाजनम्"; }
+    प्रत्यानय अ / ब;
+}
+
+कार्य मुख्य() -> एकक {
+    मुद्रय("84 / 2 = " + पाठ्यीकरण(विभाजय(८४, २)));
+}`,
+  vyakarana: `प्रकरण sandhi_demo
+
+उपयोग व्याकरण
+
+कार्य मुख्य() -> एकक {
+    मुद्रय(व्याकरण.संधि("राम", "इन्द्रः"));
+    मुद्रय(व्याकरण.सूत्र("1.1.1"));
+    मुद्रय("sūtra count: " + पाठ्यीकरण(व्याकरण.सूत्रसंख्या()));
+}`,
+};
+
+$("examples").addEventListener("change", (e) => {
+  const key = e.target.value;
+  if (key && EXAMPLES[key]) {
+    codeEl.value = EXAMPLES[key];
+    // auto-select the grants each example requires
+    const needed = key === "xor" ? ["गणना"] : [];
+    document.querySelectorAll(".chip").forEach((c) => {
+      const on = needed.includes(c.dataset.g);
+      on ? grants.add(c.dataset.g) : grants.delete(c.dataset.g);
+      c.classList.toggle("on", on);
+    });
+  }
+  e.target.value = "";
+});
+
+let pyodide = null;
+
+function append(html) { out.insertAdjacentHTML("beforeend", html); }
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+async function init() {
+  status.textContent = "fetching CPython (WebAssembly)…";
+  pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+  status.textContent = "unpacking PEACOCK toolchain…";
+  const resp = await fetch("./peacock-pkg.zip");
+  if (!resp.ok) throw new Error(`package fetch failed: ${resp.status}`);
+  const buf = await resp.arrayBuffer();
+  pyodide.unpackArchive(buf, "zip", { extractDir: "/home/pyodongle" });
+  pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodongle')");
+  pyodide.runPython(`
+import io, contextlib, sys
+from peacock import cli as _cli
+`);
+  status.textContent = "ready · zero-dependency runtime loaded";
+  runBtn.disabled = false;
+}
+
+runBtn.addEventListener("click", async () => {
+  if (!pyodide) return;
+  runBtn.disabled = true;
+  exitEl.textContent = "exit …";
+  out.innerHTML = '<span class="dim">compiling…</span>';
+  try {
+    const code = codeEl.value;
+    const grantList = [...grants];
+    pyodide.globals.set("src_code", code);
+    pyodide.globals.set("grant_list", grantList);
+    const result = pyodide.runPython(`
+import io, contextlib, sys, traceback
+from peacock import cli
+
+buf_out, buf_err = io.StringIO(), io.StringIO()
+exit_code = None
+error_text = ""
+try:
+    # write source to the sandboxed in-memory FS
+    import os
+    os.makedirs("/home/pyodongle/play", exist_ok=True)
+    with open("/home/pyodongle/play/main.सूत्र", "w", encoding="utf-8") as f:
+        f.write(src_code)
+    argv = ["run", "/home/pyodongle/play/main.सूत्र", "--root", "/home/pyodongle/play"]
+    for g in grant_list:
+        argv += ["--grant", g]
+    with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
+        exit_code = cli.main(argv)
+except SystemExit as e:
+    exit_code = int(e.code or 0)
+except BaseException:
+    error_text = traceback.format_exc()
+    exit_code = 99
+(buf_out.getvalue(), buf_err.getvalue(), exit_code, error_text)
+`);
+    const [so, se, code2, et] = result.toJs({ dict_converter: Object.fromEntries });
+    let html = "";
+    if (so) html += `<span class="ok">${esc(so)}</span>`;
+    if (se) html += `<span class="err">${esc(se)}</span>`;
+    if (et) html += `<span class="err">${esc(et)}</span>`;
+    if (!so && !se && !et) html = '<span class="dim">(no output)</span>';
+    out.innerHTML = html;
+    const ok = code2 === 0;
+    exitEl.innerHTML = ok
+      ? `<span class="ok">exit 0 · success</span>`
+      : `<span class="err">exit ${code2}</span>`;
+  } catch (e) {
+    out.innerHTML = `<span class="err">${esc(String(e))}</span>`;
+    exitEl.textContent = "exit —";
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+init().catch((e) => {
+  status.textContent = "runtime failed to load";
+  out.innerHTML = `<span class="err">Could not initialise the WebAssembly runtime: ${esc(String(e))}\n\nThe playground needs network access to cdn.jsdelivr.net for CPython/WebAssembly.</span>`;
+});
+</script>
+</body>
+</html>

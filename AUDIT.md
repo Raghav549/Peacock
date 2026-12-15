@@ -1,6 +1,6 @@
 # PEACOCK Repository Audit — 2026-11-03
 
-Branch: `arena/c0fe52eb-peacock` (668 tests OK, skipped=2; all 8 selfhost kernels OK + 18 attention tests, causal/cross/decoder landed)
+Branch: working tree at audit time (668 tests OK, skipped=2; all 8 selfhost kernels OK + 18 attention tests, causal/cross/decoder landed)
 
 This file fulfills **Phase A — Audit** of the self-hosting migration strategy.
 

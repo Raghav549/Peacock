@@ -1,48 +1,62 @@
-# Welcome to PEACOCK
+# Welcome to PEACOCK 🦚
 
-PEACOCK is a research programming language with Sanskrit source syntax and AI as a first-class subsystem. It brings together a compiler, runtime, differentiable computation, graphics and UI in one experimental ecosystem.
+**PEACOCK** is an AI-native programming language with **Sanskrit source syntax**
+(`.सूत्र`), a verified bytecode compiler (`.बीज`), a capability-sandboxed VM, its own
+tensor/autodiff/transformer engine, and a CPU graphics stack — all implemented in
+pure Python 3.11+ with **zero third-party dependencies**.
 
-## Your first program
+> **Status:** v0.4.0 "Fledgling" — a tested, working 0.4 subset. Not self-hosting
+> yet; several roadmap phases are partial. See [Roadmap & Status](Roadmap-and-Status.md).
 
-Save this as `hello.सूत्र`:
+## 🚀 60-second start
 
-```text
-प्रकरण hello
-
-कार्य मुख्य() -> एकक {
-    मुद्रय("Hello from PEACOCK");
-}
-```
-
-Clone the repository, install Python 3.11 or newer and, from the repository root in a compatible shell, run:
-
-```sh
+```bash
+git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 ./bin/peacock version
-./bin/peacock run examples/hello.सूत्र
-./bin/peacock run examples/xor.सूत्र --grant गणना
+./bin/peacock run examples/hello.सूत्र        # Hello from PEACOCK
+./bin/peacock run examples/xor.सूत्र --grant गणना  # trains to accuracy 1.0
+./bin/peacock test                            # 668 tests
 ```
 
-The `.सूत्र` extension is canonical. `.बीज` is compiled bytecode and `.ज्ञान` is the model format. English compatibility keywords are not a second supported dialect.
+## 📚 Wiki navigation
 
-## Developer handbook
-
-| Topic | Start here |
+### Learn
+| Page | Covers |
 | --- | --- |
-| Installation and CLI | [CLI manual](https://github.com/Raghav549/Peacock/blob/main/docs/cli.md) |
-| Syntax and semantics | [Specification](https://github.com/Raghav549/Peacock/blob/main/SPECIFICATION.md) |
-| Sanskrit and grammar | [Language design](https://github.com/Raghav549/Peacock/blob/main/docs/language/sanskrit.md), [व्याकरण](https://github.com/Raghav549/Peacock/blob/main/docs/language/vyakarana.md) |
-| AI and models | [Tensor manual](https://github.com/Raghav549/Peacock/blob/main/docs/ai-engine/tensors.md), [examples](https://github.com/Raghav549/Peacock/tree/main/examples) |
-| Graphics and UI | [UI builder](https://github.com/Raghav549/Peacock/blob/main/docs/frontend/ui-builder.md), [3D scenes](https://github.com/Raghav549/Peacock/blob/main/docs/frontend/scene3d.md) |
-| Compiler and runtime | [Architecture](https://github.com/Raghav549/Peacock/blob/main/ARCHITECTURE.md), [bootstrap](https://github.com/Raghav549/Peacock/blob/main/docs/compiler/bootstrap.md) |
-| Native hosts | [Native AOT](https://github.com/Raghav549/Peacock/blob/main/docs/native.md), [platform matrix](https://github.com/Raghav549/Peacock/blob/main/docs/platforms/README.md) |
-| Verification and roadmap | [Status](https://github.com/Raghav549/Peacock/blob/main/STATUS.md), [roadmap](https://github.com/Raghav549/Peacock/blob/main/ROADMAP.md) |
+| [Getting Started](Getting-Started.md) | Installation, first program, examples, grants |
+| [Language Syntax](Language-Syntax.md) | Types, declarations, control flow, generics, errors |
+| [Sanskrit Grammar](Sanskrit-Grammar.md) | Vocabulary, Unicode rules, व्याकरण engine, boundaries |
+| [Tutorials](Tutorials.md) | Walkthroughs: tour, XOR net, tensors, aurora, 3D, UI |
 
-## Contribute
+### Build
+| Page | Covers |
+| --- | --- |
+| [Compiler](Compiler.md) | Lexer → parser → types → PIR → `.बीज`, verifier, optimiser |
+| [Runtime](Runtime.md) | VM frames, values, faults, budgets, determinism |
+| [AI Engine](AI-Engine.md) | Tensors, autodiff, training, model format |
+| [Transformers](Transformers.md) | Attention, multi-head, blocks, causal/cross/decoder |
+| [Graphics](Graphics.md) | Colour science, rasteriser, UI, 3D, motion |
+| [CLI Reference](CLI-Reference.md) | Every command, grants, exit codes |
+| [API Reference](API-Reference.md) | Python embedding surface |
 
-Run the test suite before proposing changes. Include tests, diagnostics and documentation for new features. Read the [contribution guide](https://github.com/Raghav549/Peacock/blob/main/CONTRIBUTING.md) and [security policy](https://github.com/Raghav549/Peacock/blob/main/SECURITY.md). [Browse issues](https://github.com/Raghav549/Peacock/issues) for discussion and report reproducible bugs.
+### Ship
+| Page | Covers |
+| --- | --- |
+| [Security](Security.md) | Capability model, sandbox, threat model |
+| [Contributing](Contributing.md) | Evidence-first workflow, tests, design issues |
+| [Troubleshooting](Troubleshooting.md) | Common errors, fixes, FAQ |
+| [Roadmap & Status](Roadmap-and-Status.md) | What works, what doesn't, what's next |
 
-## Research status
+## 🖼️ See it running
 
-PEACOCK v0.4.0 is a research preview. Python remains authoritative for production compiler semantics. Full self-hosting, full native AOT, mobile hardware validation, complete executable Pāṇinian grammar and official GitHub language recognition are not completed. See STATUS.md for the recorded evidence and limits.
+Real captured output lives in the
+[repository README](https://github.com/Raghav549/Peacock#-screenshots):
+CLI session, aurora gradient rendered by `examples/aurora.सूत्र`, 3D scene
+(588 triangles), and presented animation frames.
 
-If you find the research useful, consider starring the repository and following the project’s development.
+## 🔗 Elsewhere
+
+- [Repository](https://github.com/Raghav549/Peacock) ·
+  [Releases](https://github.com/Raghav549/Peacock/releases) ·
+  [Issue tracker](https://github.com/Raghav549/Peacock/issues) ·
+  [Documentation index](https://github.com/Raghav549/Peacock/blob/main/docs/README.md)
