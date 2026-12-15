@@ -1,13 +1,19 @@
 # PEACOCK Status
 
-Last verified: **2026-11-03** on a development working tree (later re-verified 2026-12-15 for v0.4.0; see §1);
+Last verified: **2026-12-15** for **v0.5.0** (the v0.5.0 plans — strict-source,
+artifact security, colour, native conv2d/solve, differential benchmark,
+pipeline chaining, playground route — re-verified in §1; earlier baseline
+2026-11-03 for v0.4.0);
 not a released/tagged upstream version). Re-run the commands before relying on
 any number. Canonical source extension: `.सूत्र`. The compiler is **not
-self-hosting** (bootstrap is pipeline-digest parity via `peacock.tools.bootstrap`;
-`pipeline.सूत्र` now wires all 7 selfhost kernels with chunked literals and
-hash/len parity; new decoder/cross-attention/causal DSL is Python-authoritative
-until selfhost IR catches up). GitHub does **not** yet recognise PEACOCK; local
-Linguist metadata and the prepared submission are not upstream acceptance.
+self-hosting** (`peacock.tools.bootstrap --pipeline` chains all 7
+PEACOCK-written kernel stages on the hello/xor/tour mini-corpus and proves
+byte-identical `.बीज` stdout and artifact bytes against the Python compiler,
+with digests recorded; `pipeline.सूत्र` keeps the chunked-literal tag-chain
+hash/len gate for 60K-class selfhost sources; new decoder/cross-attention/causal
+DSL is Python-authoritative until selfhost IR catches up). GitHub does **not**
+yet recognise PEACOCK; local Linguist metadata and the prepared submission are
+not upstream acceptance.
 
 ## 1. Current verification
 
@@ -15,7 +21,9 @@ Linguist metadata and the prepared submission are not upstream acceptance.
 
 ```bash
 python -m unittest discover -s tests -q
-# Ran 668 tests in ~57s (644 prior + 6 LayerNorm + 18 Attention/Transformer)
+# Ran 788 tests in ~82s (668 at v0.4.0 + 120 across the v0.5.0 plans:
+# 23 strict-source + 46 artifact security + 27 colour + 16 conv/linalg
+# + 3 differential benchmark + 5 pipeline parity)
 # OK (skipped=2)
 ```
 
@@ -68,6 +76,8 @@ Focused development runs also passed:
 | self-host optimizer differential suite | 1/1: 16-file IR corpus lenient digest parity (Python vs PEACOCK 5-pass: const-fold/branch-fold/unreachable/peephole/DCE), 6 builtin optimizer checks |
 | self-host VM differential suite | 1/1: 17-file lenient VM-digest parity (Python VM vs PEACOCK VM 7-check kernel: checked arithmetic + CALL recursion fact(5)=120 + FINALLY supersession + STRUCT/LIST ops (MAKE_LIST/LEN/INDEX/STRUCT_NEW/FIELD), slot/jump/RET/TRY/FINALLY, call-depth/host-grant budgets + 9 checks + native/pipeline stubs), 10 selfhost kernels, 17 example programs |
 | bootstrap fixed-point | 3/3: Python fixed-point (10 selfhost programs → `.बीज` deterministic, 54,940 instr, artifact round-trip SHA-256), PEACOCK pipeline **strict** digest (via VM, **chunked literals** `CHUNK_SIZE=500` + **hash/len parity** `sha256[:16]+len`), `peacock.tools.bootstrap --write` emits `build/bootstrap/*.बीज` (`pipeline.सूत्र` now 4,460 instr/18 fns, 12 checks via wired `lex/parse/type/ir/bytecode/opt/vm` kernels) |
+| pipeline stage chaining (`--pipeline`, v0.5.0) | 3/3 programs (hello/xor/tour) × 7 kernel stages verified (tokenizer+parser via `selfhost_parser` bridges, type shadow, IR/bytecode strict, optimizer/VM recorded), chain-verified `.बीज` byte-identical to the Python-compiled reference, stdout byte-identical (xor trains to accuracy 1.0), SHA-256 digests in `build/bootstrap/pipeline-parity.json`; `tests/integration/test_pipeline_parity.py` 5/5 |
+| website + playground (v0.5.0) | 13/13 routes HTTP 200 on the local export server incl. `playground.html` (links+embeds the Pyodide runner) and `dist/playground/{index.html,peacock-pkg.zip}`; `test_website.py` 4/4; Vercel `create_deployment` attempted → **Access denied** (no deployment claimed) |
 | native AOT | 8/8: real builds, deterministic C, VM-identical output, recoverable ABI faults and zero live allocations after success/fault runs |
 | LLM + compute backends | 18 tests, 1 OpenCL skip: real loopback provider, schema/grant/budget/redirect checks, CPU and non-square matmul |
 | HTTP server/finalization/LLM/GPU combined regression | 31 tests, 1 OpenCL skip after the final server hardening |
@@ -79,7 +89,12 @@ proof. Focused results are included in the complete-suite total, not added to it
 
 A `peacock_ai-0.4.0` wheel was built without dependencies, installed into an
 empty temporary target and checked for version, all 3,983 sūtra records, four
-executable sandhi IDs and `peacock/native/runtime.{c,h}`. The **installed**
+executable sandhi IDs and `peacock/native/runtime.{c,h}`. The same recipe
+produced the v0.5.0 wheel — `dist/peacock_ai-0.5.0-py3-none-any.whl`, sha256
+`8854a90b83944a11fa871f80f483377c234e29213b8ada07770f90be63294543` — which
+installs into an empty target reporting version `0.5.0`, codename `Fledgling`,
+language `0.4`, and all 168 natives including `nn.conv2d` and
+`colour.tone_map`. The **installed**
 package then compiled `examples/native.सूत्र` with a host C compiler. The resulting
 standalone executable printed:
 
@@ -146,9 +161,11 @@ byte-for-byte. Android/iOS were not built.
   file imports with recursive merge, qualified `module.func`, `रूपेण` aliases for file and builtin namespaces, circular detection, 233 compiler tests);
   experimental VM-executed semantic-shadow probes, `selfhost/ir.सूत्र` PIR builder (765 lines, 8 checks, 16-file parity) and `selfhost/bytecode.सूत्र` bytecode emitter (628 lines, 8 checks, 9-file core + 3 linguist parity) and `selfhost/optimizer.सूत्र` optimiser (650 lines, 6 checks, constant/branch/unreachable/peephole/DCE with 5-pass pipeline — `parser.सूत्र`/`type_model.सूत्र` exceed 256-slot VM limit). Python remains authoritative
   for production semantics, IR, bytecode and VM.
-* **Applications/tooling:** twelve-route PEACOCK-authored static website,
-  examples, CLI compiler/VM/native/grammar/audit/bench/fuzz/test commands,
-  generated Linguist/VS Code grammars and linked subsystem manuals.
+* **Applications/tooling:** thirteen-route PEACOCK-authored static website
+  (incl. the Playground route that embeds the browser runner),
+  examples, CLI compiler/VM/native/grammar/audit/bench/fuzz/test/keygen commands,
+  signed/encrypted `.बीज` containers (v2), strict-source mode, generated
+  Linguist/VS Code grammars and linked subsystem manuals.
 
 ## 3. Partial implementations and explicit boundaries
 

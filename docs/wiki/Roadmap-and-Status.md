@@ -8,7 +8,7 @@ Authoritative, living documents:
 [`AUDIT.md`](https://github.com/Raghav549/Peacock/blob/main/AUDIT.md) ·
 [`CHANGELOG.md`](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md)
 
-## Where we are — v0.4.0 "Fledgling" (2026-12-15)
+## Where we are — v0.5.0 "Fledgling" (2026-12-15)
 
 ### ✅ Verified working
 
@@ -23,7 +23,12 @@ Authoritative, living documents:
 | Transformers | causal/cross/decoder — 18 attention tests |
 | Graphics | aurora PNG, 588-tri 3D, UI→HTML, motion frames |
 | Sanskrit grammar | 3,983 sūtras, 20 executable sandhi rules |
-| Test suite | **668 tests OK** (2 env-gated skips), 75 s |
+| Test suite | **788 tests OK** (2 env-gated skips), 82 s |
+| Artifact security | `.बीज` v2 sign/encrypt, RFC vectors, 46 tests (experimental) |
+| Colour engine | CAT02/ACES/Reinhard/ΔE2000 pinned to colour-science 0.4.7 |
+| Native math | `nn.conv2d` FD <1e-6, `nn.solve` exact-rational ≤1e-4, 16 tests |
+| Pipeline chaining | `--pipeline` 7 kernel stages, byte-identical `.बीज` + stdout |
+| Website | 13 routes incl. Playground; all HTTP 200 locally |
 | Fuzzing | 200×4 targets, **0 crashes** (seed 1) |
 
 ### ⚠️ Partial or not yet done (honest list)
@@ -52,6 +57,7 @@ Authoritative, living documents:
 
 See [CHANGELOG.md](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md) and
 [Releases](https://github.com/Raghav549/Peacock/releases). Current:
-**[v0.4.0 "Fledgling"](https://github.com/Raghav549/Peacock/releases/tag/v0.4.0)**.
+**[v0.5.0 "Fledgling"](https://github.com/Raghav549/Peacock/releases/tag/v0.5.0)** ·
+[**v0.4.0 "Fledgling"**](https://github.com/Raghav549/Peacock/releases/tag/v0.4.0).
 
 **Home:** [Welcome to PEACOCK](Home.md)

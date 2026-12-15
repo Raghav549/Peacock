@@ -45,8 +45,10 @@ matching, closures, traits, concurrency.
 ## Phase 2 — Compiler and bytecode — **done**
 
 Deliverables: typed PIR, verifier, constant folding/branch folding/DCE/peephole
-optimiser, bytecode emitter, image verifier, `.बीज` container with SHA-256,
-disassembler.
+optimiser, bytecode emitter, image verifier, `.बीज` container with SHA-256
+(optional v2 Ed25519 signature and ChaCha20-Poly1305 encryption —
+experimental), disassembler, and `--strict-source` mode (PE1101/PE1104/PE1105
+plus always-on mixed-script/confusable rejection PE1102/PE1103).
 
 Acceptance criteria:
 
@@ -60,7 +62,10 @@ Acceptance criteria:
 
 Deliverables: stack VM, checked arithmetic, list/string/tensor operations, struct
 values, try/catch/`अन्ते`, capability gate, resource budgets, sandboxed filesystem
-(including grant-gated `सञ्चय.निधिरचना`), fuzzers and security regression suite.
+(including grant-gated `सञ्चय.निधिरचना`), fuzzers and security regression suite,
+plus signed/encrypted `.बीज` containers (v2: `keygen`, `build --sign|--encrypt`,
+`run --trust-root`, PE5010–PE5012;46 security tests, experimental until
+independent review).
 
 Acceptance criteria:
 
@@ -81,7 +86,10 @@ Deliverables: tensor engine with broadcasting and reverse-mode autodiff, Dense/
 LayerNorm/MultiHeadAttention/Transformer/CrossAttention/Decoder + positional
 encoding + causal masking, batched matmul and scaled dot-product attention,
 SGD/Adam, cross-entropy/MSE, XOR and spiral datasets, training reports,
-evaluation metrics, `.ज्ञान` serialisation and int8 quantisation. DSL layers
+evaluation metrics, `.ज्ञान` serialisation and int8 quantisation, `nn.conv2d`
+with reverse-mode gradients (finite-difference verified) and
+`lu_decomposition`/`nn.solve` (partial pivoting, exact-rational reference,
+singular → PE6001). DSL layers
 `सघन/सामान्यीकरण/एकाग्रता(कारणबद्ध)/रूपान्तरक/विसंकेतक/तिर्यगेकाग्रता` with
 `प्रारूपविस्तार/शीर्षसंख्या/अग्रविस्तार/निवेशविस्तार/प्रसङ्गविस्तार` are
 type-checked and round-trip via `.बीज`. Phase 4 also has a bounded
@@ -113,12 +121,15 @@ none of that is an AGI claim.
 
 Delivered: perceptual colour pipeline (sRGB/XYZ/CIELAB/Oklab/Oklch, WCAG,
 CIEDE2000, weighted/perceptual/polar/approximate-subtractive mixing, gamut
-mapping), software RGBA canvas, PNG, flex layout, and a reusable retained UI
+mapping, CAT02 chromatic adaptation, ACES/Reinhard tone mapping and
+Display-P3/Rec.2020 wide gamuts — colour-science-reference pinned), software
+RGBA canvas, PNG, flex layout, and a reusable retained UI
 library with panels/text/buttons/links, flow/grid layout, hit testing,
 accessibility audits and escaped responsive HTML. It now includes bounded event
 bindings/queues, bubbling, text/enabled/focus mutation, an interactive browser
 host and a native X11 window/event host. A separate app-specific static
-website still exports twelve routes through the real toolchain. Phase 5 also
+website exports thirteen routes through the real toolchain, including a
+Playground route that links and embeds the Pyodide browser runner. Phase 5 also
 includes CPU 3-D cube/UV-sphere meshes, Euler transforms, perspective,
 back-face culling, reciprocal-depth buffering and coloured point lights.
 
@@ -161,8 +172,9 @@ health route works, malformed routes fail cleanly; a program presents four frame
 through the real VM and the manifest records all four. Real browser/UI POST and
 PEACOCK HTTP request/response tests pass; native desktop output matches the VM
 byte-for-byte and uses the generated C library without a Python runtime. The independently
-PEACOCK-authored `website/site.सूत्र` exporter also builds twelve static HTML/CSS
-routes, but is not a platform runtime or an interactive UI system (see
+PEACOCK-authored `website/site.सूत्र` exporter also builds thirteen static
+HTML/CSS routes (plus the separately copied browser playground runner), but is
+not a platform runtime or an interactive UI system (see
 [website/README.md](website/README.md)).
 
 Still planned:
@@ -231,7 +243,7 @@ Stages:
 3. semantic analyser/type checker — **partial** (32 fns, 5535 instrs, 56 checks; scope/name/call/return/condition/iterable probed, diagnostics/fields/methods still Python-authoritative);
 4. IR/optimiser/bytecode emitter — **done** (PIR `ir.सूत्र` 774L 53 fns 6376 instrs 8 checks 16-file parity + `bytecode.सूत्र` 635L 83 fns 4702 instrs 8 checks 9+3 parity + `optimizer.सूत्र` 650L 28 fns 8516 instrs 6 checks lenient);
 5. VM + host ABI — **partial** (`vm.सूत्र` 845L 48 fns 10146 instrs 9 checks: checked arithmetic, CALL recursion, `FINALLY` supersession, `MAKE_LIST/LEN/INDEX/STRUCT/FIELD`, `TRY/CATCH/FINALLY`, depth/host-grant budgets; `native.सूत्र` 106L 7 fns 3624 instrs 6 checks; `pipeline.सूत्र` 172L 7 fns 3455 instrs 6 checks);
-6. fixed point — **partial** (`peacock/tools/bootstrap.py` strict Python fixed-point for 10 selfhost programs → `.बीज` 53k instr SHA-256 deterministic + artifact round-trip, `peacock_lenient` via VM `pipeline.सूत्र` 6 checks, `build/bootstrap/*.बीज` written, `tests/integration/test_bootstrap.py` 3/3); PEACOCK pipeline still stub-wiring, not full semantic parity — next is making `pipeline.सूत्र` invoke real `tokenizer→parser→type_model→ir→bytecode→optimizer→vm` via the kernels.
+6. fixed point — **partial** (`peacock/tools/bootstrap.py` strict Python fixed-point for 10 selfhost programs → `.बीज` 53k instr SHA-256 deterministic + artifact round-trip, `peacock_lenient` via VM `pipeline.सूत्र` 6 checks, `build/bootstrap/*.बीज` written, `tests/integration/test_bootstrap.py` 3/3); **`--pipeline` now chains all seven real kernels** (`tokenizer→parser→type_model→ir→bytecode→optimizer→vm`) on the hello/xor/tour mini-corpus — new `selfhost_parser` bridges give token-stream and canonical-AST parity, the chain-verified `.बीज` is byte-identical to the Python-compiled reference with recorded stdout/digests (`tests/integration/test_pipeline_parity.py` 5/5). What remains for the fixed point is stage-1 self-compilation of the full compiler (60K-class sources stay on the tag-chain/hash gate) and stage-2 reproduction.
 
 Acceptance criteria for "self-hosting": a reproducible build where stage 1 is
 produced by the bootstrap compiler, stage 2 by stage 1, and stage 1/stage 2 agree

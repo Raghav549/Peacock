@@ -6,6 +6,90 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the project convention that the language version (`0.4`) tracks the
 implemented subset of [SPECIFICATION.md](SPECIFICATION.md).
 
+## [0.5.0 "Fledgling"] — 2026-12-15
+
+Evidence-tracked evolution milestone delivered as seven plans: strict-source
+mode, artifact signing/encryption, colour-engine expansion, native
+conv2d/linear algebra, a differential VM-vs-native benchmark, seven-stage
+pipeline chaining, and the website playground route. Every item is verified
+by the in-repo test suite (**788 tests**) or by checked-in evidence files.
+The language subset stays `0.4` (spec amendments are additive).
+
+### Added
+
+- **Strict source mode** — `--strict-source` on `check`/`run`/`build`/`lint`
+  rejects Latin identifiers and ASCII digits in code (PE1101/PE1104) and
+  non-NFC input (PE1105); mixed-script/confusable rejection (PE1102/PE1103)
+  is always on. The default mode stays lenient. 23 tests,
+  `tests/compiler/test_strict_source.py`.
+- **Signed and encrypted artifacts** — `.बीज` container v2
+  (`magic8 | u16 ver | u16 flags | u32 len | payload | sha256 | trailer`)
+  with Ed25519 signatures (`PKSIG1` trailer, PE5010–PE5012) and optional
+  ChaCha20-Poly1305 payload encryption under an HKDF passphrase key;
+  `peacock keygen`, `build --sign|--encrypt|--passphrase-env`,
+  `run --trust-root`. Format v1 and unsigned builds stay byte-identical.
+  46 tests; SECURITY.md threat model updated. **Experimental — no claim of
+  production-grade cryptography without independent review.**
+- **Colour engine expansion** — CAT02 chromatic adaptation (7 standard
+  whites; 36 colour-science reference rows to ~3e-8), ACES and Reinhard
+  tone mapping (≤5e-9 vs rational reference), CIEDE2000 (3.6e-7), wide
+  gamuts (Display-P3/Rec.2020, round-trips ≤1e-6) and the exact-inverse
+  XYZ matrix fix; natives `colour.adapt` / `colour.tone_map`. 27 tests
+  with references generated from colour-science 0.4.7.
+- **Native conv2d and linear algebra** — `nn.conv2d` (NCHW×OIHW,
+  stride/zero-padding, reverse-mode gradients; finite-difference check
+  4.1e-09) and `nn.solve`/`lu_decomposition` (partial pivoting; 4×4 solve
+  2.0e-15 vs exact rational reference, PA=LU 4.4e-16, singular matrices
+  raise PE6001). SPECIFICATION §8.9 rows; source names
+  `तन्त्रजाल.संवहनद्विक`/`तन्त्रजाल.समाधाय`;16 tests; no NumPy/PyTorch
+  import anywhere under `peacock/`.
+- **Differential benchmark** — `benchmarks/differential.py` runs one
+  checksum kernel under the VM and under `peacock native`, fails on any
+  stdout divergence, and records compiler/flags/hardware/samples in
+  `benchmarks/differential-vm-native.json`. Reference machine: VM
+  2074.5 ms vs native 54.9 ms (**37.8×**), byte-identical stdout. 3 tests.
+- **Pipeline chaining (`--pipeline`)** — `peacock.tools.bootstrap
+  --pipeline` executes the seven PEACOCK-written kernel stages (tokenizer,
+  parser, type model, IR, bytecode, optimizer, VM) on hello/xor/tour,
+  serializes the chain-verified image to `.बीজ`, runs it under the Python
+  VM and proves **byte-identical stdout and artifact bytes** against the
+  Python-compiled reference, recording SHA-256 digests in
+  `build/bootstrap/pipeline-parity.json`. New
+  `peacock/compiler/selfhost_parser.py` bridges: kernel `lex` token-stream
+  parity and kernel `parse_program` canonical-AST parity via a span-based
+  renderer (raw-lexeme recovery for internalised identifiers). 5 tests.
+  The stage-1/2 self-compilation fixed point remains out of scope.
+- **Playground route** — the PEACOCK-authored site grows a 13th route
+  `playground.html` that links and embeds the Pyodide browser runner plus a
+  three-step Sanskrit quick-tour; the export documents the binary copy
+  step for `dist/playground/`. All 13 routes and runner assets verified
+  HTTP 200 on the local export server.
+
+### Changed
+
+- Website export emits 13 pages (Playground joins the navigation); route
+  counts and `test_website.py` updated (4/4 green).
+- `bootstrap.py` docstring and `docs/compiler/bootstrap.md` document the
+  new Stage 6a (`--pipeline`) alongside the retained tag-chain/hash gate
+  for 60K-class selfhost sources.
+
+### Security
+
+- Artifact container v2 signs and optionally encrypts payloads; AAD is the
+  16-byte header, the key is `hkdf(passphrase, "peacock-artifact-v1",
+  "chacha20-poly1305 artifact key")`, the nonce is
+  `sha256("peacock-artifact-nonce-v1" + payload)[:12]`. Tampering is
+  rejected with dedicated diagnostics. See SECURITY.md for the threat
+  model and its explicit limits.
+
+### Not changed
+
+- Language version remains **0.4** (`LANGUAGE_VERSION` is independent of
+  the toolchain version); SPECIFICATION amendments are additive.
+- Full stage-1/stage-2 self-hosting fixed point: still **partial**.
+- Vercel deployment: attempted and denied (token scope) — no deployment
+  is claimed; see docs/implementation-matrix.md §11.
+
 ## [0.4.0 "Fledgling"] — 2026-12-15
 
 First published release. Everything below is verified by the in-repo test

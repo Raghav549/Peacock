@@ -5,7 +5,7 @@
 tensor/autodiff/transformer engine, and a CPU graphics stack — all implemented in
 pure Python 3.11+ with **zero third-party dependencies**.
 
-> **Status:** v0.4.0 "Fledgling" — a tested, working 0.4 subset. Not self-hosting
+> **Status:** v0.5.0 "Fledgling" — a tested, working 0.4 subset. Not self-hosting
 > yet; several roadmap phases are partial. See [Roadmap & Status](Roadmap-and-Status.md).
 
 ## 🚀 60-second start
@@ -15,7 +15,7 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 ./bin/peacock version
 ./bin/peacock run examples/hello.सूत्र        # Hello from PEACOCK
 ./bin/peacock run examples/xor.सूत्र --grant गणना  # trains to accuracy 1.0
-./bin/peacock test                            # 668 tests
+./bin/peacock test                            # 788 tests
 ```
 
 ## 📚 Wiki navigation
