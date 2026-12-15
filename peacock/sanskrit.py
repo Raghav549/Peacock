@@ -300,6 +300,8 @@ _V03_LEXICON: dict[str, str] = {
     "mix_many": "बहुमिश्रय",
     "delta_e": "वर्णान्तर",
     "gamut_map": "वर्णक्षेत्रीकरण",
+    "adapt": "सामञ्जस्य",
+    "tone_map": "प्रकाशमापन",
     "subtractive": "व्यवकलन",
     # Native UI builder.
     "create": "सृज",

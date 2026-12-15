@@ -17,7 +17,8 @@ from peacock.compiler import builtins as B
 from peacock.compiler.diagnostics import PanicError, PeacockError, ResourceLimitError, RuntimeError_
 from peacock.frontend.canvas import Canvas, CanvasError
 from peacock.frontend.colour import (
-    Color, ColorError, delta_e_2000, map_gamut, mix_weighted, palette,
+    Color, ColorError, adapt, delta_e_2000, map_gamut, mix_weighted, palette,
+    tone_map,
 )
 from peacock.frontend.easing import ease
 from peacock.frontend.scene3d import Scene3D, Scene3DError
@@ -418,6 +419,18 @@ def _colour_delta_e(ctx, args):
 
 def _colour_gamut_map(ctx, args):
     return map_gamut(_need_color(args[0], "colour.gamut_map"))
+
+
+def _colour_adapt(ctx, args):
+    color = _need_color(args[0], "colour.adapt color")
+    white = internalise_enum(_need_str(args[1], "colour.adapt white"))
+    return _wrap_engine_errors(adapt, color, white)
+
+
+def _colour_tone_map(ctx, args):
+    color = _need_color(args[0], "colour.tone_map color")
+    method = internalise_enum(_need_str(args[1], "colour.tone_map method"))
+    return _wrap_engine_errors(tone_map, color, method)
 
 
 # -- graphics ---------------------------------------------------------------
@@ -1532,6 +1545,8 @@ _IMPLS = {
     "colour.mix_many": _colour_mix_many,
     "colour.delta_e": _colour_delta_e,
     "colour.gamut_map": _colour_gamut_map,
+    "colour.adapt": _colour_adapt,
+    "colour.tone_map": _colour_tone_map,
     "graphics.canvas": _graphics_canvas,
     "graphics.clear": _graphics_clear,
     "graphics.fill": _graphics_fill,
