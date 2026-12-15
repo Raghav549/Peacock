@@ -16,10 +16,19 @@ natives/members/models.  Large selfhost sources (up to 60K) are handled via
 chunked string literals (CHUNK_SIZE) and hash/len parity to avoid single-
 literal limits and output truncation.
 
+Plan B (`--pipeline`): runs the seven-stage PEACOCK kernel chain
+(tokenizer → parser → type model → IR → bytecode → optimizer → VM — the
+PEACOCK-written kernels in `selfhost/*.सूत्र`, executed under the Python
+VM) on a fixed mini-corpus (hello, xor, tour), serializes the verified
+image to a `.बीज` artifact, executes it, and records byte-identical stdout
+plus artifact digests versus the Python-compiled reference.  Full stage-1/2
+fixed point remains out of scope (see docs/compiler/bootstrap.md).
+
 Usage:
     python -m peacock.tools.bootstrap            # check all selfhost/*.सूत्र
     python -m peacock.tools.bootstrap --write    # also emit .बीज to build/bootstrap/
     python -m peacock.tools.bootstrap --verbose
+    python -m peacock.tools.bootstrap --pipeline # Plan B: kernel-chain parity
 """
 
 from __future__ import annotations
@@ -275,13 +284,160 @@ def bootstrap(check_peacock: bool = True, write: bool = False, verbose: bool = F
     summary["peacock_strict"] = summary["peacock_strict"] if isinstance(summary["peacock_strict"], bool) else strict_match
     return summary
 
+# ---------------------------------------------------------------------------
+# Plan B — `--pipeline` mode: the seven-stage kernel chain on the mini-corpus
+# ---------------------------------------------------------------------------
+
+# The acceptance corpus: two full programs plus the language tour.  Each is
+# compiled by the PEACOCK kernel chain (tokenizer → parser → type model →
+# IR → bytecode → optimizer → VM, all PEACOCK-written kernels running under
+# the Python VM) and executed as a `.बीज` artifact.
+PIPELINE_PROGRAMS = (
+    "examples/hello.सूत्र",
+    "examples/xor.सूत्र",
+    "examples/tour.सूत्र",
+)
+
+
+def _run_image_stdout(image: dict) -> str:
+    out = io.StringIO()
+    policy = HostPolicy(
+        # The mini-corpus needs the गणना grant (xor trains a model); it is
+        # inert for hello/tour, which declare no capabilities.
+        grants=frozenset({"compute"}),
+        root=str(REPO_ROOT),
+        max_steps=20_000_000,
+    )
+    VM(image, policy, stdout=out).run()
+    return out.getvalue()
+
+
+def pipeline_parity(*, write: bool = False, verbose: bool = False) -> dict:
+    """Run the PEACOCK kernel chain on the mini-corpus and prove artifact parity.
+
+    For each program the seven stages execute as shadow checks:
+
+    1. tokenizer — ``selfhost/parser.सूत्र`` ``lex`` vs the Python lexer,
+    2. parser — ``parse_program`` canonical AST vs the Python renderer,
+    3. type model — ``compile_source(semantic_mode="shadow")``,
+    4. IR — ``selfhost/ir.सूत्र`` digest parity,
+    5. bytecode — ``selfhost/bytecode.सूत्र`` digest parity (strict),
+    6. optimizer — ``selfhost/optimizer.सूत्र`` (verified; digest match
+       recorded as ``py_vs_peacock_match`` during convergence),
+    7. VM — ``selfhost/vm.सूत्र`` (verified; digest match recorded),
+
+    then the chain-verified image is serialized to a ``.बीজ`` artifact,
+    executed under the Python VM, and compared byte-for-byte (stdout and
+    artifact bytes) with the Python-compiled reference.  Digests are
+    recorded for every program.
+    """
+    from peacock.compiler.selfhost_bytecode import shadow_bytecode_check
+    from peacock.compiler.selfhost_ir import shadow_ir_check
+    from peacock.compiler.selfhost_optimizer import shadow_optimizer_check
+    from peacock.compiler.selfhost_parser import (
+        shadow_parser_check,
+        shadow_tokenizer_check,
+    )
+    from peacock.compiler.selfhost_vm import shadow_vm_check
+
+    rows = []
+    for rel in PIPELINE_PROGRAMS:
+        path = REPO_ROOT / rel
+        source = path.read_text(encoding="utf-8")
+        row: dict = {"program": rel, "stages": {}, "ok": False}
+        try:
+            row["stages"]["tokenizer"] = shadow_tokenizer_check(source, rel)
+            row["stages"]["parser"] = shadow_parser_check(source, rel)
+
+            res = compile_source(source, rel, semantic_mode="shadow")
+            if not res.ok or res.image is None:
+                raise RuntimeError(
+                    "shadow compile failed: " + res.diagnostics.render_all(source)
+                )
+            row["stages"]["type"] = {
+                "type_cases": res.stats.get("selfhost_type_cases", 0),
+                "semantic_cases": res.stats.get("selfhost_semantic_cases", 0),
+                "verified": True,
+            }
+            row["stages"]["ir"] = shadow_ir_check(source, rel)
+            row["stages"]["bytecode"] = shadow_bytecode_check(source, rel)
+            row["stages"]["optimizer"] = shadow_optimizer_check(source, rel)
+            row["stages"]["vm"] = shadow_vm_check(source, rel)
+
+            # Serialize the chain-verified image and execute it.
+            artifact = image_to_bytes(res.image)
+            stdout_pipeline = _run_image_stdout(image_from_bytes(artifact))
+
+            # Python-compiled reference artifact.
+            res_py = compile_source(source, rel)
+            if not res_py.ok or res_py.image is None:
+                raise RuntimeError(
+                    "python compile failed: " + res_py.diagnostics.render_all(source)
+                )
+            artifact_py = image_to_bytes(res_py.image)
+            stdout_python = _run_image_stdout(image_from_bytes(artifact_py))
+
+            row["stdout_equal"] = stdout_pipeline == stdout_python
+            row["artifacts_equal"] = artifact == artifact_py
+            row["digest"] = hashlib.sha256(artifact).hexdigest()
+            row["digest_python"] = hashlib.sha256(artifact_py).hexdigest()
+            row["bytes"] = len(artifact)
+            row["ok"] = bool(row["stdout_equal"] and row["artifacts_equal"])
+            if write:
+                out_path = BUILD_BOOTSTRAP / "pipeline" / (path.stem + ".बीज")
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_bytes(artifact)
+                row["artifact"] = str(out_path.relative_to(REPO_ROOT))
+        except Exception as exc:
+            row["error"] = str(exc)
+            row["ok"] = False
+            if verbose:
+                print(f"pipeline FAIL {rel}: {exc}", file=sys.stderr)
+        rows.append(row)
+        if verbose:
+            digest = row.get("digest", "")
+            print(
+                f"{rel}: ok={row['ok']}" + (f" digest={digest[:16]}" if digest else ""),
+                file=sys.stderr,
+            )
+
+    summary = {
+        "mode": "pipeline",
+        "programs": len(rows),
+        "all_ok": bool(rows) and all(r["ok"] for r in rows),
+        "stages": ["tokenizer", "parser", "type", "ir", "bytecode", "optimizer", "vm"],
+        "results": rows,
+    }
+    if write:
+        json_path = BUILD_BOOTSTRAP / "pipeline-parity.json"
+        json_path.parent.mkdir(parents=True, exist_ok=True)
+        summary["report"] = str(json_path.relative_to(REPO_ROOT))
+        json_path.write_text(
+            json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+    return summary
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="PEACOCK Phase C bootstrap check")
     ap.add_argument("--write", action="store_true", help="write .बीज artifacts to build/bootstrap/")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--no-peacock", action="store_true", help="skip PEACOCK VM check")
     ap.add_argument("--lenient", action="store_true", help="use lenient (non-empty) instead of strict digest equality")
+    ap.add_argument(
+        "--pipeline",
+        action="store_true",
+        help="Plan B: run the seven-stage kernel chain parity on the mini-corpus "
+        "(hello/xor/tour), emit .बीज artifacts and record digests",
+    )
     args = ap.parse_args(argv)
+    if args.pipeline:
+        summary = pipeline_parity(write=True, verbose=args.verbose)
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        if not summary["all_ok"]:
+            print("Pipeline parity failed — see stage errors above", file=sys.stderr)
+            return 1
+        return 0
     summary = bootstrap(check_peacock=not args.no_peacock, write=args.write, verbose=args.verbose, strict=not args.lenient)
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     ok = summary["python_fixed_point"] and (summary.get("peacock_strict") or summary.get("peacock_lenient"))

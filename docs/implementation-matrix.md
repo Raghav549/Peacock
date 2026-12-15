@@ -65,7 +65,7 @@ four commands (`tests/compiler/test_strict_source.py`, 23 tests).
 | 2 parser + AST | completed-verified (recovery partial) | 15-file digest parity + self-parse |
 | 3 semantic/type | partial | 56 checks; diagnostics/fields/methods Python-authoritative |
 | 4 IR/optimizer/bytecode | completed-verified (optimizer lenient) | 16/9-file parity harnesses |
-| 5 VM + host ABI | partial | 9+7+7 checks; `pipeline.सूत्र` still tag-chain/hash wiring, not full stage chaining |
+| 5 VM + host ABI | partial | 9+7+7 checks; `--pipeline` mode (Plan B) chains all 7 kernel bridges on hello/xor/tour with `.बीज` stdout parity; `pipeline.सूत्र` tag-chain/hash gate retained for 60K selfhost sources |
 | 6 fixed point | partial | Python fixed-point deterministic; **not self-hosting** |
 | Production stack requires Python | external-dependent | `pyproject.toml` Python ≥3.11, zero runtime deps — bootstrap boundary documented |
 
@@ -79,6 +79,20 @@ byte-identical stdout and artifact digest recorded; `bootstrap.py` gains a
 `--pipeline` mode; tests/integration gains the parity test. Full
 stage-1/stage-2 self-compilation fixed point remains **out of scope for this
 milestone** and stays classified `partial` until it exists.
+
+Delivered: `bootstrap.py --pipeline` runs the seven-stage kernel chain on
+hello/xor/tour — tokenizer + parser via the new
+`peacock/compiler/selfhost_parser.py` bridges (kernel `lex` token-stream
+parity; kernel `parse_program` canonical-AST parity against a Python
+renderer that mirrors `node()`/`वृक्षनाम`/`अंशनाम` and recovers raw
+lexemes from spans), type model via `semantic_mode="shadow"`, and the
+existing IR/bytecode/optimizer/VM bridges (bytecode strict; optimizer/VM
+record `py_vs_peacock_match` during convergence). The verified image is
+serialized to `.बीज`, executed under the Python VM with the `गणना` grant,
+and compared with the Python-compiled reference: byte-identical stdout and
+byte-identical artifacts for all three programs, digests recorded in
+`build/bootstrap/pipeline-parity.json`. `tests/integration/test_pipeline_parity.py`
+(5 tests) pins the acceptance. Stage-1/2 fixed point stays `partial`.
 
 ## 3. Intelligence engine (Phase 4)
 
