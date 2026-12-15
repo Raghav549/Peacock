@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.बीज
 examples/out/
+out/
 website/dist/
 benchmarks/latest.json
 .pytest_cache/

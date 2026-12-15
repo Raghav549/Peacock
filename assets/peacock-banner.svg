@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+<title id="t">PEACOCK banner</title><desc id="d">Emerald, sapphire, violet and gold feather-eye banner for PEACOCK.</desc>
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#050E1F"/><stop offset="55%" stop-color="#0B2545"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs>
+<rect width="1280" height="320" fill="url(#b)"/>
+<g><circle cx="1080" cy="160" r="110" fill="#059669"/><circle cx="1080" cy="160" r="82" fill="#F59E0B"/><circle cx="1080" cy="160" r="58" fill="#2563EB"/><circle cx="1080" cy="160" r="36" fill="#7C3AED"/><circle cx="1080" cy="160" r="18" fill="#FDE68A"/></g>
+<text x="70" y="150" font-family="Georgia, serif" font-size="84" fill="#FFFFFF" letter-spacing="6">PEACOCK</text>
+<text x="74" y="205" font-family="Georgia, serif" font-size="30" fill="#34D399">An AI-native programming language</text>
+<text x="74" y="250" font-family="monospace" font-size="22" fill="#C4B5FD">.सूत्र source - .बीज bytecode - .ज्ञान models</text>
+<rect x="70" y="272" width="420" height="4" fill="#F59E0B"/>
+</svg>

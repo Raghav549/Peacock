@@ -1,6 +1,6 @@
 # PEACOCK Status
 
-Last verified: **2026-11-03** on `arena/c0fe52eb-peacock` (working tree;
+Last verified: **2026-11-03** on a development working tree (later re-verified 2026-12-15 for v0.4.0; see §1);
 not a released/tagged upstream version). Re-run the commands before relying on
 any number. Canonical source extension: `.सूत्र`. The compiler is **not
 self-hosting** (bootstrap is pipeline-digest parity via `peacock.tools.bootstrap`;

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Wiki
+    url: https://github.com/Raghav549/Peacock/wiki
+    about: Tutorials, language reference, troubleshooting
+  - name: Discussions / security
+    url: https://github.com/Raghav549/Peacock/security/advisories/new
+    about: Report security issues privately

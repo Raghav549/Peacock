@@ -1,0 +1,103 @@
+# Language Syntax
+
+[Home](Home.md) · [Sanskrit Grammar](Sanskrit-Grammar.md) · [Tutorials](Tutorials.md)
+
+Normative authority: [`SPECIFICATION.md`](https://github.com/Raghav549/Peacock/blob/main/SPECIFICATION.md).
+This page is a friendly map of the **implemented 0.4 subset**.
+
+## Source files
+
+- UTF-8, extension **`.सूत्र`** (canonical). Compiled images: **`.बीज`**, models: **`.ज्ञान`**.
+- Identifiers normalise to Unicode NFC — equivalent spellings are the same name.
+- Mathematical operators and punctuation stay ASCII so precedence stays unambiguous.
+
+## Program structure
+
+```text
+प्रकरण my_module          // module declaration (one per file)
+
+उपयोग तन्त्रजाल          // import a standard module
+
+संघटन Point {             // struct
+    क्ष: पूर्णाङ्क
+    य: पूर्णाङ्क
+}
+
+कार्य distance_squared(अ: Point, ब: Point) -> पूर्णाङ्क {
+    स्थापय dx = अ.क्ष - ब.क्ष;   // immutable-ish binding
+    स्थापय dy = अ.य - ब.य;
+    प्रत्यानय dx * dx + dy * dy; // return
+}
+```
+
+## Types
+
+| Type | Notes |
+| --- | --- |
+| `पूर्णाङ्क` | 64-bit checked integer |
+| `दशमलव` / `दशमलव३२` | binary64 float; f32 for tensors |
+| `तार्किक` | boolean |
+| `पाठ्य` | string |
+| `एकक` | unit |
+| `सूची<T>` | list, needs annotation when empty: `स्थापय xs: सूची<पूर्णाङ्क> = [];` |
+| `आयाम<dtype, shape>` | tensor type, e.g. `आयाम<दशमलव३२, [२]>` |
+| struct types | declared with `संघटन` |
+
+## Control flow & errors
+
+```text
+यदि n < ० { क्षिप "negative"; }            // if / throw
+यावत् i < ३ { … i += १; }                 // while
+प्रति मूल्य मध्ये values { … }              // for-each over list
+प्रति i मध्ये १..६ { … }                   // half-open range
+
+यत्न { … } गृह्ण (सन्देश) { मुद्रय(सन्देश); }  // try / catch
+निश्चिनु(योग == ५५, "message");           // assert
+```
+
+`अन्तе { … }` is finalisation (cleanup runs inner-to-outer; see
+[Runtime](Runtime.md)).
+
+## Declarations
+
+- `स्थापय x = …;` binds; `स्थापय परिवर्तनीय x = …;` marks mutable.
+- Reading an uninitialised local is a fault — no hoisting.
+- Recursion allowed to the host depth limit; **no closures**, no user default
+  args, no varargs (native signatures may have defaults).
+
+## AI DSL (implemented)
+
+```text
+प्रतिमान XorNet {              // model declaration
+    निवेश क्ष: आयाम<दशमलव३२, [२]>
+    निर्गम य: आयाम<दशमलव३२, [२]>
+    क्रम { सघन(एककानि: ८, सक्रियण: धनाङ्क)  सघन(एककानि: २) }
+}
+
+अभ्यास XorTraining {           // training declaration
+    उद्देश्य: "अन्तरएन्ट्रॉपी"
+    अनुकूलक: "आदम"
+    आवृत्ति: ४००  अधिगमदर: ०.०५  बीज: ७
+}
+```
+
+Layers in `क्रम`: `सघन` (dense), `एकाग्रता` (attention), `सामान्यीकरण`
+(LayerNorm), `रूपान्तरक` (transformer block). See [Transformers](Transformers.md).
+
+## Capabilities in source
+
+```text
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;            // static declaration, required
+    सञ्चय.पाठ्यलेखन("out.txt", "सिद्धम्");
+}
+```
+
+## Idioms & common mistakes
+
+Valid patterns and traps (empty-list annotations, `--grant` pairing, sandbox
+roots) are collected in
+[`docs/language/idioms.md`](https://github.com/Raghav549/Peacock/blob/main/docs/language/idioms.md)
+and demonstrated by [`examples/tour.सूत्र`](https://github.com/Raghav549/Peacock/blob/main/examples/tour.सूत्र).
+
+**Next:** [Sanskrit Grammar](Sanskrit-Grammar.md) · [Compiler](Compiler.md) · [Tutorials](Tutorials.md)

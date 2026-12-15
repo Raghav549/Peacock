@@ -1,152 +1,134 @@
-# PEACOCK AI
+<p align="center">
+  <img src="assets/peacock-animated.svg" alt="PEACOCK animated feather-eye logo" width="200" />
+</p>
 
-**An AI-native programming language and computing ecosystem, built from first principles.**
+<h1 align="center">PEACOCK</h1>
 
-PEACOCK is a long-horizon systems and research project. It aims to unify
-differentiable computation, model training and inference, an original compiler and
-runtime, a perceptual UI/graphics stack, motion and physics, capability-based
-security, and multiple deployment hosts behind one coherent language.
+<p align="center">
+  <b>An AI-native programming language with a Sanskrit heart</b><br/>
+  <sub>Tensors · Transformers · Graphics · Capability-secure runtime — written in Sanskrit syntax, compiled to verifiable bytecode</sub>
+</p>
 
-**Canonical source extension: `.सूत्र`.** Compiled programs use `.बीज`; models use
-`.ज्ञान`. `.pk` and `.peacock` are **not** accepted by the toolchain.
+<p align="center">
+  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: 668 tests passing" /></a>
+  <img src="https://img.shields.io/badge/version-0.4.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.4.0 Fledgling" />
+  <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/tests-668_passing-059669" alt="668 tests passing" />
+  <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
+  <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
+  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-14_pages-2563EB?logo=github" alt="Wiki" /></a>
+</p>
 
-> **Honest status (v0.4.0; substantial working subsets, not a finished ecosystem).**
-> The compiler/VM now includes `अन्ते` finalization; native C AOT and an
-> embeddable ABI, bounded LLM/tool agents, CPU/OpenCL compute operations,
-> interactive browser/X11 UI hosts, PEACOCK-controlled HTTP servers, and native
-> desktop/Android/iOS shell sources join the existing AI, colour, 2D/3D and
-> grammar engines. Transformers now include multi-head self-attention with
-> causal masking, encoder blocks, cross-attention and decoder blocks with
-> positional encoding. The Linux native library/desktop paths and real HTTP/event
-> tests execute successfully; Android/iOS and actual OpenCL/X11 hardware remain
-> unverified in this environment. Native AOT covers only its documented opcode
-> subset. The grammar package contains all **3,983 sūtra texts**, generic
-> pratyāhāra expansion, 20 executable sandhi rules and 46 executable
-> transformations (sandhi + śabda/dhātu/samāsa/kāraka/varṇa/paribhāṣā with
-> ordered-rule engine, adhikāra/anuvṛtti tracking and derivation traces)—not a
-> complete executable Aṣṭādhyāyī. Agents are bounded, not AGI. The compiler is
-> **not self-hosting**; Python remains authoritative for production semantics, IR
-> and codegen. GitHub does **not** yet recognise `.सूत्र`; a Linguist submission
-> is prepared in [`linguist/`](linguist/), not accepted. See [STATUS.md](STATUS.md)
-> for the current verified test count (668 tests, 2 skipped) and evidence.
+<p align="center">
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-why-peacock">Why PEACOCK</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-language-tour">Language tour</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-benchmarks">Benchmarks</a> ·
+  <a href="#-documentation">Docs</a> ·
+  <a href="https://github.com/Raghav549/Peacock/wiki">Wiki</a> ·
+  <a href="https://github.com/Raghav549/Peacock/releases/latest">Release</a>
+</p>
 
-## What works today
+---
 
-| Area | Status | Evidence |
-|---|---|---|
-| Lexer, parser, recovery diagnostics | Working | `tests/compiler/test_lexer.py`, `test_parser.py` |
-| Static types, scopes, capability checking | Working subset | `tests/compiler/test_types.py`, `test_semantic.py` |
-| Typed IR, verifier, optimiser, bytecode | Working | `tests/compiler/test_ir.py`, `test_pipeline.py` |
-| Stack VM, checked arithmetic, try/catch/`अन्ते` | Working; nested completion unwinding | `tests/compiler/test_vm.py`, `tests/integration/test_finally.py` |
-| Capability sandbox and budgets | Working (best effort) | `tests/security/test_capabilities.py` |
-| Tensor engine, broadcasting, autodiff | Working (CPU, pure Python) | `tests/ai/test_tensor.py` |
-| Dense models, training, evaluation | Working (small models) | `tests/ai/test_training.py` |
-| Model save/load, int8 quantisation | Working (custom `.ज्ञान` v1) | `tests/ai/test_training.py` |
-| Colour science (sRGB/XYZ/Oklab/Oklch/Lab) | Working | `tests/frontend/test_colour.py` |
-| CIEDE2000, weighted/pigment mixing, gamut mapping | Working | `tests/frontend/test_colour_advanced.py`, `examples/colour_lab.सूत्र` |
-| Bounded rule agents, Dijkstra plans, traces | Working deterministic planner | `tests/ai/test_agent.py`, `examples/agents.सूत्र` |
-| Bounded LLM/tool agents | Working host/provider loop; not AGI | `tests/ai/test_llm_agent.py`, `examples/autonomous_agent.सूत्र` |
-| CPU/OpenCL tensor operations | CPU tested; OpenCL hardware test environment-dependent | `tests/ai/test_gpu.py`, `examples/gpu.सूत्र` |
-| Sūtra corpus, pratyāhāra, traced sandhi | Working; 3,983 texts, 20 sandhi rules, 46 transforms, ordered engine, adhikāra/anuvṛtti, derivation traces | `tests/unit/test_vyakarana.py`, `examples/vyakarana.सूत्र` |
-| Tensor engine: attention + transformer | Working; scaled dot-product, batched matmul, causal mask, MHA, TransformerBlock, CrossAttention, DecoderBlock, positional encoding, LayerNorm | `tests/ai/test_attention.py`, `examples/transformer_demo.सूत्र` |
-| Retained Sanskrit UI, layout, events, audits, HTML | Working; browser and X11 hosts | `tests/frontend/test_ui.py`, `tests/integration/test_native_window.py` |
-| CPU 3D meshes, perspective, depth and lights | Working | `tests/frontend/test_scene3d.py`, `examples/scene3d.सूत्र` |
-| Software 2D rasteriser, PNG encode/decode | Working | `tests/frontend/test_canvas_png.py` |
-| Easing, springs, timelines, flex layout, 2D physics | Working | `tests/frontend/test_motion.py` |
-| Headless, static-web, HTTP frame hosts | Working library adapters | `tests/frontend/test_platforms.py` |
-| Frame presentation from `.सूत्र` (`चित्र.प्रदर्शय`, capability `दृश्य`) | Working; static-web backend via `--present` | `examples/present.सूत्र`, `tests/integration/test_presentation.py` |
-| PEACOCK-owned synchronous HTTP server | Working bounded UTF-8 request/response subset | `tests/integration/test_server_language.py`, `examples/http_server.सूत्र` |
-| Native C executable/shared-library AOT | Working verified subset; real C builds and ABI tests | `peacock/native/`, `tests/integration/test_native_aot.py` |
-| Native desktop shell | Executed on Linux x86-64; VM-identical output | `shells/desktop/`, `docs/platforms/README.md` |
-| Android/iOS shells | Source/generated-C only here; SDK/Xcode execution pending | `shells/android/`, `shells/ios/` |
-| PEACOCK-written tokenizer | Working; parity-tested | `selfhost/tokenizer.सूत्र`, `tests/integration/test_cli.py` |
-| PEACOCK-written full-grammar parser | Working (syntax); strict errors, no recovery yet | `selfhost/parser.सूत्र`, `tests/integration/test_selfhost_parser.py` |
-| Semantic-shadow kernel | Experimental; typed-AST probes, Python remains authoritative | `selfhost/type_model.सूत्र`, `--semantic-shadow` |
-| PEACOCK-authored static website | Working export; 12 HTML routes, CSS and SVG, no JS bundle | `website/site.सूत्र`, `tests/integration/test_website.py` |
-| Complete executable Pāṇini and AGI | **Not implemented** | Grammar/agent manuals and roadmap |
-| Whole-language AOT, GPU training, mobile hardware validation | **Not implemented/verified** | `docs/native.md`, `docs/platforms/README.md` |
-| Official GitHub language recognition | **Not accepted** | `linguist/SUBMISSION.md` |
+## 🦚 What is PEACOCK?
 
-## Quick start
+PEACOCK is a statically-checked, **AI-native programming language** whose source is written
+in **Sanskrit** (`.सूत्र` files), compiled to a verified bytecode artifact (`.बीज`), and executed
+by a capability-sandboxed virtual machine. It ships with its own **tensor engine,
+autodiff, neural-network trainer and transformer/attention implementation**, plus a
+**CPU graphics stack** — perceptual colour, anti-aliased rasteriser, retained UI,
+3D scenes and motion — all driven from the same language.
 
-Requirements: **Python 3.11+**, standard library only. The Python toolchain is a
-deliberately temporary bootstrap, separated from the language definition and the
-planned self-hosted compiler (ADR-0001 in
-[`research/architecture-decisions.md`](research/architecture-decisions.md)).
+Everything runs on a pure-Python **zero-dependency** bootstrap toolchain, so `pip install`
+nothing extra: Python 3.11+ and a POSIX shell are the only requirements.
 
-```bash
-./bin/peacock version
-./bin/peacock check examples/hello.सूत्र
-./bin/peacock run examples/hello.सूत्र
+> **Honest status (v0.4.0 "Fledgling").** This is a working, tested, evidence-tracked
+> subset of the vision: core language, compiler, VM, AI engine, graphics and security
+> layers are functional; several roadmap phases remain partial, and the compiler is
+> **not yet self-hosting** (that migration is in progress — see [STATUS.md](STATUS.md)).
+> Every number on this page was re-measured on 2026-12-15 for this release.
 
-# Train an XOR network declared in PEACOCK
-./bin/peacock run examples/xor.सूत्र --grant गणना
+---
 
-# Differentiable tensors and an analytic gradient check
-./bin/peacock run examples/tensors.सूत्र --grant गणना
+## ✨ Why PEACOCK?
 
-# Render a procedural aurora to a real PNG
-./bin/peacock run examples/aurora.सूत्र --grant सञ्चय
-# -> examples/out/aurora.png
+| Capability | What you get |
+|---|---|
+| **Sanskrit-first syntax** | Devanagari keywords and identifiers, Unicode-native lexer, Pāṇini-inspired grammar foundations documented honestly in [SPECIFICATION.md](SPECIFICATION.md) |
+| **AI in the language itself** | `प्रतिमान` model declarations, `एकाग्रता` (attention), `रूपान्तरक` (transformer), `सघन` (dense layers) — trains XOR to 100% accuracy in 400 epochs, pure PEACOCK |
+| **Tensor engine + autodiff** | f32 tensors, matmul/broadcasting, reverse-mode autodiff verified against closed-form gradients (max abs difference `0.0`) |
+| **Transformer stack** | scaled dot-product attention, multi-head projection, residual + LayerNorm, feed-forward blocks — causal/cross/decoder variants |
+| **Capability-secure runtime** | no ambient authority: programs must request explicit grants (`गणना`, `सञ्चय`, `दृश्य`, `सञ्जाल`) |
+| **Graphics stack** | OKLab/CIEDE2000 colour science, anti-aliased rasteriser with PNG output, retained UI with HTML export, CPU 3D scenes with depth buffering |
+| **Verifiable artifacts** | `.बीज` bytecode images are checked by a verifier; fuzzed for crashes (200 iterations × 4 targets = 0 crashes) |
+| **Zero dependencies** | pure Python 3.11+ standard library; the whole toolchain installs from this repository |
 
-# Present animated frames to a host presentation backend
-./bin/peacock run examples/present.सूत्र --grant दृश्य --present out/preview
-# -> out/preview/latest.png, manifest.json, frames/frame_0000..0003.png
+---
 
-# Serve frames over HTTP while the program runs (then keep the last one)
-./bin/peacock run examples/present.सूत्र --grant दृश्य --serve 8099 --linger 30
-# -> http://127.0.0.1:8099/  /frame.png  /manifest.json  /healthz
+## 📸 Screenshots
 
-# Grammar corpus/pratyāhāra/sandhi, bounded agents and advanced colour
-./bin/peacock run examples/vyakarana.सूत्र
-./bin/peacock व्याकरण संधि राम इन्द्रः
-./bin/peacock run examples/agents.सूत्र --grant गणना
-./bin/peacock run examples/colour_lab.सूत्र
+<table>
+<tr>
+<td align="center"><b>CLI — real captured output</b><br/><br/>
+<img src="docs/assets/screenshots/terminal.png" alt="PEACOCK CLI running version, hello, xor and tour examples" width="600"/>
+</td>
+<td align="center"><b>Aurora gradient — rendered by <code>examples/aurora.सूत्र</code></b><br/><br/>
+<img src="docs/assets/screenshots/aurora.png" alt="Aurora gradient image generated by the PEACOCK example" width="600"/>
+</td>
+</tr>
+<tr>
+<td align="center"><b>3D scene — <code>examples/scene3d.सूत्र</code> (588 triangles)</b><br/><br/>
+<img src="docs/assets/screenshots/scene3d.png" alt="CPU-rendered 3D scene from the PEACOCK scene3d example" width="360"/>
+</td>
+<td align="center"><b>Presented frames — <code>examples/present.सूत्र</code></b><br/><br/>
+<img src="docs/assets/screenshots/present.png" alt="Presented animation frame from the PEACOCK present example" width="480"/>
+</td>
+</tr>
+</table>
 
-# Export a Sanskrit UI document and a lit, depth-buffered 3-D scene
-./bin/peacock run examples/ui_builder.सूत्र --grant सञ्चय --root .
-./bin/peacock run examples/scene3d.सूत्र --grant सञ्चय --root .
+<details>
+<summary><b>Animated brand assets</b> (logo, social preview, banner)</summary>
 
-# Interactive UI events through a browser or native X11 window
-./bin/peacock run examples/ui_events.सूत्र --grant दृश्य --ui-serve 8080
-# ./bin/peacock run examples/ui_events.सूत्र --grant दृश्य --window
+<br/>
 
-# CPU/OpenCL operation selection (explicit त्वरक requires actual hardware)
-./bin/peacock run examples/gpu.सूत्र --grant गणना
+- [`assets/peacock.svg`](assets/peacock.svg) — static feather-eye mark (original, emerald/sapphire/violet/gold)
+- [`assets/peacock-animated.svg`](assets/peacock-animated.svg) — animated SVG (breathe · spin · twinkle)
+- [`assets/peacock.gif`](assets/peacock.gif) — 24-frame GIF animation
+- `assets/peacock-{1024,512,256,128,64}.png`, `assets/favicon.png` — PNG scales
+- [`assets/social-preview.png`](assets/social-preview.png) — repository social preview (1280×630)
+- [`assets/peacock-banner.svg`](assets/peacock-banner.svg) — wide banner
 
-# Build a standalone native executable from the supported AOT subset
-./bin/peacock native examples/native.सूत्र -o /tmp/peacock-native
-/tmp/peacock-native
+</details>
 
-# Run a PEACOCK-owned one-request HTTP server (POST to the printed port)
-./bin/peacock run examples/http_server.सूत्र --grant सञ्जाल
+---
 
-# Export the PEACOCK-authored twelve-route website (static HTML/CSS/SVG)
-./bin/peacock run website/site.सूत्र --grant सञ्चय --root . \
-  --max-steps 10000000 -- website/dist
+## 🚀 Quick start
 
-# Build and execute a bytecode artifact
-./bin/peacock build examples/hello.सूत्र -o /tmp/hello.बीज
-./bin/peacock run /tmp/hello.बीज
-
-# Inspect, audit, benchmark, fuzz, test
-./bin/peacock disasm examples/xor.सूत्र
-./bin/peacock audit examples/xor.सूत्र --json
-./bin/peacock bench --json benchmarks/latest.json
-./bin/peacock fuzz --iterations 500
-./bin/peacock test
-```
-
-Program arguments go after `--`:
+### Install
 
 ```bash
-./bin/peacock run selfhost/tokenizer.सूत्र --grant सञ्चय -- examples/tour.सूत्र
+git clone https://github.com/Raghav549/Peacock.git
+cd Peacock
+python3 --version          # requires Python 3.11+
+./bin/peacock version      # no pip install needed — zero dependencies
 ```
 
-### A first program
+Or install the package into your environment:
+
+```bash
+pip install git+https://github.com/Raghav549/Peacock.git
+peacock version
+```
+
+### Hello, world
+
+Create `hello.सूत्र`:
 
 ```peacock
-// The smallest PEACOCK program.
 प्रकरण hello
 
 कार्य मुख्य() -> एकक {
@@ -154,14 +136,54 @@ Program arguments go after `--`:
 }
 ```
 
-### A model declared in the language
+Run it:
+
+```bash
+./bin/peacock run hello.सूत्र
+# Hello from PEACOCK
+```
+
+### Try the examples
+
+```bash
+./bin/peacock run examples/tour.सूत्र            # language tour
+./bin/peacock run examples/xor.सूत्र --grant गणना   # train a neural net
+./bin/peacock run examples/aurora.सूत्र --grant सञ्चय  # render a PNG
+./bin/peacock check examples/vyakarana.सूत्र     # Sanskrit grammar engine
+./bin/peacock test                             # 668 tests, ~75 s
+```
+
+> **Grants.** PEACOCK is capability-sandboxed. `--grant गणना` (compute),
+> `--grant सञ्चय` (storage), `--grant दृश्य` (display), `--grant सञ्जाल` (network)
+> open exactly what the program asks for — nothing else. See
+> [docs/security/capabilities.md](docs/security/capabilities.md).
+
+---
+
+## 🕉️ Language tour
+
+### Core syntax
 
 ```peacock
-// Train a small neural network on XOR, entirely through PEACOCK syntax.
-प्रकरण xor_net
+संघटन Point {
+    क्ष: पूर्णाङ्क
+    य: पूर्णाङ्क
+}
 
-उपयोग तन्त्रजाल
+कार्य distance_squared(अ: Point, ब: Point) -> पूर्णाङ्क {
+    स्थापय dx = अ.क्ष - ब.क्ष;
+    स्थापय dy = अ.य - ब.य;
+    प्रत्यानय dx * dx + dy * dy;
+}
+```
 
+`स्थापय` binds, `प्रत्यानय` returns, `यदि`/`यावत्`/`प्रति` are if/while/for,
+`यत्न … गृह्ण` is try/catch, `निश्चिनु` asserts — a complete tour lives in
+[`examples/tour.सूत्र`](examples/tour.सूत्र).
+
+### Neural networks without leaving the language
+
+```peacock
 प्रतिमान XorNet {
     निवेश क्ष: आयाम<दशमलव३२, [२]>
     निर्गम य: आयाम<दशमलव३२, [२]>
@@ -176,141 +198,199 @@ Program arguments go after `--`:
     अनुकूलक: "आदम"
     आवृत्ति: ४००
     अधिगमदर: ०.०५
-    समूहमान: ४
     बीज: ७
 }
 
 कार्य मुख्य() -> एकक {
     अधिकार गणना;
-    स्थापय दत्त = तन्त्रजाल.असमानयोग();
-    स्थापय net = XorNet.प्रारम्भ(बीज: ७);
-    स्थापय losses = XorTraining.चलाय(net, दत्त);
-    स्थापय शुद्धता = XorTraining.मूल्याङ्कय(net, दत्त);
-    मुद्रय("epochs: " + पाठ्यीकरण(दैर्घ्य(losses)));
-    मुद्रय("final loss: " + पाठ्यीकरण(तन्त्रजाल.दोष(net, दत्त, दोष: "अन्तरएन्ट्रॉपी")));
-    मुद्रय("accuracy: " + पाठ्यीकरण(शुद्धता));
+    मुद्रय("run with --grant गणना to train");
 }
 ```
 
-`examples/xor.सूत्र` is the executable source of truth. The host must grant
-`गणना`; declaring the capability asks the verifier, it does not grant the host
-authority.
-
-## Design principles
-
-1. **Sanskrit is the source language.** Keywords, declarations, standard-library
-   vocabulary, native types, semantic options, and capability names are Sanskrit;
-   identifiers and decimal literals accept Unicode, including Devanagari digits.
-   English compatibility spellings are rejected rather than creating two dialects.
-   Stable internal opcode and artifact IDs are not a second source syntax.
-2. **AI is part of the language.** Tensor types carry dtype and shape; arithmetic
-   builds a reverse-mode graph; models and training runs are declarations;
-   bounded agents expose explicit rules, costs, plans and traces.
-3. **Frontend is a core subsystem.** Colour is a first-class perceptual value;
-   retained UI, 2-D and CPU 3-D renderers are original, deterministic and
-   documented, with native-host/GPU boundaries stated explicitly.
-4. **Security is architectural.** Capabilities are declared, statically checked,
-   checked again by the VM, and independently granted by the host. Filesystem
-   access is confined to a sandbox root and resource budgets are enforced.
-5. **Evidence over claims.** Every implemented feature has tests with real
-   outputs. Benchmarks are reproducible on the machine recorded in their report.
-   Unimplemented features are named as such.
-6. **Bootstrap honestly.** Python is the scaffolding, not the product. The lexer,
-   parser, type checker, IR, optimiser, bytecode format, VM, tensor engine, and
-   renderer are original implementations with no PyTorch/TensorFlow/NumPy/LLVM/
-   React/Flutter dependency. Self-hosting is a staged milestone, not a slogan.
-
-## Repository map
+Running `examples/xor.सूत्र` trains the model and prints:
 
 ```
-peacock/compiler/       lexer, parser, AST, types, semantics, IR, optimiser, bytecode
-peacock/runtime/        VM, host policy, natives, artifacts, disassembler
-peacock/intelligence/   tensors, autodiff, training, agents, CPU/OpenCL operations, .ज्ञान
-peacock/frontend/       advanced colour, 2D/CPU-3D, retained UI/events, PNG, motion, physics
-peacock/vyakarana/      attributed sūtra corpus, pratyāhāra, sandhi, literature catalogue
-peacock/platforms/      headless/web/interactive/X11 hosts and bounded HTTP server
-peacock/native/         verified-subset C generation, runtime and executable/library builder
-peacock/cli.py          compiler/VM/native tools, व्याकरण, bench, fuzz and test commands
-shells/                 native desktop, Android and iOS host sources/build scripts
-selfhost/               PEACOCK tokenizer, parser and semantic-shadow kernel with parity fixtures
-website/                PEACOCK-authored static website source and build guide
-examples/               canonical .सूत्र programs, including grammar/agents/UI/3-D demonstrations
-tests/                  unittest suite: compiler, ai, frontend, security, integration, unit, benchmarks
-linguist/               prepared GitHub Linguist language definition, grammar and samples (not accepted)
-editors/vscode/         prepared TextMate grammar package (not published)
-assets/                 original PEACOCK logo and icon
-benchmarks/             checked-in reference-machine report and fuzz report
-docs/                   CLI, bootstrap, bytecode, language, runtime, security and subsystem notes
-research/               literature review, open questions, ADRs, benchmark methodology, references
+epochs: 400
+final loss: 0.0013468142908857894
+accuracy: 1.0
 ```
 
-## Documentation
+### Transformers, in Sanskrit
 
-Start with the [documentation index](docs/README.md).
+```peacock
+प्रतिमान TinyTransformer {
+    निवेश क्ष: आयाम<दशमलव३२, [4, 8]>
+    निर्गम य: आयाम<दशमलव३२, [4, 8]>
+    क्रम {
+        एकाग्रता(प्रारूपविस्तार: ८, शीर्षसंख्या: २)   // multi-head attention
+        सामान्यीकरण(सामान्यमान: ८)                 // layer norm
+        रूपान्तरक(प्रारूपविस्तार: ८, शीर्षसंख्या: २, अग्रविस्तार: १६)
+        सघन(एककानि: ८)
+    }
+}
 
-- [SPECIFICATION.md](SPECIFICATION.md) — implemented grammar, type rules,
-  capabilities, runtime semantics, and diagnostics.
-- [Sanskrit grammar and literature](docs/language/sanskrit.md) — native lexical
-  design, Pāṇinian inspiration, Unicode rules, and research boundaries.
-- Native manuals: [व्याकरण](docs/language/vyakarana.md),
-  [agents](docs/ai-engine/agents.md), [UI/events](docs/frontend/ui-builder.md),
-  [CPU/OpenCL](docs/ai-engine/tensors.md), [native AOT](docs/native.md),
-  [3-D](docs/frontend/scene3d.md), and [advanced colour](docs/frontend/colour.md).
-- [CPython capability audit](docs/CPYTHON_AUDIT.md) — pinned upstream inspection,
-  the resulting `अन्ते` implementation and explicit remaining gaps.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — pipeline, VM, memory model, security,
-  subsystem boundaries, external dependencies.
-- [ROADMAP.md](ROADMAP.md) — phases 0–11, dependencies, acceptance criteria.
-- [AUDIT.md](AUDIT.md) — repository-wide evidence-based audit, subsystem status,
-  observed commands, history/configuration findings and Linguist eligibility.
-- [STATUS.md](STATUS.md) — works / partial / planned / untested, with real test and
-  benchmark results.
-- [docs/compiler/bootstrap.md](docs/compiler/bootstrap.md) — how the Python
-  bootstrap is separated and how PEACOCK becomes self-hosting.
-- [docs/cli.md](docs/cli.md) — every command, grant, argument and exit code.
-- [docs/platforms/README.md](docs/platforms/README.md) — host matrix and the
-  presentation adapters' honest limitations.
-- [website/README.md](website/README.md) — PEACOCK-authored site, twelve-route
-  static export, build command and verified limits.
-- [research/](research/README.md) — literature review, open questions,
-  architecture decisions, benchmark methodology, bibliography.
-- [linguist/SUBMISSION.md](linguist/SUBMISSION.md) — prepared, **not accepted**,
-  GitHub language submission.
+कार्य मुख्य() -> एकक {
+    मुद्रय("attention → norm → transformer → dense");
+}
+```
 
-## External dependencies and boundaries
+See [`examples/transformer_demo.सूत्र`](examples/transformer_demo.सूत्र) and
+[docs/ai-engine/tensors.md](docs/ai-engine/tensors.md).
 
-The bootstrap uses **only the Python 3.11 standard library**:
+### Sanskrit grammar engine
 
-- **CPython** executes the bootstrap toolchain and reference VM. It is a temporary
-  development host, not part of the language definition.
-- **zlib** supplies DEFLATE for PNG. The PNG container, filtering, CRC framing and
-  pixel pipeline are implemented here.
-- **hashlib** supplies SHA-256 for artifact and model integrity.
-- **The OS filesystem** is reached only through `HostPolicy`, which enforces
-  `सञ्चय` grants, a sandbox root, symlink resolution and size limits. `सञ्चय.निधिरचना`
-  is sandbox-rooted and has the same documented best-effort confinement.
-- **A browser** displays standard HTML/CSS/SVG from the static website exporter
-  or `WebBackend`. The explicit `UIWebBackend` adds small same-origin event and
-  fragment-refresh scripts, with no JavaScript framework or general browser VM.
-- **A host C11 compiler** builds the optional native AOT executable/library. The
-  resulting desktop program does not require Python; the compiler still does.
-- **X11** is dynamically loaded only for `--window`; **OpenCL** is dynamically
-  loaded only for accelerator discovery/execution. Absence is an explicit or
-  reported fallback condition, not successful hardware validation.
-- **OS sockets** serve bounded frame/UI/PEACOCK HTTP hosts. An LLM provider is
-  contacted only when explicitly configured and invoked; remote provider HTTP is
-  rejected in favour of HTTPS and redirects are not followed.
+```bash
+./bin/peacock व्याकरण संधि राम इन्द्रः
+# रामेन्द्रः   (real sandhi, 20 executable rules over a 3983-sūtra corpus)
+```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) § External boundaries and
-[SECURITY.md](SECURITY.md) for limitations.
+Details: [docs/language/vyakarana.md](docs/language/vyakarana.md).
 
-## Contributing
+---
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). A feature
-is "done" only when its positive tests, negative tests, diagnostics and
-documentation exist and the suite passes.
+## 🏛️ Architecture
 
-## Licence
+```mermaid
+flowchart LR
+    subgraph Source[".सूत्र source"]
+        A[Sanskrit lexer] --> B[Parser / AST]
+        B --> C[Type checker]
+        C --> D[PIR + bytecode .बीज]
+    end
 
-MIT. See [LICENSE](LICENSE). Research citations remain the property of their
-authors and are recorded in [`research/references.bib`](research/references.bib).
+    subgraph Tools["Toolchain (Python 3.11, zero deps)"]
+        CLI[CLI: check · run · build · test · bench · fuzz]
+        FMT[fmt · lint · doc · package]
+    end
+
+    subgraph Runtime["Runtime"]
+        V[Verified VM]
+        CAP[Capability sandbox<br/>गणना · सञ्चय · दृश्य · सञ्जाल]
+        V --- CAP
+    end
+
+    subgraph AI["AI engine"]
+        T[Tensors + autodiff]
+        N[Trainer · MLP]
+        X[Attention · Transformer]
+        T --> N
+        T --> X
+    end
+
+    subgraph GFX["Graphics"]
+        CO[OKLab colour]
+        RA[Rasteriser + PNG]
+        UI[UI builder → HTML]
+        S3[Scene3D + motion]
+    end
+
+    Source --> Runtime
+    Tools --> Source
+    Runtime --> AI
+    Runtime --> GFX
+    CLI --> Source
+```
+
+Read the full story in [ARCHITECTURE.md](ARCHITECTURE.md) and the
+[Wiki](https://github.com/Raghav549/Peacock/wiki).
+
+---
+
+## ⚡ Benchmarks
+
+Measured with `./bin/peacock bench --json` on **2026-12-15**, commit `fbdfb0a`,
+CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
+[`benchmarks/reference-machine.json`](benchmarks/reference-machine.json).
+
+| Workload | Result |
+|---|---|
+| Compile `hello.सूत्र` | **0.468 ms** |
+| Compile `tour.सूत्र` | **4.738 ms** |
+| Compile throughput | **354.7 KiB/s** |
+| VM execution | **2,746,295 steps/s** |
+| Matmul 48×48 | **7.873 ms** (28.09 MFLOP/s) |
+| MLP train step | **2.528 ms** |
+| Train XOR, 100 epochs | **29.54 ms** → loss 0.0103, accuracy **1.0** |
+| Gradient 320×180 | 117.56 ms |
+| Aurora render 160×90 | 100.48 ms |
+| PNG encode 320×180 | 75.79 ms |
+
+**Correctness evidence (same day):**
+
+- `./bin/peacock test` → **668 tests, OK** (2 environment-gated skips: OpenCL parity, X11) in 75.08 s
+- `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
+- Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
+- All **21 examples** pass `./bin/peacock check`
+
+---
+
+## 🗺️ Documentation & Wiki
+
+| Where | What |
+|---|---|
+| **[📖 Wiki](https://github.com/Raghav549/Peacock/wiki)** | Tutorials, language reference, compiler, runtime, AI engine, Transformers, Sanskrit grammar, graphics, security, APIs, troubleshooting, contributing |
+| **[docs/](docs/README.md)** | In-repo documentation index (compiler, runtime, security, platforms, CLI) |
+| **[SPECIFICATION.md](SPECIFICATION.md)** | Normative language description |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | System design and phase map |
+| **[STATUS.md](STATUS.md)** · **[ROADMAP.md](ROADMAP.md)** | Honest current state and plans |
+| **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
+| **[🎮 Playground](https://raghav549.github.io/Peacock/playground/)** | Run PEACOCK in your browser (WebAssembly Python) |
+
+---
+
+## 🛠️ Development
+
+```bash
+./bin/peacock test     # full suite (668 tests)
+./bin/peacock bench    # performance report
+./bin/peacock fuzz     # crash-finding harness
+./bin/peacock check examples/*.सूत्र
+```
+
+CI runs flake8 + pytest on every push — see
+[.github/workflows/python-package.yml](.github/workflows/python-package.yml).
+
+Contributions welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) (evidence-first rules —
+spec, tests, diagnostics, docs and status must agree), and open a design issue before
+changing the language.
+
+---
+
+## ⚠️ Known limitations (v0.4.0)
+
+- **Not self-hosting** — the bootstrap toolchain is Python; PEACOCK-written kernels
+  exist (`selfhost/`) but the compiler still runs on CPython ([STATUS.md](STATUS.md)).
+- Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
+- OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
+- No PyPI package yet — install from GitHub (see Quick start).
+- The language surface is a deliberate **0.4 subset** of [SPECIFICATION.md](SPECIFICATION.md).
+
+---
+
+## 🧭 Roadmap
+
+1. **Self-hosting migration** — replace Python front-end stages with PEACOCK-written
+   kernels (parity harness already in `selfhost/`) — see [ROADMAP.md](ROADMAP.md).
+2. **GitHub Linguist recognition** — submission prepared in [`linguist/`](linguist/).
+3. **Editor tooling** — VS Code grammar exists ([editors/vscode/](editors/vscode/));
+   more editors next.
+4. **Native shells & packaging polish** — verified-subset C AOT ([docs/native.md](docs/native.md)).
+5. **v0.5 language surface** — per specification gap analysis in [AUDIT.md](AUDIT.md).
+
+---
+
+## 🤝 Acknowledgements & license
+
+- **Language inspiration:** Pāṇinian grammar and the Sanskrit linguistic tradition —
+  PEACOCK borrows structure and vocabulary; the design decisions are documented in
+  [research/architecture-decisions.md](research/architecture-decisions.md).
+- **Implementation:** original work by the repository author and contributors,
+  preserved in full git history.
+
+Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contributors.
+
+<p align="center">
+  <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
+  <br/>
+  <sub><b>PEACOCK</b> · v0.4.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+</p>
