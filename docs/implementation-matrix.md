@@ -1,0 +1,229 @@
+# PEACOCK implementation & dependency matrix
+
+Date: 2026-12-15 · Branch: `arena/c1075bae-peacock` · Baseline: `4e2db0d`
+
+This matrix classifies every subsystem of the repository by what the **code**
+does (not what the prose claims), and gives every partial roadmap item a plan
+with **measurable acceptance criteria**. Classifications:
+
+| Class | Meaning |
+|---|---|
+| `completed-verified` | implemented, exercised by tests that run in this repository |
+| `partial` | real implementation with a documented gap |
+| `experimental` | real code, but not held to production standards (labelled) |
+| `weak` | implemented narrowly; wider inputs/inputs not covered |
+| `external-dependent` | code exists, but verification needs hardware/SDK/display not present here |
+| `unverified` | implementation exists, no automated proof in-repo |
+| `missing` | not implemented |
+| `misdocumented` | documentation overstates the code (none found at baseline — re-check after every docs edit) |
+
+---
+
+## 1. Compiler & language core
+
+| Item | Class | Evidence |
+|---|---|---|
+| Lexer, parser, AST, diagnostics, type model, semantic analyser | completed-verified | `tests/compiler/`, 233 compiler tests, fuzzer 1,000+ inputs |
+| Capability checking, budgets, sandbox FS | completed-verified | `tests/security/test_capabilities.py`, Phase 3 criteria |
+| Optimiser (fold/peephole/DCE), verifier, `.बीज` SHA-256 container | completed-verified | Phase 2 criteria, tamper tests |
+| Module system (`उपयोग`, dotted paths, `रूपेण`) | completed-verified | `docs/language/modules.md`, `examples/modules/` |
+| Generics, enums, pattern matching, closures, traits, concurrency | missing | SPECIFICATION §12 "Not in 0.4" — correctly documented |
+| Parser error-recovery parity (`PE2xxx` on negative corpus) | partial | selfhost parser has no recovery; bootstrap negative-corpus parity pending |
+| **Sanskrit-only strict source mode** (reject Latin identifiers outside strings/URLs/FFI, mixed-script and confusable rejection, Devanagari-numeral canonicality) | partial → **plan A** | baseline: legacy English *keywords* rejected (PE1007), but arbitrary Latin (`foo`, `total`) and Cyrillic (`тест`) identifiers are accepted — see plan A |
+
+**Plan A — strict Sanskrit source mode.**
+Implement `peacock check --strict-source` (and an equivalent env/pragma) that:
+(1) rejects any identifier or keyword containing Latin letters when it is not a
+string/URL/FFI escape; (2) rejects mixed-script identifiers (UTS #39
+highly-restrictive profile: single script per identifier, Devanagari or the
+explicitly whitelisted Latin *string/FFI* contexts) and confusable-script
+characters (Cyrillic/Greek lookalikes) anywhere in identifiers; (3) normalises
+to NFC and rejects non-NFC input; (4) treats Devanagari numerals as canonical
+digits in identifiers. Diagnostics: new `PE11xx` codes with Sanskrit messages.
+*Acceptance:* a corpus of ≥12 positive and ≥12 negative fixtures; Latin, mixed
+and Cyrillic identifiers rejected under `--strict-source`; all 21 examples and
+the Linguist sample corpus still pass without the flag; new unit tests green.
+
+## 2. Self-hosting / Python independence (Phase 9)
+
+| Stage | Class | Evidence |
+|---|---|---|
+| 1 tokenizer | completed-verified | token parity, `selfhost/tokenizer.सूत्र` |
+| 2 parser + AST | completed-verified (recovery partial) | 15-file digest parity + self-parse |
+| 3 semantic/type | partial | 56 checks; diagnostics/fields/methods Python-authoritative |
+| 4 IR/optimizer/bytecode | completed-verified (optimizer lenient) | 16/9-file parity harnesses |
+| 5 VM + host ABI | partial | 9+7+7 checks; `pipeline.सूत्र` still tag-chain/hash wiring, not full stage chaining |
+| 6 fixed point | partial | Python fixed-point deterministic; **not self-hosting** |
+| Production stack requires Python | external-dependent | `pyproject.toml` Python ≥3.11, zero runtime deps — bootstrap boundary documented |
+
+**Plan B — pipeline stage chaining.**
+Make `selfhost/pipeline.सूत्र` execute the real `tokenizer → parser →
+type_model → ir → bytecode → optimizer → vm` kernels on a fixed mini-corpus
+and emit a `.बीज` that the Python VM executes with output identical to the
+Python-compiled artifact. *Acceptance:* ≥3 programs (hello, xor-lite, tour
+subset) compiled by the PEACOCK pipeline run under the Python VM with
+byte-identical stdout and artifact digest recorded; `bootstrap.py` gains a
+`--pipeline` mode; tests/integration gains the parity test. Full
+stage-1/stage-2 self-compilation fixed point remains **out of scope for this
+milestone** and stays classified `partial` until it exists.
+
+## 3. Intelligence engine (Phase 4)
+
+| Item | Class | Evidence |
+|---|---|---|
+| Tensor + broadcast + reverse-mode AD, gradient checks | completed-verified | `tests/ai/` |
+| Dense/LayerNorm/MHA/Transformer/CrossAttention/Decoder, positional encoding, causal mask | completed-verified | round-trip tests |
+| SGD/Adam, cross-entropy/MSE, XOR/spiral, reports | completed-verified | xor100 acc 1.0 loss 0.0103 (bench) |
+| `.ज्ञान` v1 container, SHA-256, int8 quantisation | completed-verified (quantise = analysis-only) | `serialization.py`, corruption tests |
+| Seeded RNG (uniform/normal/permutation) | completed-verified | `intelligence/random.py` |
+| OpenCL kernels | external-dependent | 2 parity tests skipped (no device) |
+| Convolution, embedding/sequence loaders, mixed precision, beam/KV-cache | missing | correctly listed "Still planned" |
+| **conv2d with AD + LU/solve linear algebra** | missing → **plan C** | baseline grep: no `conv`, no `lu` |
+
+**Plan C — native math/AI increments.**
+Add `conv2d` (im2col or direct, stride/padding, reverse-mode gradient) and
+`lu_decomposition`/`solve` to `intelligence/tensor.py` (or new
+`intelligence/linalg.py`), wired through natives where the SPECIFICATION §8
+table allows. *Acceptance:* finite-difference gradient check for conv2d on a
+fixed seed; LU solve matches analytic solution to 1e-4 on a 4×4 system and
+on a singular matrix raises; ≥8 new tests; no NumPy/PyTorch import anywhere.
+
+## 4. Frontend, colour, graphics (Phase 5, requirement 7)
+
+| Item | Class | Evidence |
+|---|---|---|
+| sRGB/XYZ/Lab/Oklab/Oklch, WCAG, CIEDE2000, mixing, gamut | completed-verified | reference-value tests |
+| Canvas/PNG/flex layout/retained UI/events/a11y audits | completed-verified | UI + browser host tests |
+| 3-D meshes, Euler transforms, perspective, culling, depth, point lights | completed-verified | scene3d tests |
+| Chromatic adaptation (CAT02), HDR tone mapping, wide-gamut (P3/Rec.2020) | missing → **plan D** | baseline grep: no adaptation/tone-map/P3 |
+| Smooth normals, textures, orthographic camera, shadows, particles, skeletal animation | missing | Phase 5/6 "Still required" |
+| X11 native window run, GPU 3-D | external-dependent | no display / no GPU |
+
+**Plan D — colour science expansion.**
+Add to `peacock/frontend/colour.py`: (1) CAT02 chromatic adaptation between
+white points (D65↔D50↔A) using the published M_CAT02 matrix; (2) tone mapping
+operators (Reinhard and ACES-fitted) for HDR linear values; (3) Display-P3 and
+Rec.2020 ↔ XYZ conversions with published matrices. *Acceptance:* D65→D50
+adapting pure white returns white within 1e-6; published reference pairs
+(white under A vs D65) within documented tolerance; tone-map monotonicity and
+[0,1] output tests; P3/Rec.2020 round-trips within 1e-6; ≥12 new tests. Any
+"engine-rendered preview" must be generated by `peacock scene`/`colour` or an
+example script, with the reproduction command recorded.
+
+## 5. Motion & physics (Phase 6)
+
+| Item | Class |
+|---|---|
+| Easings, Bézier, springs, keyframe timelines, AABB physics | completed-verified |
+| Animation composition/cancellation, gestures, constraint solver, 3-D rigid bodies, broadphase, particles, frame scheduler | missing (documented) |
+
+## 6. Platform hosts (Phase 7)
+
+| Host | Class |
+|---|---|
+| Headless PNG, static viewer, stdlib HTTP, interactive UI browser, PEACOCK HTTP servers | completed-verified |
+| Native X11 window | external-dependent (source tested, display run pending) |
+| Native C desktop shell (Linux x86-64) | completed-verified |
+| Android / iOS shells | external-dependent (sources only; no SDK here) |
+| WASM runtime | missing (documented) |
+
+## 7. Native backend (Phase 8)
+
+| Item | Class | Evidence |
+|---|---|---|
+| C11 codegen for verified subset, `peacock_run` ABI, 8 AOT tests | completed-verified | deterministic generation, unsupported-opcode rejection |
+| Whole-language AOT, `अन्ते`/objects/modules parity, thread-safe runtime, cross-platform builds | missing | documented |
+| Reproducible native vs VM performance report | partial | `benchmarks/reference-machine.json` exists; methodology doc exists; native-vs-VM differential benchmark still required before any speed claim |
+
+## 8. Ecosystem tooling (Phase 10)
+
+| Item | Class |
+|---|---|
+| fmt/lint/new/init/doc/package/install/update/debug/train/infer/agent/scene/colour | completed-verified |
+| TextMate/VS Code grammars | completed-verified in-repo (published = external-dependent on marketplace review) |
+| Language server | missing (documented) |
+| Deterministic package version resolution | missing (documented) |
+| Reproducible experiment runner, dataset/model registries | missing (documented) |
+
+## 9. Sanskrit grammar (Phase 11)
+
+| Item | Class |
+|---|---|
+| 3,983 sūtra texts + lookup/inheritance/anuvṛtti display | completed-verified (textual) |
+| 16→20 sandhi rules, pratyāhāra, śabda/dhātu/samāsa/kāraka/derivation, 32 natives, Sanskrit CLI | completed-verified (executable subset) |
+| Full consonant/visarga sandhi, larger paradigms, segmentation with ambiguity, connected-literature corpora | missing (documented with denominators) |
+
+## 10. Security posture (requirement 8/9)
+
+| Item | Class | Evidence |
+|---|---|---|
+| Capability model, budgets, sandbox, tamper-evident artifacts | completed-verified | SECURITY.md + tests |
+| Independent standard crypto primitives with published test vectors | missing → **plan E** | baseline: `hashlib` only; no in-repo ChaCha20-Poly1305/Ed25519/HKDF |
+| Signed compiler outputs / authenticated bytecode | missing → **plan E** | `.बीज` has SHA-256 integrity, explicitly "not authenticity" |
+| Encrypted `.सूत्र`/`.बीज`/`.ज्ञान` at rest | missing → **plan E (bounded)** | |
+| Local key management (offline, no external KMS) | missing → **plan E** | |
+| Post-quantum / superconducting hardware track | experimental-research | documentation only; no hardware claims permitted |
+
+**Plan E — independent crypto + signed artifacts.**
+Implement in a new `peacock/security/` package, pure Python, no third-party
+deps: (1) ChaCha20-Poly1305 AEAD validated against RFC 8439 §2.8.2 vectors;
+(2) Ed25519 sign/validate against RFC 8032 §7.1 vectors; (3) HKDF-SHA256
+against RFC 5869 vectors; (4) a local keyfile manager (0600 files under a
+user-declared directory, no network); (5) `peacock build --sign <keyfile>`
+adds an Ed25519 signature block to `.बीज` (format v2, backwards-compatible
+read of v1), and `peacock run` verifies when a trust root is configured;
+(6) optional ChaCha20-Poly1305 encryption of `.बीज` payloads with a
+passphrase-derived (HKDF) key, clearly documented as protecting data at rest
+on an *uncompromised* host only. *Acceptance:* every RFC vector byte-exact;
+tampered signature/ ciphertext rejected with a dedicated diagnostic; v1
+artifacts still load; ≥20 new tests; SECURITY.md threat model updated;
+**no claim of production-grade cryptography without independent review** —
+the module ships as `experimental` until a reviewer signs off.
+
+## 11. Website (requirement 12)
+
+| Item | Class | Evidence |
+|---|---|---|
+| Whole site authored as `website/site.सूत्र`, 12 routes, no runtime JS | completed-verified | `tests/integration/test_website.py`, website/README |
+| Interactive playground executing real `.सूत्र` in a resource-limited isolated env | completed-verified (local) | `docs/playground/` Pyodide runner, verified hello/tour/PE3002/xor/vyakarana |
+| Playground reachable from the deployed site | partial → **plan F** | playground is a separate page under `docs/`; site routes do not link/embed it |
+| Deployment to authorised Vercel project | external-dependent | connector `get_authenticated_user` OK; project/deployment reads returned *Access denied*; `create_deployment` not yet attempted with project name `peacock-website` |
+
+**Plan F — website/playground integration + deploy.**
+(1) Add a `उदाहरण`/`प्रयोगशाला` (playground) route to `website/site.सूत्र` that
+links/embeds the playground runner and a Sanskrit quick-tour; (2) regenerate
+`website/dist` through the documented export command; (3) attempt
+`create_deployment` on project `peacock-website` with inline files (or
+`git_source` if scope allows); (4) verify every public route over HTTPS.
+*Acceptance:* `test_website.py` route count updated and green; local export
+serves all routes with 200; deployment result recorded honestly — if the
+connector still denies writes, the exact API error is recorded in the final
+report and no "deployed" claim is made.
+
+## 12. Performance (requirement 13)
+
+| Item | Class | Evidence |
+|---|---|---|
+| `peacock bench` suite + reference-machine.json + methodology doc | completed-verified | numbers in STATUS.md |
+| Cache-awareness/SIMD/lazy eval/fusion/parallel/incremental compile evidence | missing | no measured implementations yet — must not be claimed |
+| Native-vs-VM reproducible benchmark | partial | plan G |
+
+**Plan G.** Add one differential benchmark (VM vs `peacock native` on the
+same program), record hardware/compiler/flags/input size and the reproduction
+command in `benchmarks/`. *Acceptance:* checked-in JSON with both columns and
+a `docs/benchmarks/` note; if native is slower, publish that number too.
+
+## 13. Testing (requirement 14) — baseline inventory
+
+668 unit/integration/security/frontend/AI/compiler tests + 7 doc tests + fuzz
+(500 iterations, 0 crashes) + benchmarks. Skips: OpenCL parity, X11 (both
+honestly labelled). Gaps addressed by plans A–G: Unicode strict-mode corpus,
+crypto RFC vectors, conv/LU numerical tests, colour CAT/tone-map/P3 vectors,
+pipeline chaining parity, website route+playground e2e, native-vs-VM bench.
+
+## 14. Documentation & release (requirements 15/16)
+
+Every claim above must be reflected in STATUS/ROADMAP/ARCHITECTURE/SPEC/SECURITY
+with the four-way classification (implemented-verified / implemented-unverified /
+experimental / partial / blocked). Release `v0.5.0` ships only what plans A–G
+actually land, with checksums for artifacts built in this repository.

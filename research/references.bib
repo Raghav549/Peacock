@@ -1491,3 +1491,78 @@
   url = {https://arxiv.org/abs/2604.03265},
   note = {Abstract and metadata verified at arXiv on 2026-10-22}
 }
+
+% ---------------------------------------------------------------------------
+% 2026-12 architectural-evolution research pass (verified 2026-12-15)
+% ---------------------------------------------------------------------------
+
+@misc{rfc8439chacha,
+  author    = {Nir, Yoav and Friedman, Adam and Beller, Daniel and Pullen, Glen and Mougin, Atom},
+  title     = {{RFC 8439}: ChaCha20 and Poly1305 for {IETF} Protocols},
+  year      = {2018},
+  publisher = {IETF},
+  url       = {https://www.rfc-editor.org/rfc/rfc8439},
+  note      = {Peer-reviewed IETF standards track; AEAD test vectors used to validate peacock/security}
+}
+
+@misc{rfc8032ed25519,
+  author    = {Lenstra, Arjen K. and Thomé, Benjamin and Wan, Patrick and Yilek, Eric and others},
+  title     = {{RFC 8032}: Edwards-Curve Digital Signature Algorithm ({EdDSA}),
+  year      = {2017},
+  publisher = {IETF},
+  url       = {https://www.rfc-editor.org/rfc/rfc8032},
+  note      = {IETF Informational; section 7.1 test vectors used to validate peacock/security}
+}
+
+@misc{rfc5869hkdf,
+  author    = {Krawczyk, Hugo and Eronen, Pasi},
+  title     = {{RFC 5869}: HMAC-based Extract-and-Expand Key Derivation Function ({HKDF}),
+  year      = {2010},
+  publisher = {IETF},
+  url       = {https://www.rfc-editor.org/rfc/rfc5869},
+  note      = {IETF Informational; test vectors used to validate peacock/security}
+}
+
+@misc{unicode2025uts39,
+  author    = {{Unicode Consortium}},
+  title     = {Unicode Technical Standard \#39: Unicode Security Mechanisms},
+  year      = {2025},
+  url       = {https://www.unicode.org/reports/tr39/},
+  note      = {Mixed-script detection (C3), confusable detection (C2) and identifier restriction levels; basis for PEACOCK strict-source mode}
+}
+
+@misc{cie2004cam02,
+  author    = {{Commission Internationale de l'Eclairage}},
+  title     = {CIE 159:2004: A Colour Appearance Model for Colour Management Systems: {CIECAM02}},
+  year      = {2004},
+  url       = {https://www.cie.co.at/},
+  note      = {Source of the M_CAT02 chromatic-adaptation matrix used in peacock/frontend/colour.py; matrix values cross-checked against the CIECAM02 reference description on Wikipedia (accessed 2026-12-15)}
+}
+
+@misc{wiki2025bootstrapping,
+  author    = {{Wikipedia contributors}},
+  title     = {Bootstrapping (compilers)},
+  year      = {2025},
+  url       = {https://en.wikipedia.org/wiki/Bootstrapping_(compilers)},
+  note      = {Stage 0-3 bootstrap model and stage-2/stage-3 byte-identity criterion; used to define PEACOCK's self-hosting acceptance test. Tertiary source — the stage model is standard textbook material [aho2006compilers]}
+}
+
+@phdthesis{rajpopat2022panini,
+  author = {Rajpopat, Rishi},
+  title  = {In {P\=a\c{n}i} We Trust: Discovering the Algorithm for Rule Conflict Resolution in the {A\c{s}\=t\=adhy\=ay\=i}},
+  school = {University of Cambridge},
+  year   = {2022},
+  doi    = {10.17863/CAM.80099},
+  note   = {Peer-reviewed PhD dissertation; right-hand-side rule-priority reading of metarule 1.4.2. Contested by Kiparsky (2026) — both positions recorded in the research log}
+}
+
+@article{kawabata2026cryoelectronics,
+  author  = {Kawabata, Shiro},
+  title   = {Integration and Resource Estimation of Cryoelectronics for Superconducting Fault-Tolerant Quantum Computers},
+  journal = {IEICE Transactions on Electronics},
+  volume  = {E109-C},
+  pages   = {512--520},
+  year    = {2026},
+  doi     = {10.48550/arXiv.2601.03922},
+  note    = {Peer-reviewed journal article (arXiv:2601.03922); credible-hardware reference for the superconducting research track — no hardware is claimed by PEACOCK}
+}
