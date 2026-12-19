@@ -62,7 +62,8 @@ class AgentPlanningTests(unittest.TestCase):
         agent.max_states = 8
         with self.assertRaises(AgentError):
             agent.plan()
-        agent.max_states = 64
+        # 65 discovered states (initial plus 64 branches) fit exactly.
+        agent.max_states = 65
         self.assertIsNone(agent.plan())
 
     def test_rule_and_fact_validation(self):
