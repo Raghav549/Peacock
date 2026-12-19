@@ -145,6 +145,10 @@ class Agent:
                 known_cost, known_salience = best.get(next_state, (math.inf, -math.inf))
                 if next_cost > known_cost + 1e-12 or (abs(next_cost - known_cost) <= 1e-12 and next_salience <= known_salience + 1e-12):
                     continue
+                # max_states bounds every state ever discovered, not only the
+                # expanded ones, so neither best nor the queue can grow past it.
+                if known_cost == math.inf and len(best) >= self.max_states:
+                    raise AgentError(f"planning exceeded the {self.max_states}-state safety limit")
                 best[next_state] = (next_cost, next_salience)
                 # Higher salience wins only equal-cost ties; insertion order
                 # remains the final deterministic tie-breaker.

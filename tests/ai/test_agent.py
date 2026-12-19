@@ -51,6 +51,20 @@ class AgentPlanningTests(unittest.TestCase):
         agent.rule("state", "start", "high", "state", "goal", priority=10)
         self.assertEqual(agent.plan(), ["high"])
 
+    def test_state_limit_bounds_discovered_frontier(self):
+        # States that are never expanded (here pruned by max_steps=1) must
+        # still count against max_states so a branching rule set cannot build
+        # an unbounded best/queue frontier.
+        agent = Agent("state", "never", 1)
+        agent.fact("state", "start")
+        for index in range(64):
+            agent.rule("state", "start", f"branch {index}", f"flag{index}", "on")
+        agent.max_states = 8
+        with self.assertRaises(AgentError):
+            agent.plan()
+        agent.max_states = 64
+        self.assertIsNone(agent.plan())
+
     def test_rule_and_fact_validation(self):
         agent = Agent("state", "goal")
         with self.assertRaises(AgentError):
