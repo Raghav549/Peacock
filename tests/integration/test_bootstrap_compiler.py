@@ -49,6 +49,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         for name in ("one", "two"):
             self.assertEqual(third.stdout, (self.root / (name + ".c")).read_bytes())
         self.assertIn(b"K_ENTRY(", third.stdout)
+        self.assertEqual(third.stdout, (REPO_ROOT / "bootstrap/seed.c").read_bytes())
 
     def compare(self, source):
         expected = run_source(source)[0]

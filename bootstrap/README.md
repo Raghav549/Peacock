@@ -2,9 +2,29 @@
 
 `compiler.सूत्र` is a self-compiling PEACOCK subset. It reads UTF-8 stdin and emits a C11 translation unit using the instruction macros in `bootstrap.h`. The input compiler is a PEACOCK program. A C compiler and the existing PEACOCK runtime provide machine code, memory management and checked operations. This path is separate from the Python CLI.
 
-## Initial seed and fixed point
+## Build directly from a checkout
 
-From a checkout, use Python once to generate the initial seed, then use a C compiler supporting __int128 and GNU attributes. Run these commands in a POSIX shell.
+The checked-in seed is the C emitted by the PEACOCK compiler itself. It uses the shared runtime and a Unicode classification table. You can build it without Python. Run from the repository root.
+
+On Windows use PowerShell 7 and Zig 0.14.1.
+
+```powershell
+./bootstrap/build.ps1 -Rebuild -Source examples/tour.सूत्र
+./build/native/program-tour.exe
+```
+
+On a POSIX host with Make and a C11 compiler supporting GNU attributes and __int128, use these targets.
+
+```sh
+make -f bootstrap/Makefile verify build/native/tour
+./build/native/tour
+```
+
+The scripts build the seed and use it to compile compiler.सूत्र. The new binary then compiles that file again. A mismatch between the two emitted files fails verification. Windows users can supply -Zig with a path to zig.exe. The -Filter switch gives the formatter its virtual output stream.
+
+## Regenerate the seed independently
+
+To check the seed against the reference implementation, use Python once to generate the initial seed, then use a C compiler supporting __int128 and GNU attributes. Run these commands in a POSIX shell.
 
 ```sh
 set -eu
