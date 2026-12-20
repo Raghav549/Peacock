@@ -1,5 +1,7 @@
 import ctypes
 import io
+import os
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -13,16 +15,16 @@ from peacock.native.builder import runtime_sources
 from tests.support import compile_ok, read_example, run_example, run_source
 
 
-@unittest.skipUnless(shutil.which("cc"), "native AOT tests require a C compiler")
+@unittest.skipUnless(shutil.which("cc") or os.environ.get("PEACOCK_ZIG"), "native AOT tests require a C compiler")
 class NativeAOTTests(unittest.TestCase):
     def build(self, source: str, directory: str, name: str = "program", max_steps: int = 2_000_000) -> Path:
         result = compile_ok(source)
         return build_native(result.image, Path(directory) / name, max_steps=max_steps)
 
     def execute(self, executable: Path) -> subprocess.CompletedProcess:
-        return subprocess.run([str(executable)], text=True, capture_output=True, check=False, timeout=10)
+        return subprocess.run([str(executable)], encoding="utf8", capture_output=True, check=False, timeout=10)
 
-    def test_example_matches_reference_vm_and_is_elf(self):
+    def test_example_matches_reference_vm_and_has_native_header(self):
         expected, _outcome, _vm, result = run_example("native.सूत्र")
         with tempfile.TemporaryDirectory() as tmp:
             executable = build_native(result.image, Path(tmp) / "native-demo", keep_c=Path(tmp) / "c")
@@ -30,8 +32,11 @@ class NativeAOTTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(completed.stdout, expected)
             self.assertEqual(completed.stderr, "")
-            self.assertEqual(executable.read_bytes()[:4], b"\x7fELF")
-            generated = (Path(tmp) / "c" / "program.c").read_text()
+            if os.name == "nt":
+                self.assertEqual(executable.read_bytes()[:2], b"MZ")
+            elif sys.platform.startswith("linux"):
+                self.assertEqual(executable.read_bytes()[:4], b"\x7fELF")
+            generated = (Path(tmp) / "c" / "program.c").read_text(encoding="utf8")
             self.assertIn("goto L", generated)
             self.assertIn("static PValue p_fn_", generated)
             self.assertNotIn("PUSH_CONST\",", generated)
@@ -120,20 +125,25 @@ class NativeAOTTests(unittest.TestCase):
             error = ctypes.c_char_p()
             status = library.peacock_run(2_000_000, callback, None, ctypes.byref(error))
             allocations = library.p_runtime_allocation_count()
-            return status, None if error.value is None else error.value.decode("utf-8"), allocations
+            # Copy the DLL-owned text before unloading it.
+            message = error.value
+            if os.name == "nt":
+                import _ctypes
+                _ctypes.FreeLibrary(library._handle)
+            return status, None if message is None else message.decode("utf-8"), allocations
 
         expected = run_example("native.सूत्र")[0]
         with tempfile.TemporaryDirectory() as tmp:
             library_path = build_native_library(
                 compile_ok(read_example("native.सूत्र")).image,
-                Path(tmp) / "libpeacock.so", keep_c=Path(tmp) / "c",
+                Path(tmp) / ("peacock.dll" if os.name == "nt" else "libpeacock.so"), keep_c=Path(tmp) / "c",
             )
             chunks = []
             callback = callback_type(lambda data, length, _user: (chunks.append(ctypes.string_at(data, length)) or 0))
             status, error, allocations = invoke(library_path, callback)
             self.assertEqual((status, error, allocations), (0, None, 0))
             self.assertEqual(b"".join(chunks).decode("utf-8"), expected)
-            self.assertIn("peacock_run", (Path(tmp) / "c" / "program.h").read_text())
+            self.assertIn("peacock_run", (Path(tmp) / "c" / "program.h").read_text(encoding="utf8"))
 
             failing_callback = callback_type(lambda _data, _length, _user: 1)
             status, error, allocations = invoke(library_path, failing_callback)
@@ -143,7 +153,7 @@ class NativeAOTTests(unittest.TestCase):
 
             fault_path = build_native_library(
                 compile_ok('कार्य मुख्य() -> एकक { निश्चिनु असत्य, "दोषः"; }').image,
-                Path(tmp) / "libfault.so",
+                Path(tmp) / ("fault.dll" if os.name == "nt" else "libfault.so"),
             )
             quiet_callback = callback_type(lambda _data, _length, _user: 0)
             status, error, allocations = invoke(fault_path, quiet_callback)

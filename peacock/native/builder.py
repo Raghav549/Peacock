@@ -4,11 +4,22 @@ from __future__ import annotations
 
 from importlib import resources
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
 
 from .codegen import NativeCodegenError, generate_c
+
+
+def _compiler_command(compiler: str) -> list[str]:
+    zig = compiler == "cc" and os.environ.get("PEACOCK_ZIG")
+    executable = shutil.which(zig or compiler)
+    if executable is None:
+        raise NativeBuildError(f"C compiler {zig or compiler!r} was not found; install a C11 compiler or pass --cc")
+    if zig or Path(executable).stem.lower() == "zig":
+        return [executable, "cc"]
+    return [executable]
 
 
 class NativeBuildError(RuntimeError):
@@ -43,11 +54,7 @@ def build_native(
     source = generate_c(image).replace(
         "p_runtime_init(2000000);", f"p_runtime_init({int(max_steps)});", 1
     )
-    executable = shutil.which(compiler)
-    if executable is None:
-        raise NativeBuildError(
-            f"C compiler {compiler!r} was not found; install a C11 compiler or pass --cc"
-        )
+    driver = _compiler_command(compiler)
     destination = Path(output).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     header, runtime = runtime_sources()
@@ -57,7 +64,7 @@ def build_native(
         (build / "runtime.h").write_text(header, encoding="utf-8")
         (build / "runtime.c").write_text(runtime, encoding="utf-8")
         command = [
-            executable, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+            *driver, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
             "-ffile-prefix-map=" + str(build) + "=.",
             str(build / "program.c"), str(build / "runtime.c"), "-lm", "-o", str(destination),
         ]
@@ -85,9 +92,7 @@ def build_native_library(
     """Build the supported subset as a C shared library for native host shells."""
 
     source = generate_c(image, library=True)
-    executable = shutil.which(compiler)
-    if executable is None:
-        raise NativeBuildError(f"C compiler {compiler!r} was not found; install a C11 compiler or pass --cc")
+    driver = _compiler_command(compiler)
     destination = Path(output).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     header, runtime = runtime_sources()
@@ -102,7 +107,7 @@ def build_native_library(
         for name, content in (("program.c", source), ("program.h", program_header), ("runtime.h", header), ("runtime.c", runtime)):
             (build / name).write_text(content, encoding="utf-8")
         command = [
-            executable, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
+            *driver, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", *([] if os.name == "nt" else ["-fPIC"]), "-shared",
             "-ffile-prefix-map=" + str(build) + "=.",
             str(build / "program.c"), str(build / "runtime.c"), "-lm", "-o", str(destination),
         ]
