@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.0 (unreleased)
+## 0.7.0 (unreleased)
+
+- Added a standalone VM and native PKB bytecode generation, with self-compilation and kernel comparisons.
+- Added transitive import checks and a PowerShell file launcher with automatic dependency discovery.
+- Added a portable two-layer network with backpropagation and a raster canvas with PPM export.
+- See the [native guide](bootstrap/README.md) for setup, format limits and commands.
+
+## 0.6.0 source checkpoint
 
 - Added a self-compiling native subset with a checked-in seed, typed IR, arithmetic simplification, C output and explicit direct imports.
 - Bundled compiler sources and examples in the wheel. Aligned the VS Code package version.

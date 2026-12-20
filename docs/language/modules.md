@@ -2,6 +2,8 @@
 
 ## Native module graph
 
+Run `./bootstrap/run.ps1 examples/modules/main.सूत्र` to discover siblings and modules under the root’s peacock_modules directory. For an explicit build use the command below.
+
 From Windows run `./bootstrap/build.ps1 -Source examples/modules/main.सूत्र -Module examples/modules/सहायक.सूत्र`. Supply the complete dependency graph once per module, in any order after the root. The compiler traverses transitive imports and rejects cycles. The native path shares a namespace and rejects missing, unexpected or duplicate modules. Use the reference resolver below for automatic file discovery.
 
 PEACOCK now supports genuine multi-file programs. This is the foundation for
