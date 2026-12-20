@@ -34,3 +34,7 @@ This subset covers its own source, functions and recursion, blocks, conditionals
 The main compiler still handles the broader language. The subset lacks full Unicode normalization, module resolution, floating point and tensor declarations, exceptions with recovery, and most library bindings. Its parser and stack IR are specific to the bootstrap. It does not consume the structural digest from the independent parser or emit .बीज artifacts.
 
 Run `python -m unittest tests.integration.test_bootstrap_compiler -v` to compare generation outputs and programs against the VM. Set PEACOCK_ZIG to a Zig executable to use zig cc instead of cc.
+
+## Kernel coverage
+
+The native compiler can build the existing tokenizer, parser, type model, IR, optimizer, bytecode and pipeline sources. The integration test compiles them with the second-generation compiler. The first two run on source text. The remaining five run their built-in checks. Set -DPEACOCK_PARSER=1 when linking the parser to disable the tokenizer-specific --dump option. The compiler also supports half-open integer ranges, list iteration and indexing, and assignment through record and list references. The original examples/native.सूत्र runs through this path.

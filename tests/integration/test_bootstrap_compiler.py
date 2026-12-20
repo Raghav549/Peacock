@@ -30,10 +30,10 @@ class BootstrapCompilerTests(unittest.TestCase):
             cls.build(target, result.stdout)
 
     @classmethod
-    def build(cls, name, source=None):
+    def build(cls, name, source=None, flags=()):
         if source is not None:
             (cls.root / (name + ".c")).write_bytes(source)
-        subprocess.run([*cls.cc, "-std=c11", "-O1", "-s", name + ".c", "runtime.c",
+        subprocess.run([*cls.cc, *flags, "-std=c11", "-O1", "-s", name + ".c", "runtime.c",
                         "-lm", "-o", name + ".exe"], cwd=cls.root, check=True, timeout=180)
 
     @classmethod
@@ -57,8 +57,8 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(first.stdout, second.stdout)
-        self.build("program", second.stdout)
-        output = self.invoke("program")
+        self.build(self._testMethodName, second.stdout)
+        output = self.invoke(self._testMethodName)
         self.assertEqual(output.returncode, 0, output.stderr)
         self.assertEqual(output.stdout.decode(), expected)
         return second.stdout
@@ -96,6 +96,35 @@ class BootstrapCompilerTests(unittest.TestCase):
             मुद्रय("🦚 \"क\" " + पाठ्यीकरण(फलम्.प्राप्नु(०)));
         }
         ''')
+
+    def test_native_example(self):
+        self.compare((REPO_ROOT / "examples/native.सूत्र").read_text(encoding="utf-8"))
+
+    def test_kernel_bootstrap(self):
+        from peacock.tools.native_tokenizer import STAGES
+
+        for stage in STAGES:
+            with self.subTest(stage=stage):
+                source = (REPO_ROOT / "selfhost" / (stage + ".सूत्र")).read_text(encoding="utf-8")
+                result = self.invoke("two", source.encode())
+                self.assertEqual(result.returncode, 0, result.stderr)
+                flags = ["-DPEACOCK_PARSER=1"] if stage == "parser" else []
+                self.build(stage, result.stdout, flags)
+                if stage in ("parser", "tokenizer"):
+                    from peacock.compiler.lexer import lex
+                    from peacock.compiler.parser import parse
+                    from peacock.compiler.selfhost_parser import _render_module
+
+                    tokens, diagnostics = lex(source, strict=True)
+                    self.assertFalse(diagnostics.has_errors)
+                    expected = str(len(tokens) - 1) if stage == "tokenizer" else _render_module(
+                        parse(tokens, source)[0], source)
+                    result = self.invoke(stage, source.encode())
+                else:
+                    expected = run_source(source)[0]
+                    result = self.invoke(stage)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.decode().strip(), expected.strip())
 
     def test_reject_before_emission(self):
         for body in (

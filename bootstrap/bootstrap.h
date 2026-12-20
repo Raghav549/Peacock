@@ -3,7 +3,9 @@
  * Each call consumes its arguments and leaves exactly one result. */
 #ifndef PEACOCK_BOOTSTRAP_H
 #define PEACOCK_BOOTSTRAP_H
-#define PEACOCK_PARSER 1
+#ifndef PEACOCK_PARSER
+#define PEACOCK_PARSER 0
+#endif
 #include "host.h"
 
 static PStack operands;
@@ -38,6 +40,21 @@ static inline int short_circuit(int desired) {
 #define K_BOOL(x) p_push(&operands, p_bool(x));
 #define K_STRING(x) p_push(&operands, p_string(x, sizeof(x)-1));
 #define K_UNIT() p_push(&operands, p_unit());
+#define K_DUP() { PValue value = p_pop(&operands); p_push(&operands, value); p_push(&operands, value); }
+#define K_DUPPAIR() { PValue i = p_pop(&operands); PValue a = p_pop(&operands); \
+    p_push(&operands, a); p_push(&operands, i); p_push(&operands, a); p_push(&operands, i); }
+#define K_PUT() { PValue v = p_pop(&operands); PValue i = p_pop(&operands); \
+    p_index_set(p_pop(&operands), i, v); }
+#define K_INDEX() { PValue i = p_pop(&operands); PValue a = p_pop(&operands); \
+    p_push(&operands, p_index_get(a, i)); }
+#define K_RANGE() { int64_t b = p_require_int(p_pop(&operands), "range end"); \
+    int64_t a = p_require_int(p_pop(&operands), "range start"); p_push(&operands, p_range(a, b)); }
+#define K_FOR(n) { PValue iterable = p_pop(&operands); \
+    int64_t start = iterable.type == P_RANGE ? iterable.as.range.start : 0; \
+    int64_t end = iterable.type == P_RANGE ? iterable.as.range.end : p_len(iterable).as.integer; \
+    for (int64_t i = start; i < end; ++i) { p_tick(); \
+    PValue v##n __attribute__((unused)) = iterable.type == P_RANGE ? p_int(i) : p_index_get(iterable, p_int(i));
+#define K_NEXT() } }
 #define K_LIST(n) p_push(&operands, p_list(n, take_args(n)));
 #define K_RECORD(t,n,...) { static const char *const fields[] = {__VA_ARGS__}; \
     p_push(&operands, p_struct(t, n, fields, take_args(n))); }
