@@ -28,6 +28,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             if result.returncode:
                 raise RuntimeError(result.stderr.decode())
             cls.build(target, result.stdout)
+        vm = (REPO_ROOT / "bootstrap/vm.c").read_bytes().replace(b'"seed.c"', b'"two.c"')
+        cls.build("vm_driver", vm)
 
     @classmethod
     def build(cls, name, source=None, flags=()):
@@ -37,11 +39,29 @@ class BootstrapCompilerTests(unittest.TestCase):
                         "-lm", "-o", name + ".exe"], cwd=cls.root, check=True, timeout=180)
 
     @classmethod
-    def invoke(cls, name, data=b""):
+    def invoke(cls, name, data=b"", *args):
         # No subprocess tools available to the native program through PATH.
-        return subprocess.run([str(cls.root / (name + ".exe"))], input=data,
+        return subprocess.run([str(cls.root / (name + ".exe")), *args], input=data,
                               cwd=cls.root, env={**os.environ, "PATH": ""},
                               capture_output=True, timeout=60)
+
+    def test_vm_compiles_its_own_compiler(self):
+        emitted = self.invoke("vm_driver", self.source, "--emit")
+        self.assertEqual(emitted.returncode, 0, emitted.stderr)
+        (self.root / "compiler.pkb").write_bytes(emitted.stdout)
+        result = self.invoke("vm_driver", self.source, "--run", "compiler.pkb")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, (REPO_ROOT / "bootstrap/seed.c").read_bytes())
+
+    def test_vm_rejects_corrupt_images(self):
+        source = (REPO_ROOT / "examples/hello.सूत्र").read_bytes()
+        image = self.invoke("vm_driver", source, "--emit").stdout
+        self.assertTrue(image.startswith(b"PKB\x01"))
+        for bad in (b"", b"PKB", image[:-1], image + b"x",
+                    image[:4] + b"\xff" + image[5:], image[:5] + b"\xff\xff" + image[7:]):
+            result = self.invoke("vm_driver", bad, "--run")
+            self.assertEqual(result.returncode, 3)
+            self.assertFalse(result.stdout)
 
     def test_self_rebuild(self):
         third = self.invoke("two", self.source)
@@ -62,6 +82,14 @@ class BootstrapCompilerTests(unittest.TestCase):
         output = self.invoke(self._testMethodName)
         self.assertEqual(output.returncode, 0, output.stderr)
         self.assertEqual(output.stdout.decode(), expected)
+        direct = self.invoke("vm_driver", source.encode())
+        self.assertEqual(direct.returncode, 0, direct.stderr)
+        self.assertEqual(direct.stdout, output.stdout)
+        bytecode = self.invoke("vm_driver", source.encode(), "--emit")
+        self.assertEqual(bytecode.returncode, 0, bytecode.stderr)
+        replay = self.invoke("vm_driver", bytecode.stdout, "--run")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual(replay.stdout, output.stdout)
         return second.stdout
 
     def test_hello(self):
@@ -153,6 +181,9 @@ class BootstrapCompilerTests(unittest.TestCase):
                 if stage == "formatter":
                     flags = ["-DPEACOCK_FILTER=1"]
                 self.build(stage, result.stdout, flags)
+                packed = self.invoke("vm_driver", source.encode(), "--emit")
+                self.assertEqual(packed.returncode, 0, packed.stderr)
+                (self.root / "stage.pkb").write_bytes(packed.stdout)
                 if stage == "formatter":
                     sample = "कार्य मुख्य() {\nमुद्रय(\"नमस्ते\");\n}\n"
                     with tempfile.TemporaryDirectory() as folder:
@@ -165,6 +196,9 @@ class BootstrapCompilerTests(unittest.TestCase):
                         output = self.invoke(stage, data)
                         self.assertEqual(output.returncode, 0, output.stderr)
                         self.assertEqual(output.stdout, formatted)
+                        vm = self.invoke("vm_driver", data, "--filter", "stage.pkb")
+                        self.assertEqual(vm.returncode, 0, vm.stderr)
+                        self.assertEqual(vm.stdout, formatted)
                     continue
                 if stage in ("parser", "tokenizer"):
                     from peacock.compiler.lexer import lex
@@ -181,6 +215,10 @@ class BootstrapCompilerTests(unittest.TestCase):
                     result = self.invoke(stage)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.decode().strip(), expected.strip())
+                data = source.encode() if stage in ("parser", "tokenizer") else b""
+                vm = self.invoke("vm_driver", data, "--run", "stage.pkb")
+                self.assertEqual(vm.returncode, 0, vm.stderr)
+                self.assertEqual(vm.stdout, result.stdout)
 
     def test_reject_before_emission(self):
         for body in (

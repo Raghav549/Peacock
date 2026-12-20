@@ -6,10 +6,12 @@ RUNTIME = peacock/native/runtime.c
 HEADERS = bootstrap/bootstrap.h bootstrap/support.h bootstrap/host.h bootstrap/unicode.inc peacock/native/runtime.h peacock/native/tokenizer_host.c
 .DELETE_ON_ERROR:
 .PHONY: verify
-verify: $(OUT)/two.c
+verify: $(OUT)/two.c $(OUT)/peacockvm
 	cmp $(OUT)/one.c $(OUT)/two.c
 $(OUT):
 	mkdir -p "$@"
+$(OUT)/peacockvm: bootstrap/vm.c bootstrap/seed.c $(HEADERS) $(RUNTIME) | $(OUT)
+	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
 $(OUT)/seed: bootstrap/seed.c $(HEADERS) $(RUNTIME) | $(OUT)
 	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
 $(OUT)/one.c: $(OUT)/seed bootstrap/compiler.सूत्र

@@ -81,3 +81,25 @@ The native compiler accepts one root followed by all imported modules in any ord
 ```
 
 The equivalent stream on POSIX is the root followed by a newline and the helper file. The combined input must fit the 256 KiB limit. String विपर्यय reverses Unicode code points. List विपर्यय mutates the original list.
+
+## Run without Python or a per-program C build
+
+The rebuild also produces peacockvm.exe. It embeds the checked-in compiler, generates compact stack bytecode in memory and runs it. PowerShell 7 can pipe UTF-8 source directly.
+
+```powershell
+Get-Content -Raw -Encoding utf8 examples/tour.सूत्र | ./build/native/peacockvm.exe
+```
+
+For binary redirection on Windows use cmd.exe in UTF-8 mode or PowerShell 7.4+. On POSIX use a shell with byte-preserving redirection.
+
+```sh
+build/native/peacockvm --emit < examples/tour.सूत्र > tour.pkb
+build/native/peacockvm --run < tour.pkb
+build/native/peacockvm --emit < bootstrap/compiler.सूत्र > compiler.pkb
+build/native/peacockvm --run compiler.pkb < bootstrap/compiler.सूत्र > rebuilt.c
+cmp rebuilt.c bootstrap/seed.c
+```
+
+With a bytecode filename, stdin is available to the program as the virtual file "-". Use --filter formatter.pkb to send the formatter's replacement text to stdout. Supply modules as a single root-first UTF-8 stream, separated by newlines.
+
+PKB version 1 encodes each native stack instruction as an opcode, a little-endian unsigned 16-bit operand length and UTF-8 operands. The loader checks bounds, block nesting and function targets. Use only trusted local programs. This experimental loader lacks the reference verifier and signature checks. PKB and the reference .बीज container are incompatible. The source limit is 256 KiB and the VM accepts up to 65,536 instructions and 512 local slots per frame.

@@ -62,6 +62,7 @@ if ($Rebuild -or !$Source -or !(Test-Path -LiteralPath $compiler)) {
     if ((Get-FileHash -LiteralPath $one).Hash -ne (Get-FileHash -LiteralPath $two).Hash) {
         throw 'The two generated translation units differ.'
     }
+    Build-PeacockBinary (Join-Path $PSScriptRoot 'vm.c') (Join-Path $dir 'peacockvm.exe')
     Write-Output "Verified native compiler $compiler"
 }
 if ($Source) {
