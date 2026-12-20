@@ -104,6 +104,26 @@ class BootstrapCompilerTests(unittest.TestCase):
     def test_tour(self):
         self.compare((REPO_ROOT / "examples/tour.सूत्र").read_text(encoding="utf-8"))
 
+    def test_code_point_reverse(self):
+        self.compare((REPO_ROOT / "examples/viparyaya.सूत्र").read_text(encoding="utf-8"))
+
+    def test_explicit_module_inputs(self):
+        folder = REPO_ROOT / "examples/modules"
+        main = (folder / "main.सूत्र").read_bytes()
+        helper = (folder / "सहायक.सूत्र").read_bytes()
+        for bad in (main, main + b"\n" + helper + b"\n" + helper,
+                    main + "\nप्रकरण अन्य".encode()):
+            result = self.invoke("two", bad)
+            self.assertEqual(result.returncode, 3)
+            self.assertFalse(result.stdout)
+        result = self.invoke("two", main + b"\n" + helper)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.build("module", result.stdout)
+        output = self.invoke("module")
+        self.assertEqual(output.returncode, 0, output.stderr)
+        self.assertEqual(output.stdout.decode().splitlines(),
+                         ["वर्ग ५ = 25", "घन ३ = 27", "बिन्दु क्ष = 3"])
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)

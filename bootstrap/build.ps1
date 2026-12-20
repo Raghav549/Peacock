@@ -3,6 +3,7 @@
 param(
     [string]$Zig = 'zig',
     [string]$Source,
+    [string[]]$Module = @(),
     [string]$BuildDir = (Join-Path $PSScriptRoot '../build/native'),
     [switch]$Rebuild,
     [switch]$Filter
@@ -18,7 +19,17 @@ function Build-PeacockBinary([string]$CFile, [string]$Binary, [string[]]$Flags =
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile $CFile" }
 }
 
-function Export-PeacockC([string]$Executable, [string]$InputFile, [string]$CFile) {
+function Export-PeacockC([string]$Executable, [string]$InputFile, [string]$CFile, [string[]]$Libraries = @()) {
+    $files = @($InputFile) + $Libraries
+    $data = [IO.MemoryStream]::new()
+    foreach ($path in $files) {
+        $full = (Resolve-Path -LiteralPath $path).Path
+        if ([IO.Path]::GetExtension($full) -ne '.सूत्र') { throw 'Expected a .सूत्र module.' }
+        $bytes = [IO.File]::ReadAllBytes($full)
+        if ($data.Length) { $data.WriteByte(10) }
+        $data.Write($bytes, 0, $bytes.Length)
+        if ($data.Length -gt 262144) { throw 'Combined source exceeds 256 KiB.' }
+    }
     $start = [Diagnostics.ProcessStartInfo]::new($Executable)
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
@@ -28,8 +39,7 @@ function Export-PeacockC([string]$Executable, [string]$InputFile, [string]$CFile
     try {
         $output = [IO.MemoryStream]::new()
         $copy = $proc.StandardOutput.BaseStream.CopyToAsync($output)
-        $data = [IO.File]::ReadAllBytes($InputFile)
-        $proc.StandardInput.BaseStream.Write($data, 0, $data.Length)
+        $data.WriteTo($proc.StandardInput.BaseStream)
         $proc.StandardInput.Close()
         $proc.WaitForExit()
         $copy.GetAwaiter().GetResult() | Out-Null
@@ -58,7 +68,7 @@ if ($Source) {
     $file = (Resolve-Path -LiteralPath $Source).Path
     if ([IO.Path]::GetExtension($file) -ne '.सूत्र') { throw 'Expected a .सूत्र file.' }
     $base = Join-Path $dir ('program-' + [IO.Path]::GetFileNameWithoutExtension($file))
-    Export-PeacockC $compiler $file "$base.c"
+    Export-PeacockC $compiler $file "$base.c" $Module
     $flags = @()
     if ($Filter) { $flags += '-DPEACOCK_FILTER=1' }
     Build-PeacockBinary "$base.c" "$base.exe" $flags

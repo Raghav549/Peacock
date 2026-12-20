@@ -58,3 +58,14 @@ Run `python -m unittest tests.integration.test_bootstrap_compiler -v` to compare
 ## Kernel coverage
 
 The native compiler builds all ten top-level selfhost sources, including the VM and native checks and the formatter. The integration test compiles them with the second-generation compiler. The first two run on source text. Seven run their built-in checks. Link the formatter with -DPEACOCK_FILTER=1 to transform stdin into stdout without modifying a file. Set -DPEACOCK_PARSER=1 when linking the parser to disable the tokenizer-specific --dump option. The compiler also supports half-open integer ranges, list iteration and indexing, and assignment through record and list references. The original examples/native.सूत्र and examples/tour.सूत्र run through this path. Decimal literals, explicit throws and nested catch blocks are supported. Runtime resource faults stay fatal.
+
+## Explicit source modules
+
+The native compiler accepts one root followed by directly imported modules in a shared namespace. Supply files explicitly so the compiler never searches the host filesystem. Missing, duplicate and unexpected module declarations fail before emission. Transitive imports and aliases still require the reference resolver.
+
+```powershell
+./bootstrap/build.ps1 -Source examples/modules/main.सूत्र -Module examples/modules/सहायक.सूत्र
+./build/native/program-main.exe
+```
+
+The equivalent stream on POSIX is the root followed by a newline and the helper file. The combined input must fit the 256 KiB limit. String विपर्यय reverses Unicode code points. List विपर्यय mutates the original list.
