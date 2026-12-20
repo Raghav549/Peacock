@@ -6,3 +6,4 @@ linguist/samples/*.सूत्र linguist-documentation=false
 bootstrap/seed.c text eol=lf linguist-generated=true
 bootstrap/unicode.inc text eol=lf linguist-generated=true
 bootstrap/Makefile text eol=lf
+assistant/model.inc text eol=lf linguist-generated=true

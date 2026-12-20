@@ -1,8 +1,8 @@
 {
   "name": "peacock-language",
   "displayName": "PEACOCK",
-  "description": "Syntax highlighting and language configuration for PEACOCK (.सूत्र). Prepared tooling; PEACOCK is not yet recognised by GitHub Linguist.",
-  "version": "0.7.0",
+  "description": "PEACOCK syntax, offline line completions and compiler-checked semicolon repairs.",
+  "version": "0.8.0",
   "publisher": "peacock-language",
   "license": "MIT",
   "engines": {
@@ -36,6 +36,32 @@
         "scopeName": "source.peacock",
         "path": "./syntaxes/peacock.tmLanguage.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "peacock.fix",
+        "title": "PEACOCK: Repair missing semicolons"
+      }
+    ],
+    "configuration": {
+      "title": "PEACOCK",
+      "properties": {
+        "peacock.nativeDirectory": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Absolute path to the extracted PEACOCK native package."
+        }
+      }
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:peacock"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
   }
 }

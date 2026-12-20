@@ -1,0 +1,62 @@
+name: Native preview
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: ['v0.8.0-preview.1']
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "" }
+          - { os: macos-15, label: macos-arm64, cc: clang, flags: "", ext: "" }
+          - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and exercise compiler, assistant and MCP
+        env:
+          CC: ${{ matrix.cc }}
+          FLAGS: ${{ matrix.flags }}
+          EXT: ${{ matrix.ext }}
+        run: |
+          mkdir native
+          python -X utf8 assistant/train.py
+          git diff --exit-code -- assistant/model.inc
+          "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm -o "native/peacockvm$EXT"
+          "$CC" -O1 -std=c11 $FLAGS assistant/assist.c -o "native/peacock-assist$EXT"
+          node --check editors/vscode/extension.js
+          python -X utf8 tools/native_package.py native Peacock-0.8.0-${{ matrix.label }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: Peacock-*.zip
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.8.0-preview.1'
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish tested native previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Peacock-*.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.8.0 native preview" --notes "Unsigned native subset and offline line predictor. Use only trusted programs. Includes optional Node MCP bridge and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
