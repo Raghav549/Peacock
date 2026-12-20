@@ -100,16 +100,34 @@ class BootstrapCompilerTests(unittest.TestCase):
     def test_native_example(self):
         self.compare((REPO_ROOT / "examples/native.सूत्र").read_text(encoding="utf-8"))
 
-    def test_kernel_bootstrap(self):
-        from peacock.tools.native_tokenizer import STAGES
+    def test_tour(self):
+        self.compare((REPO_ROOT / "examples/tour.सूत्र").read_text(encoding="utf-8"))
 
-        for stage in STAGES:
+    def test_kernel_bootstrap(self):
+        stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
+        self.assertGreaterEqual(len(stages), 10)
+        for stage in stages:
             with self.subTest(stage=stage):
                 source = (REPO_ROOT / "selfhost" / (stage + ".सूत्र")).read_text(encoding="utf-8")
                 result = self.invoke("two", source.encode())
                 self.assertEqual(result.returncode, 0, result.stderr)
                 flags = ["-DPEACOCK_PARSER=1"] if stage == "parser" else []
+                if stage == "formatter":
+                    flags = ["-DPEACOCK_FILTER=1"]
                 self.build(stage, result.stdout, flags)
+                if stage == "formatter":
+                    sample = "कार्य मुख्य() {\nमुद्रय(\"नमस्ते\");\n}\n"
+                    with tempfile.TemporaryDirectory() as folder:
+                        path = Path(folder) / "sample.सूत्र"
+                        path.write_bytes(sample.encode())
+                        run_source(source, grants=("fs",), root=folder, argv=(path.name,))
+                        formatted = path.read_text(encoding="utf-8").encode()
+                    self.assertNotEqual(formatted, sample.encode())
+                    for data in (sample.encode(), formatted):
+                        output = self.invoke(stage, data)
+                        self.assertEqual(output.returncode, 0, output.stderr)
+                        self.assertEqual(output.stdout, formatted)
+                    continue
                 if stage in ("parser", "tokenizer"):
                     from peacock.compiler.lexer import lex
                     from peacock.compiler.parser import parse
