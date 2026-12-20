@@ -131,6 +131,31 @@ PValue p_string(const char *data, size_t length) {
 
 PValue p_cstring(const char *data) { return p_string(data, strlen(data)); }
 
+/* Type and field names are static data emitted by the AOT generator.
+ * Values are shared across assignments, like VM StructInstance objects. */
+PValue p_struct(const char *name, size_t count, const char *const *names, PValue *values) {
+    PValue v = p_unit();
+    PStruct *record = p_alloc(sizeof(*record));
+    record->type_name = name;
+    record->count = count;
+    record->names = names;
+    if (count > SIZE_MAX / sizeof(PValue)) p_fail("PE4003", "struct too large");
+    record->values = p_alloc(count * sizeof(PValue));
+    if (count) memcpy(record->values, values, count * sizeof(PValue));
+    v.type = P_STRUCT;
+    v.as.record = record;
+    return v;
+}
+
+PValue *p_field(PValue base, const char *name) {
+    if (base.type != P_STRUCT) p_fail("PE4002", "field access requires a struct");
+    PStruct *record = base.as.record;
+    for (size_t i = 0; i < record->count; ++i) {
+        if (!strcmp(record->names[i], name)) return &record->values[i];
+    }
+    p_fail("PE4002", "unknown struct field");
+}
+
 PValue p_list(size_t length, PValue *items) {
     PValue v = p_unit();
     PList *list = p_alloc(sizeof(*list));
@@ -416,6 +441,19 @@ static void p_buffer_value(PBuffer *b, PValue value, int nested) {
                 else p_buffer_add(b, &c, 1);
             }
             if (nested) p_buffer_cstr(b, "\"");
+            break;
+        }
+        case P_STRUCT: {
+            PStruct *record = value.as.record;
+            p_buffer_cstr(b, record->type_name);
+            p_buffer_cstr(b, "(");
+            for (size_t i = 0; i < record->count; ++i) {
+                if (i) p_buffer_cstr(b, ", ");
+                p_buffer_cstr(b, record->names[i]);
+                p_buffer_cstr(b, "=");
+                p_buffer_value(b, record->values[i], 1);
+            }
+            p_buffer_cstr(b, ")");
             break;
         }
         case P_LIST:

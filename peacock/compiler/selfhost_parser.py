@@ -309,10 +309,12 @@ def _render_expr(e, source: str) -> str:
     if isinstance(e, A.Name):
         return _tree("नाम", [_raw(e.ident, e.span, source)])
     if isinstance(e, A.Unary):
-        return _tree("u", [e.op, _render_expr(e.operand, source)])
+        operator = "न" if e.op == "not" else e.op
+        return _tree("u", [operator, _render_expr(e.operand, source)])
     if isinstance(e, A.Binary):
+        operator = {"and": "तथा", "or": "वा"}.get(e.op, e.op)
         return _tree(
-            "b", [e.op, _render_expr(e.left, source), _render_expr(e.right, source)]
+            "b", [operator, _render_expr(e.left, source), _render_expr(e.right, source)]
         )
     if isinstance(e, A.RangeExpr):
         return _tree(

@@ -1,4 +1,4 @@
-/* Single-run host for selfhost/tokenizer.सूत्र. No filesystem access. */
+/* Single-run host for the PEACOCK tokenizer and parser. No filesystem access. */
 #include "runtime.h"
 #include <stdio.h>
 #include <string.h>
@@ -77,8 +77,8 @@ static PValue tokenizer_native(const char *name, int argc, PValue *args) {
 int peacock_run(int64_t, POutputCallback, void *, const char **);
 
 int main(int argc, char **argv) {
-    if (argc > 2 || (argc == 2 && strcmp(argv[1], "--dump"))) {
-        fprintf(stderr, "usage: peacock-tokenizer [--dump] < source\n");
+    if ((PEACOCK_PARSER && argc != 1) || argc > 2 || (argc == 2 && strcmp(argv[1], "--dump"))) {
+        fprintf(stderr, PEACOCK_PARSER ? "usage: peacock-parser < source\n" : "usage: peacock-tokenizer [--dump] < source\n");
         return 2;
     }
     dump_tokens = argc == 2;
@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
     size_t offset = 0;
     while (offset < input_size) decode(input, input_size, &offset);
     const char *error = NULL;
-    int status = peacock_run(20000000, NULL, NULL, &error);
+    int status = peacock_run(PEACOCK_PARSER ? 300000000 : 20000000, NULL, NULL, &error);
     if (status) fprintf(stderr, "%s\n", error);
     return status;
 }

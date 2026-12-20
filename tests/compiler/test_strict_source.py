@@ -316,12 +316,12 @@ class CorpusGateTests(unittest.TestCase):
         self.assertEqual(failures, [], "\n".join(failures))
 
     def test_all_examples_compile_in_strict_mode(self):
-        paths = sorted((REPO_ROOT / "examples").glob("*.सूत्र"))
+        paths = sorted((REPO_ROOT / "examples").rglob("*.सूत्र"))
         self.assertTrue(paths)
         self._assert_files_compile(paths, strict=True)
 
     def test_all_examples_compile_without_strict(self):
-        paths = sorted((REPO_ROOT / "examples").glob("*.सूत्र"))
+        paths = sorted((REPO_ROOT / "examples").rglob("*.सूत्र"))
         self.assertGreaterEqual(len(paths), 21)
         self._assert_files_compile(paths)
 

@@ -28,26 +28,31 @@ def expected_dump(source):
     return ("\n".join(labels) + "\n").encode()
 
 
-class NativeTokenizerTests(unittest.TestCase):
+class NativeFrontend(unittest.TestCase):
+    stage = "tokenizer"
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         directory = Path(cls.tmp.name)
-        if "PEACOCK_TOKENIZER" in os.environ:
-            cls.exe = Path(os.environ["PEACOCK_TOKENIZER"]).resolve(strict=True)
+        key = "PEACOCK_" + cls.stage.upper()
+        if key in os.environ:
+            cls.exe = Path(os.environ[key]).resolve(strict=True)
         elif shutil.which("cc"):
-            emit(directory)
-            cls.exe = directory / ("tokenizer.exe" if os.name == "nt" else "tokenizer")
-            subprocess.run(["cc", "-std=c11", "-O2", "runtime.c", "tokenizer.c",
+            emit(directory, cls.stage)
+            cls.exe = directory / (cls.stage + (".exe" if os.name == "nt" else ""))
+            subprocess.run(["cc", "-std=c11", "-O2", "runtime.c", cls.stage + ".c",
                             "-lm", "-o", str(cls.exe)], cwd=directory, check=True)
         else:
-            raise unittest.SkipTest("requires cc or PEACOCK_TOKENIZER")
+            raise unittest.SkipTest(f"requires cc or {key}")
 
     def invoke(self, data, *args):
         return subprocess.run([str(self.exe), *args], input=data, capture_output=True,
                               timeout=30, cwd=self.tmp.name, env={**os.environ, "PATH": ""})
 
+
+class NativeTokenizerTests(NativeFrontend):
     def test_distribution_token_streams(self):
         for folder in ("examples", "selfhost", "benchmarks", "linguist", "website"):
             for path in sorted((REPO_ROOT / folder).rglob("*.सूत्र")):
@@ -78,3 +83,36 @@ class NativeTokenizerTests(unittest.TestCase):
         result = self.invoke(source.encode(), "--dump")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, expected_dump(source))
+
+
+class NativeParserTests(NativeFrontend):
+    stage = "parser"
+
+    def test_distribution_source_ast(self):
+        from peacock.compiler.parser import parse
+        from peacock.compiler.selfhost_parser import _render_module
+
+        for folder in ("examples", "selfhost", "benchmarks", "linguist", "website"):
+            for path in sorted((REPO_ROOT / folder).rglob("*.सूत्र")):
+                if path.parent.name == "invalid":
+                    continue
+                with self.subTest(path=path):
+                    source = path.read_text(encoding="utf-8")
+                    tokens, diagnostics = lex(source, str(path), strict=True)
+                    self.assertFalse(diagnostics.has_errors)
+                    module, diagnostics = parse(tokens, source, str(path))
+                    self.assertFalse(diagnostics.has_errors)
+                    result = self.invoke(source.encode())
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.decode().strip(), _render_module(module, source).strip())
+
+    def test_positioned_errors(self):
+        from tests.integration.test_selfhost_parser import INVALID_SYNTAX
+
+        for path, message in INVALID_SYNTAX.items():
+            with self.subTest(path=path):
+                result = self.invoke((REPO_ROOT / path).read_bytes())
+                self.assertEqual(result.returncode, 3)
+                for expected in ("PE4020", message, "line ", "column "):
+                    self.assertIn(expected, result.stderr.decode())
+        self.assertEqual(self.invoke(b"", "--dump").returncode, 2)

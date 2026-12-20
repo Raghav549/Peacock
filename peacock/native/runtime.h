@@ -10,7 +10,7 @@
 #define P_MAX_OUTPUT (1024 * 1024)
 
 typedef enum {
-    P_UNINIT, P_UNIT, P_INT, P_FLOAT, P_BOOL, P_STRING, P_LIST, P_RANGE
+    P_UNINIT, P_UNIT, P_INT, P_FLOAT, P_BOOL, P_STRING, P_LIST, P_RANGE, P_STRUCT
 } PType;
 
 typedef struct PValue PValue;
@@ -23,6 +23,13 @@ typedef struct {
 } PString;
 typedef struct { size_t length, capacity; PValue *items; } PList;
 
+typedef struct {
+    const char *type_name;
+    size_t count;
+    const char *const *names;
+    PValue *values;
+} PStruct;
+
 struct PValue {
     PType type;
     union {
@@ -31,6 +38,7 @@ struct PValue {
         int boolean;
         PString *string;
         PList *list;
+        PStruct *record;
         struct { int64_t start, end; } range;
     } as;
 };
@@ -59,6 +67,8 @@ void p_free(void *pointer);
 void p_runtime_cleanup(void);
 size_t p_runtime_allocation_count(void);
 
+PValue p_struct(const char *name, size_t count, const char *const *names, PValue *values);
+PValue *p_field(PValue base, const char *name);
 PValue p_unit(void);
 PValue p_int(int64_t value);
 PValue p_float(double value);
