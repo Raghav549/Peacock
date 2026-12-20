@@ -124,6 +124,23 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(output.stdout.decode().splitlines(),
                          ["वर्ग ५ = 25", "घन ३ = 27", "बिन्दु क्ष = 3"])
 
+    def test_transitive_modules(self):
+        root = "प्रकरण मूल उपयोग अ उपयोग ब कार्य मुख्य() { मुद्रय(पाठ्यीकरण(एक() + द्वि())); }"
+        left = "प्रकरण अ उपयोग ग कार्य एक() -> पूर्णाङ्क { प्रत्यानय त्रि(); }"
+        right = "प्रकरण ब उपयोग ग कार्य द्वि() -> पूर्णाङ्क { प्रत्यानय त्रि() + १; }"
+        leaf = "प्रकरण ग कार्य त्रि() -> पूर्णाङ्क { प्रत्यानय ३; }"
+        for index, modules in enumerate(((left, right, leaf), (leaf, right, left))):
+            result = self.invoke("two", "\n".join((root, *modules)).encode())
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.build(f"diamond{index}", result.stdout)
+            self.assertEqual(self.invoke(f"diamond{index}").stdout, b"7\n")
+        for bad in ("", "प्रकरण ग उपयोग अ", "प्रकरण ग उपयोग ग",
+                    leaf + " प्रकरण घ", leaf + " प्रकरण घ उपयोग च प्रकरण च उपयोग घ",
+                    "प्रकरण ग उपयोग अ उपयोग अ"):
+            result = self.invoke("two", "\n".join((root, left, right, bad)).encode())
+            self.assertEqual(result.returncode, 3, bad)
+            self.assertFalse(result.stdout)
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)
