@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: 788 tests passing" /></a>
+  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: 814 tests passing" /></a>
   <img src="https://img.shields.io/badge/version-0.5.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.5.0 Fledgling" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
-  <img src="https://img.shields.io/badge/tests-788_passing-059669" alt="788 tests passing" />
+  <img src="https://img.shields.io/badge/tests-814_passing-059669" alt="814 tests passing" />
   <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
   <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-16_pages-2563EB?logo=github" alt="Wiki" /></a>
@@ -63,7 +63,7 @@ nothing extra: Python 3.11+ and a POSIX shell are the only requirements.
 | **Tensor engine + autodiff** | f32 tensors, matmul/broadcasting, reverse-mode autodiff verified against closed-form gradients (max abs difference `0.0`) |
 | **Transformer stack** | scaled dot-product attention, multi-head projection, residual + LayerNorm, feed-forward blocks — causal/cross/decoder variants |
 | **Capability-secure runtime** | no ambient authority: programs must request explicit grants (`गणना`, `सञ्चय`, `दृश्य`, `सञ्जाल`) |
-| **Graphics stack** | OKLab/CIEDE2000 colour science, anti-aliased rasteriser with PNG output, retained UI with HTML export, CPU 3D scenes with depth buffering |
+| **Graphics stack** | OKLab/CIEDE2000 + spectral/Planckian colour science, anti-aliased rasteriser with PNG output, retained UI with HTML export, CPU 3D renderer with Cook-Torrance materials, smooth normals, shadows and supersampling |
 | **Verifiable artifacts** | `.बीज` bytecode images are checked by a verifier; fuzzed for crashes (200 iterations × 4 targets = 0 crashes) |
 | **Zero dependencies** | pure Python 3.11+ standard library; the whole toolchain installs from this repository |
 
@@ -86,6 +86,14 @@ nothing extra: Python 3.11+ and a POSIX shell are the only requirements.
 </td>
 <td align="center"><b>Presented frames — <code>examples/present.सूत्र</code></b><br/><br/>
 <img src="docs/assets/screenshots/present.png" alt="Presented animation frame from the PEACOCK present example" width="480"/>
+</td>
+</tr>
+<tr>
+<td align="center"><b>Spectral sunset terrain — <code>examples/spectral_scene.सूत्र</code></b><br/>3,164 triangles · GGX materials · shadow maps · 2×2 supersampling · ACES<br/><br/>
+<img src="docs/assets/screenshots/spectral_scene.png" alt="Physically based PEACOCK render of a terrain, metal sphere and tori at sunset" width="480"/>
+</td>
+<td align="center"><b>Spectral colour bands — <code>examples/colour_spectral.सूत्र</code></b><br/>monochromatic 380–780 nm and black bodies 1500–15000 K<br/><br/>
+<img src="docs/assets/screenshots/spectral_colour.png" alt="Spectral colour gradient rendered by the PEACOCK spectral engine" width="480"/>
 </td>
 </tr>
 </table>
@@ -317,10 +325,10 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- `./bin/peacock test` → **788 tests, OK** (2 environment-gated skips: OpenCL parity, X11) in 81.9 s
+- `./bin/peacock test` → **814 tests, OK** (2 environment-gated skips: OpenCL parity, X11) in 253.9 s on the 2026-12-20 cloud check (788-test v0.5.0 baseline ran in 81.9 s on the reference machine)
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
-- All **21 examples** pass `./bin/peacock check`
+- All **23 examples** pass `./bin/peacock check`
 
 ---
 
@@ -341,7 +349,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 ## 🛠️ Development
 
 ```bash
-./bin/peacock test     # full suite (788 tests)
+./bin/peacock test     # full suite (814 tests)
 ./bin/peacock bench    # performance report
 ./bin/peacock fuzz     # crash-finding harness
 ./bin/peacock check examples/*.सूत्र

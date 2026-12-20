@@ -134,7 +134,9 @@ NumPy/PyTorch/SciPy import anywhere under `peacock/`.
 | Canvas/PNG/flex layout/retained UI/events/a11y audits | completed-verified | UI + browser host tests |
 | 3-D meshes, Euler transforms, perspective, culling, depth, point lights | completed-verified | scene3d tests |
 | Chromatic adaptation (CAT02), HDR tone mapping, wide-gamut (P3/Rec.2020) | completed-verified | CAT02 36 colour-science rows worst 3e-8 + white→white; ACES/Reinhard exact-rational published formulas; P3/Rec.2020 matrices round-trip ≤1e-6 (`tests/frontend/test_colour_hdr.py`, 27 tests) |
-| Smooth normals, textures, orthographic camera, shadows, particles, skeletal animation | missing | Phase 5/6 "Still required" |
+| Spectral colour (CIE analytic CMFs, Planck, Kubelka-Munk, metameric reconstruction) | completed-verified | `peacock/frontend/spectral.py`; 16 tests in `tests/frontend/test_spectral.py`; real PNG `docs/assets/screenshots/spectral_colour.png` |
+| Cook-Torrance/GGX materials, smooth normals, torus/terrain meshes, sky gradient, depth-map shadows, 1–4× supersampling, exposure | completed-verified (CPU) | 14 tests in `tests/frontend/test_scene3d.py`; real 480×300 render `docs/assets/screenshots/spectral_scene.png` from `examples/spectral_scene.सूत्र` |
+| UV image textures, orthographic camera, particles, skeletal animation, GPU 3-D | missing | Phase 5/6 "Still required" |
 | X11 native window run, GPU 3-D | external-dependent | no display / no GPU |
 
 **Plan D — colour science expansion.**

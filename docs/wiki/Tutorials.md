@@ -94,7 +94,7 @@ Then explore colour: `./bin/peacock run examples/colour_lab.सूत्र`
 ## 10. Prove it (10 min)
 
 ```bash
-./bin/peacock test      # 788 tests, ~85 s
+./bin/peacock test      # 814 tests, ~254 s on the 2026-12-20 cloud check
 ./bin/peacock bench
 ./bin/peacock fuzz --iterations 200 --seed 1
 ```

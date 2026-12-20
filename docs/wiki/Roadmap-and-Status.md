@@ -23,7 +23,7 @@ Authoritative, living documents:
 | Transformers | causal/cross/decoder — 18 attention tests |
 | Graphics | aurora PNG, 588-tri 3D, UI→HTML, motion frames |
 | Sanskrit grammar | 3,983 sūtras, 20 executable sandhi rules |
-| Test suite | **788 tests OK** (2 env-gated skips), 82 s |
+| Test suite | **814 tests OK** (2 env-gated skips), 253.9 s on the 2026-12-20 cloud check |
 | Artifact security | `.बीज` v2 sign/encrypt, RFC vectors, 46 tests (experimental) |
 | Colour engine | CAT02/ACES/Reinhard/ΔE2000 pinned to colour-science 0.4.7 |
 | Native math | `nn.conv2d` FD <1e-6, `nn.solve` exact-rational ≤1e-4, 16 tests |

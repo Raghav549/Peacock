@@ -6,6 +6,53 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the project convention that the language version (`0.4`) tracks the
 implemented subset of [SPECIFICATION.md](SPECIFICATION.md).
 
+## [Unreleased] — post-0.5.0 graphics and colour increment (2026-12-20)
+
+No release or tag has been published for this increment. The package version
+stays `0.5.0`; the language subset stays `0.4`.
+
+### Added
+
+- **Spectral colour engine** — `peacock/frontend/spectral.py`: CIE 1931 2-degree
+  colour matching from the Wyman, Sloan & Shirley (2013) multi-lobe analytic
+  fit, Planck black-body radiance and spectra, an immutable discrete `Spectrum`
+  with CMF integration and CAT02-adapted reflectance colour, Planckian and
+  monochromatic display colours, metameric reflectance reconstruction by bounded
+  projected-gradient least squares, and single-constant Kubelka-Munk pigment
+  mixing. 16 tests in `tests/frontend/test_spectral.py`.
+- **Physically based 3-D renderer upgrade** — `peacock/frontend/scene3d.py` now
+  has smooth vertex normals, Cook-Torrance/GGX/Schlick direct lighting with
+  roughness/metallic/specular materials, procedural solid/checker/stripes
+  patterns, torus and procedural height-field terrain meshes, two-colour sky
+  gradients, depth-map shadows from up to four lights, 1–4× supersampling and
+  scene-linear exposure. Per-subsample visibility replaces the earlier
+  accumulate-on-overdraw path. 8 new renderer tests.
+- **Sanskrit-native APIs** — `त्रिअयाम.वलय`, `त्रिअयाम.भूखण्ड`,
+  `त्रिअयाम.पदार्थ`, `त्रिअयाम.आकाश`; `त्रिअयाम.अङ्कन` accepts optional
+  `प्रतिचयन` (samples), `छाया` (shadows) and `प्रकाशांश` (exposure);
+  spectral natives `रङ्ग.तापक्रम(K)` and `रङ्ग.तरङ्गदैर्घ्य(nm)`;
+  `चित्र.रक्ष` accepts an optional tone-map mode
+  (`"aces"`, `"reinhard"`, `"clip"`). 174 natives total (was 168).
+- **Real rendered previews and examples** — `examples/colour_spectral.सूत्र`
+  and `examples/spectral_scene.सूत्र`, with real outputs
+  `docs/assets/screenshots/spectral_colour.png` and
+  `docs/assets/screenshots/spectral_scene.png` (3,164 triangles, 2×2
+  supersampling, shadow maps, ACES tone mapping). Integrated into the README,
+  colour/scene documentation and Wiki Graphics page.
+- **Research references** — Wyman et al. (2013), Planck (1901), Kubelka & Munk
+  (1931), Duncan (1940), Cook & Torrance (1982), Walter et al. (2007), Schlick
+  (1994), McCamy (1992), CIE 018:2019 added to `research/references.bib` with
+  notes on what is and is not redistributed.
+
+### Remaining boundaries
+
+- The renderer is still CPU-only: no UV image textures, image-based lighting,
+  ray tracing, GPU 3-D, skeletal animation or glTF. Shadows cover a 100-degree
+  cone per light. The renderer shades with RGB albedos, not per-pixel spectra.
+- The compiler is still not self-hosting and Python remains the authoritative
+  implementation. No GitHub release, Wiki publish or Vercel deployment was
+  performed in this increment.
+
 ## [0.5.0 "Fledgling"] — 2026-12-15
 
 Evidence-tracked evolution milestone delivered as seven plans: strict-source

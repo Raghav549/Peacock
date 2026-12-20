@@ -1,0 +1,41 @@
+// Spectral colour demonstration: monochromatic wavelengths (top band) and
+// Planck black-body temperatures (bottom band), rendered as a real PNG by
+// PEACOCK's own canvas and spectral colour code.
+// Run: ./bin/peacock run examples/colour_spectral.सूत्र --grant सञ्चय --root .
+प्रकरण वर्णक्रमरङ्ग
+
+उपयोग रङ्ग
+उपयोग चित्र
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय पट = चित्र.चित्रपट्ट(६४०, २४०);
+    चित्र.पूरय(पट, रङ्ग.षोडशात्("#0b0e14"));
+
+    // Top half: 380 nm to 780 nm in 160 bands.
+    स्थापय चौड़ाई = ४.०;
+    स्थापय बैण्ड = १६०;
+    स्थापय परिवर्तनीय i = ०;
+    यावत् i < बैण्ड {
+        स्थापय तरङ्ग = ३८०.० + ४००.० * (दशमलवीकरण(i) / दशमलवीकरण(बैण्ड - १));
+        स्थापय रङ्गमान = रङ्ग.तरङ्गदैर्घ्य(तरङ्ग);
+        चित्र.आयत(पट, दशमलवीकरण(i) * चौड़ाई, १५.०, चौड़ाई, ९०.०, रङ्गमान);
+        i += १;
+    }
+
+    // Bottom half: 1500 K to 15000 K in 160 bands.
+    i = ०;
+    यावत् i < बैण्ड {
+        स्थापय ताप = १५००.० + १३५००.० * (दशमलवीकरण(i) / दशमलवीकरण(बैण्ड - १));
+        स्थापय तापरङ्ग = रङ्ग.तापक्रम(ताप);
+        चित्र.आयत(पट, दशमलवीकरण(i) * चौड़ाई, १२५.०, चौड़ाई, ९०.०, तापरङ्ग);
+        i += १;
+    }
+
+    चित्र.रक्ष(पट, "docs/assets/screenshots/spectral_colour.png");
+    स्थापय लाल = रङ्ग.तरङ्गदैर्घ्य(६५०.०);
+    स्थापय दिन = रङ्ग.तापक्रम(६५००.०);
+    मुद्रय("650 nm: " + रङ्ग.शैलीपाठ्य(लाल));
+    मुद्रय("6500 K: " + रङ्ग.शैलीपाठ्य(दिन));
+    मुद्रय("spectral colour bands written to docs/assets/screenshots/spectral_colour.png");
+}

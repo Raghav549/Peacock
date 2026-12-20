@@ -21,7 +21,9 @@ not upstream acceptance.
 
 ```bash
 python -m unittest discover -s tests -q
-# Ran 788 tests in ~82s (668 at v0.4.0 + 120 across the v0.5.0 plans:
+# Ran 814 tests in 253.9 s on 2026-12-20 (788 at v0.5.0 + 26 in the
+# graphics/colour increment: 16 spectral + 8 renderer + 2 integration; earlier
+# 668 at v0.4.0 + 120 across the v0.5.0 plans:
 # 23 strict-source + 46 artifact security + 27 colour + 16 conv/linalg
 # + 3 differential benchmark + 5 pipeline parity)
 # OK (skipped=2)
@@ -78,6 +80,9 @@ Focused development runs also passed:
 | bootstrap fixed-point | 3/3: Python fixed-point (10 selfhost programs → `.बीज` deterministic, 54,940 instr, artifact round-trip SHA-256), PEACOCK pipeline **strict** digest (via VM, **chunked literals** `CHUNK_SIZE=500` + **hash/len parity** `sha256[:16]+len`), `peacock.tools.bootstrap --write` emits `build/bootstrap/*.बीज` (`pipeline.सूत्र` now 4,460 instr/18 fns, 12 checks via wired `lex/parse/type/ir/bytecode/opt/vm` kernels) |
 | pipeline stage chaining (`--pipeline`, v0.5.0) | 3/3 programs (hello/xor/tour) × 7 kernel stages verified (tokenizer+parser via `selfhost_parser` bridges, type shadow, IR/bytecode strict, optimizer/VM recorded), chain-verified `.बीज` byte-identical to the Python-compiled reference, stdout byte-identical (xor trains to accuracy 1.0), SHA-256 digests in `build/bootstrap/pipeline-parity.json`; `tests/integration/test_pipeline_parity.py` 5/5 |
 | website + playground (v0.5.0) | 13/13 routes HTTP 200 on the local export server incl. `playground.html` (links+embeds the Pyodide runner) and `dist/playground/{index.html,peacock-pkg.zip}`; `test_website.py` 4/4; Vercel `create_deployment` attempted → **Access denied** (no deployment claimed) |
+| spectral colour engine (2026-12-20) | `tests/frontend/test_spectral.py` 16/16: Wyman et al. (2013) CMF fit vs CIE 018:2019 reference values (few-% tolerance), red-tail ratio, Planck Wien peak/ratio, black-body colour ordering, McCamy CCT round-trip, equal-energy white (x,y ≈ 1/3), Planckian-D65 approximation, spectrum algebra/validation, HDR preservation, metameric reflectance reconstruction, Kubelka-Munk mixing |
+| PBR software renderer upgrade (2026-12-20) | `tests/frontend/test_scene3d.py` 14/14: original 6 tests preserved + 8 new: smooth normals, torus/terrain counts, material validation/assignment, sky gradient + determinism, supersampling, shadow-map darkening, roughness/metallic response, exposure; `tests/integration/test_advanced_natives.py` runs `examples/colour_spectral.सूत्र` (640×240 PNG) and `examples/spectral_scene.सूत्र` through the VM |
+| real rendered previews (2026-12-20) | `./bin/peacock run examples/spectral_scene.सूत्र --grant सञ्चय --root .` → `docs/assets/screenshots/spectral_scene.png` (480×300, 3,164 triangles, 2 shadow maps, 2×2 supersampling, ACES); `examples/colour_spectral.सूत्र` → `docs/assets/screenshots/spectral_colour.png` (640×240); both viewed and in README/Wiki/docs |
 | native AOT | 8/8: real builds, deterministic C, VM-identical output, recoverable ABI faults and zero live allocations after success/fault runs |
 | LLM + compute backends | 18 tests, 1 OpenCL skip: real loopback provider, schema/grant/budget/redirect checks, CPU and non-square matmul |
 | HTTP server/finalization/LLM/GPU combined regression | 31 tests, 1 OpenCL skip after the final server hardening |
@@ -94,7 +99,11 @@ produced the v0.5.0 wheel — `dist/peacock_ai-0.5.0-py3-none-any.whl`, sha256
 `8854a90b83944a11fa871f80f483377c234e29213b8ada07770f90be63294543` — which
 installs into an empty target reporting version `0.5.0`, codename `Fledgling`,
 language `0.4`, and all 168 natives including `nn.conv2d` and
-`colour.tone_map`. The **installed**
+`colour.tone_map`. (That wheel is the historical v0.5.0 artifact; the
+2026-12-20 increment adds six natives — `colour.wavelength`,
+`colour.temperature`, `scene3d.torus`, `scene3d.terrain`,
+`scene3d.material`, `scene3d.sky` — for **174 natives** total. No new wheel
+was built in that increment.) The **installed**
 package then compiled `examples/native.सूत्र` with a host C compiler. The resulting
 standalone executable printed:
 
@@ -137,9 +146,16 @@ byte-for-byte. Android/iOS were not built.
   non-square `[m,k] × [k,n]`; actual OpenCL execution remains untested here.
   Transformer/decoder training uses only the CPU autodiff path.
 * **Graphics/UI:** advanced sRGB/XYZ/Lab/Oklab/Oklch colour, CIEDE2000, weighted
-  and approximate-subtractive mixing, gamut mapping; RGBA canvas/PNG; CPU 3-D
-  meshes/depth/lights; retained Sanskrit UI, layout, audits, bounded bubbling
-  events, text/enabled/focus mutation and HTML export.
+  and approximate-subtractive mixing, gamut mapping; spectral colour engine
+  (`spectral.py`: analytic CIE 1931 CMFs, Planck black-body spectra, immutable
+  `Spectrum`, CAT02-adapted reflectance colour, metameric reconstruction,
+  single-constant Kubelka-Munk); RGBA canvas/PNG with optional ACES/Reinhard
+  tone mapping at save; CPU 3-D renderer with perspective, per-subsample depth,
+  smooth normals, Cook-Torrance/GGX materials, procedural patterns, torus and
+  noise-fBm terrain meshes, sky gradient, depth-map shadows and 1–4×
+  supersampling; retained Sanskrit UI, layout, audits, bounded bubbling events,
+  text/enabled/focus mutation and HTML export. Real previews:
+  `docs/assets/screenshots/{spectral_scene,spectral_colour}.png`.
 * **Interactive hosts:** browser `/event` + `/fragment` UI host and native X11
   window/pointer/key/close host. Real loopback browser event tests pass; the
   display-dependent X11 test is skipped without `DISPLAY`.
