@@ -202,8 +202,8 @@ class BuildDisassembleAuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["capabilities_used"], ["compute"])
-        self.assertIn("XorNet", payload["models"])
-        self.assertIn("XorTraining", payload["trainings"])
+        self.assertIn("विषमयोगजालम्", payload["models"])
+        self.assertIn("विषमयोगाभ्यासः", payload["trainings"])
         main = payload["functions"]["main"]
         kinds = {call["kind"] for call in main["capability_calls"]}
         self.assertTrue({"native", "model_init", "training"} & kinds)

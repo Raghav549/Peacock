@@ -1,5 +1,5 @@
 // The smallest PEACOCK program.
-प्रकरण hello
+प्रकरण अभिवादनम्
 
 कार्य मुख्य() -> एकक {
     मुद्रय("Hello from PEACOCK");

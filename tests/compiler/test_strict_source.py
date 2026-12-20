@@ -199,6 +199,18 @@ class StrictPositiveTests(unittest.TestCase):
 
 
 class StrictNegativeTests(unittest.TestCase):
+    def test_non_devanagari_decimals(self):
+        for digit in "١１১":
+            for literal in (digit, "१_" + digit, "१." + digit):
+                with self.subTest(literal=literal):
+                    expect_strict("कार्य मुख्य() { स्थापय अंक = " + literal + "; }", "PE1104")
+
+    def test_foreign_digits_marks_and_variation_selectors(self):
+        for suffix in ("١", "１", "\u05b0", "\ufe0f", "\u20dd"):
+            with self.subTest(suffix=suffix):
+                expect_strict("कार्य मुख्य() { स्थापय क" + suffix + " = १; }", "PE1101")
+        expect_strict_ok('कार्य मुख्य() { स्थापय कि_१ = १.२; मुद्रय("١１১"); }')
+
     def test_all_negative_fixtures_report_their_code(self):
         for name, source, code in STRICT_NEGATIVE:
             with self.subTest(fixture=name):
@@ -290,11 +302,11 @@ class ImportInheritanceTests(unittest.TestCase):
 class CorpusGateTests(unittest.TestCase):
     """The repository corpus still compiles without the strict flag."""
 
-    def _assert_files_compile(self, paths):
+    def _assert_files_compile(self, paths, *, strict=False):
         failures = []
         for path in paths:
             source = path.read_text(encoding="utf-8")
-            result = compile_source(source, str(path))
+            result = compile_source(source, str(path), strict_source=strict)
             if not result.ok:
                 failures.append(
                     str(path)
@@ -303,10 +315,38 @@ class CorpusGateTests(unittest.TestCase):
                 )
         self.assertEqual(failures, [], "\n".join(failures))
 
+    def test_all_examples_compile_in_strict_mode(self):
+        paths = sorted((REPO_ROOT / "examples").rglob("*.सूत्र"))
+        self.assertTrue(paths)
+        self._assert_files_compile(paths, strict=True)
+
     def test_all_examples_compile_without_strict(self):
-        paths = sorted((REPO_ROOT / "examples").glob("*.सूत्र"))
+        paths = sorted((REPO_ROOT / "examples").rglob("*.सूत्र"))
         self.assertGreaterEqual(len(paths), 21)
         self._assert_files_compile(paths)
+
+    def test_remaining_distribution_sources_are_strict(self):
+        # Preserve negative parser fixtures and check why each one fails.
+        invalid = {
+            "bad_model_section": "PE2010",
+            "chained_comparison": "PE2031",
+            "missing_semicolon": "PE2002",
+            "unclosed_block": "PE2002",
+            "unterminated_string": "PE1021",
+        }
+        for folder in ("benchmarks", "linguist", "selfhost", "website"):
+            paths = sorted((REPO_ROOT / folder).rglob("*.सूत्र"))
+            self.assertTrue(paths, folder)
+            for path in paths:
+                with self.subTest(path=path):
+                    if path.parent.name != "invalid":
+                        self._assert_files_compile([path], strict=True)
+                        continue
+                    result = strict_result(path.read_text(encoding="utf-8"), str(path))
+                    errors = result.diagnostics.errors()
+                    self.assertEqual(errors[0].code, invalid.pop(path.stem))
+                    self.assertFalse(any(d.code.startswith("PE11") for d in errors))
+        self.assertFalse(invalid)
 
     def test_all_selfhost_programs_compile_without_strict(self):
         paths = sorted((REPO_ROOT / "selfhost").glob("*.सूत्र"))

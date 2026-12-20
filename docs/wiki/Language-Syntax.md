@@ -68,13 +68,13 @@ This page is a friendly map of the **implemented 0.4 subset**.
 ## AI DSL (implemented)
 
 ```text
-प्रतिमान XorNet {              // model declaration
+प्रतिमान विषमयोगजालम् {              // model declaration
     निवेश क्ष: आयाम<दशमलव३२, [२]>
     निर्गम य: आयाम<दशमलव३२, [२]>
     क्रम { सघन(एककानि: ८, सक्रियण: धनाङ्क)  सघन(एककानि: २) }
 }
 
-अभ्यास XorTraining {           // training declaration
+अभ्यास विषमयोगाभ्यासः {           // training declaration
     उद्देश्य: "अन्तरएन्ट्रॉपी"
     अनुकूलक: "आदम"
     आवृत्ति: ४००  अधिगमदर: ०.०५  बीज: ७

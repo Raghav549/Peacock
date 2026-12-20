@@ -1,4 +1,4 @@
-प्रकरण invalid_unterminated_string
+प्रकरण अवैध_असमाप्त_पाठ्यम्
 
 कार्य मुख्य() -> एकक {
     मुद्रय("unterminated);

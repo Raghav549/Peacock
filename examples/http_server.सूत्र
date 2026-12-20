@@ -1,6 +1,6 @@
 // Run: ./bin/peacock run examples/http_server.सूत्र --grant सञ्जाल
 // Then POST UTF-8 text to the printed 127.0.0.1 port. One request is served.
-प्रकरण http_server_demo
+प्रकरण जालसेवकः
 
 उपयोग सेवक
 

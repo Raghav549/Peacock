@@ -1,6 +1,6 @@
 // CPU reference is always available. Replace क्रमक with त्वरक to require
 // an actual OpenCL GPU/accelerator; unavailability is then a PE6002 fault.
-प्रकरण gpu_demo
+प्रकरण गणनादर्शनम्
 
 उपयोग गणनयन्त्र
 

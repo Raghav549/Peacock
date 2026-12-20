@@ -1,7 +1,7 @@
 // Host example (no key in source):
 // ./bin/peacock run examples/autonomous_agent.सूत्र --grant सञ्जाल \
 //   --llm-url https://provider.example/v1 --llm-model MODEL --llm-key-env PROVIDER_KEY
-प्रकरण autonomous_agent_demo
+प्रकरण स्वायत्तकर्ता
 
 उपयोग अभिकर्तृ
 

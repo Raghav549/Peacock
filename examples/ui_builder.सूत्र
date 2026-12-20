@@ -1,6 +1,6 @@
 // Build, lay out, audit and export a responsive Sanskrit UI without JavaScript.
 // Run: ./bin/peacock run examples/ui_builder.सूत्र --grant सञ्चय --root .
-प्रकरण ui_builder_demo
+प्रकरण अन्तरफलकनिर्माणम्
 
 उपयोग रङ्ग
 उपयोग दृश्य

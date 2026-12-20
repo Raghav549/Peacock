@@ -128,10 +128,10 @@ class PeacockWebsiteTests(unittest.TestCase):
 
     def test_site_source_is_genuine_sutra_and_builds_thirteen_routes(self):
         source = (REPO_ROOT / "website/site.सूत्र").read_text(encoding="utf-8")
-        self.assertIn("कार्य render_page(", source)
-        self.assertIn("कार्य site_pages(", source)
-        self.assertIn("कार्य stylesheet(", source)
-        self.assertIn("renderer_self_test();", source)
+        self.assertIn("कार्य प्रस्तुति_पृष्ठ(", source)
+        self.assertIn("कार्य जालस्थल_पृष्ठानि(", source)
+        self.assertIn("कार्य शैलीक(", source)
+        self.assertIn("प्रस्तोता_स्व_परीक्षण();", source)
         pages = {path.name for path in self.output_dir.glob("*.html")}
         self.assertEqual(pages, ROUTES)
         self.assertTrue((self.output_dir / "styles.css").is_file())

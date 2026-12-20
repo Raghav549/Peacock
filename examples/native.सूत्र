@@ -1,5 +1,5 @@
 // Compile to a standalone native executable with `peacock native`.
-प्रकरण native_demo
+प्रकरण मूलदर्शनम्
 
 कार्य द्विगुण(मान: पूर्णाङ्क) -> पूर्णाङ्क {
     प्रत्यानय मान * २;

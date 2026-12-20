@@ -1,6 +1,6 @@
 // Differential benchmark kernel: VM vs `peacock native` (native AOT subset).
 // Integer-only arithmetic so both backends emit byte-identical stdout.
-प्रकरण differential_kernel
+प्रकरण भेद_केन्द्र
 
 कार्य केन्द्र(आदि: पूर्णाङ्क, चक्र: पूर्णाङ्क) -> पूर्णाङ्क {
     स्थापय परिवर्तनीय स = आदि;

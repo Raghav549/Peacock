@@ -1,7 +1,9 @@
+import ctypes
 import unittest
+from unittest.mock import Mock
 
 from peacock.compiler.diagnostics import CapabilityError
-from peacock.intelligence.gpu import GPUError, backend_names, create_backend
+from peacock.intelligence.gpu import GPUError, _OpenCLAPI, backend_names, create_backend
 from peacock.intelligence.tensor import Tensor
 from peacock.runtime.errors import VMFault
 from tests.support import run_source
@@ -16,6 +18,23 @@ class ComputeBackendTests(unittest.TestCase):
         self.assertEqual(actual.shape, expected.shape)
         for left, right in zip(actual.data, expected.data):
             self.assertAlmostEqual(left, right, places=5)
+
+    def test_discovery_preserves_addressable_opencl_handles(self):
+        # Model the two-pass count/fill API without requiring a GPU driver.
+        def fill(count, handles, size, address):
+            if count:
+                handles[0] = address
+            else:
+                ctypes.cast(size, ctypes.POINTER(ctypes.c_uint32))[0] = 1
+            return 0
+
+        api = _OpenCLAPI.__new__(_OpenCLAPI)
+        api.lib = Mock()
+        api.lib.clGetPlatformIDs.side_effect = lambda *args: fill(*args, 123)
+        api.lib.clGetDeviceIDs.side_effect = lambda platform, kind, *args: fill(*args, 456)
+        [(platform, device)] = api.platforms_devices()
+        self.assertEqual(platform.value, 123)
+        self.assertEqual(ctypes.pointer(device).contents.value, 456)
 
     def test_cpu_reference_operations_and_info(self):
         backend = create_backend("cpu")

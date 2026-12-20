@@ -23,12 +23,12 @@ SUPPORTED_OPS = frozenset({
     "PUSH_CONST", "PUSH_SLOT", "STORE_SLOT", "POP", "BINOP", "UNOP",
     "CALL", "CALL_NATIVE", "METHOD", "INDEX_GET", "INDEX_SET", "MAKE_LIST",
     "MAKE_RANGE", "LEN", "ASSERT", "THROW", "JUMP", "JUMP_IF_FALSE",
-    "RET", "NOP",
+    "RET", "NOP", "STRUCT_NEW", "FIELD_GET", "FIELD_SET",
 })
 SUPPORTED_NATIVES = frozenset({"print", "str", "len"})
 SUPPORTED_METHODS = frozenset({
     "len", "push", "pop", "get", "contains", "index_of", "join", "sort",
-    "reverse", "starts_with", "ends_with", "substring",
+    "reverse", "replace", "split", "starts_with", "ends_with", "substring",
 })
 
 
@@ -69,6 +69,9 @@ class _Function:
 
 
 class NativeCGenerator:
+    supported_natives = SUPPORTED_NATIVES
+    native_dispatch = "p_native"
+
     def __init__(self, image: dict):
         verify_image(image)
         self.image = image
@@ -93,7 +96,13 @@ class NativeCGenerator:
                     raise NativeCodegenError(
                         f"opcode {op} in {function.internal_name} is not implemented by the native AOT backend"
                     )
-                if op == "CALL_NATIVE" and instruction[1] not in SUPPORTED_NATIVES:
+                if op == "FIELD_GET" and instruction[2] != "struct_field":
+                    raise NativeCodegenError("native property access is not implemented")
+                if op == "STRUCT_NEW":
+                    fields = self.image["structs"].get(instruction[1])
+                    if fields is None or len(fields) != instruction[2]:
+                        raise NativeCodegenError("invalid struct constructor")
+                if op == "CALL_NATIVE" and instruction[1] not in self.supported_natives:
                     raise NativeCodegenError(f"native function {instruction[1]} is not implemented by the AOT backend")
                 if op == "METHOD" and instruction[1] not in SUPPORTED_METHODS:
                     raise NativeCodegenError(f"method {instruction[1]} is not implemented by the AOT backend")
@@ -134,12 +143,24 @@ class NativeCGenerator:
             return lines
         if op == "CALL_NATIVE":
             lines = ["{"] + self._pop_args(stack, instruction[2], "args")
-            lines.append(f"p_push(&stack, p_native({_c_string(instruction[1])}, {instruction[2]}, args)); }}")
+            lines.append(f"p_push(&stack, {self.native_dispatch}({_c_string(instruction[1])}, {instruction[2]}, args)); }}")
             return lines
         if op == "METHOD":
             lines = ["{"] + self._pop_args(stack, instruction[2], "args")
             lines.append(f"p_push(&stack, p_method({_c_string(instruction[1])}, {instruction[2]}, args)); }}")
             return lines
+        if op == "STRUCT_NEW":
+            name, count = instruction[1:]
+            fields = ", ".join(map(_c_string, self.image["structs"][name])) or "NULL"
+            lines = ["{", f"static const char *const fields[] = {{{fields}}};"]
+            lines.extend(self._pop_args(stack, count, "values"))
+            lines.append(f"p_push(&stack, p_struct({_c_string(name)}, {count}, fields, values)); }}")
+            return lines
+        if op == "FIELD_GET":
+            return [f"p_push(&stack, *p_field(p_pop(&stack), {_c_string(instruction[1])}));"]
+        if op == "FIELD_SET":
+            return ["{ PValue value = p_pop(&stack);",
+                    f"*p_field(p_pop(&stack), {_c_string(instruction[1])}) = value; }}"]
         if op == "INDEX_GET":
             return ["{ PValue index = p_pop(&stack); PValue base = p_pop(&stack); p_push(&stack, p_index_get(base, index)); }"]
         if op == "INDEX_SET":
@@ -210,7 +231,7 @@ class NativeCGenerator:
             "#include <limits.h>",
             "",
         ]
-        parts.extend(f"static PValue {f.c_name}(int argc, PValue *args);" for f in self.functions)
+        parts.extend(f"static PValue {f.c_name}(int argc, PValue *args) __attribute__((unused));" for f in self.functions)
         parts.append("")
         parts.extend(self._function(function) for function in self.functions)
         if library:

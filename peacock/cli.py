@@ -231,7 +231,7 @@ def cmd_check(argv: list[str]) -> int:
         _print_diagnostics(result, source)
         if result.ok and not args.quiet:
             print(
-                f"OK {args.file} ({result.stats.get('functions')} function(s), "
+                f"OK {Path(args.file).as_posix()} ({result.stats.get('functions')} function(s), "
                 f"{result.stats.get('instructions')} instructions, "
                 f"{result.stats.get('total_ms', 0.0):.2f} ms)"
             )

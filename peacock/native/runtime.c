@@ -131,6 +131,31 @@ PValue p_string(const char *data, size_t length) {
 
 PValue p_cstring(const char *data) { return p_string(data, strlen(data)); }
 
+/* Type and field names are static data emitted by the AOT generator.
+ * Values are shared across assignments, like VM StructInstance objects. */
+PValue p_struct(const char *name, size_t count, const char *const *names, PValue *values) {
+    PValue v = p_unit();
+    PStruct *record = p_alloc(sizeof(*record));
+    record->type_name = name;
+    record->count = count;
+    record->names = names;
+    if (count > SIZE_MAX / sizeof(PValue)) p_fail("PE4003", "struct too large");
+    record->values = p_alloc(count * sizeof(PValue));
+    if (count) memcpy(record->values, values, count * sizeof(PValue));
+    v.type = P_STRUCT;
+    v.as.record = record;
+    return v;
+}
+
+PValue *p_field(PValue base, const char *name) {
+    if (base.type != P_STRUCT) p_fail("PE4002", "field access requires a struct");
+    PStruct *record = base.as.record;
+    for (size_t i = 0; i < record->count; ++i) {
+        if (!strcmp(record->names[i], name)) return &record->values[i];
+    }
+    p_fail("PE4002", "unknown struct field");
+}
+
 PValue p_list(size_t length, PValue *items) {
     PValue v = p_unit();
     PList *list = p_alloc(sizeof(*list));
@@ -300,12 +325,27 @@ PValue p_unary(const char *op, PValue value) {
 }
 
 static size_t p_utf8_length(PString *s) {
+    if (s->offsets) return s->characters;
     size_t count = 0;
     for (size_t i = 0; i < s->length; i++) if (((unsigned char)s->data[i] & 0xc0) != 0x80) count++;
+    if (s->length >= 256) {
+        if (count >= SIZE_MAX / sizeof(size_t)) p_fail("PE4003", "string index too large");
+        s->offsets = p_alloc((count + 1) * sizeof(size_t));
+        s->characters = count;
+        size_t j = 0;
+        for (size_t i = 0; i < s->length; i++) {
+            if (((unsigned char)s->data[i] & 0xc0) != 0x80) s->offsets[j++] = i;
+        }
+        s->offsets[j] = s->length;
+    }
     return count;
 }
 
 static size_t p_utf8_offset(PString *s, int64_t index) {
+    if (s->offsets) {
+        if (index < 0 || (uint64_t)index > s->characters) p_fail("PE4002", "string index out of bounds");
+        return s->offsets[index];
+    }
     int64_t current = 0;
     size_t offset = 0;
     while (offset < s->length && current < index) {
@@ -403,6 +443,19 @@ static void p_buffer_value(PBuffer *b, PValue value, int nested) {
             if (nested) p_buffer_cstr(b, "\"");
             break;
         }
+        case P_STRUCT: {
+            PStruct *record = value.as.record;
+            p_buffer_cstr(b, record->type_name);
+            p_buffer_cstr(b, "(");
+            for (size_t i = 0; i < record->count; ++i) {
+                if (i) p_buffer_cstr(b, ", ");
+                p_buffer_cstr(b, record->names[i]);
+                p_buffer_cstr(b, "=");
+                p_buffer_value(b, record->values[i], 1);
+            }
+            p_buffer_cstr(b, ")");
+            break;
+        }
         case P_LIST:
             p_buffer_cstr(b, "[");
             for (size_t i = 0; i < value.as.list->length; i++) {
@@ -454,6 +507,48 @@ static int p_value_compare(PValue a, PValue b) {
     if (a.type != b.type || (a.type != P_INT && a.type != P_FLOAT)) p_fail("PE4002", "क्रमय() requires homogeneous numeric lists");
     if (a.type == P_INT) return a.as.integer < b.as.integer ? -1 : (a.as.integer > b.as.integer);
     return a.as.floating < b.as.floating ? -1 : (a.as.floating > b.as.floating);
+}
+
+/* Match only whole UTF-8 sequences. With valid UTF-8 a nonempty
+ * delimiter cannot begin on a continuation byte. */
+static PValue p_split(PString *s, PString *separator) {
+    if (!separator->length) p_fail("PE4002", "empty split separator");
+    PValue list = p_list(0, NULL);
+    size_t start = 0, i = 0;
+    while (separator->length <= s->length - i) {
+        if (memcmp(s->data + i, separator->data, separator->length)) {
+            ++i;
+            continue;
+        }
+        PValue args[] = {list, p_string(s->data + start, i - start)};
+        p_method("push", 2, args);
+        i += separator->length;
+        start = i;
+    }
+    PValue tail[] = {list, p_string(s->data + start, s->length - start)};
+    p_method("push", 2, tail);
+    return list;
+}
+
+static PValue p_replace(PString *s, PString *old, PString *replacement) {
+    PBuffer output = {0};
+    size_t i = 0;
+    while (i < s->length) {
+        if (!old->length) {
+            /* Empty patterns insert between code points, never between bytes. */
+            if (((unsigned char)s->data[i] & 0xc0) != 0x80)
+                p_buffer_add(&output, replacement->data, replacement->length);
+        } else if (old->length <= s->length - i && !memcmp(s->data + i, old->data, old->length)) {
+            p_buffer_add(&output, replacement->data, replacement->length);
+            i += old->length;
+            continue;
+        }
+        p_buffer_add(&output, s->data + i++, 1);
+    }
+    if (!old->length) p_buffer_add(&output, replacement->data, replacement->length);
+    PValue result = p_string(output.data, output.length);
+    p_free(output.data);
+    return result;
 }
 
 PValue p_method(const char *name, int argc, PValue *args) {
@@ -518,6 +613,10 @@ PValue result = p_string(b.data ? b.data : "", b.length); p_free(b.data); return
             else found = part->length <= s->length && !memcmp(s->data + s->length - part->length, part->data, part->length);
             return p_bool(found);
         }
+        if (!strcmp(name, "split") && argc == 2)
+            return p_split(s, p_require_string(args[1], "split separator"));
+        if (!strcmp(name, "replace") && argc == 3)
+            return p_replace(s, p_require_string(args[1], "replace old"), p_require_string(args[2], "replace new"));
         if (!strcmp(name, "substring") && argc == 3) {
             int64_t start = p_require_int(args[1], "substring start"), end = p_require_int(args[2], "substring end");
             if (start < 0 || end < start || (uint64_t)end > p_utf8_length(s)) p_fail("PE4002", "substring bounds invalid");

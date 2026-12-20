@@ -87,27 +87,27 @@ def _quote(text: str) -> str:
 
 
 def _type_expr(ty: T.Type | None) -> str:
-    """Render a bootstrap type as a PEACOCK `TypeDesc` expression."""
+    """Render a bootstrap type as a PEACOCK `स्वरूप_विवरणक` expression."""
     if ty is None or ty is T.ErrorType:
-        return "error_type()"
+        return "त्रुटि_स्वरूप()"
     if isinstance(ty, T.PrimitiveType):
-        return f"primitive({_quote(ty.name)})"
+        return f"मूलभूत({_quote(ty.name)})"
     if isinstance(ty, T.TensorType):
         known = ty.shape is not None
         dims = "[" + ", ".join(str(dim) for dim in (ty.shape or ())) + "]"
-        return f"tensor_type({_quote(ty.dtype)}, {'true' if known else 'false'}, {dims})"
+        return f"बहुआयाम_स्वरूप({_quote(ty.dtype)}, {'true' if known else 'false'}, {dims})"
     if isinstance(ty, T.ListType):
-        return f"list_type({_type_expr(ty.element)})"
+        return f"गणसूची_स्वरूप({_type_expr(ty.element)})"
     if isinstance(ty, T.StructType):
-        return f"nominal_type({_quote(ty.name)})"
+        return f"नाममात्र_स्वरूप({_quote(ty.name)})"
     if isinstance(ty, T.ModelDeclType):
-        return f"opaque_type({_quote('model:' + ty.name)})"
+        return f"अपारदर्शी_स्वरूप({_quote('model:' + ty.name)})"
     if isinstance(ty, T.TrainingDeclType):
-        return f"opaque_type({_quote('training:' + ty.name)})"
+        return f"अपारदर्शी_स्वरूप({_quote('training:' + ty.name)})"
     if isinstance(ty, T.OpaqueType):
-        return f"opaque_type({_quote(ty.name)})"
+        return f"अपारदर्शी_स्वरूप({_quote(ty.name)})"
     # Defensive recovery for a future type that has not yet been migrated.
-    return "error_type()"
+    return "त्रुटि_स्वरूप()"
 
 
 def _collect_expr_types(expr: Expr, found: list[T.Type]) -> None:
@@ -221,7 +221,7 @@ class _FunctionProbeEmitter:
     def _declare(self, name: str, ty: T.Type, mutable: bool, span, *, parameter: bool = False) -> None:
         expected = _declared_ok(self.diagnostics, name, span, parameter=parameter)
         self._assert(
-            f"declare({self.bindings}, {self.scopes}, {_quote(name)}, "
+            f"घोषणा({self.bindings}, {self.scopes}, {_quote(name)}, "
             f"{_type_expr(ty)}, {'true' if mutable else 'false'}) == {_error_or_bool(expected)}"
         )
 
@@ -236,7 +236,7 @@ class _FunctionProbeEmitter:
     def emit(self) -> tuple[list[str], int, int]:
         self.lines.extend(
             [
-                f"    let mut {self.bindings}: List<Binding> = [];",
+                f"    let mut {self.bindings}: List<बन्धविवरण> = [];",
                 f"    let mut {self.scopes}: List<Int> = [0];",
             ]
         )
@@ -247,15 +247,15 @@ class _FunctionProbeEmitter:
 
     def _emit_name(self, expr: Name) -> None:
         if expr.resolution == "local" and expr.symbol is not None:
-            index = f"lookup_index({self.bindings}, {self.scopes}, {_quote(expr.ident)})"
+            index = f"शोध_अनुक्रम({self.bindings}, {self.scopes}, {_quote(expr.ident)})"
             self._assert(f"{index} >= 0")
             self._assert(
-                f"type_equal(resolved_type({self.bindings}, {self.scopes}, {_quote(expr.ident)}), "
+                f"स्वरूप_समान(निराकृत_स्वरूप({self.bindings}, {self.scopes}, {_quote(expr.ident)}), "
                 f"{_type_expr(expr.symbol.ty)})"
             )
         elif expr.resolution == "unknown":
             self._assert(
-                f"lookup_index({self.bindings}, {self.scopes}, {_quote(expr.ident)}) == -1"
+                f"शोध_अनुक्रम({self.bindings}, {self.scopes}, {_quote(expr.ident)}) == -1"
             )
 
     def _emit_call_probe(self, expr: Call) -> None:
@@ -270,7 +270,7 @@ class _FunctionProbeEmitter:
                 return
             ordered.append(expr.args[source_index].ty or T.ErrorType)
         argument_list = "[" + ", ".join(_type_expr(ty) for ty in ordered) + "]"
-        call_result = f"check_call(__shadow_functions, {_quote(target.name)}, {argument_list})"
+        call_result = f"परीक्षा_आह्वान(__shadow_functions, {_quote(target.name)}, {argument_list})"
         arg_mismatch = False
         for diagnostic in self.diagnostics:
             if diagnostic.code != "PE3003" or not diagnostic.message.startswith("argument '"):
@@ -281,9 +281,9 @@ class _FunctionProbeEmitter:
                 arg_mismatch = True
                 break
         if arg_mismatch:
-            self._assert(f"is_error({call_result})")
+            self._assert(f"अस्ति_त्रुटि({call_result})")
         else:
-            self._assert(f"type_equal({call_result}, {_type_expr(expr.ty)})")
+            self._assert(f"स्वरूप_समान({call_result}, {_type_expr(expr.ty)})")
 
     def _emit_expr(self, expr: Expr | None) -> None:
         if expr is None:
@@ -294,7 +294,7 @@ class _FunctionProbeEmitter:
         if isinstance(expr, Unary):
             self._emit_expr(expr.operand)
             self._assert(
-                f"type_equal(infer_unary({_quote(expr.op)}, {_type_expr(expr.operand.ty)}), "
+                f"स्वरूप_समान(अनुमान_एकपदी({_quote(expr.op)}, {_type_expr(expr.operand.ty)}), "
                 f"{_type_expr(expr.ty)})"
             )
             return
@@ -302,21 +302,21 @@ class _FunctionProbeEmitter:
             self._emit_expr(expr.left)
             self._emit_expr(expr.right)
             self._assert(
-                f"type_equal(infer_binary({_quote(expr.op)}, {_type_expr(expr.left.ty)}, "
+                f"स्वरूप_समान(अनुमान_द्विक({_quote(expr.op)}, {_type_expr(expr.left.ty)}, "
                 f"{_type_expr(expr.right.ty)}), {_type_expr(expr.ty)})"
             )
             return
         if isinstance(expr, RangeExpr):
             self._emit_expr(expr.start)
             self._emit_expr(expr.end)
-            self._assert(f"type_equal(range_type(), {_type_expr(expr.ty)})")
+            self._assert(f"स्वरूप_समान(परास_स्वरूप(), {_type_expr(expr.ty)})")
             # The bootstrap recovers from an invalid bound but reports a
             # PE3003. Compare this independent rule only if both operands have
             # non-error types (otherwise the child owns the primary error).
             if expr.start.ty is not T.ErrorType and expr.end.ty is not T.ErrorType:
                 expected = expr.start.ty == T.IntType and expr.end.ty == T.IntType
                 self._assert(
-                    f"valid_range_bounds({_type_expr(expr.start.ty)}, {_type_expr(expr.end.ty)}) == "
+                    f"वैध_परास_सीमाः({_type_expr(expr.start.ty)}, {_type_expr(expr.end.ty)}) == "
                     f"{_error_or_bool(expected)}"
                 )
             return
@@ -327,7 +327,7 @@ class _FunctionProbeEmitter:
             expected_element = expr.ty.element if has_expected else T.ErrorType
             element_types = "[" + ", ".join(_type_expr(child.ty) for child in expr.elements) + "]"
             self._assert(
-                f"type_equal(infer_list({element_types}, {'true' if has_expected else 'false'}, "
+                f"स्वरूप_समान(अनुमान_गणसूची({element_types}, {'true' if has_expected else 'false'}, "
                 f"{_type_expr(expected_element)}), {_type_expr(expr.ty)})"
             )
             return
@@ -335,7 +335,7 @@ class _FunctionProbeEmitter:
             self._emit_expr(expr.base)
             self._emit_expr(expr.index)
             self._assert(
-                f"type_equal(infer_index({_type_expr(expr.base.ty)}, {_type_expr(expr.index.ty)}), "
+                f"स्वरूप_समान(अनुमान_अनुक्रम({_type_expr(expr.base.ty)}, {_type_expr(expr.index.ty)}), "
                 f"{_type_expr(expr.ty)})"
             )
             return
@@ -374,7 +374,7 @@ class _FunctionProbeEmitter:
                 )
                 expected = not initializer_mismatch
                 self._assert(
-                    f"variable_initializer_compatible({_type_expr(stmt.init.ty)}, {_type_expr(stmt.ty)}) == "
+                    f"चर_आरम्भक_सङ्गत({_type_expr(stmt.init.ty)}, {_type_expr(stmt.ty)}) == "
                     f"{_error_or_bool(expected)}"
                 )
                 self._declare(stmt.name, stmt.ty, stmt.mutable, stmt.span)
@@ -405,14 +405,14 @@ class _FunctionProbeEmitter:
                         )
                     operation = "=" if stmt.op == "=" else stmt.op[:-1]
                     self._assert(
-                        f"assignment_status({self.bindings}, {self.scopes}, {_quote(stmt.target.ident)}, "
+                        f"नियोग_दशा({self.bindings}, {self.scopes}, {_quote(stmt.target.ident)}, "
                         f"{_type_expr(stmt.value.ty)}, {_quote(operation)}) == {_quote(expected_status)}"
                     )
             elif stmt.target.ty is not None and stmt.target.ty is not T.ErrorType:
                 if stmt.op == "=":
                     expected = T.is_assignable(stmt.value.ty, stmt.target.ty)
                     self._assert(
-                        f"is_assignable({_type_expr(stmt.value.ty)}, {_type_expr(stmt.target.ty)}) == "
+                        f"अस्ति_नियोज्य({_type_expr(stmt.value.ty)}, {_type_expr(stmt.target.ty)}) == "
                         f"{_error_or_bool(expected)}"
                     )
             return
@@ -423,7 +423,7 @@ class _FunctionProbeEmitter:
             self._emit_expr(stmt.condition)
             expected = stmt.condition.ty in (T.BoolType, T.ErrorType)
             self._assert(
-                f"condition_compatible({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
+                f"प्रतिबन्ध_सङ्गत({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
             )
             self._emit_block(stmt.then_block, new_scope=True)
             if isinstance(stmt.else_branch, Block):
@@ -435,7 +435,7 @@ class _FunctionProbeEmitter:
             self._emit_expr(stmt.condition)
             expected = stmt.condition.ty in (T.BoolType, T.ErrorType)
             self._assert(
-                f"condition_compatible({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
+                f"प्रतिबन्ध_सङ्गत({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
             )
             self._emit_block(stmt.body, new_scope=True)
             return
@@ -448,7 +448,7 @@ class _FunctionProbeEmitter:
                 or iterable_ty == T.RangeType
             )
             self._assert(
-                f"iterable_supported({_type_expr(iterable_ty)}) == {_error_or_bool(expected_supported)}"
+                f"आवर्तनीय_समर्थित({_type_expr(iterable_ty)}) == {_error_or_bool(expected_supported)}"
             )
             element_type = None
             if isinstance(iterable_ty, T.ListType):
@@ -474,7 +474,7 @@ class _FunctionProbeEmitter:
                 for diagnostic in self.diagnostics
             )
             self._assert(
-                f"return_compatible({_type_expr(stmt.value.ty if stmt.value is not None else T.UnitType)}, "
+                f"प्रत्यर्पण_सङ्गत({_type_expr(stmt.value.ty if stmt.value is not None else T.UnitType)}, "
                 f"{_type_expr(function.return_type)}, {'true' if stmt.value is not None else 'false'}) == "
                 f"{_error_or_bool(expected_valid)}"
             )
@@ -483,7 +483,7 @@ class _FunctionProbeEmitter:
             self._emit_expr(stmt.value)
             expected = stmt.value.ty is T.ErrorType or stmt.value.ty == T.StringType
             self._assert(
-                f"is_assignable({_type_expr(stmt.value.ty)}, primitive(\"String\")) == "
+                f"अस्ति_नियोज्य({_type_expr(stmt.value.ty)}, मूलभूत(\"String\")) == "
                 f"{_error_or_bool(expected)}"
             )
             return
@@ -501,13 +501,13 @@ class _FunctionProbeEmitter:
             self._emit_expr(stmt.condition)
             expected = stmt.condition.ty in (T.BoolType, T.ErrorType)
             self._assert(
-                f"condition_compatible({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
+                f"प्रतिबन्ध_सङ्गत({_type_expr(stmt.condition.ty)}) == {_error_or_bool(expected)}"
             )
             if stmt.message is not None:
                 self._emit_expr(stmt.message)
                 expected_message = stmt.message.ty is T.ErrorType or stmt.message.ty == T.StringType
                 self._assert(
-                    f"is_assignable({_type_expr(stmt.message.ty)}, primitive(\"String\")) == "
+                    f"अस्ति_नियोज्य({_type_expr(stmt.message.ty)}, मूलभूत(\"String\")) == "
                     f"{_error_or_bool(expected_message)}"
                 )
             return
@@ -533,7 +533,7 @@ def _make_type_relation_probes(types: list[T.Type]) -> tuple[list[str], int]:
         for target in unique:
             expected = T.is_assignable(source, target)
             lines.append(
-                f"    assert(is_assignable({_type_expr(source)}, {_type_expr(target)}) == "
+                f"    assert(अस्ति_नियोज्य({_type_expr(source)}, {_type_expr(target)}) == "
                 f"{_error_or_bool(expected)});"
             )
             cases += 1
@@ -546,7 +546,7 @@ def _make_type_relation_probes(types: list[T.Type]) -> tuple[list[str], int]:
                 or T.broadcast_shapes(left.shape, right.shape) is not None
             )
             lines.append(
-                f"    assert(broadcastable({_type_expr(left)}, {_type_expr(right)}) == "
+                f"    assert(प्रसार्य({_type_expr(left)}, {_type_expr(right)}) == "
                 f"{_error_or_bool(expected)});"
             )
             cases += 1
@@ -582,14 +582,14 @@ def shadow_check(module, typed) -> dict[str, int]:
 
     type_lines, type_cases = _make_type_relation_probes(types)
     main_lines: list[str] = [
-        '    स्थापय __shadow_builtin_cases = run_builtin_checks();',
-        '    स्थापय परिवर्तनीय __shadow_functions: सूची<FunctionSignature> = [];',
+        '    स्थापय __shadow_builtin_cases = चालन_अन्तर्निहित_परीक्षाः();',
+        '    स्थापय परिवर्तनीय __shadow_functions: सूची<कृत्य_हस्ताक्षर> = [];',
     ]
     for signature in typed.functions.values():
         param_names = "[" + ", ".join(_quote(param.name) for param in signature.decl.params) + "]"
         param_types = "[" + ", ".join(_type_expr(ty) for ty in signature.param_types) + "]"
         main_lines.append(
-            "    __shadow_functions.push(FunctionSignature("
+            "    __shadow_functions.push(कृत्य_हस्ताक्षर("
             f"{_quote(signature.name)}, {param_names}, {param_types}, {_type_expr(signature.return_type)}));"
         )
 

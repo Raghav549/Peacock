@@ -226,15 +226,15 @@ def _peacock_type_key(ty) -> str:
 def _emit_ir_module(ir: IRModule) -> list[str]:
     lines: list[str] = []
     mod_name = _surface_name(ir.name) if ir.name else ""
-    lines.append(f'    स्थापय mod = new_module({_quote(mod_name)});')
+    lines.append(f'    स्थापय mod = नूतन_एकांश({_quote(mod_name)});')
     for use in ir.uses:
-        lines.append(f'    module_add_use(mod, {_quote(_surface_name(use))});')
+        lines.append(f'    एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     _counter = 0
     for fn_name, fn in ir.functions.items():
         surf_fn = _surface_name(fn_name)
         bvar = generated_ident("b_", fn_name)
         tk = _peacock_type_key(fn.return_type)
-        lines.append(f'    स्थापय {bvar} = new_builder({_quote(surf_fn)}, {fn.decl.slot_count}, {_quote(tk)});')
+        lines.append(f'    स्थापय {bvar} = नूतन_निर्माता({_quote(surf_fn)}, {fn.decl.slot_count}, {_quote(tk)});')
         for instr in fn.instrs:
             _counter += 1
             op = instr.op
@@ -252,117 +252,117 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
                     vrepr = _quote("true" if val else "false")
                 else:
                     vrepr = _quote(str(val))
-                lines.append(f'    emit_const({bvar}, {dest}, {vrepr}, {_quote(tk2)});')
+                lines.append(f'    लेखन_स्थिर({bvar}, {dest}, {vrepr}, {_quote(tk2)});')
             elif op == "slot_set":
                 # args: (slot, reg)
-                lines.append(f'    emit_slot_set({bvar}, {args[0]}, {args[1]});')
+                lines.append(f'    लेखन_स्थान_निर्धारण({bvar}, {args[0]}, {args[1]});')
             elif op == "slot_get":
-                lines.append(f'    emit_slot_get({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_स्थान_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
             elif op == "move":
-                lines.append(f'    emit_move({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_स्थानान्तरण({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
             elif op == "binop":
-                lines.append(f'    emit_binop({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {args[2]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_द्विक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {args[2]}, {_quote(tk2)});')
             elif op == "unop":
-                lines.append(f'    emit_unop({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_एकक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {_quote(tk2)});')
             elif op == "call":
                 callee = _surface_name(args[0]) if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 else []
                 arr = f"[{','.join(str(x) for x in arg_regs)}]" if arg_regs else "[]"
                 tmp = f"tmp_call_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = {arr};')
-                lines.append(f'    emit_call({bvar}, {dest if dest is not None else -1}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_आह्वान({bvar}, {dest if dest is not None else -1}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
             elif op == "call_native":
                 callee = _surface_name(args[0]) if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 else []
                 tmp = f"tmp_call_{_counter}"
                 arr2 = f"[{','.join(str(x) for x in arg_regs)}]"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = {arr2};')
-                lines.append(f'    emit_call_native({bvar}, {dest if dest is not None else -1}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_आह्वान_देशीय({bvar}, {dest if dest is not None else -1}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
             elif op == "branch":
-                lines.append(f'    emit_branch({bvar}, {args[0]}, {_quote(args[1])}, {_quote(args[2])});')
+                lines.append(f'    लेखन_शाखा({bvar}, {args[0]}, {_quote(args[1])}, {_quote(args[2])});')
             elif op == "jump":
-                lines.append(f'    emit_jump({bvar}, {_quote(args[0])});')
+                lines.append(f'    लेखन_लङ्घन({bvar}, {_quote(args[0])});')
             elif op == "label":
-                lines.append(f'    emit_label({bvar}, {_quote(args[0])});')
+                lines.append(f'    लेखन_सङ्केतक({bvar}, {_quote(args[0])});')
             elif op == "return":
                 if args[0] is None:
-                    lines.append(f'    emit_return({bvar}, -१);')
+                    lines.append(f'    लेखन_प्रत्यर्पण({bvar}, -१);')
                 else:
-                    lines.append(f'    emit_return({bvar}, {args[0]});')
+                    lines.append(f'    लेखन_प्रत्यर्पण({bvar}, {args[0]});')
             elif op == "throw":
-                lines.append(f'    emit_throw({bvar}, {args[0]});')
+                lines.append(f'    लेखन_क्षेप({bvar}, {args[0]});')
             elif op == "make_list":
                 arg_regs = list(args) if args else []
                 tmp = f"tmp_elems_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
-                lines.append(f'    emit_make_list({bvar}, {dest}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_निर्माण_गणसूची({bvar}, {dest}, {tmp}, {_quote(tk2)});')
             elif op == "make_range":
-                lines.append(f'    emit_make_range({bvar}, {dest}, {args[0]}, {args[1]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_निर्माण_परास({bvar}, {dest}, {args[0]}, {args[1]}, {_quote(tk2)});')
             elif op == "index_get":
-                lines.append(f'    emit_index_get({bvar}, {dest}, {args[0]}, {args[1]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_अनुक्रम_प्राप्ति({bvar}, {dest}, {args[0]}, {args[1]}, {_quote(tk2)});')
             elif op == "index_set":
-                lines.append(f'    emit_index_set({bvar}, {args[0]}, {args[1]}, {args[2]});')
+                lines.append(f'    लेखन_अनुक्रम_निर्धारण({bvar}, {args[0]}, {args[1]}, {args[2]});')
             elif op == "field_get":
-                lines.append(f'    emit_field_get({bvar}, {dest}, {args[0]}, {_quote(_surface_name(args[1]))}, {_quote(tk2)});')
+                lines.append(f'    लेखन_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(_surface_name(args[1]))}, {_quote(tk2)});')
             elif op == "field_set":
-                lines.append(f'    emit_field_set({bvar}, {args[0]}, {_quote(_surface_name(args[1]))}, {args[2]});')
+                lines.append(f'    लेखन_क्षेत्र_निर्धारण({bvar}, {args[0]}, {_quote(_surface_name(args[1]))}, {args[2]});')
             elif op == "len":
-                lines.append(f'    emit_len({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
+                lines.append(f'    लेखन_लम्बन({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
             elif op == "assert":
                 if len(args) > 1 and args[1] is not None:
-                    lines.append(f'    emit_assert({bvar}, {args[0]}, {args[1]});')
+                    lines.append(f'    लेखन_निश्चय({bvar}, {args[0]}, {args[1]});')
                 else:
-                    lines.append(f'    emit_assert({bvar}, {args[0]}, -१);')
+                    lines.append(f'    लेखन_निश्चय({bvar}, {args[0]}, -१);')
             elif op == "struct_new":
                 callee = _surface_name(args[0]) if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_sargs_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
-                lines.append(f'    emit_struct_new({bvar}, {dest}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_संरचना_नूतन({bvar}, {dest}, {_quote(callee)}, {tmp}, {_quote(tk2)});')
             elif op == "method":
                 mname = _surface_name(args[0]) if args[0] else ""
                 recv = args[1]
                 arg_regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_margs_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
-                lines.append(f'    emit_method({bvar}, {dest}, {_quote(mname)}, {recv}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_विधि({bvar}, {dest}, {_quote(mname)}, {recv}, {tmp}, {_quote(tk2)});')
             elif op == "try_begin":
-                lines.append(f'    emit_try_begin({bvar}, {_quote(args[0])});')
+                lines.append(f'    लेखन_प्रयत्न_आरम्भण({bvar}, {_quote(args[0])});')
             elif op == "try_end":
-                lines.append(f'    emit_try_end({bvar});')
+                lines.append(f'    लेखन_प्रयत्न_अन्त({bvar});')
             elif op == "catch":
-                lines.append(f'    emit_catch({bvar}, {dest}, {_quote(tk2)});')
+                lines.append(f'    लेखन_ग्रहण({bvar}, {dest}, {_quote(tk2)});')
             elif op == "finally_begin":
-                lines.append(f'    emit_finally_begin({bvar}, {_quote(args[0])});')
+                lines.append(f'    लेखन_अन्तिम_आरम्भण({bvar}, {_quote(args[0])});')
             elif op == "finally_end":
-                lines.append(f'    emit_finally_end({bvar}, {_quote(args[0])});')
+                lines.append(f'    लेखन_अन्तिम_अन्त({bvar}, {_quote(args[0])});')
             elif op == "model_init":
                 mname = _surface_name(args[0]) if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_model_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
-                lines.append(f'    emit_model_init({bvar}, {dest}, {_quote(mname)}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_प्रतिरूपक_आरम्भिक({bvar}, {dest}, {_quote(mname)}, {tmp}, {_quote(tk2)});')
             elif op == "training_method":
                 tname = _surface_name(args[0]) if args[0] else ""
                 mname = _surface_name(args[1]) if len(args) > 1 else ""
                 arg_regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_train_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
-                lines.append(f'    emit_training_method({bvar}, {dest}, {_quote(tname)}, {_quote(mname)}, {tmp}, {_quote(tk2)});')
+                lines.append(f'    लेखन_प्रशिक्षण_विधि({bvar}, {dest}, {_quote(tname)}, {_quote(mname)}, {tmp}, {_quote(tk2)});')
             elif op == "finally_resume":
-                lines.append(f'    emit_finally_resume({bvar});')
+                lines.append(f'    लेखन_अन्तिम_पुनरारम्भ({bvar});')
             else:
                 lines.append(f'    // skipped op {op}')
-        lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = builder_finish({bvar});')
-        lines.append(f'    module_add_function(mod, {generated_ident("kary_", fn_name)});')
+        lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = निर्माता_समाप्ति({bvar});')
+        lines.append(f'    एकांश_योजन_कृत्य(mod, {generated_ident("kary_", fn_name)});')
         # verification
-        lines.append(f'    निश्चिनु(verify_function({generated_ident("kary_", fn_name)}) == "");')
+        lines.append(f'    निश्चिनु(सत्यापन_कृत्य({generated_ident("kary_", fn_name)}) == "");')
     for sname, fields in ir.structs.items():
         surf_s = _surface_name(sname)
         surf_fields = " ".join(_surface_name(f) for f in fields)
         desc = f"(struct {surf_s} {surf_fields})"
-        lines.append(f'    module_add_struct(mod, {_quote(desc)});')
-    lines.append(f'    मुद्रय(module_digest(mod));')
+        lines.append(f'    एकांश_योजन_संरचना(mod, {_quote(desc)});')
+    lines.append(f'    मुद्रय(एकांश_सारांश(mod));')
     return lines
 
 class SelfHostIRMismatch(RuntimeError):

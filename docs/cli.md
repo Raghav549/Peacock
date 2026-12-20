@@ -71,7 +71,7 @@ model/training checks, diagnostics, IR, bytecode and VM are not migrated.
 `check`, `run`, `build` and `lint` accept `--strict-source`, which requires
 the executable source to be Devanagari throughout:
 
-* identifiers and keywords use Devanagari letters and Devanagari digits only
+* identifiers use letters and combining marks from Devanagari and Devanagari Extended, Devanagari digits and underscore. Other scripts’ marks and variation selectors are rejected
   (PE1101; withdrawn English words still report PE1007 with their Sanskrit
   replacement);
 * numeric literals use Devanagari digits only — radix prefixes
