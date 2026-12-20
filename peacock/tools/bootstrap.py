@@ -128,7 +128,7 @@ def _run_peacock_pipeline(source: str) -> str:
         raise RuntimeError("pipeline.सूत्र missing मुख्य")
     lib = pipeline_src[:idx]
     chunked_expr = _chunked_peacock_expr(source)
-    wrapper = f'कार्य मुख्य() -> एकक {{\n    स्थापय src = {chunked_expr};\n    मुद्रय(pipeline_digest(src));\n}}\n'
+    wrapper = f'कार्य मुख्य() -> एकक {{\n    स्थापय src = {chunked_expr};\n    मुद्रय(क्रमपथ_सारांश(src));\n}}\n'
     combined = lib + wrapper
     compiled2 = cs(combined, "<pipeline-wrapper>")
     if not compiled2.ok:

@@ -66,9 +66,9 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
     # Find and replace
     optimized_lines = []
     for line in probe_lines:
-        if "मुद्रय(module_digest(mod));" in line:
-            optimized_lines.append("    स्थापय stats = optimize_module(mod);")
-            optimized_lines.append("    मुद्रय(module_digest(mod));")
+        if "मुद्रय(एकांश_सारांश(mod));" in line:
+            optimized_lines.append("    स्थापय stats = अनुकूलन_एकांश(mod);")
+            optimized_lines.append("    मुद्रय(एकांश_सारांश(mod));")
             # Also output stats for debugging (optional)
             optimized_lines.append("    // stats: constants_folded etc. available via stats.constants_folded")
         else:
@@ -98,19 +98,19 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
     def _emit_optimizer_module(ir_mod) -> list[str]:
         lines = []
         mod_name = _surface_name(ir_mod.name) if ir_mod.name else ""
-        lines.append(f'    स्थापय mod = new_module({_quote(mod_name)});')
+        lines.append(f'    स्थापय mod = नूतन_एकांश({_quote(mod_name)});')
         for use in ir_mod.uses:
-            lines.append(f'    module_add_use(mod, {_quote(_surface_name(use))});')
+            lines.append(f'    एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
         for sname, fields in ir_mod.structs.items():
             surf_s = _surface_name(sname)
             surf_fields = " ".join(_surface_name(f) for f in fields)
             desc = f"(struct {surf_s} {surf_fields})"
-            lines.append(f'    module_add_struct(mod, {_quote(desc)});')
+            lines.append(f'    एकांश_योजन_संरचना(mod, {_quote(desc)});')
         for fn_name, fn in ir_mod.functions.items():
             surf_fn = _surface_name(fn_name)
             ret_key = _peacock_type_key(fn.return_type)
             # optimizer's IRFunction: (नाम, slot_count, return_type_key, instrs)
-            lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = IRFunction({_quote(surf_fn)}, {fn.slot_count}, {_quote(ret_key)}, []);')
+            lines.append(f'    स्थापय {generated_ident("kary_", fn_name)} = मध्यरूप_कृत्य({_quote(surf_fn)}, {fn.slot_count}, {_quote(ret_key)}, []);')
             # Emit each instr as IRInstr
             for instr in fn.instrs:
                 op = instr.op
@@ -208,11 +208,11 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
                 dt_q = _quote(dt_key)
                 ch_q = _quote(chihna)
                 fn_var = generated_ident("kary_", fn_name)
-                lines.append(f'    {fn_var}.instrs.योजय(IRInstr({_quote(op)}, {dest}, {a0_q}, {a1_q}, {a2_q}, {dt_q}, {ch_q}));')
+                lines.append(f'    {fn_var}.निर्देशाः.योजय(मध्यरूप_निर्देश({_quote(op)}, {dest}, {a0_q}, {a1_q}, {a2_q}, {dt_q}, {ch_q}));')
             var_name = generated_ident("kary_", fn_name)
-            lines.append(f'    module_add_function(mod, {var_name});')
-        lines.append("    स्थापय stats = optimize_module(mod);")
-        lines.append("    मुद्रय(module_digest(mod));")
+            lines.append(f'    एकांश_योजन_कृत्य(mod, {var_name});')
+        lines.append("    स्थापय stats = अनुकूलन_एकांश(mod);")
+        lines.append("    मुद्रय(एकांश_सारांश(mod));")
         return lines
 
     # Now generate optimizer-specific probe

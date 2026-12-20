@@ -152,9 +152,9 @@ def _kernel_token_lines(source: str) -> list[str]:
         return _TOKEN_PROBE_CACHE[source]
     body = (
         f"    स्थापय src = {_chunked_expr(source)};\n"
-        "    स्थापय tokens = lex(src);\n"
+        "    स्थापय tokens = पदच्छेद(src);\n"
         "    प्रति t मध्ये tokens {\n"
-        '        मुद्रय(t.kind + "|" + t.पाठ्य);\n'
+        '        मुद्रय(t.प्रकारक + "|" + t.पाठ्य);\n'
         "    }"
     )
     text = _run_kernel_main(body)
@@ -168,9 +168,9 @@ def _kernel_ast(source: str) -> str:
         return _AST_PROBE_CACHE[source]
     body = (
         f"    स्थापय src = {_chunked_expr(source)};\n"
-        "    स्थापय tokens = lex(src);\n"
-        "    स्थापय p = Parser(tokens, ०, src);\n"
-        "    parse_program(p);"
+        "    स्थापय tokens = पदच्छेद(src);\n"
+        "    स्थापय p = विश्लेषक(tokens, ०, src);\n"
+        "    विश्लेषण_कार्यक्रम(p);"
     )
     text = _run_kernel_main(body).strip()
     _AST_PROBE_CACHE[source] = text

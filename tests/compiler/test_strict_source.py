@@ -325,6 +325,29 @@ class CorpusGateTests(unittest.TestCase):
         self.assertGreaterEqual(len(paths), 21)
         self._assert_files_compile(paths)
 
+    def test_remaining_distribution_sources_are_strict(self):
+        # Preserve negative parser fixtures and check why each one fails.
+        invalid = {
+            "bad_model_section": "PE2010",
+            "chained_comparison": "PE2031",
+            "missing_semicolon": "PE2002",
+            "unclosed_block": "PE2002",
+            "unterminated_string": "PE1021",
+        }
+        for folder in ("benchmarks", "linguist", "selfhost", "website"):
+            paths = sorted((REPO_ROOT / folder).rglob("*.सूत्र"))
+            self.assertTrue(paths, folder)
+            for path in paths:
+                with self.subTest(path=path):
+                    if path.parent.name != "invalid":
+                        self._assert_files_compile([path], strict=True)
+                        continue
+                    result = strict_result(path.read_text(encoding="utf-8"), str(path))
+                    errors = result.diagnostics.errors()
+                    self.assertEqual(errors[0].code, invalid.pop(path.stem))
+                    self.assertFalse(any(d.code.startswith("PE11") for d in errors))
+        self.assertFalse(invalid)
+
     def test_all_selfhost_programs_compile_without_strict(self):
         paths = sorted((REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(paths), 10)

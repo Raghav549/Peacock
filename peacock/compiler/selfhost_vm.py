@@ -58,15 +58,15 @@ def _emit_vm_module(image: dict) -> list[str]:
     """
     lines: list[str] = []
     mod_name = _surface_name(image.get("module", "") or "")
-    lines.append(f'    स्थापय mod = new_vm_module({_quote(mod_name)});')
+    lines.append(f'    स्थापय mod = नूतन_आभासयन्त्र_एकांश({_quote(mod_name)});')
     for use in image.get("uses", []) if isinstance(image.get("uses"), list) else []:
-        lines.append(f'    vm_module_add_use(mod, {_quote(_surface_name(use))});')
+        lines.append(f'    आभासयन्त्र_एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     for fname, f in image.get("functions", {}).items():
         surf_fn = _surface_name(fname)
         arity = f.get("arity", 0)
         slots = f.get("slots", 0)
         caps = ",".join(f.get("caps", [])) if isinstance(f.get("caps"), (list, tuple)) else ""
-        lines.append(f'    स्थापय {generated_ident("kary_", fname)} = new_vm_function({_quote(surf_fn)}, {arity}, {slots}, {_quote(caps)});')
+        lines.append(f'    स्थापय {generated_ident("kary_", fname)} = नूतन_आभासयन्त्र_कृत्य({_quote(surf_fn)}, {arity}, {slots}, {_quote(caps)});')
         for instr in f.get("code", []):
             op = instr[0] if instr else ""
             args = instr[1:] if len(instr) > 1 else []
@@ -82,13 +82,13 @@ def _emit_vm_module(image: dict) -> list[str]:
                     v = "false"
                 elif v is None:
                     v = "unit"
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"PUSH_CONST\", {_quote(str(v))}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"PUSH_CONST\", {_quote(str(v))}, \"\", \"\");')
             elif op in ("PUSH_SLOT", "LOAD_SLOT"):
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"PUSH_SLOT\", {_quote(str(args[0]))}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"PUSH_SLOT\", {_quote(str(args[0]))}, \"\", \"\");')
             elif op in ("STORE_SLOT", "STORE"):
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"STORE_SLOT\", {_quote(str(args[0]))}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"STORE_SLOT\", {_quote(str(args[0]))}, \"\", \"\");')
             elif op == "POP":
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"POP\", \"\", \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"POP\", \"\", \"\", \"\");')
             elif op in ("BINOP", "ADD", "SUB", "MUL", "DIV", "REM", "POW", "LT", "GT", "EQ", "NEQ", "LE", "GE"):
                 # Map to BINOP with operator string
                 if op == "BINOP":
@@ -96,17 +96,17 @@ def _emit_vm_module(image: dict) -> list[str]:
                 else:
                     m = {"ADD": "+", "SUB": "-", "MUL": "*", "DIV": "/", "REM": "%", "POW": "**", "LT": "<", "GT": ">", "EQ": "==", "NEQ": "!=", "LE": "<=", "GE": ">="}
                     oper = m.get(op, op)
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"BINOP\", {_quote(oper)}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"BINOP\", {_quote(oper)}, \"\", \"\");')
             elif op in ("UNOP", "NEG", "NOT"):
                 if op == "UNOP":
                     oper = str(args[0]) if args else "-"
                 else:
                     oper = "-" if op == "NEG" else "not"
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"UNOP\", {_quote(oper)}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"UNOP\", {_quote(oper)}, \"\", \"\");')
             elif op == "JUMP":
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"JUMP\", {_quote(str(args[0]))}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"JUMP\", {_quote(str(args[0]))}, \"\", \"\");')
             elif op in ("JUMP_IF_FALSE", "BRANCH", "JUMP_IF_TRUE"):
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"JUMP_IF_FALSE\", {_quote(str(args[0]))}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"JUMP_IF_FALSE\", {_quote(str(args[0]))}, \"\", \"\");')
             elif op in ("CALL", "CALL_NATIVE"):
                 callee = _surface_name(str(args[0])) if args else ""
                 # bytecode CALL: [op, name, argc]; but some have args as list length
@@ -120,23 +120,23 @@ def _emit_vm_module(image: dict) -> list[str]:
                         argc = str(len(args[1]))
                     except:
                         argc = "0"
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
             elif op == "METHOD":
                 callee = _surface_name(str(args[0])) if args else ""
                 argc = str(len(args[2])) + 1 if len(args) > 2 and args[2] else "1"
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
             elif op in ("RET", "RETURN"):
                 # RET arg0: 1 if has value else 0
                 has_val = "1" if args and args[0] not in (None, -1, "null") else "0"
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"RET\", {_quote(has_val)}, \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"RET\", {_quote(has_val)}, \"\", \"\");')
             elif op == "NOP":
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
             else:
                 # Fallback to NOP for unhandled ops (lenient)
-                lines.append(f'    vm_emit({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
-        lines.append(f'    vm_module_add_function(mod, {generated_ident("kary_", fname)});')
-    lines.append('    निश्चिनु(vm_verify_module(mod) == "");')
-    lines.append('    मुद्रय(vm_module_digest(mod));')
+                lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
+        lines.append(f'    आभासयन्त्र_एकांश_योजन_कृत्य(mod, {generated_ident("kary_", fname)});')
+    lines.append('    निश्चिनु(आभासयन्त्र_सत्यापन_एकांश(mod) == "");')
+    lines.append('    मुद्रय(आभासयन्त्र_एकांश_सारांश(mod));')
     return lines
 
 class SelfHostVMMismatch(RuntimeError):

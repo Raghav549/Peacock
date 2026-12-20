@@ -100,15 +100,15 @@ def _bytecode_digest_py(image: dict) -> str:
 
 
 def _emit_bc_module(ir) -> list[str]:
-    """Emit PEACOCK probe lines that build BCModule from IR via bytecode.सूत्र APIs."""
+    """Emit PEACOCK probe lines that build बीज_एकांश from IR via bytecode.सूत्र APIs."""
     lines: list[str] = []
     mod_name = _surface_name(ir.name) if ir.name else ""
-    lines.append(f'    स्थापय mod = new_bc_module({_quote(mod_name)});')
+    lines.append(f'    स्थापय mod = नूतन_बीज_एकांश({_quote(mod_name)});')
     for use in ir.uses:
-        lines.append(f'    bc_module_add_use(mod, {_quote(_surface_name(use))});')
+        lines.append(f'    बीज_एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     for sname, fields in ir.structs.items():
         desc = f"(struct {_surface_name(sname)} {' '.join(_surface_name(f) for f in fields)})"
-        lines.append(f'    bc_module_add_struct(mod, {_quote(desc)});')
+        lines.append(f'    बीज_एकांश_योजन_संरचना(mod, {_quote(desc)});')
     for fn_name, fn in ir.functions.items():
         bvar = generated_ident("b_", fn_name)
         caps = ",".join(sorted(fn.capabilities))
@@ -116,7 +116,7 @@ def _emit_bc_module(ir) -> list[str]:
         # surface ret type
         for k, v in INTERNAL_TO_SOURCE.items():
             ret_key = ret_key.replace(k, v)
-        lines.append(f'    स्थापय {bvar} = new_bc_builder({_quote(_surface_name(fn_name))}, {len(fn.decl.params)}, {fn.slot_count}, {_quote(ret_key)}, {_quote(caps)});')
+        lines.append(f'    स्थापय {bvar} = नूतन_बीज_निर्माता({_quote(_surface_name(fn_name))}, {len(fn.decl.params)}, {fn.slot_count}, {_quote(ret_key)}, {_quote(caps)});')
         for instr in fn.instrs:
             op = instr.op
             dest = instr.dest
@@ -130,119 +130,119 @@ def _emit_bc_module(ir) -> list[str]:
                     vrepr = _quote("true" if v else "false")
                 else:
                     vrepr = _quote(str(v))
-                lines.append(f'    bc_on_const({bvar}, {dest}, {vrepr});')
+                lines.append(f'    बीज_उपरि_स्थिर({bvar}, {dest}, {vrepr});')
             elif op == "slot_get":
-                lines.append(f'    bc_on_slot_get({bvar}, {dest}, {args[0]});')
+                lines.append(f'    बीज_उपरि_स्थान_प्राप्ति({bvar}, {dest}, {args[0]});')
             elif op == "slot_set":
-                lines.append(f'    bc_on_slot_set({bvar}, {args[0]}, {args[1]});')
+                lines.append(f'    बीज_उपरि_स्थान_निर्धारण({bvar}, {args[0]}, {args[1]});')
             elif op == "move":
-                lines.append(f'    bc_on_move({bvar}, {dest}, {args[0]});')
+                lines.append(f'    बीज_उपरि_स्थानान्तरण({bvar}, {dest}, {args[0]});')
             elif op == "binop":
-                lines.append(f'    bc_on_binop({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {args[2]});')
+                lines.append(f'    बीज_उपरि_द्विक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {args[2]});')
             elif op == "unop":
-                lines.append(f'    bc_on_unop({bvar}, {dest}, {_quote(args[0])}, {args[1]});')
+                lines.append(f'    बीज_उपरि_एकक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]});')
             elif op == "call":
                 callee = _surface_name(args[0]) if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_call_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_call({bvar}, {dest}, {_quote(callee)}, {tmp});')
+                lines.append(f'    बीज_उपरि_आह्वान({bvar}, {dest}, {_quote(callee)}, {tmp});')
             elif op == "call_native":
                 callee = _surface_name(args[0]) if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_call_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_call_native({bvar}, {dest}, {_quote(callee)}, {tmp});')
+                lines.append(f'    बीज_उपरि_आह्वान_देशीय({bvar}, {dest}, {_quote(callee)}, {tmp});')
             elif op == "method":
                 mname = _surface_name(args[0]) if args[0] else ""
                 recv = args[1]
                 regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_m_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_method({bvar}, {dest}, {_quote(mname)}, {recv}, {tmp});')
+                lines.append(f'    बीज_उपरि_विधि({bvar}, {dest}, {_quote(mname)}, {recv}, {tmp});')
             elif op == "make_list":
                 regs = list(args) if args else []
                 tmp = f"tmp_lst_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_make_list({bvar}, {dest}, {tmp});')
+                lines.append(f'    बीज_उपरि_निर्माण_गणसूची({bvar}, {dest}, {tmp});')
             elif op == "make_range":
-                lines.append(f'    bc_on_make_range({bvar}, {dest}, {args[0]}, {args[1]});')
+                lines.append(f'    बीज_उपरि_निर्माण_परास({bvar}, {dest}, {args[0]}, {args[1]});')
             elif op == "index_get":
-                lines.append(f'    bc_on_index_get({bvar}, {dest}, {args[0]}, {args[1]});')
+                lines.append(f'    बीज_उपरि_अनुक्रम_प्राप्ति({bvar}, {dest}, {args[0]}, {args[1]});')
             elif op == "index_set":
-                lines.append(f'    bc_on_index_set({bvar}, {args[0]}, {args[1]}, {args[2]});')
+                lines.append(f'    बीज_उपरि_अनुक्रम_निर्धारण({bvar}, {args[0]}, {args[1]}, {args[2]});')
             elif op == "field_get":
                 fname = _surface_name(args[1]) if args[1] else ""
                 kind = args[2] if len(args) > 2 else "struct_field"
-                lines.append(f'    bc_on_field_get({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')
+                lines.append(f'    बीज_उपरि_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')
             elif op == "struct_new":
                 callee = _surface_name(args[0]) if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_s_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_struct_new({bvar}, {dest}, {_quote(callee)}, {tmp});')
+                lines.append(f'    बीज_उपरि_संरचना_नूतन({bvar}, {dest}, {_quote(callee)}, {tmp});')
             elif op == "field_set":
                 fname = _surface_name(args[1]) if len(args) > 1 else ""
-                lines.append(f'    bc_on_field_set({bvar}, {args[0]}, {_quote(fname)}, {args[2]});')
+                lines.append(f'    बीज_उपरि_क्षेत्र_निर्धारण({bvar}, {args[0]}, {_quote(fname)}, {args[2]});')
             elif op == "len":
-                lines.append(f'    bc_on_len({bvar}, {dest}, {args[0]});')
+                lines.append(f'    बीज_उपरि_लम्बन({bvar}, {dest}, {args[0]});')
             elif op == "model_init":
                 mname = _surface_name(args[0]) if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_mod_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_model_init({bvar}, {dest}, {_quote(mname)}, {tmp});')
+                lines.append(f'    बीज_उपरि_प्रतिरूपक_आरम्भिक({bvar}, {dest}, {_quote(mname)}, {tmp});')
             elif op == "training_method":
                 tname = _surface_name(args[0]) if args[0] else ""
                 mname = _surface_name(args[1]) if len(args) > 1 else ""
                 regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_tr_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
-                lines.append(f'    bc_on_training_method({bvar}, {dest}, {_quote(tname)}, {_quote(mname)}, {tmp});')
+                lines.append(f'    बीज_उपरि_प्रशिक्षण_विधि({bvar}, {dest}, {_quote(tname)}, {_quote(mname)}, {tmp});')
             elif op == "field_get":
                 fname = _surface_name(args[1]) if args[1] else ""
                 kind = args[2] if len(args) > 2 else "struct_field"
                 # encode kind as field|kind
-                lines.append(f'    bc_on_field_get({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')
+                lines.append(f'    बीज_उपरि_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')
                 continue
             elif op == "assert":
                 if len(args) > 1 and args[1] is not None:
-                    lines.append(f'    bc_on_assert({bvar}, {args[0]}, {args[1]});')
+                    lines.append(f'    बीज_उपरि_निश्चय({bvar}, {args[0]}, {args[1]});')
                 else:
-                    lines.append(f'    bc_on_assert({bvar}, {args[0]}, -१);')
+                    lines.append(f'    बीज_उपरि_निश्चय({bvar}, {args[0]}, -१);')
             elif op == "jump":
-                lines.append(f'    bc_on_jump({bvar}, {_quote(args[0])});')
+                lines.append(f'    बीज_उपरि_लङ्घन({bvar}, {_quote(args[0])});')
             elif op == "branch":
-                lines.append(f'    bc_on_branch({bvar}, {args[0]}, {_quote(args[1])}, {_quote(args[2])});')
+                lines.append(f'    बीज_उपरि_शाखा({bvar}, {args[0]}, {_quote(args[1])}, {_quote(args[2])});')
             elif op == "label":
-                lines.append(f'    bc_on_label({bvar}, {_quote(args[0])});')
+                lines.append(f'    बीज_उपरि_सङ्केतक({bvar}, {_quote(args[0])});')
             elif op == "return":
                 if args[0] is None:
-                    lines.append(f'    bc_on_return({bvar}, -१);')
+                    lines.append(f'    बीज_उपरि_प्रत्यर्पण({bvar}, -१);')
                 else:
-                    lines.append(f'    bc_on_return({bvar}, {args[0]});')
+                    lines.append(f'    बीज_उपरि_प्रत्यर्पण({bvar}, {args[0]});')
             elif op == "throw":
-                lines.append(f'    bc_on_throw({bvar}, {args[0]});')
+                lines.append(f'    बीज_उपरि_क्षेप({bvar}, {args[0]});')
             elif op == "try_begin":
-                lines.append(f'    bc_on_try_begin({bvar}, {_quote(args[0])});')
+                lines.append(f'    बीज_उपरि_प्रयत्न_आरम्भण({bvar}, {_quote(args[0])});')
             elif op == "try_end":
-                lines.append(f'    bc_on_try_end({bvar});')
+                lines.append(f'    बीज_उपरि_प्रयत्न_अन्त({bvar});')
             elif op == "catch":
-                lines.append(f'    bc_on_catch({bvar}, {dest});')
+                lines.append(f'    बीज_उपरि_ग्रहण({bvar}, {dest});')
             elif op == "finally_begin":
-                lines.append(f'    bc_on_finally_begin({bvar}, {_quote(args[0])});')
+                lines.append(f'    बीज_उपरि_अन्तिम_आरम्भण({bvar}, {_quote(args[0])});')
             elif op == "finally_end":
-                lines.append(f'    bc_on_finally_end({bvar}, {_quote(args[0])});')
+                lines.append(f'    बीज_उपरि_अन्तिम_अन्त({bvar}, {_quote(args[0])});')
             elif op == "finally_resume":
-                lines.append(f'    bc_on_finally_resume({bvar});')
+                lines.append(f'    बीज_उपरि_अन्तिम_पुनरारम्भ({bvar});')
             else:
                 lines.append(f'    // skipped bc op {op}')
         # finish function
         fn_var = generated_ident("kary_", fn_name)
-        lines.append(f'    स्थापय {fn_var} = bc_builder_finish({bvar});')
-        lines.append(f'    निश्चिनु(bc_verify_function({fn_var}) == "");')
-        lines.append(f'    bc_module_add_function(mod, {fn_var});')
-    lines.append('    मुद्रय(bc_module_digest(mod));')
+        lines.append(f'    स्थापय {fn_var} = बीज_निर्माता_समाप्ति({bvar});')
+        lines.append(f'    निश्चिनु(बीज_सत्यापन_कृत्य({fn_var}) == "");')
+        lines.append(f'    बीज_एकांश_योजन_कृत्य(mod, {fn_var});')
+    lines.append('    मुद्रय(बीज_एकांश_सारांश(mod));')
     return lines
 
 
