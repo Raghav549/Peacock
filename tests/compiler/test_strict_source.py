@@ -302,11 +302,11 @@ class ImportInheritanceTests(unittest.TestCase):
 class CorpusGateTests(unittest.TestCase):
     """The repository corpus still compiles without the strict flag."""
 
-    def _assert_files_compile(self, paths):
+    def _assert_files_compile(self, paths, *, strict=False):
         failures = []
         for path in paths:
             source = path.read_text(encoding="utf-8")
-            result = compile_source(source, str(path))
+            result = compile_source(source, str(path), strict_source=strict)
             if not result.ok:
                 failures.append(
                     str(path)
@@ -314,6 +314,11 @@ class CorpusGateTests(unittest.TestCase):
                     + "\n".join(f"  {d.code}: {d.message}" for d in result.diagnostics.errors())
                 )
         self.assertEqual(failures, [], "\n".join(failures))
+
+    def test_all_examples_compile_in_strict_mode(self):
+        paths = sorted((REPO_ROOT / "examples").glob("*.सूत्र"))
+        self.assertTrue(paths)
+        self._assert_files_compile(paths, strict=True)
 
     def test_all_examples_compile_without_strict(self):
         paths = sorted((REPO_ROOT / "examples").glob("*.सूत्र"))

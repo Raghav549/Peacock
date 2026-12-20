@@ -55,7 +55,7 @@ Sanskrit messages. The ten mixed-script identifiers in
 generated locals through `generated_ident()` so a Latin prefix never joins
 a Devanagari name. Acceptance met: 14 positive + 12 negative fixtures,
 examples/selfhost corpus gate, import inheritance, and CLI coverage for all
-four commands (`tests/compiler/test_strict_source.py`, 25 tests).
+four commands (`tests/compiler/test_strict_source.py`, 26 tests). All 23 examples compile with and without strict mode. The selfhost gate still uses compatibility mode.
 
 ## 2. Self-hosting / Python independence (Phase 9)
 

@@ -226,7 +226,7 @@ class DisassemblyTests(unittest.TestCase):
         text = disassemble(result.image)
         self.assertIn("function मुख्य", text)
         self.assertIn("models:", text)
-        self.assertIn("XorNet", text)
+        self.assertIn("विषमयोगजालम्", text)
         self.assertIn("दशमलव३२", text)
         self.assertIn("सघन(8,धनाङ्क)", text)
         self.assertIn("training declarations:", text)

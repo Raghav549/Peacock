@@ -1,6 +1,6 @@
 // Render actual 3-D meshes with perspective, point lights and a depth buffer.
 // Run: ./bin/peacock run examples/scene3d.सूत्र --grant सञ्चय --root .
-प्रकरण scene3d_demo
+प्रकरण त्रिमितिदृश्यम्
 
 उपयोग रङ्ग
 उपयोग चित्र
