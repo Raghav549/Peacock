@@ -18,6 +18,7 @@ def seed(directory: Path) -> None:
     files = {
         "runtime.h": header, "runtime.c": runtime, "unicode.inc": unicode_table(),
         "host.h": (root / "peacock/native/tokenizer_host.c").read_text(encoding="utf-8"),
+        "support.h": (root / "bootstrap/support.h").read_text(encoding="utf-8"),
         "bootstrap.h": (root / "bootstrap/bootstrap.h").read_text(encoding="utf-8"),
         "compiler.सूत्र": source,
         "seed.c": '#define PEACOCK_PARSER 1\n#define PEACOCK_CHECKS 0\n#include "host.h"\n' + program,

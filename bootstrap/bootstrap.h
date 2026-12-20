@@ -9,6 +9,7 @@
 #include "host.h"
 
 static PStack operands;
+#include "support.h"
 
 static inline PValue *take_args(int count) {
     if (count < 0 || count > operands.length) p_fail("PE4999", "argument stack underflow");
@@ -29,13 +30,14 @@ static inline int short_circuit(int desired) {
 }
 
 #define K_DECLARE(n) static void fn##n(void) __attribute__((unused));
-#define K_BEGIN(n) static void fn##n(void) { p_enter(); p_tick();
+#define K_BEGIN(n) static void fn##n(void) { p_enter(); p_tick(); const int entry_handlers = handler_count;
 #define K_CALL(n) fn##n();
-#define K_RETURN() p_leave(); return;
-#define K_LOCAL(n) PValue v##n __attribute__((unused)) = p_pop(&operands);
+#define K_RETURN() handler_count = entry_handlers; p_leave(); return;
+#define K_LOCAL(n) volatile PValue v##n __attribute__((unused)) = p_pop(&operands);
 #define K_LOAD(n) p_push(&operands, v##n);
 #define K_STORE(n) v##n = p_pop(&operands);
 #define K_DROP() (void)p_pop(&operands);
+#define K_FLOAT(x) p_push(&operands, p_float(x));
 #define K_INT(x) p_push(&operands, p_int(x));
 #define K_BOOL(x) p_push(&operands, p_bool(x));
 #define K_STRING(x) p_push(&operands, p_string(x, sizeof(x)-1));
@@ -49,7 +51,7 @@ static inline int short_circuit(int desired) {
     p_push(&operands, p_index_get(a, i)); }
 #define K_RANGE() { int64_t b = p_require_int(p_pop(&operands), "range end"); \
     int64_t a = p_require_int(p_pop(&operands), "range start"); p_push(&operands, p_range(a, b)); }
-#define K_FOR(n) { PValue iterable = p_pop(&operands); \
+#define K_FOR(n) { const int loop_handlers __attribute__((unused)) = handler_count; PValue iterable = p_pop(&operands); \
     int64_t start = iterable.type == P_RANGE ? iterable.as.range.start : 0; \
     int64_t end = iterable.type == P_RANGE ? iterable.as.range.end : p_len(iterable).as.integer; \
     for (int64_t i = start; i < end; ++i) { p_tick(); \
@@ -63,28 +65,32 @@ static inline int short_circuit(int desired) {
 #define K_BINARY(x) { PValue right = p_pop(&operands); PValue left = p_pop(&operands); \
     p_push(&operands, p_binary(x, left, right)); }
 #define K_UNARY(x) p_push(&operands, p_unary(x, p_pop(&operands)));
-#define K_NATIVE(x,n) p_push(&operands, tokenizer_native(x, n, take_args(n)));
-#define K_METHOD(x,n) p_push(&operands, p_method(x, n, take_args(n)));
+#define K_NATIVE(x,n) p_push(&operands, kernel_native(x, n, take_args(n)));
+#define K_METHOD(x,n) p_push(&operands, kernel_method(x, n, take_args(n)));
+#define K_MESSAGE() { PValue msg = p_pop(&operands); (void)p_assert(p_pop(&operands), msg); }
 #define K_ASSERT() (void)p_assert(p_pop(&operands), p_unit());
-#define K_THROW() (void)p_throw(p_pop(&operands));
+#define K_THROW() raise_value(p_pop(&operands));
+#define K_TRY() protect(); if (setjmp(handlers[handler_count - 1].target) == 0) {
+#define K_CATCH(n) --handler_count; } else { --handler_count; volatile PValue v##n __attribute__((unused)) = thrown;
 #define K_IF() if (truth(p_pop(&operands))) {
 #define K_ELSE() } else {
 #define K_OR() if (short_circuit(1)) {
 #define K_AND() if (short_circuit(0)) {
-#define K_LOOP() for (;;) { p_tick();
+#define K_LOOP() for (;;) { const int loop_handlers __attribute__((unused)) = handler_count; p_tick();
 #define K_GUARD() if (!truth(p_pop(&operands))) break;
-#define K_BREAK() break;
-#define K_CONTINUE() continue;
+#define K_BREAK() handler_count = loop_handlers; break;
+#define K_CONTINUE() handler_count = loop_handlers; continue;
 #define K_END() }
 
 #define K_ENTRY(n) \
 int peacock_run(int64_t steps, POutputCallback output, void *userdata, const char **error) { \
     p_runtime_init(steps); \
     p_set_output_callback(output, userdata); \
-    operands.length = 0; \
+    handler_count = 0; replacement = p_unit(); operands.length = 0; \
     fn##n(); \
     if (operands.length != 1 || p_pop(&operands).type != P_UNIT) \
         p_fail("PE4999", "invalid entry result"); \
+    if (PEACOCK_FILTER) p_format(replacement.type == P_STRING ? replacement : p_string(input, input_size), 0); \
     p_runtime_cleanup(); \
     *error = NULL; \
     return 0; \
