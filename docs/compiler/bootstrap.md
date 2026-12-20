@@ -1,5 +1,9 @@
 # The Python bootstrap and the path to self-hosting
 
+## Two independent checks
+
+The seven-kernel VM pipeline checks agreement with reference artifacts. The [native build](../../bootstrap/README.md) instead compiles compiler.सूत्र with its own previous generation and compares the resulting C bytes. Run both when changing shared syntax. Only the latter exercises self-compilation.
+
 PEACOCK's long-term implementation must be written in PEACOCK. The current
 toolchain is written in Python because a self-hosted compiler cannot exist before
 the language and its runtime exist. This document defines the boundary, the

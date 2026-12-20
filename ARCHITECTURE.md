@@ -1,5 +1,9 @@
 # PEACOCK Architecture
 
+## Native compilation path
+
+The [PEACOCK compiler](bootstrap/README.md) consumes UTF-8, checks declarations and types, and lowers expressions to typed stack instructions. It removes redundant arithmetic operations before emitting C. The C toolchain links runtime.c, while the reference compiler targets verified bytecode. These paths share source examples and have different trust boundaries.
+
 Status: describes the v0.4 bootstrap implementation. The language definition is
 independent of this implementation; the Python toolchain is a temporary host
 (ADR-0001). Components marked **planned** do not exist yet.

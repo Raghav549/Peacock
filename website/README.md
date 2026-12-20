@@ -1,12 +1,14 @@
 # PEACOCK website
 
+After changing the interpreter run `python tools/build_playground.py`. Verify samples and routes with `python -m unittest tests.integration.test_playground_archive tests.integration.test_website`. See the [local export gallery](../docs/gallery.md).
+
 The website application is written in **`site.सूत्र`**, not Python, JavaScript,
 TypeScript or a UI framework. `site.सूत्र` defines thirteen page functions, a small
 reusable `UiNode` component tree, route/navigation state, HTML escaping, a
 semantic HTML renderer and responsive CSS. The pages embed `.सूत्र` source files
 read from `examples/` at build time.
 
-There is no user-file module/import system yet, so all thirteen page definitions
+For a single export entry point, all thirteen page definitions
 are compiled together in this one genuine PEACOCK compilation unit. The Python
 bootstrap compiles and runs it. `सञ्चय` is the explicit host boundary used to read
 examples/logo data and write the generated site. The browser performs ordinary

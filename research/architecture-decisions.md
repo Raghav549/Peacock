@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Seed distribution
+
+Keeping generated C under version control removes Python from the rebuild path at the cost of a trusted source artifact. Review compiler and seed diffs together and regenerate independently when auditing a release.
+
 Format: **Context → Decision → Alternatives → Consequences → Reversal trigger.**
 Accepted ADRs are not rewritten; a later ADR supersedes an earlier one. Status at
 the 2026-10-17 checkpoint is stated per decision.

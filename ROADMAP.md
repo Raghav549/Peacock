@@ -1,5 +1,9 @@
 # PEACOCK Roadmap
 
+## Native compiler checkpoint for 0.6.0
+
+The [independent subset](bootstrap/README.md) reproduces its C output and builds all ten kernels. For full parity, test recursive module resolution and aliases, Unicode normalization, cleanup on exceptional exits and bytecode emission against the reference compiler. Library coverage must include models and graphics before the Python CLI can be retired.
+
 This roadmap is ordered by dependency, not by excitement. A phase is complete
 only when its acceptance criteria are backed by tests in this repository. Phase
 statuses are updated in [STATUS.md](STATUS.md); this file defines the plan.
@@ -260,8 +264,7 @@ Stages:
 
 Acceptance criteria for "self-hosting": a reproducible build where stage 1 is
 produced by the bootstrap compiler, stage 2 by stage 1, and stage 1/stage 2 agree
-on output; the bootstrap is not required to run the tests. Until then, every
-document says **not self-hosting**.
+on output; the bootstrap is not required to run the tests. The native subset reaches a C fixed point. Full-language self-hosting remains open.
 
 ## Phase 10 — Ecosystem and research tooling — **partial**
 

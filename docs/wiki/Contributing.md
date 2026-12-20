@@ -1,5 +1,7 @@
 # Contributing
 
+If you change interpreter sources, rebuild docs/playground/peacock-pkg.zip with `python tools/build_playground.py` and run the archive integration test.
+
 [Home](Home.md) · [Troubleshooting](Troubleshooting.md) · [Roadmap & Status](Roadmap-and-Status.md)
 
 Full guide: [`CONTRIBUTING.md`](https://github.com/Raghav549/Peacock/blob/main/CONTRIBUTING.md).
@@ -26,7 +28,7 @@ Security issues: [private advisories](https://github.com/Raghav549/Peacock/secur
 
 ```bash
 python3 --version                 # 3.11+
-./bin/peacock test                # full suite — must stay green (814+)
+./bin/peacock test                # full regression suite
 ./bin/peacock check examples/*.सूत्र
 # … your change …
 ./bin/peacock test

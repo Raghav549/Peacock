@@ -1,0 +1,61 @@
+# PEACOCK output gallery
+
+## Windows x64 command output
+
+These are Edge captures of formatted stdout from successful commands. The [native build instructions](../bootstrap/README.md) reproduce the tour and direct module binaries.
+
+![Reference version, hello and XOR training](assets/screenshots/terminal.png)
+
+![Native tour and module program](assets/screenshots/native.png)
+
+## Reference renders
+
+The following PNGs are program output. Run the corresponding sources under examples/ with the reference CLI and the grants specified by the examples. For present.सूत्र use --grant दृश्य --present out/preview and inspect latest.png.
+
+### Aurora canvas
+
+[Source](../examples/aurora.सूत्र)
+
+![Aurora canvas](assets/screenshots/aurora.png)
+
+### 3D rasterizer
+
+[Source](../examples/scene3d.सूत्र)
+
+![3D rasterizer](assets/screenshots/scene3d.png)
+
+### Spectral bands
+
+[Source](../examples/colour_spectral.सूत्र)
+
+![Spectral bands](assets/screenshots/spectral_colour.png)
+
+### Spectral shading
+
+[Source](../examples/spectral_scene.सूत्र)
+
+![Spectral shading](assets/screenshots/spectral_scene.png)
+
+### Fourth frame
+
+[Source](../examples/present.सूत्र)
+
+![Fourth frame](assets/screenshots/present.png)
+
+## Local website export
+
+These 1440 × 1000 Edge captures show the initial viewport of each [exported page](../website/README.md). The playground image shows its host page. The sample tests exercise the archive locally under CPython. They do not verify a network-loaded Pyodide session.
+
+- [Ai Engine](assets/screenshots/site/ai-engine.png)
+- [Community](assets/screenshots/site/community.png)
+- [Compiler](assets/screenshots/site/compiler.png)
+- [Docs](assets/screenshots/site/docs.png)
+- [Download](assets/screenshots/site/download.png)
+- [Examples](assets/screenshots/site/examples.png)
+- [Frontend Studio](assets/screenshots/site/frontend-studio.png)
+- [Index](assets/screenshots/site/index.png)
+- [Language](assets/screenshots/site/language.png)
+- [Playground](assets/screenshots/site/playground.png)
+- [Research](assets/screenshots/site/research.png)
+- [Roadmap](assets/screenshots/site/roadmap.png)
+- [Security](assets/screenshots/site/security.png)

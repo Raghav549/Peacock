@@ -1,5 +1,9 @@
 # Open questions
 
+## Follow-up experiment
+
+Can a clean POSIX build reproduce the Windows seed byte for byte? Record compiler, target, checkout line endings and locale. Compare emitted C before investigating platform-specific binary differences.
+
 These are research questions for this project, not rhetorical prompts. Each has a
 hypothesis, an experiment that can be run on the reference machine (2 vCPU,
 3.8 GiB RAM, no GPU), a metric, and a decision rule. Status reflects the

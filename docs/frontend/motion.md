@@ -1,5 +1,7 @@
 # Motion, layout and physics
 
+The [presentation capture](../assets/screenshots/present.png) is the final frame of the four-frame present example. Check the frame manifest for ordering. A single image cannot verify animation timing.
+
 * **Easing:** named curves plus a CSS-style cubic Bézier solver with Newton
   iterations; inputs clamped to [0, 1]; unknown names are errors.
 * **Springs:** damped harmonic oscillator with explicit substeps (max 1/240 s);

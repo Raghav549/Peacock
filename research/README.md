@@ -1,5 +1,7 @@
 # PEACOCK research programme
 
+For reproducible compiler experiments start with the [native seed procedure](../bootstrap/README.md). The [verification notes](../docs/release-notes/v0.6.0.md) separate current Windows results from historical measurements.
+
 This directory records the research basis, open questions, design decisions and
 measurement methodology behind PEACOCK. It exists so that claims in the
 repository can be traced to sources, hypotheses and evidence rather than to

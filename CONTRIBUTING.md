@@ -1,5 +1,9 @@
 # Contributing to PEACOCK
 
+## Native changes
+
+Run `python -m unittest tests.integration.test_bootstrap_compiler -v` with cc or PEACOCK_ZIG available. Regenerate the seed after compiler changes and compare successive emissions using the [build instructions](bootstrap/README.md). After changing packaged interpreter files run `python tools/build_playground.py` and test `tests.integration.test_playground_archive`.
+
 Thank you for contributing! Use the [issue templates](https://github.com/Raghav549/Peacock/issues/new/choose)
 (bug · feature · question) and the pull request template — every PR should keep
 `./bin/peacock test` green and update docs/status as needed. Notable changes belong in

@@ -4,7 +4,8 @@
 
 ## Evidence (required — see CONTRIBUTING.md)
 
-- [ ] Tests added/updated, and `./bin/peacock test` passes locally (668+ tests)
+- [ ] Tests added/updated, and `./bin/peacock test` passes locally
+- [ ] Native changes verified with cc or PEACOCK_ZIG, including seed reproduction where applicable
 - [ ] `./bin/peacock check examples/*.सूत्र` still passes
 - [ ] Docs updated (`docs/`, `SPECIFICATION.md`, `STATUS.md` as applicable)
 - [ ] Language change? Design issue linked, grammar delta and diagnostics documented

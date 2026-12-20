@@ -1,5 +1,9 @@
 # Native ahead-of-time compilation
 
+On Windows, set PEACOCK_ZIG to the path of zig.exe to build executables and DLLs. A host must copy errors from the library before unloading it.
+
+The Python-driven native backend described here remains available for differential testing. For the independent stdin-to-C compiler and its supported syntax, see [building from the seed](../bootstrap/README.md).
+
 `peacock.native` compiles a **verified bytecode subset** to direct C control flow
 and then invokes the host C compiler. It is not a bytecode-array interpreter in
 disguise: generated functions contain C statements and labels, calls to other

@@ -1,5 +1,7 @@
 # PEACOCK 0.4 idioms and common mistakes
 
+Use examples/tour.सूत्र for portable records, list iteration and exception handling. The [native run](../assets/screenshots/native.png) shows its printed results. Keep broader library calls on the reference path.
+
 Valid patterns:
 
 ```peacock

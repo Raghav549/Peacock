@@ -1,5 +1,7 @@
 # Capability enforcement
 
+A compiled native executable inherits operating system permissions. Use the reference VM for grant checks. Passing an explicit module file limits compiler input selection and provides no runtime isolation.
+
 Three layers, all required:
 
 1. **Static.** A function must contain `अधिकार नाम;` in its own body to call

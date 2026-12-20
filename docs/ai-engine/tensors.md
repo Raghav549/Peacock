@@ -1,5 +1,7 @@
 # Intelligence engine
 
+To exercise tensor operations in the reference runtime, run `python -m peacock run examples/xor.सूत्र --strict-source --grant गणना`. Compare the training result with the [captured run](../assets/screenshots/terminal.png). Native list operations do not provide autodiff.
+
 `peacock/intelligence/` is an original CPU implementation with no NumPy/PyTorch.
 
 * **Storage:** flat Python lists plus a shape tuple. Dtypes: Bool, Int32,

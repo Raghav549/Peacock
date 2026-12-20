@@ -1,5 +1,7 @@
 # PEACOCK implementation & dependency matrix
 
+For 0.6.0 distinguish native compiler coverage from reference VM parity. [Native build and limits](../bootstrap/README.md) and [regression evidence](release-notes/v0.6.0.md) describe the two checks.
+
 Date: 2026-12-15 · Branch: `arena/c1075bae-peacock` · Baseline: `4e2db0d`
 
 This matrix classifies every subsystem of the repository by what the **code**
@@ -55,7 +57,7 @@ Sanskrit messages. The ten mixed-script identifiers in
 generated locals through `generated_ident()` so a Latin prefix never joins
 a Devanagari name. Acceptance met: 14 positive + 12 negative fixtures,
 examples/selfhost corpus gate, import inheritance, and CLI coverage for all
-four commands (`tests/compiler/test_strict_source.py`, 27 tests). All 45 valid tracked source files compile in strict mode, including the ten top-level selfhost programs, website, benchmark, Linguist samples and 23 examples. Five negative parser fixtures retain their expected errors. Latin text remains legal inside strings and comments. Strict mode is still opt-in for external programs.
+four commands (`tests/compiler/test_strict_source.py`, 27 tests). All 46 valid tracked source files compile in strict mode, including the ten top-level selfhost programs, website, benchmark, Linguist samples and 23 top-level examples plus two module files. Five negative parser fixtures retain their expected errors. Latin text remains legal inside strings and comments. Strict mode is still opt-in for external programs.
 
 ## 2. Self-hosting / Python independence (Phase 9)
 
@@ -66,7 +68,7 @@ four commands (`tests/compiler/test_strict_source.py`, 27 tests). All 45 valid t
 | 3 semantic/type | partial | 56 checks; diagnostics/fields/methods Python-authoritative |
 | 4 IR/optimizer/bytecode | completed-verified (optimizer lenient) | 16/9-file parity harnesses |
 | 5 VM + host ABI | partial | 9+7+7 checks; `--pipeline` mode (Plan B) chains all 7 kernel bridges on hello/xor/tour with `.बीज` stdout parity; `pipeline.सूत्र` tag-chain/hash gate retained for 60K selfhost sources |
-| 6 fixed point | partial | Python fixed-point deterministic; **not self-hosting** |
+| 6 fixed point | partial | native subset reproduces its C output, complete bytecode path still Python |
 | Production stack requires Python | external-dependent | `pyproject.toml` Python ≥3.11, zero runtime deps — bootstrap boundary documented |
 
 **Plan B — pipeline stage chaining.**

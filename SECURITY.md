@@ -1,5 +1,9 @@
 # Security policy and threat model
 
+## Native code boundary
+
+Treat the seed, compiler, supplied modules and linked native programs as trusted build inputs. Run unfamiliar code in an isolated environment. Native executables run with the caller’s OS permissions. VM grants and instruction budgets do not constrain them. Review regenerated seed changes together with their PEACOCK source.
+
 PEACOCK executes untrusted `.सूत्र` programs under a capability-based policy. This
 document states what is enforced, what is not, and how to report a problem.
 

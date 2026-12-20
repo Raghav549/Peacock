@@ -1,5 +1,7 @@
 # Native अभिकर्तृ agents
 
+Run `python -m peacock check examples/agents.सूत्र --strict-source` before granting a program access to tools. Agent execution uses the reference runtime. A native compiler rebuild does not install agent services.
+
 `peacock/intelligence/agent.py` provides a bounded agent substrate based on an
 inspectable string blackboard and production rules. It is usable from `.सूत्र`
 without a network service or third-party agent framework.

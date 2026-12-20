@@ -1,5 +1,9 @@
 # Research log — architectural evolution pass
 
+## 0.6.0 implementation evidence
+
+The [native bootstrap](../bootstrap/README.md) reached a C fixed point for its own source. The result covers a subset. The literature entries below retain their original dates and claims.
+
 Date: 2026-12-15 · Branch `arena/c1075bae-peacock`
 Purpose: satisfy the "research before implementation" rule for the 17-point
 evolution task. Each entry records what was consulted, what it changed in the
@@ -11,7 +15,7 @@ in [`references.bib`](references.bib).
 | # | Source | Type | Link | Used for |
 |---|---|---|---|---|
 | 1 | Unicode UTS #39, *Unicode Security Mechanisms* (Unicode Consortium, 2025) [unicode2025uts39] | Industry standard | https://www.unicode.org/reports/tr39/ | Strict-source mode: mixed-script detection (C3), confusable detection (C2), identifier restriction levels. Plan A adopts the **highly-restrictive** profile (single script per identifier) with Devanagari as the canonical script and explicitly whitelisted Latin contexts (strings, comments, FFI/URL data). |
-| 2 | *Bootstrapping (compilers)* (Wikipedia, 2025) [wiki2025bootstrapping] | Tertiary | https://en.wikipedia.org/wiki/Bootstrapping_(compilers) | Confirms the stage-0…stage-3 model and the standard proof of self-hosting: stage 2 produced by stage 1, stage 3 byte-identical to stage 2. PEACOCK's Phase 9 acceptance criterion mirrors this; until it holds, every document says **not self-hosting**. |
+| 2 | *Bootstrapping (compilers)* (Wikipedia, 2025) [wiki2025bootstrapping] | Tertiary | https://en.wikipedia.org/wiki/Bootstrapping_(compilers) | Confirms the stage-0…stage-3 model and the standard proof of self-hosting: stage 2 produced by stage 1, stage 3 byte-identical to stage 2. PEACOCK's Phase 9 acceptance criterion mirrors this; the native subset and the full reference pipeline are evaluated separately. |
 | 3 | RFC 8439 — ChaCha20 and Poly1305 for IETF Protocols (IETF, 2018) [rfc8439chacha] | Standards track (peer review: IETF) | https://www.rfc-editor.org/rfc/rfc8439 | Plan E: AEAD primitive. §2.1.1/§2.2.1/§2.8.2 test vectors become the acceptance gate for `peacock/security/chacha20poly1305.py`. |
 | 4 | RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA) (IETF, 2017) [rfc8032ed25519] | Informational (IETF) | https://www.rfc-editor.org/rfc/rfc8032 | Plan E: signature primitive for signed `.बीज` artifacts. §7.1 vectors (TEST 1/2/3, ABC) are the acceptance gate. |
 | 5 | RFC 5869 — HKDF (IETF, 2010) [rfc5869hkdf] | Informational (IETF) | https://www.rfc-editor.org/rfc/rfc5869 | Plan E: key derivation for passphrase→AEAD keys. Test vector sets 1–7 (SHA-256) are the acceptance gate. |

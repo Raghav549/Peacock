@@ -1,5 +1,7 @@
 # Literature review
 
+For the project’s subsequent implementation see [native compiler verification](../docs/release-notes/v0.6.0.md). A fixed point demonstrates repeatability for one source and leaves compiler trust as a separate question.
+
 Scope: the mechanisms PEACOCK uses or plans to use. This is a design-oriented
 review, not an exhaustive survey. Citation keys refer to
 [`references.bib`](references.bib). Statements about the literature are limited
@@ -61,8 +63,7 @@ collected, and memory is bounded by host limits and tensor/canvas budgets.
 and codegen → VM → fixed point) is documented in
 [`../docs/compiler/bootstrap.md`](../docs/compiler/bootstrap.md). The lexer and a
 full-grammar parser are genuinely written in PEACOCK and parity-tested against the
-bootstrap; semantic analysis, IR and code generation are not, so the compiler is
-not self-hosting.
+bootstrap. The separate native compiler implements semantic checks, IR and C generation for its own subset. Full reference parity remains open.
 The literature offers many self-hosting precedents, but the engineering rule is
 simple: the claim is allowed only after a fixed-point build runs the suite.
 

@@ -1,5 +1,7 @@
 # Native bootstrap front end
 
+The tokenizer and parser checks below isolate individual kernels. To compile all ten from a clean checkout, start with the [self-compiling subset](../bootstrap/README.md) and run tests.integration.test_bootstrap_compiler with cc or PEACOCK_ZIG.
+
 From the checkout root, generate and compile the PEACOCK tokenizer.
 
 ```sh
