@@ -31,14 +31,16 @@ class CLIBasicsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("PEACOCK AI", result.stdout)
         self.assertIn(".सूत्र", result.stdout)
-        self.assertIn("NOT self-hosting", result.stdout)
+        self.assertIn("self-hosting native subset", result.stdout)
+        self.assertIn("Python reference compiler", result.stdout)
 
     def test_version_flag(self):
         result = run_cli("--version")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("PEACOCK AI", result.stdout)
         self.assertIn(".सूत्र", result.stdout)
-        self.assertIn("NOT self-hosting", result.stdout)
+        self.assertIn("self-hosting native subset", result.stdout)
+        self.assertIn("Python reference compiler", result.stdout)
 
     def test_help(self):
         result = run_cli("--help")

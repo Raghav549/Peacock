@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 
 from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident
 
@@ -264,7 +265,7 @@ def shadow_bytecode_check(source: str, path: str = "<source>") -> dict:
 
     # Build PEACOCK probe
     probe_lines = _emit_bc_module(ir)
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     lib_path = repo_root / "selfhost" / "bytecode.सूत्र"
     library = lib_path.read_text(encoding="utf-8")
     marker = 'कार्य मुख्य() -> एकक {'

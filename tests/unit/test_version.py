@@ -1,4 +1,7 @@
 import unittest
+import json
+import tomllib
+from pathlib import Path
 
 import peacock
 from peacock.compiler.tokens import KNOWN_CAPABILITIES, KNOWN_NAMESPACES, RESERVED_FUTURE
@@ -7,7 +10,12 @@ from peacock.compiler import builtins
 
 class VersionTests(unittest.TestCase):
     def test_package_metadata(self):
-        self.assertEqual(peacock.__version__, "0.5.0")
+        self.assertEqual(peacock.__version__, "0.6.0")
+        root = Path(__file__).resolve().parents[2]
+        package = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        editor = json.loads((root / "editors/vscode/package.json").read_text(encoding="utf-8"))
+        self.assertEqual(package["project"]["version"], peacock.__version__)
+        self.assertEqual(editor["version"], peacock.__version__)
         self.assertEqual(peacock.LANGUAGE_VERSION, "0.4")
         self.assertEqual(peacock.__codename__, "Fledgling")
 

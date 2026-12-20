@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 from typing import Any
 
 from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS
@@ -619,7 +620,7 @@ def shadow_check(module, typed) -> dict[str, int]:
     generated = 'कार्य मुख्य() -> एकक {\n' + "\n".join(main_lines) + "\n}\n"
     generated = _native_generated(generated)
 
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     library_path = repo_root / "selfhost" / "type_model.सूत्र"
     library = library_path.read_text(encoding="utf-8")
     marker = 'कार्य मुख्य() -> एकक {'

@@ -17,6 +17,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 
 from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident
 
@@ -157,7 +158,7 @@ def shadow_vm_check(source: str, path: str = "<source>") -> dict:
     py_digest = _vm_digest_py(image).strip()
 
     # Build PEACOCK probe
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     lib_path = repo_root / "selfhost" / "vm.सूत्र"
     library = lib_path.read_text(encoding="utf-8")
     marker = "कार्य मुख्य() -> एकक {"
@@ -198,7 +199,7 @@ def shadow_vm_builtin_check() -> dict:
     from peacock.compiler.pipeline import compile_source
     from peacock.runtime.vm import VM
     from peacock.runtime.host import HostPolicy
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     lib_path = repo_root / "selfhost" / "vm.सूत्र"
     source = lib_path.read_text(encoding="utf-8")
     compiled = compile_source(source, str(lib_path), optimize_ir=False)

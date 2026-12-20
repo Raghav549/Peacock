@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peacock-ai"
-version = "0.5.0"
-description = "PEACOCK — AI-native programming language with Sanskrit source syntax (zero-dependency Python bootstrap toolchain)"
+version = "0.6.0"
+description = "PEACOCK — AI-native programming language with Sanskrit source syntax (native bootstrap sources and Python reference toolchain)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -21,3 +21,10 @@ include = ["peacock*"]
 [tool.setuptools.package-data]
 "peacock.vyakarana" = ["data/*.json", "data/*.md"]
 "peacock.native" = ["*.c", "*.h"]
+
+[tool.setuptools.data-files]
+"share/peacock/bootstrap" = ["bootstrap/build.ps1", "bootstrap/Makefile", "bootstrap/README.md", "bootstrap/*.सूत्र", "bootstrap/*.h", "bootstrap/seed.c", "bootstrap/unicode.inc"]
+"share/peacock/selfhost" = ["selfhost/*.सूत्र"]
+"share/peacock/peacock/native" = ["peacock/native/*.h", "peacock/native/*.c"]
+"share/peacock/examples/modules" = ["examples/modules/*.सूत्र"]
+"share/peacock/examples" = ["examples/*.सूत्र"]

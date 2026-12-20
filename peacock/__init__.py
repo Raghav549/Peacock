@@ -12,7 +12,7 @@ Public components:
     peacock.frontend  — colour science, software rasteriser, layout, motion
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __codename__ = "Fledgling"
 
 #: Language version accepted by this toolchain. Independent of the toolchain version.
