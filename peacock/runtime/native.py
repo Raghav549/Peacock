@@ -21,7 +21,8 @@ from peacock.frontend.colour import (
     tone_map,
 )
 from peacock.frontend.easing import ease
-from peacock.frontend.scene3d import Scene3D, Scene3DError
+from peacock.frontend.spectral import blackbody_color, wavelength_to_color
+from peacock.frontend.scene3d import Material, Scene3D, Scene3DError
 from peacock.frontend.ui import UIBuilder, UIError
 from peacock.frontend.png import encode_png
 from peacock.frontend.spring import SpringConfig, settle
@@ -433,6 +434,14 @@ def _colour_tone_map(ctx, args):
     return _wrap_engine_errors(tone_map, color, method)
 
 
+def _colour_wavelength(ctx, args):
+    return _wrap_engine_errors(wavelength_to_color, _need_float(args[0], "colour.wavelength nm"))
+
+
+def _colour_temperature(ctx, args):
+    return _wrap_engine_errors(blackbody_color, _need_float(args[0], "colour.temperature kelvin"))
+
+
 # -- graphics ---------------------------------------------------------------
 def _graphics_canvas(ctx, args):
     width = _need_int(args[0], "canvas width")
@@ -514,9 +523,19 @@ def _graphics_aurora(ctx, args):
 def _graphics_save(ctx, args):
     canvas = _need_canvas(args[0], "save canvas")
     path = _need_str(args[1], "save path")
-    data = encode_png(canvas)
+    tone_map = internalise_enum(_need_str(args[2], "save tone map"))
+    data = _wrap_engine_errors(_encode_png, canvas, tone_map)
     ctx.host.write_bytes(path, data)
     return UNIT
+
+
+def _encode_png(canvas, tone_map):
+    from peacock.frontend.png import PNGError
+
+    try:
+        return encode_png(canvas, tone_map=tone_map)
+    except PNGError:
+        raise
 
 
 def _graphics_present(ctx, args):
@@ -1143,10 +1162,59 @@ def _scene_rotate(ctx, args):
     return UNIT
 
 
+def _scene_torus(ctx, args):
+    scene = _need_scene(args[0], "scene3d.torus")
+    return _wrap_engine_errors(
+        scene.torus,
+        *[_need_float(args[index], "torus") for index in range(1, 6)],
+        _need_color(args[6], "torus colour"),
+        _need_int(args[7], "torus major segments"),
+        _need_int(args[8], "torus minor segments"),
+    )
+
+
+def _scene_terrain(ctx, args):
+    scene = _need_scene(args[0], "scene3d.terrain")
+    return _wrap_engine_errors(
+        scene.terrain,
+        *[_need_float(args[index], "terrain") for index in range(1, 7)],
+        _need_color(args[7], "terrain colour"),
+        _need_int(args[8], "terrain segments"),
+        _need_int(args[9], "terrain seed"),
+    )
+
+
+def _scene_material(ctx, args):
+    scene = _need_scene(args[0], "scene3d.material")
+    pattern = internalise_enum(_need_str(args[5], "material pattern"))
+    _wrap_engine_errors(
+        scene.material,
+        _need_int(args[1], "material node"),
+        _need_float(args[2], "material roughness"),
+        _need_float(args[3], "material metallic"),
+        _need_float(args[4], "material specular"),
+        pattern,
+    )
+    return UNIT
+
+
+def _scene_sky(ctx, args):
+    scene = _need_scene(args[0], "scene3d.sky")
+    _wrap_engine_errors(scene.set_sky, _need_color(args[1], "sky top"), _need_color(args[2], "sky bottom"))
+    return UNIT
+
+
 def _scene_render(ctx, args):
     scene = _need_scene(args[0], "scene3d.render")
     canvas = _need_canvas(args[1], "scene3d.render canvas")
-    _wrap_engine_errors(scene.render, canvas, *[_need_float(args[index], "camera") for index in range(2, 6)])
+    _wrap_engine_errors(
+        scene.render,
+        canvas,
+        *[_need_float(args[index], "camera") for index in range(2, 6)],
+        _need_int(args[6], "render samples"),
+        _need_bool(args[7], "render shadows"),
+        _need_float(args[8], "render exposure"),
+    )
     return UNIT
 
 
@@ -1656,8 +1724,14 @@ _IMPLS = {
     "scene3d.sphere": _scene_sphere,
     "scene3d.light": _scene_light,
     "scene3d.rotate": _scene_rotate,
+    "scene3d.torus": _scene_torus,
+    "scene3d.terrain": _scene_terrain,
+    "scene3d.material": _scene_material,
+    "scene3d.sky": _scene_sky,
     "scene3d.render": _scene_render,
     "scene3d.triangle_count": _scene_triangle_count,
+    "colour.wavelength": _colour_wavelength,
+    "colour.temperature": _colour_temperature,
     "agent.create": _agent_create,
     "agent.fact": _agent_fact,
     "agent.rule": _agent_rule,

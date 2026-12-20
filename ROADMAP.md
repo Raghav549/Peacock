@@ -140,12 +140,25 @@ real `.सूत्र` UI/3-D exports, PNG round-trip/CRC rejection and website
 An actual X11 display was not available, so native-window execution is not yet
 recorded as verified.
 
+Post-v0.5.0 increment (2026-12-20, unreleased): `peacock/frontend/spectral.py`
+adds analytic CIE 1931 colour matching (Wyman, Sloan & Shirley 2013), Planck
+black-body spectra, a discrete `Spectrum` with CAT02-adapted reflectance
+colour, metameric reflectance reconstruction and single-constant Kubelka-Munk
+mixing; `scene3d.py` gains smooth normals, a Cook-Torrance/GGX direct-lighting
+material, procedural patterns, torus and height-field terrain meshes, sky
+gradient, depth-map shadows (first four point lights, 100° cone), 1–4×
+supersampling and exposure; real previews are rendered by
+`examples/spectral_scene.सूत्र` and `examples/colour_spectral.सूत्र`; 16 spectral
+tests and 7 new renderer tests. The subtractive mixing mode still uses the
+three-channel approximation, and the renderer shades RGB albedos rather than
+integrating spectra per pixel (no spectral path tracer).
+
 Still required before a complete interactive UI/3-D platform: text measurement
 and complex-script shaping, native accessibility APIs, text-input widgets,
-theming, image decoding beyond PNG, smooth mesh normals, textures and GPU 3-D.
+theming, image decoding beyond PNG, UV image textures, orthographic camera,
+image-based lighting, ray tracing, particles, skeletal animation and GPU 3-D.
 Browser layout uses HTML/CSS with a small explicit event/refresh script, not a
-general browser PEACOCK runtime. The subtractive colour mode is an approximation,
-not spectral paint simulation.
+general browser PEACOCK runtime.
 
 ## Phase 6 — Motion and physics — **partial**
 

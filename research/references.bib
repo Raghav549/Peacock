@@ -1566,3 +1566,102 @@
   doi     = {10.48550/arXiv.2601.03922},
   note    = {Peer-reviewed journal article (arXiv:2601.03922); credible-hardware reference for the superconducting research track — no hardware is claimed by PEACOCK}
 }
+
+@article{wyman2013cmf,
+  author  = {Wyman, Chris and Sloan, Peter-Pike and Shirley, Peter},
+  title   = {Simple Analytic Approximations to the {CIE} {XYZ} Color Matching Functions},
+  journal = {Journal of Computer Graphics Techniques},
+  volume  = {2},
+  number  = {2},
+  pages   = {1--11},
+  year    = {2013},
+  url     = {https://jcgt.org/published/0002/02/01/},
+  note    = {Peer-reviewed journal article; multi-lobe piecewise Gaussian CMF fit (Table 1) implemented in peacock/frontend/spectral.py; reported MSE 3.1e-5/7.1e-6/1.6e-5}
+}
+
+@article{planck1901law,
+  author  = {Planck, Max},
+  title   = {Ueber das Gesetz der Energieverteilung im Normalspectrum},
+  journal = {Annalen der Physik},
+  volume  = {309},
+  number  = {3},
+  pages   = {553--563},
+  year    = {1901},
+  doi     = {10.1002/andp.19013090310},
+  note    = {Original black-body spectral distribution; relative Planck radiance used in spectral.py}
+}
+
+@article{kubelka1931optik,
+  author  = {Kubelka, Paul and Munk, Franz},
+  title   = {Ein Beitrag zur Optik der Farbanstriche},
+  journal = {Zeitschrift f{\"u}r technische Physik},
+  volume  = {12},
+  pages   = {593--601},
+  year    = {1931},
+  note    = {Single-constant K/S pigment-mixing model used by spectral.mix_kubelka_munk; historical formulation}
+}
+
+@article{duncan1940colour,
+  author  = {Duncan, D. R.},
+  title   = {The colour of pigment mixtures},
+  journal = {Proceedings of the Physical Society},
+  volume  = {52},
+  number  = {3},
+  pages   = {390--401},
+  year    = {1940},
+  doi     = {10.1088/0959-5309/52/3/308},
+  note    = {Early practical application of Kubelka-Munk mixing to pigment mixtures}
+}
+
+@article{cooktorrance1982reflectance,
+  author  = {Cook, Robert L. and Torrance, Kenneth E.},
+  title   = {A Reflectance Model for Computer Graphics},
+  journal = {ACM Transactions on Graphics},
+  volume  = {1},
+  number  = {1},
+  pages   = {7--24},
+  year    = {1982},
+  doi     = {10.1145/357290.357293},
+  note    = {Microfacet reflectance model whose name is used for the renderer's direct-lighting material}
+}
+
+@inproceedings{walter2007microfacet,
+  author    = {Walter, Bruce and Marschner, Stephen R. and Li, Hongsong and Torrance, Kenneth E.},
+  title     = {Microfacet Models for Refraction through Rough Surfaces},
+  booktitle = {Proceedings of the Eurographics Symposium on Rendering (EGSR 2007)},
+  pages     = {195--206},
+  year      = {2007},
+  note      = {GGX/Trowbridge-Reitz normal distribution and Smith geometry term used for direct specular highlights in scene3d.py}
+}
+
+@article{schlick1994fresnel,
+  author  = {Schlick, Christophe},
+  title   = {An Inexpensive {BRDF} Approximation for Physically Based Rendering},
+  journal = {Computer Graphics Forum},
+  volume  = {13},
+  number  = {4},
+  pages   = {233--246},
+  year    = {1994},
+  doi     = {10.1111/1467-8659.1340233},
+  note    = {Schlick Fresnel approximation used in scene3d.py; the five-power fit is an approximation, not an exact dielectric Fresnel equation}
+}
+
+@article{mccamy1992correlated,
+  author  = {McCamy, C. S.},
+  title   = {Correlated color temperature as an explicit function of chromaticity coordinates},
+  journal = {Color Research \& Application},
+  volume  = {17},
+  number  = {2},
+  pages   = {142--144},
+  year    = {1992},
+  doi     = {10.1002/col.5080170211},
+  note    = {Cubic CCT approximation used only for validation of black-body colours in spectral.py; callers must check validity near the Planckian locus}
+}
+
+@misc{cie2019xyz,
+  author    = {{Commission Internationale de l'Eclairage}},
+  title     = {CIE 018:2019: Basic and Applied Colorimetry, Table 6: CIE 1931 colour-matching functions, 2 degree observer},
+  year      = {2019},
+  url       = {https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer},
+  note      = {Reference data against which the analytic Wyman et al. CMF fit is tested; 1 nm reference values read on 2026-12-20 but not redistributed}
+}

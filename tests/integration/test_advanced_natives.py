@@ -55,6 +55,35 @@ class AdvancedExampleTests(unittest.TestCase):
             self.assertEqual(len(pixels), 320 * 200 * 4)
             self.assertGreater(len(set(pixels)), 100)
 
+    def test_spectral_colour_example_exports_real_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = read_example("colour_spectral.सूत्र").replace(
+                "docs/assets/screenshots/spectral_colour.png", "spectral_colour.png"
+            )
+            output, _outcome, _vm = run_source(source, grants=("fs",), root=tmp)
+            self.assertIn("650 nm: rgb(255 0 0)", output)
+            self.assertIn("6500 K: rgb(255 247 253)", output)
+            width, height, pixels = decode_png((Path(tmp) / "spectral_colour.png").read_bytes())
+            self.assertEqual((width, height), (640, 240))
+            self.assertGreater(len(set(pixels)), 150)
+
+    def test_spectral_scene_example_uses_new_3d_natives(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # Use a smaller canvas and 1x sampling to keep the integration run fast;
+            # the shipped example renders 480x300 with 2x2 supersampling.
+            source = (
+                read_example("spectral_scene.सूत्र")
+                .replace("docs/assets/screenshots/spectral_scene.png", "spectral_scene.png")
+                .replace("\"४८०, ३००\"", "\"२४०, १५०\"")
+                .replace("चित्र.चित्रपट्ट(४८०, ३००)", "चित्र.चित्रपट्ट(२४०, १५०)")
+                .replace("२, सत्य, १.३", "१, सत्य, १.३")
+            )
+            output, _outcome, _vm = run_source(source, grants=("fs",), root=tmp)
+            self.assertIn("spectral 3-D scene:", output)
+            width, height, pixels = decode_png((Path(tmp) / "spectral_scene.png").read_bytes())
+            self.assertEqual((width, height), (240, 150))
+            self.assertGreater(len(set(pixels)), 200)
+
 
 class SanskritNativeSurfaceTests(unittest.TestCase):
     def test_named_arguments_and_opaque_type_displays(self):

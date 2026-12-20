@@ -15,7 +15,7 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 ./bin/peacock version
 ./bin/peacock run examples/hello.सूत्र        # Hello from PEACOCK
 ./bin/peacock run examples/xor.सूत्र --grant गणना  # trains to accuracy 1.0
-./bin/peacock test                            # 788 tests
+./bin/peacock test                            # 814 tests
 ```
 
 ## 📚 Wiki navigation

@@ -138,6 +138,8 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     "colour.gamut_map": (NativeSignature((_p("color", COLOR),), COLOR),),
     "colour.adapt": (NativeSignature((_p("color", COLOR), _p("white", S)), COLOR),),
     "colour.tone_map": (NativeSignature((_p("color", COLOR), _p("method", S)), COLOR),),
+    "colour.wavelength": (NativeSignature((_p("nm", F),), COLOR),),
+    "colour.temperature": (NativeSignature((_p("kelvin", F),), COLOR),),
     # -- graphics --------------------------------------------------------
     "graphics.canvas": (NativeSignature((_p("width", I), _p("height", I)), CANVAS),),
     "graphics.clear": (NativeSignature((_p("canvas", CANVAS), _p("color", COLOR)), U),),
@@ -190,7 +192,7 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
         NativeSignature((_p("canvas", CANVAS), _p("time", F), _p("seed", I)), U),
     ),
     "graphics.save": (
-        NativeSignature((_p("canvas", CANVAS), _p("path", S)), U, capability="fs"),
+        NativeSignature((_p("canvas", CANVAS), _p("path", S), _p("tone_map", S, "clip")), U, capability="fs"),
     ),
     "graphics.present": (
         NativeSignature((_p("canvas", CANVAS),), U, capability="ui"),
@@ -380,8 +382,20 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     "scene3d.rotate": (
         NativeSignature((_p("scene", SCENE3D), _p("node", I), _p("x", F), _p("y", F), _p("z", F)), U),
     ),
+    "scene3d.torus": (
+        NativeSignature((_p("scene", SCENE3D), _p("x", F), _p("y", F), _p("z", F), _p("major_radius", F), _p("minor_radius", F), _p("color", COLOR), _p("major_segments", I, 24), _p("minor_segments", I, 12)), I),
+    ),
+    "scene3d.terrain": (
+        NativeSignature((_p("scene", SCENE3D), _p("x", F), _p("y", F), _p("z", F), _p("width", F), _p("depth", F), _p("height", F), _p("color", COLOR), _p("segments", I, 16), _p("seed", I, 0)), I),
+    ),
+    "scene3d.material": (
+        NativeSignature((_p("scene", SCENE3D), _p("node", I), _p("roughness", F), _p("metallic", F), _p("specular", F), _p("pattern", S, "solid")), U),
+    ),
+    "scene3d.sky": (
+        NativeSignature((_p("scene", SCENE3D), _p("top", COLOR), _p("bottom", COLOR)), U),
+    ),
     "scene3d.render": (
-        NativeSignature((_p("scene", SCENE3D), _p("canvas", CANVAS), _p("yaw", F, 25.0), _p("pitch", F, 15.0), _p("distance", F, 6.0), _p("fov", F, 50.0)), U),
+        NativeSignature((_p("scene", SCENE3D), _p("canvas", CANVAS), _p("yaw", F, 25.0), _p("pitch", F, 15.0), _p("distance", F, 6.0), _p("fov", F, 50.0), _p("samples", I, 1), _p("shadows", B, False), _p("exposure", F, 1.0)), U),
     ),
     "scene3d.triangle_count": (NativeSignature((_p("scene", SCENE3D),), I),),
     # -- bounded native agents --------------------------------------------
@@ -436,7 +450,7 @@ NATIVE_DOCS: dict[str, str] = {
     "tensor": "Construct a tensor from nested numeric lists or another tensor.",
     "nn.train": "Train a model on a dataset; returns per-epoch loss values.",
     "graphics.aurora": "Render a deterministic procedural aurora field into a canvas.",
-    "graphics.save": "Encode a canvas as a PNG file. Requires the fs capability.",
+    "graphics.save": "Encode a canvas as a PNG file with optional tone mapping ('clip', 'aces', 'reinhard'). Requires the fs capability.",
     "graphics.present": "Hand a canvas to the host's presentation backend. Requires the ui capability and an attached backend.",
     "text.char_at": "Return the single-character String at an index.",
     "text.is_alpha": "True if a one-character String is a Unicode letter.",
@@ -498,6 +512,8 @@ NATIVE_DOCS: dict[str, str] = {
     "colour.gamut_map": "Reduce Oklch chroma until a colour fits sRGB.",
     "colour.adapt": "CAT02 chromatic adaptation to a standard white (D65, D50, A, C, E, D75, B).",
     "colour.tone_map": "Tone-map linear channels to display-linear [0, 1] ('aces' or 'reinhard').",
+    "colour.wavelength": "Display colour of a monochromatic wavelength (360-830 nm) from CIE 1931 analytic CMFs.",
+    "colour.temperature": "Normalised display colour of a black body at 100-100000 K (Planck spectrum).",
     # Sanskrit grammar
     "vyakarana.sutra": "Return one of all 3,983 attributed Aṣṭādhyāyī sūtra texts by numeric ID.",
     "vyakarana.sutra_count": "Number of sūtra texts in the local complete text corpus (3,983).",
@@ -560,7 +576,11 @@ NATIVE_DOCS: dict[str, str] = {
     "scene3d.sphere": "Add a bounded UV-sphere mesh.",
     "scene3d.light": "Add one of at most 16 coloured point lights.",
     "scene3d.rotate": "Set object Euler rotation in the documented X/Y/Z order.",
-    "scene3d.render": "Perspective-render a scene into a canvas with a depth buffer.",
+    "scene3d.torus": "Add a smooth torus mesh with major/minor radii and segment counts.",
+    "scene3d.terrain": "Add a procedural smooth height-field terrain mesh (value-noise fBm).",
+    "scene3d.material": "Set Cook-Torrance roughness, metallic, specular and pattern on an object.",
+    "scene3d.sky": "Set a two-colour vertical sky gradient background for renders.",
+    "scene3d.render": "Cook-Torrance render with depth buffer, optional N x N supersampling, shadows and exposure.",
     "scene3d.triangle_count": "Total mesh triangle count before camera culling.",
     # agents
     "agent.create": "Create a bounded string-blackboard production-rule agent with a goal.",

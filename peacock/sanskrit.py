@@ -442,6 +442,19 @@ _V03_LEXICON: dict[str, str] = {
     "varna_class": "वर्णभेद",
     "viccheda": "संधिविच्छेद",
     "sandhi_validate": "संधिसत्यापन",
+    # Spectral colour and physically based 3-D vocabulary (0.6).
+    "wavelength": "तरङ्गदैर्घ्य",
+    "temperature": "तापक्रम",
+    "torus": "वलय",
+    "terrain": "भूखण्ड",
+    "material": "पदार्थ",
+    "sky": "आकाश",
+    "pattern": "प्रतिरूप",
+    "samples": "प्रतिचयन",
+    "shadows": "छाया",
+    "exposure": "प्रकाशांश",
+    "top": "शिखर",
+    "bottom": "तल",
 }
 _LEXICON.update(_V03_LEXICON)
 

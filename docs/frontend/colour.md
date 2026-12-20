@@ -79,3 +79,66 @@ simulation.
 CIEDE2000 and gamut mapping through the VM. ICC profiles, full spectral
 rendering, Display-P3 conversion and measured pigment libraries remain future
 work.
+
+## Spectral light and reflectance (0.6 increment)
+
+`peacock/frontend/spectral.py` adds a spectral layer to the RGB colour engine:
+
+* **CIE 1931 colour matching** — the multi-lobe piecewise Gaussian fit of
+  Wyman, Sloan and Shirley [wyman2013cmf] on 360–830 nm. The paper reports
+  mean squared errors of 3.1e-5 / 7.1e-6 / 1.6e-5 against the tabulated CIE
+  curves; the fit is an analytic approximation, not a redistributed CIE table.
+  It is tested against selected CIE 018:2019 values [cie2019xyz] with a
+  few-percent tolerance. Above 650 nm the fit's Gaussian tails are corrected
+  to the measured x̄/ȳ ratio (2.6–2.8) so deep reds stay red.
+* **Planck black-body radiance** — `planck_radiance(wavelength_nm, T)` and
+  `Spectrum.blackbody(T)` implement the relative spectral distribution of
+  Planck's law [planck1901law]. Temperatures are limited to 100–100000 K.
+* **Spectrum algebra and colorimetry** — an immutable discrete `Spectrum`
+  (default grid 400–700 nm at 10 nm, 31 samples) supports addition, pointwise
+  multiplication (reflectance × illuminant), scaling, mixing, trapezoidal
+  CMF integration, luminance, chromaticity, emission colour and reflectance
+  colour. Reflectance colours are adapted from the illuminant white to D65
+  with CAT02 so a flat unit reflectance maps to white. HDR and out-of-gamut
+  linear values are preserved; clip or tone-map only at the display boundary.
+* **Display colours** — `blackbody_color(T)` and `wavelength_to_color(nm)`
+  (natives `रङ्ग.तापक्रम(K)` and `रङ्ग.तरङ्गदैर्घ्य(nm)`) return normalised
+  linear sRGB chromaticity colours with negative components clamped and the
+  brightest channel scaled to 1. `correlated_colour_temperature(color)`
+  implements McCamy's cubic CCT approximation [mccamy1992correlated] purely
+  as a validation helper near the Planckian locus.
+* **Reflectance reconstruction** — `reflectance_for_color(color)` solves a
+  bounded, smoothness-regularised least-squares problem (projected gradient
+  descent, 400 iterations by default) for a reflectance in [0, 1] that is
+  metameric to the target colour under the 6504 K Planckian approximation of
+  D65. Greys and mid-chroma colours reconstruct to within ΔE-style sRGB
+  channel error ≤ 0.05; highly saturated primaries leave a small residual
+  because the reconstruction is smooth and non-unique. It is not a
+  spectrometer measurement or a unique inverse.
+* **Pigment mixing** — `mix_kubelka_munk(spectra, weights)` implements
+  single-constant Kubelka-Munk mixing with K/S = (1 − R)² / (2R)
+  [kubelka1931optik] [duncan1940colour]. It models idealised opaque scattering
+  media, not a multi-constant or measured-paint database. For comparison,
+  `mix_reflectances` is the radiance-domain weighted average.
+
+The D65 illuminant used for reconstruction is a 6504 K black body
+(`d65_illuminant()`): its chromaticity (≈0.3138, 0.3245) is close to, but not
+identical with, CIE D65 (0.3127, 0.3290) because real D65 is a daylight
+distribution. The renderer in `scene3d.py` shades with RGB albedos; it does
+not integrate spectra per pixel, so this is spectral colour computation and
+preview generation, not a spectral path tracer.
+
+```bash
+./bin/peacock run examples/colour_spectral.सूत्र --grant सञ्चय --root .
+# writes docs/assets/screenshots/spectral_colour.png:
+# top band = 380–780 nm monochromatic colours; bottom band = 1500–15000 K black bodies
+# prints: 650 nm: rgb(255 0 0) / 6500 K: rgb(255 247 253)
+```
+
+![Spectral colour bands](../assets/screenshots/spectral_colour.png)
+
+Tests live in `tests/frontend/test_spectral.py` (16 tests): CMF fit against CIE
+reference values, red-tail ratio, Planck Wien-peak and ratio checks,
+temperature→colour ordering, McCamy round-trip, equal-energy and Planckian
+white points, algebra/validation, HDR preservation, metameric reconstruction
+and Kubelka-Munk mixing.
