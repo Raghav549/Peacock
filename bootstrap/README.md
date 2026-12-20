@@ -73,7 +73,7 @@ The native compiler builds all ten top-level selfhost sources, including the VM 
 
 ## Explicit source modules
 
-The native compiler accepts one root followed by all imported modules in any order in a shared namespace. Supply files explicitly so the compiler never searches the host filesystem. Missing, duplicate and unexpected module declarations fail before emission. The compiler walks transitive dependencies, accepts a shared dependency once and rejects cycles and unreachable files. Pass a PowerShell array to -Module for multiple files. Supply every dependency explicitly. Automatic filesystem lookup and aliases are outside this profile.
+The native compiler accepts one root followed by all imported modules in any order in a shared namespace. Supply files explicitly so the compiler never searches the host filesystem. Missing, duplicate and unexpected module declarations fail before emission. The compiler walks transitive dependencies, accepts a shared dependency once and rejects cycles and unreachable files. Pass a PowerShell array to -Module for multiple files. Supply every dependency explicitly. For automatic file discovery, use run.ps1 below. Aliases and dotted imports are outside this profile.
 
 ```powershell
 ./bootstrap/build.ps1 -Source examples/modules/main.सूत्र -Module examples/modules/सहायक.सूत्र
@@ -121,3 +121,15 @@ Get-Content -Raw -Encoding utf8 bootstrap/portable/render.सूत्र,bootst
 ```
 
 The reference, native executable and bytecode VM tests compare the entire 128 × 96 raster. The reference frontend remains necessary for PNG export, 3D scenes and interactive displays.
+
+## Run a file with automatic imports
+
+From PowerShell 7 on Windows, use the launcher after rebuilding or extracting the native bundle.
+
+```powershell
+./bootstrap/run.ps1 examples/modules/main.सूत्र
+./bootstrap/run.ps1 bootstrap/portable/train.सूत्र
+./bootstrap/run.ps1 bootstrap/portable/render.सूत्र | Set-Content -Encoding ascii feather.ppm
+```
+
+The launcher reads leading Sanskrit imports in trusted source trees. It looks beside each importing file, then in a peacock_modules directory beside the root. It skips nested comments, reads each dependency once and leaves dependency validation to the compiler. Source files share a flat namespace. Pass -VM to select another peacockvm.exe.

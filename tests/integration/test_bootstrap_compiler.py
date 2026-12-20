@@ -212,6 +212,31 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(pixels[36 * 128 + 60], b"230 248 255")
         self.assertEqual(pixels[95 * 128 + 64], b"254 197 81")
 
+    @unittest.skipUnless(shutil.which("pwsh"), "requires PowerShell 7")
+    def test_native_module_launcher(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shared = root / "peacock_modules"
+            shared.mkdir()
+            main = root / "demo.सूत्र"
+            main.write_text("/* उपयोग अ /* nested */ */ प्रकरण मूल उपयोग क; उपयोग ख "
+                            "कार्य मुख्य() { मुद्रय(पाठ्यीकरण(एक() + द्वि())); }", encoding="utf8")
+            (root / "क.सूत्र").write_text("प्रकरण क उपयोग ग कार्य एक() -> पूर्णाङ्क { प्रत्यानय त्रि(); }", encoding="utf8")
+            (root / "ख.सूत्र").write_text("प्रकरण ख उपयोग ग कार्य द्वि() -> पूर्णाङ्क { प्रत्यानय त्रि() + १; }", encoding="utf8")
+            leaf = shared / "ग.सूत्र"
+            cmd = ["pwsh", "-NoProfile", "-File", str(REPO_ROOT / "bootstrap/run.ps1"),
+                   str(main), "-VM", str(self.root / "vm_driver.exe")]
+            missing = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertNotEqual(missing.returncode, 0)
+            leaf.write_text("प्रकरण ग कार्य त्रि() -> पूर्णाङ्क { प्रत्यानय ३; }", encoding="utf8")
+            valid = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assertEqual(valid.stdout.strip(), b"7")
+            leaf.write_text("प्रकरण ग उपयोग क", encoding="utf8")
+            cycle = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertNotEqual(cycle.returncode, 0)
+            self.assertFalse(cycle.stdout)
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)

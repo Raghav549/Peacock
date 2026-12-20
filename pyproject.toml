@@ -24,7 +24,7 @@ include = ["peacock*"]
 
 [tool.setuptools.data-files]
 "share/peacock/bootstrap/portable" = ["bootstrap/portable/*.सूत्र"]
-"share/peacock/bootstrap" = ["bootstrap/build.ps1", "bootstrap/Makefile", "bootstrap/README.md", "bootstrap/*.सूत्र", "bootstrap/*.h", "bootstrap/seed.c", "bootstrap/vm.c", "bootstrap/unicode.inc"]
+"share/peacock/bootstrap" = ["bootstrap/build.ps1", "bootstrap/run.ps1", "bootstrap/Makefile", "bootstrap/README.md", "bootstrap/*.सूत्र", "bootstrap/*.h", "bootstrap/seed.c", "bootstrap/vm.c", "bootstrap/unicode.inc"]
 "share/peacock/selfhost" = ["selfhost/*.सूत्र"]
 "share/peacock/peacock/native" = ["peacock/native/*.h", "peacock/native/*.c"]
 "share/peacock/examples/modules" = ["examples/modules/*.सूत्र"]
