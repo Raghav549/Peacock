@@ -509,6 +509,48 @@ static int p_value_compare(PValue a, PValue b) {
     return a.as.floating < b.as.floating ? -1 : (a.as.floating > b.as.floating);
 }
 
+/* Match only whole UTF-8 sequences. With valid UTF-8 a nonempty
+ * delimiter cannot begin on a continuation byte. */
+static PValue p_split(PString *s, PString *separator) {
+    if (!separator->length) p_fail("PE4002", "empty split separator");
+    PValue list = p_list(0, NULL);
+    size_t start = 0, i = 0;
+    while (separator->length <= s->length - i) {
+        if (memcmp(s->data + i, separator->data, separator->length)) {
+            ++i;
+            continue;
+        }
+        PValue args[] = {list, p_string(s->data + start, i - start)};
+        p_method("push", 2, args);
+        i += separator->length;
+        start = i;
+    }
+    PValue tail[] = {list, p_string(s->data + start, s->length - start)};
+    p_method("push", 2, tail);
+    return list;
+}
+
+static PValue p_replace(PString *s, PString *old, PString *replacement) {
+    PBuffer output = {0};
+    size_t i = 0;
+    while (i < s->length) {
+        if (!old->length) {
+            /* Empty patterns insert between code points, never between bytes. */
+            if (((unsigned char)s->data[i] & 0xc0) != 0x80)
+                p_buffer_add(&output, replacement->data, replacement->length);
+        } else if (old->length <= s->length - i && !memcmp(s->data + i, old->data, old->length)) {
+            p_buffer_add(&output, replacement->data, replacement->length);
+            i += old->length;
+            continue;
+        }
+        p_buffer_add(&output, s->data + i++, 1);
+    }
+    if (!old->length) p_buffer_add(&output, replacement->data, replacement->length);
+    PValue result = p_string(output.data, output.length);
+    p_free(output.data);
+    return result;
+}
+
 PValue p_method(const char *name, int argc, PValue *args) {
     if (argc < 1) p_fail("PE4999", "method has no receiver");
     PValue receiver = args[0];
@@ -571,6 +613,10 @@ PValue result = p_string(b.data ? b.data : "", b.length); p_free(b.data); return
             else found = part->length <= s->length && !memcmp(s->data + s->length - part->length, part->data, part->length);
             return p_bool(found);
         }
+        if (!strcmp(name, "split") && argc == 2)
+            return p_split(s, p_require_string(args[1], "split separator"));
+        if (!strcmp(name, "replace") && argc == 3)
+            return p_replace(s, p_require_string(args[1], "replace old"), p_require_string(args[2], "replace new"));
         if (!strcmp(name, "substring") && argc == 3) {
             int64_t start = p_require_int(args[1], "substring start"), end = p_require_int(args[2], "substring end");
             if (start < 0 || end < start || (uint64_t)end > p_utf8_length(s)) p_fail("PE4002", "substring bounds invalid");

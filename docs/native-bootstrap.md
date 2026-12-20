@@ -31,3 +31,31 @@ The parser consumes source directly and prints the canonical syntax tree before 
 Set PEACOCK_PARSER to an existing parser executable to test without a local cc. The differential tests compare every valid distributed source with the Python parser before semantic analysis, including both module examples and the parser itself. They check positioned failures on all five negative fixtures. The compiled host reads stdin only. Use trusted input within the size limit. The parser has a 300 million instruction budget and a 128-call depth limit. The runtime retains allocations until exit.
 
 A clean C rebuild and a parser parsing its own source are different from a compiler rebuilding itself. The emitter, full semantic analysis, lowering and executable generation still require Python.
+
+## Rebuilding the seven standalone kernels
+
+Generate the C bundle once with the Python bootstrap.
+
+```sh
+python -m peacock.tools.native_tokenizer --stage all build/kernels
+```
+
+After that, the emitted directory is sufficient to rebuild on a host with a compatible C toolchain. In that directory run the following commands.
+
+```sh
+for name in tokenizer parser type_model ir optimizer bytecode pipeline
+do
+    cc -std=c11 -O1 "$name.c" runtime.c -lm -o "peacock-$name" || exit 1
+done
+```
+
+Windows users can use Zig 0.14.1 from PowerShell.
+
+```powershell
+foreach ($name in 'tokenizer','parser','type_model','ir','optimizer','bytecode','pipeline') {
+    zig cc -std=c11 -O1 -s "$name.c" runtime.c -o "peacock-$name.exe"
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $name" }
+}
+```
+
+Only the tokenizer and parser consume source. The other five executables run the assertions defined by their PEACOCK main functions and exit. Set PEACOCK_KERNEL_DIR to this directory for comparisons with the VM. The pipeline kernel checks its internal digest operations. It does not compile a new input. The native backend also supports literal string splitting and non-overlapping replacement, including insertion at Unicode code-point boundaries for an empty search string.

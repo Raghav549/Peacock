@@ -62,6 +62,25 @@ class NativeAOTTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(completed.stdout, expected)
 
+    def test_struct_aliases_and_unicode_split_replace(self):
+        source = """
+        संघटन बिन्दुः { मान: पूर्णाङ्क }
+        कार्य मुख्य() -> एकक {
+            स्थापय मूल = बिन्दुः(१);
+            स्थापय परिवर्तनीय अन्य = मूल;
+            अन्य.मान = २;
+            मुद्रय(पाठ्यीकरण(मूल));
+            मुद्रय(पाठ्यीकरण("क||ख|".विभाजय("|")));
+            मुद्रय("क🦚".प्रतिस्थापय("", "अ"));
+            मुद्रय("ककक".प्रतिस्थापय("कक", "ख"));
+        }
+        """
+        expected, _, _ = run_source(source)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.execute(self.build(source, tmp))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, expected)
+
     def test_integer_overflow_and_division_by_zero_are_faults(self):
         for expression, code in [("(९२२३३७२०३६८५४७७५८०७ + १)", "PE4004"), ("(१ / ०)", "PE4005")]:
             with self.subTest(expression=expression), tempfile.TemporaryDirectory() as tmp:

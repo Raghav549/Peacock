@@ -28,7 +28,7 @@ SUPPORTED_OPS = frozenset({
 SUPPORTED_NATIVES = frozenset({"print", "str", "len"})
 SUPPORTED_METHODS = frozenset({
     "len", "push", "pop", "get", "contains", "index_of", "join", "sort",
-    "reverse", "starts_with", "ends_with", "substring",
+    "reverse", "replace", "split", "starts_with", "ends_with", "substring",
 })
 
 
@@ -231,7 +231,7 @@ class NativeCGenerator:
             "#include <limits.h>",
             "",
         ]
-        parts.extend(f"static PValue {f.c_name}(int argc, PValue *args);" for f in self.functions)
+        parts.extend(f"static PValue {f.c_name}(int argc, PValue *args) __attribute__((unused));" for f in self.functions)
         parts.append("")
         parts.extend(self._function(function) for function in self.functions)
         if library:

@@ -116,3 +116,29 @@ class NativeParserTests(NativeFrontend):
                 for expected in ("PE4020", message, "line ", "column "):
                     self.assertIn(expected, result.stderr.decode())
         self.assertEqual(self.invoke(b"", "--dump").returncode, 2)
+
+
+class NativeKernelChecks(unittest.TestCase):
+    def test_native_kernel_checks_match_vm(self):
+        from peacock.tools.native_tokenizer import CHECKS
+        from tests.support import run_source
+
+        supplied = os.environ.get("PEACOCK_KERNEL_DIR")
+        if not supplied and not shutil.which("cc"):
+            self.skipTest("requires cc or PEACOCK_KERNEL_DIR")
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(supplied or tmp).resolve()
+            for stage in CHECKS:
+                with self.subTest(stage=stage):
+                    exe = directory / ("peacock-" + stage + (".exe" if os.name == "nt" else ""))
+                    if not supplied:
+                        emit(directory, stage)
+                        subprocess.run(["cc", "-std=c11", "-O1", "runtime.c", stage + ".c",
+                                        "-lm", "-o", str(exe)], cwd=directory, check=True)
+                    source = (REPO_ROOT / "selfhost" / (stage + ".सूत्र")).read_text(encoding="utf-8")
+                    stdout, _, _ = run_source(source)
+                    result = subprocess.run([str(exe)], cwd=tmp, capture_output=True, input=b"",
+                                            env={**os.environ, "PATH": ""}, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.decode(), stdout)
+                    self.assertIn("checks passed", stdout)

@@ -63,6 +63,13 @@ static PValue tokenizer_native(const char *name, int argc, PValue *args) {
         p_require_string(args[0], "expected string");
         return p_index_get(args[0], args[1]);
     }
+    if (!strcmp(name, "text.ord") && argc == 1) {
+        PString *s = p_require_string(args[0], "expected character");
+        size_t offset = 0;
+        unsigned cp = decode(s->data, s->length, &offset);
+        if (offset != s->length) p_fail("PE4002", "expected one Unicode character");
+        return p_int(cp);
+    }
     if (!strncmp(name, "text.is_", 8) && argc == 1) {
         unsigned flags = classify(p_require_string(args[0], "expected string"));
         if (!strcmp(name, "text.is_alpha")) return p_bool(flags & 1);
@@ -77,6 +84,7 @@ static PValue tokenizer_native(const char *name, int argc, PValue *args) {
 int peacock_run(int64_t, POutputCallback, void *, const char **);
 
 int main(int argc, char **argv) {
+    if (PEACOCK_CHECKS && argc != 1) return 2;
     if ((PEACOCK_PARSER && argc != 1) || argc > 2 || (argc == 2 && strcmp(argv[1], "--dump"))) {
         fprintf(stderr, PEACOCK_PARSER ? "usage: peacock-parser < source\n" : "usage: peacock-tokenizer [--dump] < source\n");
         return 2;
@@ -86,7 +94,7 @@ int main(int argc, char **argv) {
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
-    input_size = fread(input, 1, sizeof input, stdin);
+    if (!PEACOCK_CHECKS) input_size = fread(input, 1, sizeof input, stdin);
     if (ferror(stdin) || input_size > INPUT_LIMIT) p_fail("PE4002", "stdin read failed or exceeds 256 KiB");
     size_t offset = 0;
     while (offset < input_size) decode(input, input_size, &offset);
