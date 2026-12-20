@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.7.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.7.0 Fledgling" />
+  <img src="https://img.shields.io/badge/version-0.8.0_preview-7C3AED?logoColor=white" alt="Version 0.8.0 preview" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
@@ -33,6 +33,12 @@
 </p>
 
 ---
+
+## 0.8.0 native preview
+
+[Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
+
+The native VM can now rebuild the compiler bytecode using compiler.pkb. The runtime still uses C and the full reference toolchain still uses Python. The included small model ranks lines from the project corpus. Semicolon repairs use separate rules.
 
 ## 🦚 What is PEACOCK?
 
@@ -373,7 +379,7 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (v0.7.0)
+## ⚠️ Known limitations (v0.8.0)
 
 - **Full-language self-hosting remains open.** The native subset emits C. The complete bytecode pipeline, model DSL and graphics use Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
@@ -408,5 +414,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.7.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.8.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

@@ -327,11 +327,12 @@ int main(int argc, char **argv) {
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
+    int bootstrap = argc == 3 && !strcmp(argv[1], "--compile-with");
     int emit = argc == 2 && !strcmp(argv[1], "--emit");
     vm_filter = argc == 3 && !strcmp(argv[1], "--filter");
-    int run = vm_filter || ((argc == 2 || argc == 3) && !strcmp(argv[1], "--run"));
+    int run = bootstrap || vm_filter || ((argc == 2 || argc == 3) && !strcmp(argv[1], "--run"));
     if (argc > 1 && !emit && !run) {
-        fprintf(stderr, "usage: peacockvm [--emit < source | --run [program.pkb]]\n");
+        fprintf(stderr, "usage: peacockvm [--emit < source | --run [program.pkb] | --compile-with compiler.pkb]\n");
         return 2;
     }
     if (run) {
@@ -360,6 +361,21 @@ int main(int argc, char **argv) {
     p_runtime_init(300000000);
     p_set_output_callback(NULL, NULL);
     load_image();
+    if (bootstrap) {
+        /* The compiler itself is a PKB program. Reassemble its output
+         * without invoking the compiled-in seed or a host C compiler. */
+        p_set_output_callback(capture, NULL);
+        execute();
+        p_set_output_callback(NULL, NULL);
+        assemble();
+        p_runtime_init(300000000);
+        memset(code, 0, sizeof code);
+        memset(functions, 0, sizeof functions);
+        count = 0;
+        entry = -1;
+        load_image();
+        emit = 1;
+    }
     if (emit) {
         if (fwrite(image, 1, size, stdout) != size) return 3;
     } else {
