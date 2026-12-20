@@ -32,10 +32,11 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 
 from .diagnostics import DiagnosticBag
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = source_root()
 _PARSER_LIB = _REPO_ROOT / "selfhost" / "parser.सूत्र"
 _CHUNK = 400
 

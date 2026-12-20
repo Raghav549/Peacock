@@ -1,5 +1,7 @@
 # Runtime
 
+The [native runtime](../native.md) links directly into compiled programs. Native executables run outside the bytecode VM and its capability checks.
+
 [Home](Home.md) · [Compiler](Compiler.md) · [Security](Security.md)
 
 Reference: [`docs/runtime/execution.md`](https://github.com/Raghav549/Peacock/blob/main/docs/runtime/execution.md).

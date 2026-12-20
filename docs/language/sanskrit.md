@@ -285,8 +285,7 @@ Sanskrit vocabulary does not replace implementation depth. The current pipeline
 is a hand-written lexer, recursive-descent parser, semantic analyser, typed PIR,
 optimiser, verifier, custom bytecode container, and stack VM. PEACOCK-written
 tokenizer/parser components are differentially tested against the bootstrap.
-The compiler is **not yet self-hosting**, and the Python bootstrap is still an
-external development dependency.
+The [native subset](../../bootstrap/README.md) compiles itself without Python. Full grammar and library support still require the reference implementation.
 
 The native AI substrate includes dense tensors, broadcasting, reverse-mode
 autodiff, model/training declarations, seeded optimisation, evaluation,

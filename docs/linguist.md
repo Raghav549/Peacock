@@ -1,5 +1,7 @@
 # GitHub Linguist support: prepared, not accepted
 
+Use bootstrap/compiler.सूत्र as a large real-world input when checking highlighting. Keep the .सूत्र file extension intact. Generated bootstrap/seed.c belongs to the C toolchain.
+
 PEACOCK is **not** a GitHub-recognised language. Nothing has been submitted
 upstream. The repository is prepared so a contribution can be made when the
 language is stable enough to justify it.

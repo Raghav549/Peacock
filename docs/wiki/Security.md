@@ -1,5 +1,7 @@
 # Security & Capabilities
 
+Review the [native code boundary](../../SECURITY.md) before executing compiled programs. Restricting compiler inputs does not restrict OS permissions at runtime.
+
 [Home](Home.md) · [Runtime](Runtime.md) · [Contributing](Contributing.md)
 
 Reference: [`docs/security/capabilities.md`](https://github.com/Raghav549/Peacock/blob/main/docs/security/capabilities.md)

@@ -64,6 +64,17 @@ static inline PValue split_lines(PString *s) {
 }
 
 static inline PValue kernel_method(const char *name, int count, PValue *args) {
+    if (count == 1 && args[0].type == P_STRING && !strcmp(name, "reverse")) {
+        PString *s = args[0].as.string;
+        PValue result = p_string(s->data, s->length);
+        size_t pos = 0;
+        while (pos < s->length) {
+            size_t prev = pos;
+            decode(s->data, s->length, &pos);
+            memcpy(result.as.string->data + s->length - pos, s->data + prev, pos - prev);
+        }
+        return result;
+    }
     if (count == 1 && !strcmp(name, "trim"))
         return trim_text(p_require_string(args[0], "expected string"));
     return p_method(name, count, args);

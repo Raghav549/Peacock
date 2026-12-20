@@ -1,5 +1,7 @@
 # Aṣṭādhyāyī corpus provenance and scope
 
+Distribution note for 0.6.0 — the playground archive includes the JSON data alongside the Python library. Repackaging does not modify attribution or expand grammar coverage. The archive integration test exercises lookup and sandhi.
+
 `ashtadhyayi.json` is a compact derivative of `sutraani/data.txt` from
 https://github.com/ashtadhyayi-com/data.
 

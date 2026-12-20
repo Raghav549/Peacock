@@ -1,5 +1,7 @@
 # Native व्याकरण tools — executable Aṣṭādhyāyī
 
+The playground grammar sample calls the reference library using Sanskrit identifiers. Run `python -m unittest tests.integration.test_playground_archive` to check it against the actual bundled grammar data.
+
 The `व्याकरण` namespace and `peacock/vyakarana/` package provide a **complete offline corpus and executable Pāṇinian derivation engine**. All 3,983 sūtra texts are vendored, 46 sūtra transformations are directly executable (20 sandhi + varṇa/paribhāṣā/kāraka/samāsa/śabda/dhātu), and 3983 rules are ordered with conflict resolution, adhikāra tracking and derivation logging. No network, no Python/JS injection.
 
 ## Complete sūtra text corpus

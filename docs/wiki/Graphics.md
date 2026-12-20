@@ -1,5 +1,7 @@
 # Graphics
 
+The [render gallery](../gallery.md) includes the Aurora canvas, two 3D scenes, spectral bands and a presentation frame. These run on the reference frontend.
+
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 
 Four sub-systems, all pure CPU Python, all driven from `.सूत्र`.

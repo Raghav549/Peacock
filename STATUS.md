@@ -1,5 +1,11 @@
 # PEACOCK Status
 
+## 0.6.0 working tree
+
+The Zig-enabled Windows run passed 829 of 837 tests with eight environment skips and no failures. See [regression results](docs/release-notes/v0.6.0.md) and [output captures](docs/gallery.md). On Windows the seed and two subsequent generations emitted identical C. The native compiler builds itself and all ten standalone kernels. The complete VM, models and graphics still use Python.
+
+## Historical measurements from the 0.5 series
+
 Last verified: **2026-12-15** for **v0.5.0** (the v0.5.0 plans — strict-source,
 artifact security, colour, native conv2d/solve, differential benchmark,
 pipeline chaining, playground route — re-verified in §1; earlier baseline

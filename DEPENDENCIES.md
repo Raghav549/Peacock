@@ -1,5 +1,9 @@
 # Dependencies and bootstrap boundary
 
+## Choosing a build
+
+Running the reference CLI requires Python. Rebuilding the native subset from the checked-in seed requires a C compiler with GNU extensions and 128-bit integers. The Windows build uses PowerShell 7 and Zig. The [native guide](bootstrap/README.md) lists the Make targets and separate reference regeneration steps.
+
 Status audited 2026-10-22. This file distinguishes dependencies needed to build
 or run the current implementation from tools required only for optional
 platform work. No external service or paid compute is required for the current

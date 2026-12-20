@@ -1,5 +1,7 @@
 # AI Engine
 
+Use the [reference run](../assets/screenshots/terminal.png) to check XOR output. The native subset does not implement model training.
+
 [Home](Home.md) · [Transformers](Transformers.md) · [Runtime](Runtime.md)
 
 Reference: [`docs/ai-engine/tensors.md`](https://github.com/Raghav549/Peacock/blob/main/docs/ai-engine/tensors.md)

@@ -1,5 +1,7 @@
 # Transformers & Attention
 
+Use `python -m peacock check examples/transformer_demo.सूत्र --strict-source` to validate the model example. Transformer execution remains on the reference path.
+
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 
 The transformer stack is implemented **twice, cross-checked**: a Python-authoritative

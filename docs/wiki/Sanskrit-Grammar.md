@@ -1,5 +1,7 @@
 # Sanskrit Grammar
 
+Choose the grammar sample in the playground for sandhi, a numbered rule lookup and a data count. Its source is tested against the packaged reference library.
+
 [Home](Home.md) · [Language Syntax](Language-Syntax.md) · [Tutorials](Tutorials.md)
 
 ## Design position (read this first)

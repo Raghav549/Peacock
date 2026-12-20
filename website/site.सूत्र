@@ -201,21 +201,21 @@
 
 कार्य गृह_पृष्ठ(अभिवादन_मूलपाठ: अक्षरमाला) -> पृष्ठविवरण {
     स्थापय प्रमुख = अवयवक("section", "hero-panel", [
-        मुद्रा("Experimental · not self-hosting", "experimental"),
+        मुद्रा("0.6.0 · native bootstrap", "experimental"),
         लेख_ग्रन्थि("p", "hero-kicker", "A programming language for AI-native work"),
-        लेख_ग्रन्थि("p", "hero-copy", "PEACOCK brings a real .सूत्र language, a bootstrap compiler and VM, CPU tensor/autodiff tools, and an original software graphics stack into one carefully scoped project."),
+        लेख_ग्रन्थि("p", "hero-copy", "Write .सूत्र programs in Sanskrit. Build the native compiler from its own source or use the reference VM for tensors, training and graphics."),
         अवयवक("div", "hero-actions", [
             सम्पर्क_ग्रन्थि("Explore the language", "language.html", "button button-primary"),
             सम्पर्क_ग्रन्थि("Run your first program", "download.html", "button button-secondary")
         ]),
-        लेख_ग्रन्थि("p", "hero-note", "Python remains the bootstrap. The compiler is not yet self-hosting; mobile, GPU and 3D backends are not implemented.")
+        लेख_ग्रन्थि("p", "hero-note", "The native subset rebuilds with a C toolchain. Python 3.11+ runs the wider language and the website generator.")
     ]);
     स्थापय वर्तमान = विभाग_ग्रन्थि("today", "What works today", "These are executable, tested subsystems—not implied platform promises.", [
         जालिका([
             पत्र("The language and VM", "Implemented", "implemented", "A typed .सूत्र subset compiles through verified IR and bytecode into the Python-hosted PEACOCK VM."),
             पत्र("Small-scale AI", "CPU · small models", "implemented", "Tensor operations, reverse-mode autodiff, dense layers, SGD/Adam, training and evaluation run on CPU."),
             पत्र("Colour and 2D graphics", "Software reference", "implemented", "Perceptual colour utilities, a deterministic 2D software rasteriser and PNG output are available."),
-            पत्र("Self-hosting", "Shadow · experimental", "experimental", "PEACOCK lexer/parser parity and expanded semantic-kernel probes; the Python analyser remains authoritative.")
+            पत्र("Self-hosting", "Native subset", "experimental", "The second compiler generation builds all ten selfhost programs. The reference compiler still handles models and bytecode.")
         ])
     ]);
     स्थापय अंशलेख = विभाग_ग्रन्थि("first-program", "A real .सूत्र program", "This source is read from examples/hello.सूत्र while building the website, then escaped and rendered by PEACOCK.", [
@@ -233,7 +233,7 @@
 }
 
 कार्य भाषा_पृष्ठ(अभिवादन_मूलपाठ: अक्षरमाला, परिचय_मूलपाठ: अक्षरमाला) -> पृष्ठविवरण {
-    स्थापय संकल्पनाः = विभाग_ग्रन्थि("language-core", "The implemented language core", "The current v0.2 language is deliberately smaller than the long-term design.", [
+    स्थापय संकल्पनाः = विभाग_ग्रन्थि("language-core", "The implemented language core", "The 0.6.0 toolchain implements language version 0.4.", [
         जालिका([
             पत्र("Source and grammar", ".सूत्र", "implemented", "Modules, imports of built-in namespaces, structs, functions, expressions, loops, errors and capability declarations."),
             पत्र("Types", "Static subset", "implemented", "Int, Float, Bool, String, Unit, List, tensors, nominal structs and opaque engine types; no user-defined generics yet."),
@@ -264,20 +264,20 @@
             पत्र("Bytecode and VM", "Python runtime", "implemented", "The bytecode image is verified, fingerprinted and run by PEACOCK's custom stack VM.")
         ])
     ]);
-    स्थापय आदिसाधन = विभाग_ग्रन्थि("bootstrap", "Bootstrap and self-hosting", "A PEACOCK-written component is not the same thing as a self-hosting compiler.", [
+    स्थापय आदिसाधन = विभाग_ग्रन्थि("bootstrap", "Bootstrap and self-hosting", "The native compiler reads its own source and emits C. The next generation reproduces that same C file.", [
         जालिका([
             पत्र("Tokenizer and parser", "Parity-tested", "partial", "PEACOCK source tokenizes and parses the core grammar; parser parity uses structural AST digests."),
             पत्र("Semantic kernel", "Shadow mode", "experimental", "The .सूत्र type model now probes relations, operators, lists/indexing, local scopes, names, declarations, assignments, signatures, calls, conditions and returns."),
             पत्र("Production semantics", "Still Python", "partial", "The Python SemanticAnalyzer produces diagnostics and remains the production reference path."),
-            पत्र("IR through VM migration", "Not started", "planned", "IR construction, verification, optimisation, bytecode, runtime and bootstrap reproducibility remain future stages.")
+            पत्र("Native compilation", "Partial", "partial", "The Sanskrit compiler resolves signatures and scopes, checks types, optimizes stack instructions and emits C. The full VM is still Python-based.")
         ]),
         सङ्केत_फलक("Opt in to differential semantic probes", "./bin/peacock check examples/tour.सूत्र --semantic-shadow --json")
     ]);
-    प्रत्यानय पृष्ठ("compiler.html", "Compiler", "An original compiler, still on its bootstrap.", "Compiler architecture", "The compiler is a working language implementation, but PEACOCK is not self-hosting and does not yet emit native code or WebAssembly.", [क्रमपथ, आदिसाधन]);
+    प्रत्यानय पृष्ठ("compiler.html", "Compiler", "From Sanskrit source to native code.", "Compiler architecture", "Build the native subset from bootstrap/seed.c without Python. Use the reference compiler for .बीज artifacts and the broader standard library.", [क्रमपथ, आदिसाधन]);
 }
 
 कार्य प्रज्ञा_यन्त्र_पृष्ठ(विषमयोग_मूलपाठ: अक्षरमाला, बहुआयाम_मूलपाठ: अक्षरमाला) -> पृष्ठविवरण {
-    स्थापय शक्तयः = विभाग_ग्रन्थि("ai-capabilities", "What the Intelligence Engine verifies", "The current engine is independently implemented in the repository and uses CPU-only Python numerical kernels.", [
+    स्थापय शक्तयः = विभाग_ग्रन्थि("ai-capabilities", "What the Intelligence Engine verifies", "The reference engine trains small models on CPU. OpenCL supports selected tensor operations on compatible devices.", [
         जालिका([
             पत्र("Tensor algebra", "CPU · tested", "implemented", "Shape-aware tensors, indexing, reductions, broadcasting, rank-2 matmul, activations and stable softmax."),
             पत्र("Automatic differentiation", "Reverse mode", "implemented", "A local computation graph accumulates gradients; finite-difference checks exercise the tested operations."),
@@ -288,18 +288,18 @@
     स्थापय उदाहरणानि = विभाग_ग्रन्थि("ai-examples", "Executable AI examples", "The site embeds the current source files at build time; it does not invent benchmark results.", [
         सङ्केत_फलक("examples/tensors.सूत्र", बहुआयाम_मूलपाठ),
         सङ्केत_फलक("examples/xor.सूत्र", विषमयोग_मूलपाठ),
-        लेख_ग्रन्थि("p", "callout", "No GPU, accelerator backend, frontier-scale training, attention stack or mobile inference backend is verified in this checkout.")
+        लेख_ग्रन्थि("p", "callout", "Check device availability before selecting OpenCL. Attention and training tests use the CPU reference path.")
     ]);
     प्रत्यानय पृष्ठ("ai-engine.html", "AI Engine", "Numerical AI primitives with honest scale limits.", "PEACOCK Intelligence Engine", "A small, testable CPU foundation for tensors, autodiff, neural-network training, evaluation and inference.", [शक्तयः, उदाहरणानि]);
 }
 
 कार्य अग्रभाग_पृष्ठ(उषा_मूलपाठ: अक्षरमाला, गति_मूलपाठ: अक्षरमाला) -> पृष्ठविवरण {
-    स्थापय वर्तमान = विभाग_ग्रन्थि("visual-core", "The visual engine that exists", "PEACOCK has an original 2D software renderer and colour/motion libraries; it does not yet have a general-purpose widget framework.", [
+    स्थापय वर्तमान = विभाग_ग्रन्थि("visual-core", "The visual engine that exists", "The software engine supports 2D canvases, retained UI, motion, spectral colour and CPU-rendered 3D scenes.", [
         जालिका([
             पत्र("Colour", "Perceptual utilities", "implemented", "sRGB/XYZ, CIELAB, Oklab/Oklch, blending, palette generation, gradients and contrast helpers."),
             पत्र("2D rendering", "Software reference", "implemented", "Premultiplied linear-light RGBA, source-over compositing, coverage-sampled shapes, glow approximations and PNG output."),
             पत्र("Motion and layout", "Foundations", "partial", "Easing, springs, timelines, flex layout and 2D AABB physics are libraries; no live input/frame scheduler is integrated."),
-            पत्र("Interactive UI and 3D", "Roadmap", "planned", "Widgets, text shaping, accessibility runtime, 3D scene graphs, materials, GPU rasterisation and platform input are not implemented.")
+            पत्र("Interactive UI and 3D", "Partial", "partial", "The CPU renderer supports materials and shadows. Native accessibility, text shaping and hardware rasterization remain open.")
         ])
     ]);
     स्थापय जालस्थल_प्रस्तोता = विभाग_ग्रन्थि("site-renderer", "This website is a PEACOCK application", "website/site.सूत्र builds a component tree, escapes text and attributes, applies route state, then emits accessible static HTML and responsive CSS through the सञ्चय capability.", [
@@ -385,7 +385,7 @@
 }
 
 कार्य अनुसन्धान_पृष्ठ() -> पृष्ठविवरण {
-    स्थापय मत = विभाग_ग्रन्थि("research-stance", "Research informs engineering; it does not substitute for it", "The repository currently maintains a 162-entry bibliography, a literature review, design decisions, open questions and a reproducible benchmark methodology.", [
+    स्थापय मत = विभाग_ग्रन्थि("research-stance", "Research informs engineering; it does not substitute for it", "The repository maintains a bibliography, a literature review, design decisions, open questions and a reproducible benchmark methodology.", [
         जालिका([
             पत्र("Compiler and language design", "Applied", "partial", "The implementation uses established compiler, typing, IR and VM principles; no formal soundness proof is claimed."),
             पत्र("Differentiable programming", "Small reverse-mode engine", "partial", "The tensor tape and finite-difference tests are a compact implementation, not an MLIR/JAX-scale compiler."),
@@ -394,7 +394,7 @@
         ])
     ]);
     स्थापय मूलपाठाः = विभाग_ग्रन्थि("sources", "Source library and verification status", "The bibliography file records 162 entries spanning programming languages, compilers, differentiable programming, numerical methods, graphics, security and evaluation.", [
-        लेख_ग्रन्थि("p", "callout", "The current build environment does not permit direct access to arXiv or publisher hosts. Do not treat every identifier in the inherited bibliography as externally verified; the research README records that limitation."),
+        लेख_ग्रन्थि("p", "callout", "The research README records verification limits for inherited bibliography entries. Check the cited work before relying on an experimental claim."),
         सम्पर्क_ग्रन्थि("Open research/references.bib", "https://github.com/Raghav549/Peacock/blob/main/research/references.bib", "inline-link"),
         सम्पर्क_ग्रन्थि("Open literature review and limitations", "https://github.com/Raghav549/Peacock/blob/main/research/literature-review.md", "inline-link"),
         सम्पर्क_ग्रन्थि("Open benchmark methodology", "https://github.com/Raghav549/Peacock/blob/main/research/benchmark-methodology.md", "inline-link")
@@ -402,7 +402,7 @@
     स्थापय निर्णयाः = विभाग_ग्रन्थि("decisions", "Research questions become implementation decisions", "The next semantic migration is executed as shadow probes against the Python reference: retain the oracle, compare valid and invalid programs, and keep production semantics switched on until parity gates pass.", [
         जालिका([
             पत्र("Evidence is scoped", "No fabricated numbers", "implemented", "Checked-in benchmarks describe a small reference machine and are not comparative performance claims."),
-            पत्र("Limitations are recorded", "Negative results count", "implemented", "The project labels CPU-only, unsupported GPU, incomplete frontends and platform gaps explicitly."),
+            पत्र("Limitations are recorded", "Negative results count", "implemented", "The verification record separates CPU and OpenCL results, skipped display tests and unverified mobile targets."),
             पत्र("Research remains open", "No AGI guarantee", "planned", "AGI is an open research objective; no consequence is promised by the language or current implementation.")
         ])
     ]);
@@ -416,14 +416,14 @@
             पत्र("AI engine", "Implemented · CPU", "implemented", "Small tensors, autodiff, dense models, training, metrics and serialization are tested on CPU."),
             पत्र("Semantic self-hosting", "Expanded shadow prototype", "experimental", "Type relations, expression typing, scope/name probes, declarations, assignment, user signatures/calls and returns run in PEACOCK shadow checks."),
             पत्र("Website", "PEACOCK-authored static export", "implemented", "Thirteen actual routes are produced by compiling and running website/site.सूत्र; generated HTML/CSS contains no JavaScript."),
-            पत्र("Native mobile / GPU / 3D", "Not implemented", "planned", "No Android/iOS build, verified GPU kernel, native 3D renderer or self-hosted VM is available.")
+            पत्र("Native mobile / GPU / 3D", "Partial", "partial", "CPU 3D rendering and selected OpenCL operations have test coverage. Mobile targets need device verification.")
         ])
     ]);
     स्थापय अनन्तर = विभाग_ग्रन्थि("milestones", "Dependency-ordered milestones", "A staged migration protects the working compiler and keeps each new subsystem testable.", [
         जालिका([
             पत्र("Semantic analysis", "Next: diagnostics + full modules", "partial", "The shadow kernel is not production-selected; field/method semantics, native overloads, model declarations, complete diagnostics and corpus acceptance remain."),
             पत्र("IR and bytecode", "Planned", "planned", "Port AST-to-IR lowering, verification, optimisation and bytecode generation one coherent stage at a time."),
-            पत्र("Runtime and packaging", "Planned", "planned", "Self-host the VM/runtime and then prove reproducible bootstrap compilation before a self-hosting claim."),
+            पत्र("Runtime and packaging", "Planned", "planned", "Extend the verified native subset to full VM and library coverage. Check generated C after each rebuild."),
             पत्र("Frontend and targets", "Research / partial", "partial", "Build on 2D rendering and this static site export; interactive native UI, 3D, mobile and GPU require independent evidence.")
         ])
     ]);
@@ -449,7 +449,7 @@
 }
 
 कार्य अवरोह_पृष्ठ(अभिवादन_मूलपाठ: अक्षरमाला) -> पृष्ठविवरण {
-    स्थापय प्राप्ति_प्रारब्ध = विभाग_ग्रन्थि("get-started", "There is no release binary yet", "PEACOCK does not currently publish installers, signed packages or a version manager. Use the source repository and the Python bootstrap.", [
+    स्थापय प्राप्ति_प्रारब्ध = विभाग_ग्रन्थि("get-started", "Build from source", "PEACOCK does not currently publish installers, signed packages or a version manager. Use the native build scripts or install the Python package.", [
         सङ्केत_फलक("Source checkout", "git clone https://github.com/Raghav549/Peacock.git\ncd Peacock\npython3 --version\n./bin/peacock version\n./bin/peacock run examples/hello.सूत्र"),
         सङ्केत_फलक("First .सूत्र program", अभिवादन_मूलपाठ),
         जालिका([
@@ -463,11 +463,11 @@
     स्थापय प्रश्नोत्तर = विभाग_ग्रन्थि("support", "Before you start", "A few important boundaries for a first-time user.", [
         अवयवक("details", "panel details-panel", [
             लेख_ग्रन्थि("summary", "", "Can I compile PEACOCK without Python?"),
-            लेख_ग्रन्थि("p", "muted", "Not yet. The Python bootstrap remains required to compile, run, build and test PEACOCK programs.")
+            लेख_ग्रन्थि("p", "muted", "The native compiler and supported programs run without Python. The reference VM, AI libraries and full regression suite need Python 3.11+.")
         ]),
         अवयवक("details", "panel details-panel", [
             लेख_ग्रन्थि("summary", "", "Does PEACOCK use a GPU or train frontier models?"),
-            लेख_ग्रन्थि("p", "muted", "No. The verified engine is CPU-only and intended for small models and tests.")
+            लेख_ग्रन्थि("p", "muted", "Selected OpenCL operations run on compatible hardware. CPU execution is the reference for model training.")
         ])
     ]);
     प्रत्यानय पृष्ठ("download.html", "Get started", "Start from source; no downloads are invented.", "Download and get started", "A truthful installation path for the environment the project currently supports.", [प्राप्ति_प्रारब्ध, प्रश्नोत्तर]);

@@ -1,5 +1,7 @@
 # API Reference
 
+For an installed wheel, locate shipped PEACOCK sources through peacock.sources. Native library callers must copy error strings before unloading the DLL.
+
 [Home](Home.md) · [CLI Reference](CLI-Reference.md) · [AI Engine](AI-Engine.md)
 
 PEACOCK embeds in Python via the `peacock` package (install from GitHub; pure
@@ -78,7 +80,7 @@ offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
 
 ## Versioning contract
 
-- Package version: `peacock.__version__` (currently `0.5.0`).
+- Package version: `peacock.__version__` (currently `0.6.0`).
 - Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
 - Bytecode images carry `compiler_version` + `language_version`; the verifier
   rejects mismatches.

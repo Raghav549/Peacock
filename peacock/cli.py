@@ -182,8 +182,8 @@ def cmd_version(argv: list[str]) -> int:
     print(f"python: {platform.python_version()} on {platform.platform()}")
     print(f"machine: {platform.machine()}, cpus: {os.cpu_count()}")
     print(
-        "implementation status: working 0.4 subsets; phases 5-9 and 11 partial; "
-        "NOT self-hosting; NOT complete; see STATUS.md"
+        "implementation status: self-hosting native subset, "
+        "Python reference compiler for full language coverage (see STATUS.md)"
     )
     return EXIT_OK
 

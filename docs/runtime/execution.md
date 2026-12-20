@@ -1,5 +1,7 @@
 # Runtime execution model
 
+Native executables link peacock/native/runtime.c and execute outside the interpreter. The step limits and bytecode checks below apply to VM execution. Use the [native guide](../../bootstrap/README.md) for compiled examples.
+
 Each VM is a deterministic, single-threaded stack machine. Explicit HTTP and
 X11 hosts may use implementation threads outside language execution.
 

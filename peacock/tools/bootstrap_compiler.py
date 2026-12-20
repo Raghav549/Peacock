@@ -1,5 +1,6 @@
 """Generate the initial compiler seed. Later generations need only C and PEACOCK."""
 from pathlib import Path
+from peacock.sources import source_root
 import argparse
 
 from peacock.compiler.pipeline import compile_source
@@ -8,7 +9,7 @@ from peacock.tools.native_tokenizer import KernelGenerator, unicode_table
 
 
 def seed(directory: Path) -> None:
-    root = Path(__file__).resolve().parents[2]
+    root = source_root()
     source = (root / "bootstrap/compiler.सूत्र").read_text(encoding="utf-8")
     result = compile_source(source, "bootstrap/compiler.सूत्र", strict_source=True)
     if not result.ok:
@@ -17,7 +18,7 @@ def seed(directory: Path) -> None:
     header, runtime = runtime_sources()
     files = {
         "runtime.h": header, "runtime.c": runtime, "unicode.inc": unicode_table(),
-        "host.h": (root / "peacock/native/tokenizer_host.c").read_text(encoding="utf-8"),
+        "host.h": (Path(__file__).resolve().parents[1] / "native/tokenizer_host.c").read_text(encoding="utf-8"),
         "support.h": (root / "bootstrap/support.h").read_text(encoding="utf-8"),
         "bootstrap.h": (root / "bootstrap/bootstrap.h").read_text(encoding="utf-8"),
         "compiler.सूत्र": source,

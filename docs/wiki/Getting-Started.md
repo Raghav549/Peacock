@@ -1,5 +1,7 @@
 # Getting Started
 
+For the native subset use [the seed build](../../bootstrap/README.md). The Python prerequisites below cover the full reference CLI.
+
 [Home](Home.md) · [Tutorials](Tutorials.md) · [CLI Reference](CLI-Reference.md)
 
 ## Requirements
@@ -73,7 +75,7 @@ All 21 examples pass `./bin/peacock check`.
 ## Verify your checkout
 
 ```bash
-./bin/peacock test          # 814 tests, ~254 s on the 2026-12-20 cloud check (2 env-gated skips)
+./bin/peacock test          # full regression suite
 ./bin/peacock bench         # performance report
 ./bin/peacock fuzz --iterations 200 --seed 1
 ```

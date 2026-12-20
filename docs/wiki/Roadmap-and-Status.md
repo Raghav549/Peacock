@@ -8,7 +8,7 @@ Authoritative, living documents:
 [`AUDIT.md`](https://github.com/Raghav549/Peacock/blob/main/AUDIT.md) ·
 [`CHANGELOG.md`](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md)
 
-## Where we are — v0.5.0 "Fledgling" (2026-12-15)
+## 0.6.0 development build
 
 ### ✅ Verified working
 
@@ -23,7 +23,7 @@ Authoritative, living documents:
 | Transformers | causal/cross/decoder — 18 attention tests |
 | Graphics | aurora PNG, 588-tri 3D, UI→HTML, motion frames |
 | Sanskrit grammar | 3,983 sūtras, 20 executable sandhi rules |
-| Test suite | **814 tests OK** (2 env-gated skips), 253.9 s on the 2026-12-20 cloud check |
+| Test suite | [Windows verification and environment gates](../release-notes/v0.6.0.md) |
 | Artifact security | `.बीज` v2 sign/encrypt, RFC vectors, 46 tests (experimental) |
 | Colour engine | CAT02/ACES/Reinhard/ΔE2000 pinned to colour-science 0.4.7 |
 | Native math | `nn.conv2d` FD <1e-6, `nn.solve` exact-rational ≤1e-4, 16 tests |
@@ -33,7 +33,7 @@ Authoritative, living documents:
 
 ### ⚠️ Partial or not yet done (honest list)
 
-- **Not self-hosting** — Python remains authoritative; `selfhost/` kernels reach
+- **Native subset self-compiles**. For the reference VM, `selfhost/` kernels reach
   pipeline-digest parity for covered stages; decoder/cross/causal DSL is
   Python-authoritative until selfhost IR catches up.
 - Roadmap **phases 5–9 and 11 partial**; some features are stubs.

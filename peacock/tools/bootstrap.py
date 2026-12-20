@@ -39,15 +39,16 @@ import io
 import json
 import sys
 from pathlib import Path
+from peacock.sources import source_root
 
 from peacock.compiler.pipeline import compile_source
 from peacock.runtime.artifact import image_to_bytes, image_from_bytes
 from peacock.runtime.host import HostPolicy
 from peacock.runtime.vm import VM
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = source_root()
 SELFHOST = REPO_ROOT / "selfhost"
-BUILD_BOOTSTRAP = REPO_ROOT / "build" / "bootstrap"
+BUILD_BOOTSTRAP = Path.cwd() / "build" / "bootstrap"
 
 # Chunk size for PEACOCK string literals — avoids single-literal limits and
 # makes the VM wrapper robust for 60K+ sources.  500 chars keeps each
@@ -387,7 +388,7 @@ def pipeline_parity(*, write: bool = False, verbose: bool = False) -> dict:
                 out_path = BUILD_BOOTSTRAP / "pipeline" / (path.stem + ".बीज")
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 out_path.write_bytes(artifact)
-                row["artifact"] = str(out_path.relative_to(REPO_ROOT))
+                row["artifact"] = str(out_path.relative_to(BUILD_BOOTSTRAP.parents[1]))
         except Exception as exc:
             row["error"] = str(exc)
             row["ok"] = False
@@ -411,7 +412,7 @@ def pipeline_parity(*, write: bool = False, verbose: bool = False) -> dict:
     if write:
         json_path = BUILD_BOOTSTRAP / "pipeline-parity.json"
         json_path.parent.mkdir(parents=True, exist_ok=True)
-        summary["report"] = str(json_path.relative_to(REPO_ROOT))
+        summary["report"] = str(json_path.relative_to(BUILD_BOOTSTRAP.parents[1]))
         json_path.write_text(
             json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
         )

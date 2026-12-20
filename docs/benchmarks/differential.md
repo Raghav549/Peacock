@@ -1,5 +1,7 @@
 # Differential benchmark: VM vs native AOT
 
+For native comparisons, use identical source bytes and compare stdout and exit status separately from generated C. Include the C compiler version and distinguish cold seed builds from compilation with an existing peacockc. The historical timings below measure their original workloads.
+
 One program, two backends: the Python reference VM and the `peacock native`
 C11 AOT executable. The checked-in result is
 [`benchmarks/differential-vm-native.json`](../../benchmarks/differential-vm-native.json);

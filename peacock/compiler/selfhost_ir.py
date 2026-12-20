@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 
 from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS, generated_ident
 
@@ -381,7 +382,7 @@ def shadow_ir_check(source: str, path: str = "<source>") -> dict:
     # generate PEACOCK probe
     probe_lines = _emit_ir_module(ir)
     # Wrap into main that uses library
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     lib_path = repo_root / "selfhost" / "ir.सूत्र"
     library = lib_path.read_text(encoding="utf-8")
     marker = 'कार्य मुख्य() -> एकक {'

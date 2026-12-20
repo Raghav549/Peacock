@@ -1,5 +1,7 @@
 # Platform hosts and native shells
 
+The 0.6.0 native build was exercised on Windows x64 using PowerShell 7 and Zig 0.14.1. The [Make targets](../../bootstrap/README.md) need separate POSIX verification. Display backends and language compiler support are independent.
+
 PEACOCK separates the language runtime from presentation and packaging. The
 following statuses distinguish executed evidence from source-only platform
 support. **No Android/iOS/OpenCL hardware success is claimed from this Linux

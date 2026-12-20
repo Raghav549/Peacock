@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from functools import lru_cache
 from pathlib import Path
+from peacock.sources import source_root
 import unicodedata
 
 from peacock.compiler.pipeline import compile_source
@@ -51,7 +52,7 @@ def unicode_table():
 def emit(directory: Path, stage: str = "tokenizer") -> None:
     if stage not in STAGES:
         raise ValueError("unknown bootstrap kernel")
-    kernel = Path(__file__).resolve().parents[2] / "selfhost" / f"{stage}.सूत्र"
+    kernel = source_root() / "selfhost" / f"{stage}.सूत्र"
     source = kernel.read_text(encoding="utf-8")
     result = compile_source(source, f"selfhost/{stage}.सूत्र", strict_source=True)
     if not result.ok:

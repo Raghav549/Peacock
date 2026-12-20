@@ -1,5 +1,7 @@
 # CLI Reference
 
+For Zig-backed native builds set PEACOCK_ZIG to the Zig executable. For a build with no Python CLI see the [seed instructions](../../bootstrap/README.md).
+
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Security](Security.md)
 
 Entry point: `./bin/peacock` (POSIX) or `bin/peacock.cmd` (Windows). Full manual:

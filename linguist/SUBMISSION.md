@@ -1,5 +1,7 @@
 # Linguist submission notes
 
+For the 0.6.0 source inventory include bootstrap/compiler.सूत्र as genuine language source. Exclude generated C and the bundled playground archive from PEACOCK sample counts.
+
 Status: **prepared only**. No upstream pull request has been opened and nothing
 has been accepted by GitHub. This file records the plan and the artefacts that
 exist locally.

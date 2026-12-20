@@ -13,6 +13,7 @@ import copy
 import io
 import re
 from pathlib import Path
+from peacock.sources import source_root
 
 from .optimizer import optimize as py_optimize
 from .ir import build_ir
@@ -53,7 +54,7 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
 
     # Generate PEACOCK probe that rebuilds same IR, runs optimizer.सूत्र, and prints digest
     from .selfhost_ir import _emit_ir_module  # reuse emitter
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = source_root()
     lib_ir = (repo_root / "selfhost" / "ir.सूत्र").read_text(encoding="utf-8")
     lib_opt = (repo_root / "selfhost" / "optimizer.सूत्र").read_text(encoding="utf-8")
 

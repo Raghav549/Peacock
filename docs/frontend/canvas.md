@@ -1,5 +1,7 @@
 # Canvas and PNG
 
+The [Aurora render](../assets/screenshots/aurora.png) comes from examples/aurora.सूत्र. For a regression check compare the decoded 960 × 540 pixels, since PNG compression can change without changing the drawing.
+
 `Canvas` is a premultiplied RGBA software framebuffer with linear-light colour.
 
 * Dimensions: 1–4096 per side, bounded by a total-pixel limit.

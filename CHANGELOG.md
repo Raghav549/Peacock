@@ -1,15 +1,20 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+- Added a self-compiling native subset with a checked-in seed, typed IR, arithmetic simplification, C output and explicit direct imports.
+- Bundled compiler sources and examples in the wheel. Aligned the VS Code package version.
+- Rebuilt the playground archive and [capture gallery](docs/gallery.md). See the [verification notes](docs/release-notes/v0.6.0.md).
+
 All notable changes to PEACOCK are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the project convention that the language version (`0.4`) tracks the
 implemented subset of [SPECIFICATION.md](SPECIFICATION.md).
 
-## [Unreleased] — post-0.5.0 graphics and colour increment (2026-12-20)
+## Earlier graphics and colour checkpoint before the version bump (2026-12-20)
 
-No release or tag has been published for this increment. The package version
-stays `0.5.0`; the language subset stays `0.4`.
+At this earlier checkpoint the package version was 0.5.0 and the language subset was 0.4.
 
 ### Added
 
@@ -49,8 +54,7 @@ stays `0.5.0`; the language subset stays `0.4`.
 - The renderer is still CPU-only: no UV image textures, image-based lighting,
   ray tracing, GPU 3-D, skeletal animation or glTF. Shadows cover a 100-degree
   cone per light. The renderer shades with RGB albedos, not per-pixel spectra.
-- The compiler is still not self-hosting and Python remains the authoritative
-  implementation. No GitHub release, Wiki publish or Vercel deployment was
+- This checkpoint predated the native self-compiling subset. No GitHub release, Wiki publish or Vercel deployment was
   performed in this increment.
 
 ## [0.5.0 "Fledgling"] — 2026-12-15

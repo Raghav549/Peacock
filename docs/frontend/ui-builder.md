@@ -1,5 +1,7 @@
 # Native दृश्य UI builder
 
+Check `examples/ui_builder.सूत्र` for construction and `examples/ui_events.सूत्र` for event handling. Both use the reference frontend. The [site captures](../gallery.md) document a separate HTML export path.
+
 `peacock/frontend/ui.py` and the `दृश्य` namespace implement a retained-mode UI
 tree. `.सूत्र` programs can create panels, Unicode text, semantic buttons and
 safe links; apply row/column flow or equal-column grids; compute absolute bounds;

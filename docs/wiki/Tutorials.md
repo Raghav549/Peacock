@@ -1,5 +1,7 @@
 # Tutorials
 
+After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the [native transcript](../assets/screenshots/native.png).
+
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Language Syntax](Language-Syntax.md)
 
 Work through these in order; every command is copy-pasteable from the repo root.
@@ -94,7 +96,7 @@ Then explore colour: `./bin/peacock run examples/colour_lab.सूत्र`
 ## 10. Prove it (10 min)
 
 ```bash
-./bin/peacock test      # 814 tests, ~254 s on the 2026-12-20 cloud check
+./bin/peacock test      # full regression suite
 ./bin/peacock bench
 ./bin/peacock fuzz --iterations 200 --seed 1
 ```

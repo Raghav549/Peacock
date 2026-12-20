@@ -1,5 +1,7 @@
 # Colour science and advanced mixing
 
+Compare the [spectral bands](../assets/screenshots/spectral_colour.png) with examples/colour_spectral.सूत्र. The reference run reported rgb(255 0 0) at 650 nm and rgb(255 247 253) at 6500 K. These inputs use different physical units.
+
 `peacock/frontend/colour.py` stores unbounded linear-light sRGB plus straight
 alpha and converts on demand. No third-party colour library is used.
 

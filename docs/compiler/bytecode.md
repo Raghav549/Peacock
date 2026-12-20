@@ -1,5 +1,7 @@
 # PIR and the PEACOCK bytecode
 
+The native compiler emits C. Its stack instructions are internal and cannot be loaded as .बीज files. Use the reference build and verifier when distributing the bytecode described here.
+
 This page documents the compiler's intermediate representation and the stack
 machine image. It is a guide for implementers; the specification defines language
 semantics.

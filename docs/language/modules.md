@@ -1,5 +1,9 @@
 # PEACOCK Modules — user file imports
 
+## Native direct imports
+
+From Windows run `./bootstrap/build.ps1 -Source examples/modules/main.सूत्र -Module examples/modules/सहायक.सूत्र`. Supply each directly imported module once. The native path shares a namespace and rejects missing, unexpected or duplicate modules. Use the reference resolver below for aliases or transitive imports.
+
 PEACOCK now supports genuine multi-file programs. This is the foundation for
 self-hosting the compiler.
 

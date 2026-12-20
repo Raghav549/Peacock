@@ -1,5 +1,7 @@
 # Compiler
 
+The [self-compiling subset](../../bootstrap/README.md) lowers typed instructions to C and verifies repeated emission. The pipeline below targets the reference VM.
+
 [Home](Home.md) · [Runtime](Runtime.md) · [Language Syntax](Language-Syntax.md)
 
 Deep reference: [`docs/compiler/bytecode.md`](https://github.com/Raghav549/Peacock/blob/main/docs/compiler/bytecode.md)

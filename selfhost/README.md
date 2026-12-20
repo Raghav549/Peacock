@@ -1,5 +1,7 @@
 # Self-hosted PEACOCK components
 
+The [native compiler](../bootstrap/README.md) builds each of the ten top-level sources in this directory. The formatter needs filter mode. The VM-based pipeline below checks reference agreement independently.
+
 This directory contains programs written in PEACOCK that reimplement parts of the
 PEACOCK toolchain. They are compiled and executed by the real compiler and VM.
 They are **not** a second toolchain and they do **not** make PEACOCK
@@ -68,8 +70,7 @@ python3 -m unittest tests.integration.test_selfhost_parser -v
 * **No typed AST representation.** Names, literals and operators are preserved,
   but literal values are elided in the digest and source spans are not attached
   to nodes. A real self-hosted AST will need enum/sum types (stage 3).
-* **Not self-hosting.** The semantic analyser, IR, optimiser, bytecode emitter
-  and VM are still Python. The bootstrap compiler is still required.
+* The reference pipeline still requires Python for complete bytecode and VM support. The separate native compiler implements semantic checks, typed IR, optimization and C emission for its subset.
 
 ## Stage status
 

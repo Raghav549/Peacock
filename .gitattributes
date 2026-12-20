@@ -3,3 +3,6 @@
 *.सूत्र text eol=lf linguist-language=Peacock linguist-detectable=true
 linguist/samples/*.सूत्र linguist-documentation=false
 *.बीज binary
+bootstrap/seed.c text eol=lf linguist-generated=true
+bootstrap/unicode.inc text eol=lf linguist-generated=true
+bootstrap/Makefile text eol=lf

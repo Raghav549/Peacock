@@ -1,5 +1,7 @@
 # Language Syntax
 
+For a portable syntax sample compare examples/tour.सूत्र with its [native output](../assets/screenshots/native.png). Use --strict-source when checking new identifiers.
+
 [Home](Home.md) · [Sanskrit Grammar](Sanskrit-Grammar.md) · [Tutorials](Tutorials.md)
 
 Normative authority: [`SPECIFICATION.md`](https://github.com/Raghav549/Peacock/blob/main/SPECIFICATION.md).
