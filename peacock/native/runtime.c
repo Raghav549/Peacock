@@ -300,12 +300,27 @@ PValue p_unary(const char *op, PValue value) {
 }
 
 static size_t p_utf8_length(PString *s) {
+    if (s->offsets) return s->characters;
     size_t count = 0;
     for (size_t i = 0; i < s->length; i++) if (((unsigned char)s->data[i] & 0xc0) != 0x80) count++;
+    if (s->length >= 256) {
+        if (count >= SIZE_MAX / sizeof(size_t)) p_fail("PE4003", "string index too large");
+        s->offsets = p_alloc((count + 1) * sizeof(size_t));
+        s->characters = count;
+        size_t j = 0;
+        for (size_t i = 0; i < s->length; i++) {
+            if (((unsigned char)s->data[i] & 0xc0) != 0x80) s->offsets[j++] = i;
+        }
+        s->offsets[j] = s->length;
+    }
     return count;
 }
 
 static size_t p_utf8_offset(PString *s, int64_t index) {
+    if (s->offsets) {
+        if (index < 0 || (uint64_t)index > s->characters) p_fail("PE4002", "string index out of bounds");
+        return s->offsets[index];
+    }
     int64_t current = 0;
     size_t offset = 0;
     while (offset < s->length && current < index) {

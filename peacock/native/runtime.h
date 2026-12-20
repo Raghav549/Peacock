@@ -14,7 +14,13 @@ typedef enum {
 } PType;
 
 typedef struct PValue PValue;
-typedef struct { size_t length; char *data; } PString;
+typedef struct {
+    size_t length;
+    char *data;
+    /* Long immutable strings build this index only on first indexed access. */
+    size_t *offsets;
+    size_t characters;
+} PString;
 typedef struct { size_t length, capacity; PValue *items; } PList;
 
 struct PValue {

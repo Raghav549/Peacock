@@ -69,6 +69,9 @@ class _Function:
 
 
 class NativeCGenerator:
+    supported_natives = SUPPORTED_NATIVES
+    native_dispatch = "p_native"
+
     def __init__(self, image: dict):
         verify_image(image)
         self.image = image
@@ -93,7 +96,7 @@ class NativeCGenerator:
                     raise NativeCodegenError(
                         f"opcode {op} in {function.internal_name} is not implemented by the native AOT backend"
                     )
-                if op == "CALL_NATIVE" and instruction[1] not in SUPPORTED_NATIVES:
+                if op == "CALL_NATIVE" and instruction[1] not in self.supported_natives:
                     raise NativeCodegenError(f"native function {instruction[1]} is not implemented by the AOT backend")
                 if op == "METHOD" and instruction[1] not in SUPPORTED_METHODS:
                     raise NativeCodegenError(f"method {instruction[1]} is not implemented by the AOT backend")
@@ -134,7 +137,7 @@ class NativeCGenerator:
             return lines
         if op == "CALL_NATIVE":
             lines = ["{"] + self._pop_args(stack, instruction[2], "args")
-            lines.append(f"p_push(&stack, p_native({_c_string(instruction[1])}, {instruction[2]}, args)); }}")
+            lines.append(f"p_push(&stack, {self.native_dispatch}({_c_string(instruction[1])}, {instruction[2]}, args)); }}")
             return lines
         if op == "METHOD":
             lines = ["{"] + self._pop_args(stack, instruction[2], "args")
