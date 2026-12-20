@@ -199,6 +199,18 @@ class StrictPositiveTests(unittest.TestCase):
 
 
 class StrictNegativeTests(unittest.TestCase):
+    def test_non_devanagari_decimals(self):
+        for digit in "١１১":
+            for literal in (digit, "१_" + digit, "१." + digit):
+                with self.subTest(literal=literal):
+                    expect_strict("कार्य मुख्य() { स्थापय अंक = " + literal + "; }", "PE1104")
+
+    def test_foreign_digits_marks_and_variation_selectors(self):
+        for suffix in ("١", "１", "\u05b0", "\ufe0f", "\u20dd"):
+            with self.subTest(suffix=suffix):
+                expect_strict("कार्य मुख्य() { स्थापय क" + suffix + " = १; }", "PE1101")
+        expect_strict_ok('कार्य मुख्य() { स्थापय कि_१ = १.२; मुद्रय("١１১"); }')
+
     def test_all_negative_fixtures_report_their_code(self):
         for name, source, code in STRICT_NEGATIVE:
             with self.subTest(fixture=name):

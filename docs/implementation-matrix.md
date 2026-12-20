@@ -29,7 +29,7 @@ with **measurable acceptance criteria**. Classifications:
 | Module system (`उपयोग`, dotted paths, `रूपेण`) | completed-verified | `docs/language/modules.md`, `examples/modules/` |
 | Generics, enums, pattern matching, closures, traits, concurrency | missing | SPECIFICATION §12 "Not in 0.4" — correctly documented |
 | Parser error-recovery parity (`PE2xxx` on negative corpus) | partial | selfhost parser has no recovery; bootstrap negative-corpus parity pending |
-| **Sanskrit-only strict source mode** (reject Latin identifiers outside strings/URLs/FFI, mixed-script and confusable rejection, Devanagari-numeral canonicality) | **delivered** (Plan A) | `--strict-source` on check/run/build/lint: PE1101 (Latin letters/ASCII digits in identifiers), PE1104 (ASCII digits, radix prefixes, exponent markers in numerals), PE1105 (non-NFC input); PE1102/PE1103 always-on in every mode; Sanskrit messages; strings/comments/URLs/FFI exempt; imports inherit strict; 14 positive + 12 negative fixtures in `tests/compiler/test_strict_source.py`, examples/selfhost corpus gate green |
+| **Sanskrit-only strict source mode** (reject Latin identifiers outside strings/URLs/FFI, mixed-script and confusable rejection, Devanagari-numeral canonicality) | **delivered** (Plan A) | `--strict-source` on check/run/build/lint: PE1101 (letters, digits and marks outside the Devanagari profile), PE1104 (non-Devanagari digits, radix prefixes, exponent markers in numerals), PE1105 (non-NFC input); PE1102/PE1103 always-on in every mode; Sanskrit messages; strings/comments/URLs/FFI exempt; imports inherit strict; 14 positive + 12 negative fixtures in `tests/compiler/test_strict_source.py`, examples/selfhost corpus gate green |
 
 **Plan A — strict Sanskrit source mode.**
 Implement `peacock check --strict-source` (and an equivalent env/pragma) that:
@@ -55,7 +55,7 @@ Sanskrit messages. The ten mixed-script identifiers in
 generated locals through `generated_ident()` so a Latin prefix never joins
 a Devanagari name. Acceptance met: 14 positive + 12 negative fixtures,
 examples/selfhost corpus gate, import inheritance, and CLI coverage for all
-four commands (`tests/compiler/test_strict_source.py`, 23 tests).
+four commands (`tests/compiler/test_strict_source.py`, 25 tests).
 
 ## 2. Self-hosting / Python independence (Phase 9)
 

@@ -565,6 +565,11 @@ _LATIN_RANGES = (
 )
 
 
+def is_strict_identifier_character(ch: str) -> bool:
+    """Restrict already-tokenized letters, marks and digits to our source blocks."""
+    return ch == "_" or any(lo <= ord(ch) <= hi for lo, hi in _DEVANAGARI_RANGES)
+
+
 def identifier_scripts(text: str) -> set[str]:
     """Return the letter scripts present in *text*.
 

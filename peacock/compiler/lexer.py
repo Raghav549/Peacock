@@ -15,6 +15,7 @@ from peacock.sanskrit import (
     is_decimal_digit,
     is_identifier_continue,
     is_identifier_start,
+    is_strict_identifier_character,
     normalize_identifier,
 )
 
@@ -241,13 +242,13 @@ class Lexer:
                 hint="one identifier, one script (UTS #39); spell the name wholly in Devanagari or wholly in Latin",
             )
         elif self.strict and legacy_replacement is None and (
-            "latin" in scripts or any(ch.isascii() and ch.isdigit() for ch in text)
+            any(not is_strict_identifier_character(ch) for ch in text)
         ):
             self.diag.error(
                 "PE1101",
                 f"identifier '{text}' violates strict source mode",
                 span,
-                hint="strict identifiers use Devanagari letters and digits only; strings, comments, URLs and FFI names stay exempt",
+                hint="देवनागरीलिपिं प्रयुङ्क्ताम्। strict identifiers allow Devanagari letters, marks, digits and underscore; strings, comments, URLs and FFI names stay exempt",
             )
         # Standard Sanskrit names canonicalise to stable internal identifiers;
         # all user-defined Unicode names retain their NFC spelling.
@@ -256,18 +257,18 @@ class Lexer:
     def _check_strict_number(self, text: str, start: int, line: int, col: int) -> None:
         """Strict source mode accepts Devanagari digits in numeric literals.
 
-        ASCII digits and the Latin letters used by radix prefixes
+        Non-Devanagari digits and the Latin letters used by radix prefixes
         (``0x``/``0b``/``0o``) and exponent markers (``e``/``E``) are
         rejected; Devanagari numerals are the canonical representation.
         """
         if not self.strict:
             return
-        if any(ch.isascii() and ch.isalnum() for ch in text):
+        if any(ch not in "०१२३४५६७८९._" for ch in text):
             self.diag.error(
                 "PE1104",
                 f"numeric literal '{text}' violates strict source mode",
                 self._span_from(start, line, col),
-                hint="use Devanagari digits (०-९) only; radix prefixes (0x/0b/0o) and exponent markers (e/E) are not available in strict source",
+                hint="देवनागरी-अङ्कान् प्रयुङ्क्ताम्। use Devanagari digits (०-९) only; radix prefixes (0x/0b/0o) and exponent markers (e/E) are not available in strict source",
             )
 
     def _number(self, start: int, line: int, col: int) -> Token | None:
