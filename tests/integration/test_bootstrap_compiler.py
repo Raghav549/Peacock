@@ -169,6 +169,35 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 3, bad)
             self.assertFalse(result.stdout)
 
+    def portable(self, example, library):
+        import sys
+        root = REPO_ROOT / "bootstrap/portable"
+        program = root / (example + ".सूत्र")
+        data = program.read_bytes() + b"\n" + (root / (library + ".सूत्र")).read_bytes()
+        reference = subprocess.run(
+            [sys.executable, "-X", "utf8", "-m", "peacock", "run", str(program),
+             "--strict-source", "--max-steps", "10000000"],
+            cwd=REPO_ROOT, capture_output=True, timeout=90, check=True)
+        compiled = self.invoke("two", data)
+        self.assertEqual(compiled.returncode, 0, compiled.stderr)
+        self.build(example, compiled.stdout)
+        output = self.invoke(example)
+        self.assertEqual(output.returncode, 0, output.stderr)
+        packed = self.invoke("vm_driver", data, "--emit")
+        self.assertEqual(packed.returncode, 0, packed.stderr)
+        replay = self.invoke("vm_driver", packed.stdout, "--run")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual(replay.stdout, output.stdout)
+        return reference.stdout.splitlines(), output.stdout.splitlines()
+
+    def test_portable_training(self):
+        reference, native = self.portable("train", "शिक्षणम्")
+        self.assertEqual(len(native), 4)
+        self.assertEqual(len(reference), 4)
+        for prediction, expected, label in zip(native, reference, (0, 1, 1, 0)):
+            self.assertAlmostEqual(float(prediction), float(expected), places=10)
+            self.assertLess(abs(float(prediction) - label), 0.032)
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)

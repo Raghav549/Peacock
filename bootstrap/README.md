@@ -103,3 +103,11 @@ cmp rebuilt.c bootstrap/seed.c
 With a bytecode filename, stdin is available to the program as the virtual file "-". Use --filter formatter.pkb to send the formatter's replacement text to stdout. Supply modules as a single root-first UTF-8 stream, separated by newlines.
 
 PKB version 1 encodes each native stack instruction as an opcode, a little-endian unsigned 16-bit operand length and UTF-8 operands. The loader checks bounds, block nesting and function targets. Use only trusted local programs. This experimental loader lacks the reference verifier and signature checks. PKB and the reference .बीज container are incompatible. The source limit is 256 KiB and the VM accepts up to 65,536 instructions and 512 local slots per frame.
+
+## Portable neural training
+
+Run the two-input network with an arbitrary hidden width, leaky ReLU and a linear output. The example fits XOR by updating every weight and bias with stochastic gradient descent over 230 epochs. Its four outputs approximate 0, 1, 1, 0. The portable module uses ordinary PEACOCK records and lists. The model DSL and tensor engine still need the reference runtime.
+
+```powershell
+Get-Content -Raw -Encoding utf8 bootstrap/portable/train.सूत्र,bootstrap/portable/शिक्षणम्.सूत्र | ./build/native/peacockvm.exe
+```
