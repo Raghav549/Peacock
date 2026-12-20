@@ -183,7 +183,9 @@ class _OpenCLAPI:
                 platform, _CL_DEVICE_TYPE_GPU | _CL_DEVICE_TYPE_ACCELERATOR,
                 device_count, devices, None,
             ), "clGetDeviceIDs")
-            found.extend((platform, device) for device in devices)
+            # Iterating a c_void_p array yields integers. Restore pointer
+            # objects so context creation and build can take their addresses.
+            found.extend((ctypes.c_void_p(platform), ctypes.c_void_p(device)) for device in devices)
         return found
 
     def device_string(self, device, parameter):

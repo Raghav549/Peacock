@@ -21,7 +21,7 @@ class NativeWindowModelTests(unittest.TestCase):
         encoded = text.encode("utf-16-be")
         self.assertEqual(_utf16_units(text), [(encoded[i], encoded[i + 1]) for i in range(0, len(encoded), 2)])
         self.assertEqual(_utf16_units("A😀"), [(0, 65), (0xFF, 0xFD)])
-        self.assertGreaterEqual(ctypes.sizeof(_XEvent), 192)
+        self.assertEqual(ctypes.sizeof(_XEvent), 24 * ctypes.sizeof(ctypes.c_long))
 
     def test_native_button_release_generates_shared_ui_events(self):
         ui, button = make_ui()

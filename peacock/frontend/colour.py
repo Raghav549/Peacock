@@ -462,6 +462,11 @@ def delta_e_2000(a: Color, b: Color) -> float:
     h2p = math.degrees(math.atan2(b2, a2p)) % 360.0
     dLp, dCp = L2 - L1, C2p - C1p
     difference = h2p - h1p
+    # Opposite hue vectors can round to just above 180 degrees after
+    # the Lab round trip and atan2. Use a 1e-10 degree absolute bound
+    # for both delta and mean hue, well below the adjacent Sharma cases.
+    if abs(abs(difference) - 180.0) <= 1e-10:
+        difference = math.copysign(180.0, difference)
     if C1p * C2p == 0.0:
         dhp = 0.0
     elif abs(difference) <= 180.0:
