@@ -111,3 +111,13 @@ Run the two-input network with an arbitrary hidden width, leaky ReLU and a linea
 ```powershell
 Get-Content -Raw -Encoding utf8 bootstrap/portable/train.सूत्र,bootstrap/portable/शिक्षणम्.सूत्र | ./build/native/peacockvm.exe
 ```
+
+## Portable raster graphics
+
+The portable canvas module implements clipped pixel writes, filled circles, lines in every octant and P3 portable pixmap output. It emits plain text through stdout. Run from PowerShell 7 with an explicit ASCII output encoding.
+
+```powershell
+Get-Content -Raw -Encoding utf8 bootstrap/portable/render.सूत्र,bootstrap/portable/आलेखम्.सूत्र | ./build/native/peacockvm.exe | Set-Content -Encoding ascii feather.ppm
+```
+
+The reference, native executable and bytecode VM tests compare the entire 128 × 96 raster. The reference frontend remains necessary for PNG export, 3D scenes and interactive displays.

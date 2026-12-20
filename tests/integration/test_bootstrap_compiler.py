@@ -198,6 +198,20 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertAlmostEqual(float(prediction), float(expected), places=10)
             self.assertLess(abs(float(prediction) - label), 0.032)
 
+    def test_portable_raster(self):
+        reference, native = self.portable("render", "आलेखम्")
+        self.assertEqual(reference, native)
+        self.assertEqual(native[:3], [b"P3", b"128 96", b"255"])
+        pixels = native[3:]
+        self.assertEqual(len(pixels), 128 * 96)
+        for pixel in pixels:
+            channels = [int(c) for c in pixel.split()]
+            self.assertEqual(len(channels), 3)
+            self.assertTrue(all(0 <= c <= 255 for c in channels))
+        self.assertEqual(pixels[0], b"8 17 42")
+        self.assertEqual(pixels[36 * 128 + 60], b"230 248 255")
+        self.assertEqual(pixels[95 * 128 + 64], b"254 197 81")
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)
