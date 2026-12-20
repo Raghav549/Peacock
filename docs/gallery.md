@@ -1,6 +1,12 @@
 # PEACOCK output gallery
 
-## Windows x64 command output
+## Native VM on Windows x64
+
+The [training and rendering programs](../bootstrap/README.md) run through the file launcher. This Edge capture displays the four predictions from stdout and the PPM raster at integer scale.
+
+![Portable network predictions and feather raster](assets/screenshots/portable.png)
+
+## Windows x64 command output from 0.6.0
 
 These are Edge captures of formatted stdout from successful commands. The [native build instructions](../bootstrap/README.md) reproduce the tour and direct module binaries.
 

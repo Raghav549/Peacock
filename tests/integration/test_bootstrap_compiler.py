@@ -28,6 +28,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             if result.returncode:
                 raise RuntimeError(result.stderr.decode())
             cls.build(target, result.stdout)
+        vm = (REPO_ROOT / "bootstrap/vm.c").read_bytes().replace(b'"seed.c"', b'"two.c"')
+        cls.build("vm_driver", vm)
 
     @classmethod
     def build(cls, name, source=None, flags=()):
@@ -37,11 +39,29 @@ class BootstrapCompilerTests(unittest.TestCase):
                         "-lm", "-o", name + ".exe"], cwd=cls.root, check=True, timeout=180)
 
     @classmethod
-    def invoke(cls, name, data=b""):
+    def invoke(cls, name, data=b"", *args):
         # No subprocess tools available to the native program through PATH.
-        return subprocess.run([str(cls.root / (name + ".exe"))], input=data,
+        return subprocess.run([str(cls.root / (name + ".exe")), *args], input=data,
                               cwd=cls.root, env={**os.environ, "PATH": ""},
                               capture_output=True, timeout=60)
+
+    def test_vm_compiles_its_own_compiler(self):
+        emitted = self.invoke("vm_driver", self.source, "--emit")
+        self.assertEqual(emitted.returncode, 0, emitted.stderr)
+        (self.root / "compiler.pkb").write_bytes(emitted.stdout)
+        result = self.invoke("vm_driver", self.source, "--run", "compiler.pkb")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, (REPO_ROOT / "bootstrap/seed.c").read_bytes())
+
+    def test_vm_rejects_corrupt_images(self):
+        source = (REPO_ROOT / "examples/hello.सूत्र").read_bytes()
+        image = self.invoke("vm_driver", source, "--emit").stdout
+        self.assertTrue(image.startswith(b"PKB\x01"))
+        for bad in (b"", b"PKB", image[:-1], image + b"x",
+                    image[:4] + b"\xff" + image[5:], image[:5] + b"\xff\xff" + image[7:]):
+            result = self.invoke("vm_driver", bad, "--run")
+            self.assertEqual(result.returncode, 3)
+            self.assertFalse(result.stdout)
 
     def test_self_rebuild(self):
         third = self.invoke("two", self.source)
@@ -62,6 +82,14 @@ class BootstrapCompilerTests(unittest.TestCase):
         output = self.invoke(self._testMethodName)
         self.assertEqual(output.returncode, 0, output.stderr)
         self.assertEqual(output.stdout.decode(), expected)
+        direct = self.invoke("vm_driver", source.encode())
+        self.assertEqual(direct.returncode, 0, direct.stderr)
+        self.assertEqual(direct.stdout, output.stdout)
+        bytecode = self.invoke("vm_driver", source.encode(), "--emit")
+        self.assertEqual(bytecode.returncode, 0, bytecode.stderr)
+        replay = self.invoke("vm_driver", bytecode.stdout, "--run")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual(replay.stdout, output.stdout)
         return second.stdout
 
     def test_hello(self):
@@ -124,6 +152,91 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(output.stdout.decode().splitlines(),
                          ["वर्ग ५ = 25", "घन ३ = 27", "बिन्दु क्ष = 3"])
 
+    def test_transitive_modules(self):
+        root = "प्रकरण मूल उपयोग अ उपयोग ब कार्य मुख्य() { मुद्रय(पाठ्यीकरण(एक() + द्वि())); }"
+        left = "प्रकरण अ उपयोग ग कार्य एक() -> पूर्णाङ्क { प्रत्यानय त्रि(); }"
+        right = "प्रकरण ब उपयोग ग कार्य द्वि() -> पूर्णाङ्क { प्रत्यानय त्रि() + १; }"
+        leaf = "प्रकरण ग कार्य त्रि() -> पूर्णाङ्क { प्रत्यानय ३; }"
+        for index, modules in enumerate(((left, right, leaf), (leaf, right, left))):
+            result = self.invoke("two", "\n".join((root, *modules)).encode())
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.build(f"diamond{index}", result.stdout)
+            self.assertEqual(self.invoke(f"diamond{index}").stdout, b"7\n")
+        for bad in ("", "प्रकरण ग उपयोग अ", "प्रकरण ग उपयोग ग",
+                    leaf + " प्रकरण घ", leaf + " प्रकरण घ उपयोग च प्रकरण च उपयोग घ",
+                    "प्रकरण ग उपयोग अ उपयोग अ"):
+            result = self.invoke("two", "\n".join((root, left, right, bad)).encode())
+            self.assertEqual(result.returncode, 3, bad)
+            self.assertFalse(result.stdout)
+
+    def portable(self, example, library):
+        import sys
+        root = REPO_ROOT / "bootstrap/portable"
+        program = root / (example + ".सूत्र")
+        data = program.read_bytes() + b"\n" + (root / (library + ".सूत्र")).read_bytes()
+        reference = subprocess.run(
+            [sys.executable, "-X", "utf8", "-m", "peacock", "run", str(program),
+             "--strict-source", "--max-steps", "10000000"],
+            cwd=REPO_ROOT, capture_output=True, timeout=90, check=True)
+        compiled = self.invoke("two", data)
+        self.assertEqual(compiled.returncode, 0, compiled.stderr)
+        self.build(example, compiled.stdout)
+        output = self.invoke(example)
+        self.assertEqual(output.returncode, 0, output.stderr)
+        packed = self.invoke("vm_driver", data, "--emit")
+        self.assertEqual(packed.returncode, 0, packed.stderr)
+        replay = self.invoke("vm_driver", packed.stdout, "--run")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertEqual(replay.stdout, output.stdout)
+        return reference.stdout.splitlines(), output.stdout.splitlines()
+
+    def test_portable_training(self):
+        reference, native = self.portable("train", "शिक्षणम्")
+        self.assertEqual(len(native), 4)
+        self.assertEqual(len(reference), 4)
+        for prediction, expected, label in zip(native, reference, (0, 1, 1, 0)):
+            self.assertAlmostEqual(float(prediction), float(expected), places=10)
+            self.assertLess(abs(float(prediction) - label), 0.032)
+
+    def test_portable_raster(self):
+        reference, native = self.portable("render", "आलेखम्")
+        self.assertEqual(reference, native)
+        self.assertEqual(native[:3], [b"P3", b"128 96", b"255"])
+        pixels = native[3:]
+        self.assertEqual(len(pixels), 128 * 96)
+        for pixel in pixels:
+            channels = [int(c) for c in pixel.split()]
+            self.assertEqual(len(channels), 3)
+            self.assertTrue(all(0 <= c <= 255 for c in channels))
+        self.assertEqual(pixels[0], b"8 17 42")
+        self.assertEqual(pixels[36 * 128 + 60], b"230 248 255")
+        self.assertEqual(pixels[95 * 128 + 64], b"254 197 81")
+
+    @unittest.skipUnless(shutil.which("pwsh"), "requires PowerShell 7")
+    def test_native_module_launcher(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shared = root / "peacock_modules"
+            shared.mkdir()
+            main = root / "demo.सूत्र"
+            main.write_text("/* उपयोग अ /* nested */ */ प्रकरण मूल उपयोग क; उपयोग ख "
+                            "कार्य मुख्य() { मुद्रय(पाठ्यीकरण(एक() + द्वि())); }", encoding="utf8")
+            (root / "क.सूत्र").write_text("प्रकरण क उपयोग ग कार्य एक() -> पूर्णाङ्क { प्रत्यानय त्रि(); }", encoding="utf8")
+            (root / "ख.सूत्र").write_text("प्रकरण ख उपयोग ग कार्य द्वि() -> पूर्णाङ्क { प्रत्यानय त्रि() + १; }", encoding="utf8")
+            leaf = shared / "ग.सूत्र"
+            cmd = ["pwsh", "-NoProfile", "-File", str(REPO_ROOT / "bootstrap/run.ps1"),
+                   str(main), "-VM", str(self.root / "vm_driver.exe")]
+            missing = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertNotEqual(missing.returncode, 0)
+            leaf.write_text("प्रकरण ग कार्य त्रि() -> पूर्णाङ्क { प्रत्यानय ३; }", encoding="utf8")
+            valid = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assertEqual(valid.stdout.strip(), b"7")
+            leaf.write_text("प्रकरण ग उपयोग क", encoding="utf8")
+            cycle = subprocess.run(cmd, capture_output=True, timeout=20)
+            self.assertNotEqual(cycle.returncode, 0)
+            self.assertFalse(cycle.stdout)
+
     def test_kernel_bootstrap(self):
         stages = sorted(path.stem for path in (REPO_ROOT / "selfhost").glob("*.सूत्र"))
         self.assertGreaterEqual(len(stages), 10)
@@ -136,6 +249,9 @@ class BootstrapCompilerTests(unittest.TestCase):
                 if stage == "formatter":
                     flags = ["-DPEACOCK_FILTER=1"]
                 self.build(stage, result.stdout, flags)
+                packed = self.invoke("vm_driver", source.encode(), "--emit")
+                self.assertEqual(packed.returncode, 0, packed.stderr)
+                (self.root / "stage.pkb").write_bytes(packed.stdout)
                 if stage == "formatter":
                     sample = "कार्य मुख्य() {\nमुद्रय(\"नमस्ते\");\n}\n"
                     with tempfile.TemporaryDirectory() as folder:
@@ -148,6 +264,9 @@ class BootstrapCompilerTests(unittest.TestCase):
                         output = self.invoke(stage, data)
                         self.assertEqual(output.returncode, 0, output.stderr)
                         self.assertEqual(output.stdout, formatted)
+                        vm = self.invoke("vm_driver", data, "--filter", "stage.pkb")
+                        self.assertEqual(vm.returncode, 0, vm.stderr)
+                        self.assertEqual(vm.stdout, formatted)
                     continue
                 if stage in ("parser", "tokenizer"):
                     from peacock.compiler.lexer import lex
@@ -164,6 +283,10 @@ class BootstrapCompilerTests(unittest.TestCase):
                     result = self.invoke(stage)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.decode().strip(), expected.strip())
+                data = source.encode() if stage in ("parser", "tokenizer") else b""
+                vm = self.invoke("vm_driver", data, "--run", "stage.pkb")
+                self.assertEqual(vm.returncode, 0, vm.stderr)
+                self.assertEqual(vm.stdout, result.stdout)
 
     def test_reject_before_emission(self):
         for body in (

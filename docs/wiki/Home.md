@@ -5,7 +5,7 @@
 tensor/autodiff/transformer engine, and a CPU graphics stack — all implemented in
 pure Python 3.11+ with **zero third-party dependencies**.
 
-> **Status:** 0.6.0 development build. The [native subset](../../bootstrap/README.md) compiles itself. The full reference CLI runs on Python. See [Roadmap & Status](Roadmap-and-Status.md).
+> **Status:** 0.7.0 development build. The [native subset](../../bootstrap/README.md) compiles itself. The full reference CLI runs on Python. See [Roadmap & Status](Roadmap-and-Status.md).
 
 ## 🚀 60-second start
 

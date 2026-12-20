@@ -1,6 +1,12 @@
 # PEACOCK Status
 
-## 0.6.0 working tree
+## 0.7.0 development build
+
+The [native VM](bootstrap/README.md) executes the self-compiler and all ten kernels. It accepts source or PKB bytecode, with a file launcher for transitive imports. The portable network and canvas examples are tested against the reference runtime. The full .बीज verifier, model DSL, tensor engine, 3D graphics and interactive display remain on the Python path.
+
+See [0.7.0 results and reproducible setup](docs/release-notes/v0.7.0.md).
+
+## 0.6.0 checkpoint
 
 The Zig-enabled Windows run passed 829 of 837 tests with eight environment skips and no failures. See [regression results](docs/release-notes/v0.6.0.md) and [output captures](docs/gallery.md). On Windows the seed and two subsequent generations emitted identical C. The native compiler builds itself and all ten standalone kernels. The complete VM, models and graphics still use Python.
 

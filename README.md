@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.6.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.6.0 Fledgling" />
+  <img src="https://img.shields.io/badge/version-0.7.0_Fledgling-7C3AED?logoColor=white" alt="Version 0.7.0 Fledgling" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
@@ -50,7 +50,14 @@ On Windows with PowerShell 7 and Zig, run from the checkout root.
 ```powershell
 ./bootstrap/build.ps1 -Rebuild -Source examples/tour.सूत्र
 ./build/native/program-tour.exe
+./bootstrap/run.ps1 examples/modules/main.सूत्र
+./bootstrap/run.ps1 bootstrap/portable/train.सूत्र
+./bootstrap/run.ps1 bootstrap/portable/render.सूत्र | Set-Content -Encoding ascii feather.ppm
 ```
+
+The 0.7.0 development build adds a native bytecode VM, transitive imports, neural training and a raster canvas. Run trusted local files with PowerShell 7 after the initial build. The VM uses its own PKB encoding. Reference .बीज files, model declarations and the full graphics stack still need Python.
+
+![Native training and raster output](docs/assets/screenshots/portable.png)
 
 See [tested outputs and website captures](docs/gallery.md) and [current limits](STATUS.md).
 
@@ -327,7 +334,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- See the [0.6.0 verification notes](docs/release-notes/v0.6.0.md) for current regression counts and platform skips.
+- See the [0.7.0 verification notes](docs/release-notes/v0.7.0.md) for current regression counts and platform skips.
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
 - All **23 examples** pass `./bin/peacock check`
@@ -343,7 +350,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 | **[SPECIFICATION.md](SPECIFICATION.md)** | Normative language description |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System design and phase map |
 | **[STATUS.md](STATUS.md)** · **[ROADMAP.md](ROADMAP.md)** | Honest current state and plans |
-| **[0.6.0 development notes](docs/release-notes/v0.6.0.md)** · **[docs/release-notes/v0.5.0.md](docs/release-notes/v0.5.0.md)** · **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
+| **[0.7.0 development notes](docs/release-notes/v0.7.0.md)** · **[0.6.0 development notes](docs/release-notes/v0.6.0.md)** · **[docs/release-notes/v0.5.0.md](docs/release-notes/v0.5.0.md)** · **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
 | **[🎮 Playground](https://raghav549.github.io/Peacock/playground/)** | Run PEACOCK in your browser (WebAssembly Python) |
 
 ---
@@ -366,7 +373,7 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (v0.6.0)
+## ⚠️ Known limitations (v0.7.0)
 
 - **Full-language self-hosting remains open.** The native subset emits C. The complete bytecode pipeline, model DSL and graphics use Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
@@ -401,5 +408,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.6.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.7.0 "Fledgling" · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

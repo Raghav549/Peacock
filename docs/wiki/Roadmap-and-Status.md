@@ -8,7 +8,7 @@ Authoritative, living documents:
 [`AUDIT.md`](https://github.com/Raghav549/Peacock/blob/main/AUDIT.md) ·
 [`CHANGELOG.md`](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md)
 
-## 0.6.0 development build
+## 0.7.0 development build
 
 ### ✅ Verified working
 
@@ -23,7 +23,7 @@ Authoritative, living documents:
 | Transformers | causal/cross/decoder — 18 attention tests |
 | Graphics | aurora PNG, 588-tri 3D, UI→HTML, motion frames |
 | Sanskrit grammar | 3,983 sūtras, 20 executable sandhi rules |
-| Test suite | [Windows verification and environment gates](../release-notes/v0.6.0.md) |
+| Test suite | [Windows verification and environment gates](../release-notes/v0.7.0.md) |
 | Artifact security | `.बीज` v2 sign/encrypt, RFC vectors, 46 tests (experimental) |
 | Colour engine | CAT02/ACES/Reinhard/ΔE2000 pinned to colour-science 0.4.7 |
 | Native math | `nn.conv2d` FD <1e-6, `nn.solve` exact-rational ≤1e-4, 16 tests |

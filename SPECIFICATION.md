@@ -1,8 +1,8 @@
 # PEACOCK Language Specification — version 0.4
 
-## Implementation profiles in 0.6.0
+## Implementation profiles in 0.7.0
 
-The language version remains 0.4. The reference implementation defines the broader surface below. The [native profile](bootstrap/README.md) accepts a subset with explicit direct modules and a single combined input stream. Rejecting an unsupported construct there does not remove it from the language.
+The language version remains 0.4. The reference implementation defines the broader surface below. The [native profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. Rejecting an unsupported construct there does not remove it from the language.
 
 Status: **implemented subset**. This document describes what the v0.4 toolchain
 actually accepts and executes. It is not a description of every feature PEACOCK
