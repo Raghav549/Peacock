@@ -2,7 +2,7 @@
   "name": "peacock-language",
   "displayName": "PEACOCK",
   "description": "PEACOCK syntax, offline line completions and compiler-checked semicolon repairs.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "peacock-language",
   "license": "MIT",
   "engines": {

@@ -29,6 +29,10 @@ class BootstrapCompilerTests(unittest.TestCase):
                 raise RuntimeError(result.stderr.decode())
             cls.build(target, result.stdout)
         vm = (REPO_ROOT / "bootstrap/vm.c").read_bytes().replace(b'"seed.c"', b'"two.c"')
+        controller = cls.invoke("two", (REPO_ROOT / "bootstrap/control.सूत्र").read_bytes())
+        if controller.returncode or controller.stdout != (REPO_ROOT / "bootstrap/control.inc").read_bytes():
+            raise RuntimeError("PEACOCK VM control program needs regeneration")
+        (cls.root / "control.inc").write_bytes(controller.stdout)
         cls.build("vm_driver", vm)
 
     @classmethod
@@ -98,6 +102,29 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(replay.returncode, 0, replay.stderr)
         self.assertEqual(replay.stdout, output.stdout)
         return second.stdout
+
+    def test_bundled_modules(self):
+        for name, expected in {
+            "motion": "spring samples: 91",
+            "agents": "plan: द्वारं गच्छ → गृहं प्रविश",
+            "gpu": "matmul: [[19.0, 22.0], [43.0, 50.0]]",
+            "xor": "epochs: 400", "layernorm_demo": "epochs: 100",
+        }.items():
+            with self.subTest(example=name):
+                source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
+                direct = self.invoke("vm_driver", source)
+                self.assertEqual(direct.returncode, 0, direct.stderr)
+                self.assertIn(expected, direct.stdout.decode())
+                if name in ("xor", "layernorm_demo"):
+                    self.assertIn(b"accuracy: 1.0", direct.stdout)
+                    loss = direct.stdout.split(b"final loss: ")[1].splitlines()[0]
+                    self.assertTrue(0 <= float(loss) < 0.01)
+                emitted = self.invoke("two", source)
+                self.assertEqual(emitted.returncode, 0, emitted.stderr)
+                self.build(name, emitted.stdout)
+                compiled = self.invoke(name)
+                self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                self.assertEqual(compiled.stdout, direct.stdout)
 
     def test_hello(self):
         self.compare((REPO_ROOT / "examples/hello.सूत्र").read_text(encoding="utf-8"))

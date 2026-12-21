@@ -5,9 +5,16 @@
 enum { WIDTH=64, WINDOW=64, HEAD=16 };
 typedef struct { const signed char *q; float scale; } Weight;
 #define W(i) {w##i, S##i}
+#ifdef PEACOCK_FIT
+static float features[WIDTH];
+#define OUTPUT W(20)
+#else
+#include "head.inc"
+#define OUTPUT {adapted, ADAPTED_SCALE}
+#endif
 static const Weight params[] = {
     W(0),W(1),W(2),W(3),W(4),W(5),W(6),W(7),W(8),W(9),
-    W(10),W(11),W(12),W(13),W(14),W(15),W(16),W(17),W(18),W(19),W(20)
+    W(10),W(11),W(12),W(13),W(14),W(15),W(16),W(17),W(18),W(19),OUTPUT
 };
 #undef W
 static void normalize(const float *x, float *out, int offset) {
@@ -61,6 +68,9 @@ static int advance(int token,int pos) {
         for(int j=0;j<WIDTH;j++) x[j]+=norm[j];
     }
     normalize(x,norm,18);
+#ifdef PEACOCK_FIT
+    memcpy(features,norm,sizeof features);
+#endif
     project(20,norm,logits,VOCAB,WIDTH);
     int best=0;
     for(int j=1;j<VOCAB;j++) if(logits[j]>logits[best]) best=j;

@@ -194,130 +194,148 @@ static void load_image(void) {
         if (code[k].op == OP_CALL && !functions[code[k].n]) invalid();
 }
 
-typedef struct { int resume, loops, catches; PValue locals[MAX_LOCAL]; } Frame;
-typedef struct { int start, end, catches; PValue sequence; int64_t index, limit; } Loop;
-typedef struct { int target, calls, stack, loops; } Rescue;
+/* Bind the PEACOCK control program to a private operand stack. Calling
+ * the controller must not charge guest call depth or consume guest values. */
+static PStack control_stack;
+static int control_condition(int desired) {
+    PValue value=p_pop(&control_stack);
+    if (truth(value)!=desired) return 1;
+    p_push(&control_stack,value);
+    return 0;
+}
+#define short_circuit control_condition
+#define operands control_stack
+#undef K_BEGIN
+#undef K_DECLARE
+#undef K_CALL
+#undef K_RETURN
+#undef K_ENTRY
+#undef PEACOCK_CHECKS
+#define K_BEGIN(n) static void control_##n(void) {
+#define K_DECLARE(n) static void control_##n(void) __attribute__((unused));
+#define K_CALL(n) control_##n();
+#define K_RETURN() return;
+#define K_ENTRY(n)
+#include "control.inc"
+#undef operands
+#undef short_circuit
+
+_Static_assert(OP_CALL==1 && OP_RETURN==2 && OP_FOR==17 && OP_NEXT==18 &&
+    OP_THROW==29 && OP_TRY==30 && OP_CATCH==31 && OP_IF==32 && OP_ELSE==33 &&
+    OP_OR==34 && OP_AND==35 && OP_LOOP==36 && OP_GUARD==37 && OP_BREAK==38 &&
+    OP_CONTINUE==39 && OP_END==40 && MAX_NEST==256 && P_MAX_CALL_DEPTH==128,
+    "PKB control ABI changed");
+
+typedef struct { PValue locals[MAX_LOCAL]; } Frame;
+typedef struct { PValue sequence; int64_t index, limit; } Iterator;
 static Frame frames[P_MAX_CALL_DEPTH];
-static Loop loops[MAX_NEST];
-static Rescue rescues[MAX_NEST];
+static Iterator iterators[MAX_NEST];
+
+static PValue zeros(int n) {
+    PValue cells[MAX_NEST*4];
+    for (int j=0; j<n; j++) cells[j]=p_int(0);
+    return p_list(n,cells);
+}
 
 static void execute(void) {
-    int pc = functions[entry], calls = 0, nl = 0, nr = 0;
+    int pc = functions[entry];
+    PValue registers=zeros(4), calls=zeros(3*P_MAX_CALL_DEPTH);
+    PValue loops=zeros(3*MAX_NEST), rescues=zeros(4*MAX_NEST);
+    PValue *reg=registers.as.list->items;
     operands.length = 0;
-    p_enter();
     for (;;) {
         p_tick();
         if (pc < 0 || pc >= count) invalid();
         Instruction *i = &code[pc++];
-        Frame *frame = &frames[calls];
+        int depth=(int)reg[0].as.integer;
+        int nl=(int)reg[1].as.integer;
+        Frame *frame = &frames[depth];
+        int target=i->jump, predicate=0;
+        PValue error=p_unit();
         switch (i->op) {
         case OP_CALL:
-            p_enter();
-            if (++calls >= P_MAX_CALL_DEPTH) invalid();
-            frames[calls] = (Frame){.resume=pc, .loops=nl, .catches=nr};
-            pc = functions[i->n];
+            target=functions[i->n];
             break;
-        case OP_RETURN:
-            p_leave();
-            if (!calls) {
-                if (operands.length != 1 || p_pop(&operands).type != P_UNIT) invalid();
-                return;
-            }
-            pc = frame->resume;
-            nl = frame->loops;
-            nr = frame->catches;
-            --calls;
+        case OP_RETURN: case OP_TRY: case OP_CATCH: case OP_ELSE:
+        case OP_LOOP: case OP_BREAK: case OP_CONTINUE: case OP_END:
             break;
-        case OP_LOCAL: case OP_STORE: frame->locals[i->n] = p_pop(&operands); break;
+        case OP_IF: case OP_GUARD: predicate=truth(p_pop(&operands)); break;
+        case OP_AND: case OP_OR: predicate=short_circuit(i->op==OP_OR); break;
+        case OP_THROW: error=p_pop(&operands); break;
+        case OP_FOR: {
+            if (nl >= MAX_NEST) invalid();
+            Iterator *it=&iterators[nl];
+            PValue seq=it->sequence=p_pop(&operands);
+            it->index=seq.type==P_RANGE ? seq.as.range.start : 0;
+            it->limit=seq.type==P_RANGE ? seq.as.range.end : p_len(seq).as.integer;
+            break;
+        }
+        case OP_NEXT:
+            if (!nl) invalid();
+            predicate=iterators[nl-1].index < iterators[nl-1].limit;
+            break;
+        case OP_LOCAL: case OP_STORE: frame->locals[i->n] = p_pop(&operands); continue;
         case OP_LOAD:
             if (frame->locals[i->n].type == P_UNINIT) invalid();
             p_push(&operands, frame->locals[i->n]);
-            break;
-        case OP_INT: case OP_FLOAT: case OP_STRING: p_push(&operands, i->literal); break;
-        case OP_BOOL: K_BOOL(i->n) break;
-        case OP_UNIT: K_UNIT() break;
-        case OP_DROP: K_DROP() break;
-        case OP_DUP: K_DUP() break;
-        case OP_DUPPAIR: K_DUPPAIR() break;
-        case OP_PUT: K_PUT() break;
-        case OP_INDEX: K_INDEX() break;
-        case OP_RANGE: K_RANGE() break;
-        case OP_LIST: K_LIST(i->n) break;
+            continue;
+        case OP_INT: case OP_FLOAT: case OP_STRING: p_push(&operands, i->literal); continue;
+        case OP_BOOL: K_BOOL(i->n) continue;
+        case OP_UNIT: K_UNIT() continue;
+        case OP_DROP: K_DROP() continue;
+        case OP_DUP: K_DUP() continue;
+        case OP_DUPPAIR: K_DUPPAIR() continue;
+        case OP_PUT: K_PUT() continue;
+        case OP_INDEX: K_INDEX() continue;
+        case OP_RANGE: K_RANGE() continue;
+        case OP_LIST: K_LIST(i->n) continue;
         case OP_RECORD:
             p_push(&operands, p_struct(i->text, i->n, i->fields, take_args(i->n)));
-            break;
-        case OP_FIELD: K_FIELD(i->text) break;
-        case OP_SET: K_SET(i->text) break;
-        case OP_BINARY: K_BINARY(i->text) break;
-        case OP_UNARY: K_UNARY(i->text) break;
-        case OP_NATIVE: K_NATIVE(i->text, i->n) break;
-        case OP_METHOD: K_METHOD(i->text, i->n) break;
-        case OP_MESSAGE: K_MESSAGE() break;
-        case OP_ASSERT: K_ASSERT() break;
-        case OP_TRY:
-            if (nr == MAX_NEST) invalid();
-            rescues[nr++] = (Rescue){i->jump, calls, operands.length, nl};
-            break;
-        case OP_THROW: {
-            PValue error = p_pop(&operands);
-            if (!nr) p_throw(error);
-            if (!nr) invalid();
-            Rescue r = rescues[--nr];
-            while (calls > r.calls) { p_leave(); --calls; }
-            if (calls != r.calls || operands.length < r.stack) invalid();
-            nl = r.loops;
-            operands.length = r.stack;
-            pc = r.target;
-            frames[calls].locals[code[pc-1].n] = error;
-            break;
-        }
-        case OP_CATCH:
-            if (nr <= frame->catches) invalid();
-            --nr;
-            pc = i->jump;
-            break;
-        case OP_IF: if (!truth(p_pop(&operands))) pc = i->jump; break;
-        case OP_ELSE: pc = i->jump; break;
-        case OP_AND: case OP_OR: if (!short_circuit(i->op == OP_OR)) pc = i->jump; break;
-        case OP_FOR: case OP_LOOP: {
-            if (nl == MAX_NEST) invalid();
-            Loop *loop = &loops[nl++];
-            *loop = (Loop){.start=pc, .end=i->jump, .catches=nr};
-            if (i->op == OP_LOOP) break;
-            PValue seq = loop->sequence = p_pop(&operands);
-            if (seq.type == P_RANGE) {
-                loop->index = seq.as.range.start;
-                loop->limit = seq.as.range.end;
-            } else loop->limit = p_len(seq).as.integer;
-            pc = i->jump - 1;
-            break;
-        }
-        case OP_NEXT: {
-            if (nl <= frame->loops) invalid();
-            Loop *loop = &loops[nl-1];
-            if (loop->start != i->jump) invalid();
-            if (loop->index >= loop->limit) { --nl; break; }
-            PValue index = p_int(loop->index++);
-            pc = loop->start;
-            frame->locals[code[pc-1].n] = loop->sequence.type == P_RANGE ?
-                index : p_index_get(loop->sequence, index);
-            break;
-        }
-        case OP_GUARD: case OP_BREAK: case OP_CONTINUE: {
-            if (nl <= frame->loops) invalid();
-            if (i->op == OP_GUARD && truth(p_pop(&operands))) break;
-            Loop *loop = &loops[nl-1];
-            nr = loop->catches;
-            pc = loop->end;
-            if (i->op == OP_CONTINUE) --pc;
-            else --nl;
-            break;
-        }
-        case OP_END:
-            if (i->jump < 0) invalid();
-            if (i->jump) pc = i->jump;
-            break;
+            continue;
+        case OP_FIELD: K_FIELD(i->text) continue;
+        case OP_SET: K_SET(i->text) continue;
+        case OP_BINARY: K_BINARY(i->text) continue;
+        case OP_UNARY: K_UNARY(i->text) continue;
+        case OP_NATIVE: K_NATIVE(i->text, i->n) continue;
+        case OP_METHOD: K_METHOD(i->text, i->n) continue;
+        case OP_MESSAGE: K_MESSAGE() continue;
+        case OP_ASSERT: K_ASSERT() continue;
         default: invalid();
+        }
+
+        reg[3]=p_int(operands.length);
+        control_stack.length=0;
+        p_push(&control_stack,registers);
+        p_push(&control_stack,calls);
+        p_push(&control_stack,loops);
+        p_push(&control_stack,rescues);
+        p_push(&control_stack,p_int(i->op));
+        p_push(&control_stack,p_int(pc));
+        p_push(&control_stack,p_int(target));
+        p_push(&control_stack,p_bool(predicate));
+        control_0();
+        if (control_stack.length!=1) invalid();
+        pc=(int)p_require_int(p_pop(&control_stack),"invalid program counter");
+        if (pc==-1) {
+            if (operands.length!=1 || p_pop(&operands).type!=P_UNIT) invalid();
+            return;
+        }
+        if (pc==-2) p_throw(error);
+        if (pc<0 || pc>=count || reg[0].as.integer<0 ||
+            reg[0].as.integer>=P_MAX_CALL_DEPTH || reg[1].as.integer<0 ||
+            reg[1].as.integer>MAX_NEST) invalid();
+        if (i->op==OP_CALL) {
+            memset(&frames[reg[0].as.integer],0,sizeof(Frame));
+        } else if (i->op==OP_NEXT && predicate) {
+            if (!pc || code[pc-1].op!=OP_FOR) invalid();
+            Iterator *it=&iterators[nl-1];
+            PValue index=p_int(it->index++);
+            frame->locals[code[pc-1].n]=it->sequence.type==P_RANGE ?
+                index : p_index_get(it->sequence,index);
+        } else if (i->op==OP_THROW) {
+            if (!pc || code[pc-1].op!=OP_CATCH || reg[3].as.integer>operands.length) invalid();
+            operands.length=(int)reg[3].as.integer;
+            frames[reg[0].as.integer].locals[code[pc-1].n]=error;
         }
     }
 }

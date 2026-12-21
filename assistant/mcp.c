@@ -98,7 +98,7 @@ static void dispatch(cJSON *req) {
         cJSON_AddObjectToObject(cJSON_AddObjectToObject(res,"capabilities"),"tools");
         cJSON *info=cJSON_AddObjectToObject(res,"serverInfo");
         cJSON_AddStringToObject(info,"name","peacock");
-        cJSON_AddStringToObject(info,"version","0.9.0");
+        cJSON_AddStringToObject(info,"version","0.10.0");
     } else if(!strcmp(method,"ping")) cJSON_AddObjectToObject(reply,"result");
     else if(!strcmp(method,"tools/list")) {
         cJSON *tools=cJSON_AddArrayToObject(cJSON_AddObjectToObject(reply,"result"),"tools");

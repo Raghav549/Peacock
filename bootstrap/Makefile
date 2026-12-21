@@ -3,10 +3,12 @@ CC ?= cc
 OUT ?= build/native
 FLAGS = -std=c11 -O1 -Ibootstrap -Ipeacock/native
 RUNTIME = peacock/native/runtime.c
-HEADERS = bootstrap/bootstrap.h bootstrap/support.h bootstrap/host.h bootstrap/unicode.inc peacock/native/runtime.h peacock/native/tokenizer_host.c
+HEADERS = bootstrap/library.inc bootstrap/control.inc bootstrap/bootstrap.h bootstrap/support.h bootstrap/host.h bootstrap/unicode.inc peacock/native/runtime.h peacock/native/tokenizer_host.c
 .DELETE_ON_ERROR:
 .PHONY: verify
 verify: $(OUT)/two.c $(OUT)/peacockvm
+	$(OUT)/peacockc < bootstrap/control.सूत्र > $(OUT)/control.inc
+	cmp $(OUT)/control.inc bootstrap/control.inc
 	cmp $(OUT)/one.c $(OUT)/two.c
 $(OUT):
 	mkdir -p "$@"
@@ -27,7 +29,7 @@ $(OUT)/%: $(OUT)/%.c $(HEADERS) $(RUNTIME)
 
 .PHONY: tools
 tools: $(OUT)/peacockvm $(OUT)/peacock-assist $(OUT)/peacock-mcp
-ASSIST = assistant/assist.c assistant/neural.h assistant/weights.inc assistant/model.inc
+ASSIST = assistant/assist.c assistant/neural.h assistant/weights.inc assistant/head.inc assistant/model.inc
 $(OUT)/peacock-assist: $(ASSIST) | $(OUT)
 	$(CC) $(FLAGS) assistant/assist.c -lm -o $@
 $(OUT)/peacock-mcp: $(ASSIST) $(HEADERS) $(RUNTIME) bootstrap/seed.c assistant/mcp.c assistant/json/cJSON.c assistant/json/cJSON.h | $(OUT)

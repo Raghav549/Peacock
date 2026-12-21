@@ -1,0 +1,19 @@
+"""Pack immutable PEACOCK modules into the bootstrap virtual filesystem."""
+import json
+from pathlib import Path
+
+
+def render(root):
+    chunks = []
+    for name in ("गति", "गणनयन्त्र", "अभिकर्तृ", "तन्त्रजाल"):
+        text = (root / "portable" / (name + ".सूत्र")).read_text(encoding="utf8")
+        chunks.append(f'if (path->length == sizeof(":{name}")-1 && !memcmp(path->data, ":{name}", path->length)) return p_cstring(')
+        chunks.extend(json.dumps(line, ensure_ascii=False).replace("?", "\\?")
+                      for line in text.splitlines(keepends=True))
+        chunks.append(");")
+    return "\n".join(chunks) + "\n"
+
+
+if __name__ == "__main__":
+    folder = Path(__file__).resolve().parents[1] / "bootstrap"
+    (folder / "library.inc").write_bytes(render(folder).encode())

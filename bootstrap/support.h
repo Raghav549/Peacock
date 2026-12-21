@@ -1,3 +1,4 @@
+#include <math.h>
 /* Runtime support for PEACOCK explicit throws and the virtual stdin file. */
 typedef struct {
     jmp_buf target;
@@ -89,6 +90,15 @@ static inline PValue kernel_method(const char *name, int count, PValue *args) {
 static PValue replacement;
 
 static inline PValue kernel_native(const char *name, int count, PValue *args) {
+    if (count == 1 && !strcmp(name,"float"))
+        return p_float((double)p_require_int(args[0],"expected integer"));
+    if (count == 1 && !strncmp(name,"math.",5)) {
+        double x=p_require_float(args[0],"expected decimal");
+        if (!strcmp(name,"math.sqrt") && x>=0) return p_float(sqrt(x));
+        if (!strcmp(name,"math.log") && x>0) return p_float(log(x));
+        if (!strcmp(name,"math.exp") && isfinite(exp(x))) return p_float(exp(x));
+        p_fail("PE4002","undefined math operation");
+    }
     if (count == 1 && !strcmp(name, "type_name")) {
         switch (args[0].type) {
             case P_UNIT: return p_cstring("एकक");
@@ -111,6 +121,10 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
         p_require_string(args[1], "expected replacement text");
         replacement = args[1];
         return p_unit();
+    }
+    if (count == 1 && !strcmp(name, "fs.read_text")) {
+        PString *path = p_require_string(args[0], "expected virtual name");
+        #include "library.inc"
     }
     PValue value = tokenizer_native(name, count, args);
     if (PEACOCK_FILTER && replacement.type == P_STRING && !strcmp(name, "fs.read_text"))

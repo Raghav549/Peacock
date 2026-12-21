@@ -5,6 +5,9 @@ linguist/samples/*.सूत्र linguist-documentation=false
 *.बीज binary
 bootstrap/seed.c text eol=lf linguist-generated=true
 bootstrap/unicode.inc text eol=lf linguist-generated=true
+bootstrap/control.inc text eol=lf linguist-generated=true
+bootstrap/library.inc text eol=lf linguist-generated=true
 bootstrap/Makefile text eol=lf
+assistant/head.inc text eol=lf linguist-generated=true
 assistant/model.inc text eol=lf linguist-generated=true
 assistant/weights.inc text eol=lf linguist-generated=true
