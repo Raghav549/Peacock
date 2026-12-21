@@ -205,6 +205,26 @@ class BootstrapCompilerTests(unittest.TestCase):
             self.assertAlmostEqual(float(prediction), float(expected), places=10)
             self.assertLess(abs(float(prediction) - label), 0.032)
 
+    def test_portable_attention(self):
+        import math
+        reference, native = self.portable("attention", "ध्यानम्")
+        self.assertEqual(len(native), 2)
+        self.assertEqual(len(reference), 2)
+        scale = math.exp(1 / math.sqrt(2))
+        for output in (reference, native):
+            self.assertEqual(float(output[0]), 2)
+            self.assertAlmostEqual(float(output[1]), (2+5*scale)/(1+scale), places=10)
+
+    def test_portable_depth(self):
+        reference, native = self.portable("depth", "आलेखम्")
+        self.assertEqual(reference, native)
+        self.assertEqual(native[:3], [b"P3", b"16 16", b"255"])
+        self.assertEqual(len(native), 259)
+        for y in range(16):
+            for x in range(16):
+                rgb = b"0 0 0" if x+y > 15 else (b"255 0 0" if x <= 7 else b"0 255 0")
+                self.assertEqual(native[3+y*16+x], rgb)
+
     def test_portable_raster(self):
         reference, native = self.portable("render", "आलेखम्")
         self.assertEqual(reference, native)

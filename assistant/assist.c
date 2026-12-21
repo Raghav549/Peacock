@@ -10,7 +10,20 @@ typedef struct { const char *prior, *line; int frequency; } Entry;
 static const Entry model[] = {
 #include "model.inc"
 };
+#include "neural.h"
 static char source[262145];
+static char answer[524289];
+static size_t written;
+static void append_answer(const char *s,size_t n) {
+    if(n > sizeof answer - 1 - written) return;
+    memcpy(answer+written,s,n);
+    written+=n;
+    answer[written]=0;
+}
+static void suggestion(const char *line) {
+    append_answer(line,strlen(line));
+    append_answer("\n",1);
+}
 static char *trim(char *s) {
     s += strspn(s, " \t\r");
     size_t n = strlen(s);
@@ -26,6 +39,8 @@ static void predict(char *s) {
     }
     s = trim(s);
     size_t n = strlen(s);
+    char generated[WINDOW*4+1];
+    int fresh = n && generate(s,generated);
     const char *best[3] = {0};
     int scores[3] = {0};
     for (size_t k=0; k<sizeof model/sizeof *model; ++k) {
@@ -33,6 +48,13 @@ static void predict(char *s) {
         if (*e.prior && strcmp(e.prior, previous)) continue;
         if (strncmp(e.line,s,n) || !e.line[n]) continue;
         int score = e.frequency + (*e.prior ? 1000000 : 0);
+        // Use neural agreement to rank observed lines. Raw generation
+        // can include invalid syntax and is exposed separately.
+        if (fresh) {
+            size_t j=n;
+            while (generated[j] && generated[j]==e.line[j]) j++;
+            score += (int)(j-n)*4;
+        }
         int end = 3;
         for (int j=0;j<3;j++) if (best[j] && !strcmp(best[j],e.line)) end=j;
         for (int j=0;j<3 && j<=end;j++) {
@@ -44,7 +66,7 @@ static void predict(char *s) {
             break;
         }
     }
-    for (int j=0;j<3 && best[j];j++) puts(best[j]);
+    for (int j=0;j<3 && best[j];j++) suggestion(best[j]);
 }
 
 /* Conservative line edits only. Preserve quoted strings and comments. */
@@ -74,14 +96,20 @@ static void repair(char *s) {
             else if (*p=='{' || *p=='}' || *p==';') unsafe=1;
         }
         while (p>s && strchr(" \t\r",p[-1])) p--;
-        fwrite(s,1,(size_t)(p-s),stdout);
+        append_answer(s,(size_t)(p-s));
         if (candidate && !unsafe && !quote && !parens && p>start &&
-            !strchr("=,+-*/%.[",p[-1])) putchar(';');
+            !strchr("=,+-*/%.[",p[-1])) append_answer(";",1);
         if (*end) end++;
-        fwrite(p,1,(size_t)(end-p),stdout);
+        append_answer(p,(size_t)(end-p));
         s=end;
     }
 }
+static void neural_line(char *text) {
+    char *last=strrchr(text,'\n');
+    char line[WINDOW*4+1];
+    if (generate(trim(last?last+1:text),line)) suggestion(line);
+}
+#ifndef PEACOCK_MCP
 int main(int argc,char **argv) {
 #ifdef _WIN32
     _setmode(_fileno(stdin),_O_BINARY);
@@ -92,6 +120,9 @@ int main(int argc,char **argv) {
     if (n==sizeof source || ferror(stdin) || memchr(source,0,n)) return 2;
     if (!strcmp(argv[1],"suggest")) predict(source);
     else if (!strcmp(argv[1],"fix")) repair(source);
+    else if (!strcmp(argv[1],"neural")) neural_line(source);
     else return 2;
+    fwrite(answer,1,written,stdout);
     return 0;
 }
+#endif
