@@ -1,4 +1,7 @@
 #include <math.h>
+#ifdef PEACOCK_FILE_MODE
+#include "source.h"
+#endif
 /* Runtime support for PEACOCK explicit throws and the virtual stdin file. */
 typedef struct {
     jmp_buf target;
@@ -96,6 +99,8 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
         double x=p_require_float(args[0],"expected decimal");
         if (!strcmp(name,"math.sqrt") && x>=0) return p_float(sqrt(x));
         if (!strcmp(name,"math.log") && x>0) return p_float(log(x));
+        if (!strcmp(name,"math.sin")) return p_float(sin(x));
+        if (!strcmp(name,"math.cos")) return p_float(cos(x));
         if (!strcmp(name,"math.exp") && isfinite(exp(x))) return p_float(exp(x));
         p_fail("PE4002","undefined math operation");
     }
@@ -125,6 +130,12 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
     if (count == 1 && !strcmp(name, "fs.read_text")) {
         PString *path = p_require_string(args[0], "expected virtual name");
         #include "library.inc"
+        if (path->length > 1 && path->data[0] == ':') {
+#ifdef PEACOCK_FILE_MODE
+            if (source_dir) return read_module(path);
+#endif
+            return p_cstring("");
+        }
     }
     PValue value = tokenizer_native(name, count, args);
     if (PEACOCK_FILTER && replacement.type == P_STRING && !strcmp(name, "fs.read_text"))

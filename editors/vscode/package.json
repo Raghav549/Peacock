@@ -1,8 +1,8 @@
 {
   "name": "peacock-language",
   "displayName": "PEACOCK",
-  "description": "PEACOCK syntax, offline line completions and compiler-checked semicolon repairs.",
-  "version": "0.10.0",
+  "description": "PEACOCK source execution, checking, formatting, bytecode inspection and offline completions.",
+  "version": "0.11.0",
   "publisher": "peacock-language",
   "license": "MIT",
   "engines": {
@@ -38,6 +38,18 @@
       }
     ],
     "commands": [
+      {
+        "command": "peacock.check",
+        "title": "PEACOCK: परीक्षस्व — Check source"
+      },
+      {
+        "command": "peacock.inspect",
+        "title": "PEACOCK: निरीक्षस्व — Inspect bytecode"
+      },
+      {
+        "command": "peacock.run",
+        "title": "PEACOCK: चालय — Run saved source"
+      },
       {
         "command": "peacock.fix",
         "title": "PEACOCK: Repair missing semicolons"

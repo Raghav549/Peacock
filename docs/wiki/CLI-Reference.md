@@ -1,5 +1,11 @@
 # CLI Reference
 
+## Native .सूत्र commands
+
+Download the [0.11 preview](https://github.com/Raghav549/Peacock/releases/tag/v0.11.0-preview.1). In the extracted directory use `./peacockvm examples/modules/main.सूत्र` or `.\peacockvm.exe examples/modules/main.सूत्र` on Windows. The native subset handles transitive local imports with no PowerShell launcher. The [native guide](../../bootstrap/README.md) covers परीक्षस्व, प्रारूपय, निरीक्षस्व, सङ्कलय, विवृणु, निष्पादय and पदसीमा.
+
+## Reference CLI
+
 For Zig-backed native builds set PEACOCK_ZIG to the Zig executable. For a build with no Python CLI see the [seed instructions](../../bootstrap/README.md).
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Security](Security.md)

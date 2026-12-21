@@ -109,6 +109,7 @@ class BootstrapCompilerTests(unittest.TestCase):
             "agents": "plan: द्वारं गच्छ → गृहं प्रविश",
             "gpu": "matmul: [[19.0, 22.0], [43.0, 50.0]]",
             "xor": "epochs: 400", "layernorm_demo": "epochs: 100",
+            "transformer_demo": "params: 976",
         }.items():
             with self.subTest(example=name):
                 source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
@@ -265,6 +266,65 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(pixels[0], b"8 17 42")
         self.assertEqual(pixels[36 * 128 + 60], b"230 248 255")
         self.assertEqual(pixels[95 * 128 + 64], b"254 197 81")
+
+    def test_native_sequence_shapes(self):
+        source = (REPO_ROOT / "examples/transformer_demo.सूत्र").read_text(encoding="utf8")
+        narrower = source.replace("अग्रविस्तार: १६", "अग्रविस्तार: ८")
+        output = self.invoke("vm_driver", narrower.encode())
+        self.assertEqual(output.returncode, 0, output.stderr)
+        self.assertIn(b"params: 840", output.stdout)
+        bad = source.replace("शीर्षसंख्या: २", "शीर्षसंख्या: ३")
+        self.assertNotEqual(self.invoke("vm_driver", bad.encode()).returncode, 0)
+        short = (REPO_ROOT / "examples/spiral.सूत्र").read_text(encoding="utf8")
+        short = short.replace("आवृत्ति: २५०", "आवृत्ति: २")
+        result = self.invoke("vm_driver", short.encode())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b"samples: 48", result.stdout)
+        self.assertIn(b"epochs: 2", result.stdout)
+        self.assertEqual(result.stdout, self.invoke("vm_driver", short.encode()).stdout)
+
+    def test_native_source_tools(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            main = root / "मूल लेख.सूत्र"
+            shared = root / "peacock_modules"
+            shared.mkdir()
+            main.write_text("/* उपयोग अभाव /* nested */ */ प्रकरण मूल उपयोग क उपयोग ख "
+                            "कार्य मुख्य() { मुद्रय(पाठ्यीकरण(एक() + द्वि())); }", encoding="utf-8-sig")
+            (root / "क.सूत्र").write_text("प्रकरण क उपयोग ग कार्य एक() -> पूर्णाङ्क { प्रत्यानय त्रि(); }", encoding="utf8")
+            (root / "ख.सूत्र").write_text("प्रकरण ख उपयोग ग कार्य द्वि() -> पूर्णाङ्क { प्रत्यानय त्रि() + १; }", encoding="utf8")
+            leaf = shared / "ग.सूत्र"
+
+            def invoke(*args, data=b""):
+                return self.invoke("vm_driver", data, *args)
+
+            self.assertNotEqual(invoke(main).returncode, 0)
+            leaf.write_text("प्रकरण गलत", encoding="utf8")
+            self.assertNotEqual(invoke("--check", main).returncode, 0)
+            leaf.write_text("प्रकरण ग उपयोग क", encoding="utf8")
+            self.assertNotEqual(invoke(main).returncode, 0)
+            leaf.write_text("प्रकरण ग कार्य त्रि() -> पूर्णाङ्क { प्रत्यानय ३; }", encoding="utf8")
+            self.assertEqual(invoke("परीक्षस्व", main).stdout.decode().strip(), "सिद्धम्")
+            self.assertEqual(invoke(main).stdout.strip(), b"7")
+            self.assertEqual(invoke("चालय", main).stdout.strip(), b"7")
+            image = invoke("सङ्कलय", main).stdout
+            self.assertTrue(image.startswith(b"PKB"))
+            listing = invoke("निरीक्षस्व", main).stdout
+            self.assertIn(b"CALL", listing)
+            self.assertEqual(invoke("विवृणु", data=image).stdout, listing)
+            self.assertEqual(invoke("निष्पादय", data=image).stdout.strip(), b"7")
+            self.assertNotEqual(invoke("--steps", "1", main).returncode, 0)
+            self.assertEqual(invoke("--steps", "-1", main).returncode, 2)
+            # Only the trusted compiler may look up adjacent files.
+            guest = 'उपयोग सञ्चय कार्य मुख्य() { अधिकार सञ्चय; मुद्रय(सञ्चय.पाठ्यपठन(":क")); }'
+            main.write_text(guest, encoding="utf8")
+            self.assertNotIn("प्रकरण क".encode(), invoke(main).stdout)
+            raw = 'कार्य मुख्य() {\nमुद्रय("नमस्ते");\n}\n'
+            main.write_bytes(raw.encode())
+            formatted = invoke("प्रारूपय", main).stdout
+            self.assertEqual(formatted.decode(), raw.replace("मुद्रय", "    मुद्रय"))
+            self.assertEqual(formatted, invoke("--format", data=formatted).stdout)
+            self.assertEqual(main.read_bytes(), raw.encode())
 
     @unittest.skipUnless(shutil.which("pwsh"), "requires PowerShell 7")
     def test_native_module_launcher(self):
