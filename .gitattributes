@@ -7,3 +7,4 @@ bootstrap/seed.c text eol=lf linguist-generated=true
 bootstrap/unicode.inc text eol=lf linguist-generated=true
 bootstrap/Makefile text eol=lf
 assistant/model.inc text eol=lf linguist-generated=true
+assistant/weights.inc text eol=lf linguist-generated=true

@@ -24,3 +24,11 @@ $(OUT)/%.c: examples/%.सूत्र $(OUT)/peacockc
 	$(OUT)/peacockc < $< > $@
 $(OUT)/%: $(OUT)/%.c $(HEADERS) $(RUNTIME)
 	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
+
+.PHONY: tools
+tools: $(OUT)/peacockvm $(OUT)/peacock-assist $(OUT)/peacock-mcp
+ASSIST = assistant/assist.c assistant/neural.h assistant/weights.inc assistant/model.inc
+$(OUT)/peacock-assist: $(ASSIST) | $(OUT)
+	$(CC) $(FLAGS) assistant/assist.c -lm -o $@
+$(OUT)/peacock-mcp: $(ASSIST) $(HEADERS) $(RUNTIME) bootstrap/seed.c assistant/mcp.c assistant/json/cJSON.c assistant/json/cJSON.h | $(OUT)
+	$(CC) $(FLAGS) -DCJSON_NESTING_LIMIT=64 assistant/mcp.c assistant/json/cJSON.c $(RUNTIME) -lm -o $@

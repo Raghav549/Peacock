@@ -63,6 +63,13 @@ if ($Rebuild -or !$Source -or !(Test-Path -LiteralPath $compiler)) {
         throw 'The two generated translation units differ.'
     }
     Build-PeacockBinary (Join-Path $PSScriptRoot 'vm.c') (Join-Path $dir 'peacockvm.exe')
+    $assistant = Join-Path $PSScriptRoot '../assistant'
+    if (Test-Path -LiteralPath (Join-Path $assistant 'weights.inc')) {
+        Build-PeacockBinary (Join-Path $assistant 'assist.c') (Join-Path $dir 'peacock-assist.exe')
+        Build-PeacockBinary (Join-Path $assistant 'mcp.c') (Join-Path $dir 'peacock-mcp.exe') @(
+            '-DCJSON_NESTING_LIMIT=64', (Join-Path $assistant 'json/cJSON.c')
+        )
+    }
     Write-Output "Verified native compiler $compiler"
 }
 if ($Source) {

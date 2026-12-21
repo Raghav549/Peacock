@@ -23,6 +23,8 @@ def run(*command, data):
 
 
 sources = {"compiler": ["bootstrap/compiler"], "tour": ["examples/tour"],
+           "attention": ["bootstrap/portable/attention", "bootstrap/portable/ध्यानम्"],
+           "depth": ["bootstrap/portable/depth", "bootstrap/portable/आलेखम्"],
            "train": ["bootstrap/portable/train", "bootstrap/portable/शिक्षणम्"],
            "render": ["bootstrap/portable/render", "bootstrap/portable/आलेखम्"],
            "modules": ["examples/modules/main", "examples/modules/सहायक"]}
@@ -33,34 +35,40 @@ for name, files in sources.items():
     assert run(vm, "--compile-with", base / "compiler.pkb", data=source) == blob
     if name != "compiler":
         assert run(vm, "--run", data=blob) == run(vm, data=source)
-(base / "mcp.mjs").write_bytes(Path("assistant/mcp.mjs").read_bytes())
+server = host / ("peacock-mcp" + suffix)
 if not args.cross:
     bad = 'कार्य मुख्य() {\n    मुद्रय("test") // comment\n}\n'
     fixed = run(assist, "fix", data=bad.encode()).decode()
     assert fixed == bad.replace(') //', '); //')
     assert run(vm, "--emit", data=fixed.encode()).startswith(b"PKB")
     assert run(assist, "suggest", data="मुद्र".encode()).decode().startswith("मुद्र")
+    assert run(assist, "neural", data="कार्य मुख".encode()).decode().strip() == "कार्य मुख्य() -> एकक {"
     calls = [("initialize", {}), ("tools/list", {})] + [
         ("tools/call", {"name": tool, "arguments": {"source": text}})
-        for tool, text in [("fix", bad), ("check", bad), ("suggest", "मुद्र"), ("check", fixed)]]
+        for tool, text in [("fix", bad), ("check", bad), ("suggest", "मुद्र"), ("check", fixed), ("neural", "कार्य मुख")]]
     messages = "".join(json.dumps(dict(jsonrpc="2.0", id=i, method=m, params=p))+"\n"
                        for i, (m, p) in enumerate(calls))
-    replies = [json.loads(line)["result"] for line in subprocess.check_output(
-        ["node", base/"mcp.mjs"], input=messages.encode(), timeout=30).splitlines()]
-    assert len(replies[1]["tools"]) == 3 and replies[3]["isError"]
+    # No external Node, Python, compiler or shell available to this process.
+    replies = [json.loads(line)["result"] for line in run(server, data=messages.encode()).splitlines()]
+    assert len(replies[1]["tools"]) == 4 and replies[3]["isError"]
     assert replies[2]["content"][0]["text"] == fixed
     assert replies[4]["content"][0]["text"].startswith("मुद्र")
     assert not replies[5].get("isError")
+    assert replies[6]["content"][0]["text"].strip() == "कार्य मुख्य() -> एकक {"
+    malformed = b'{bad}\n{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
+    ping = b'{"jsonrpc":"2.0","id":"ok","method":"ping"}\n'
+    recovered = [json.loads(x) for x in run(server,data=malformed+ping).splitlines()]
+    assert len(recovered)==2 and recovered[0]["error"]["code"]==-32700 and recovered[1]["id"]=="ok"
 with zipfile.ZipFile(args.archive, "w", zipfile.ZIP_DEFLATED) as z:
     for file in sorted(base.iterdir()):
         if file.name not in ("peacockvm", "peacockvm.exe", "peacock-assist", "peacock-assist.exe",
-                             "mcp.mjs") and file.suffix != ".pkb":
+                             "peacock-mcp","peacock-mcp.exe") and file.suffix != ".pkb":
             continue
         info = zipfile.ZipInfo(file.name)
         info.create_system = 3
         info.external_attr = (0o100755 if file.name.startswith("peacock") else 0o100644) << 16
         z.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
-    for p in [Path("LICENSE"), Path("assistant/README.md"), *Path("bootstrap/portable").glob("*.सूत्र"),
+    for p in [Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), *Path("bootstrap/portable").glob("*.सूत्र"),
               *Path("editors/vscode").rglob("*")]:
         if p.is_file() and "node_modules" not in p.parts:
             z.write(p)

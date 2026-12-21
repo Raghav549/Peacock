@@ -1,5 +1,9 @@
 # PEACOCK Status
 
+## 0.9.0 native preview
+
+The standalone MCP server compiles submitted source without executing it. The [local transformer](assistant/README.md) uses checked-in quantized weights. Attention and depth rasterization run as PEACOCK modules. The hosted runtime is still C. Complete reference .बीज compatibility, the model DSL and interactive graphics remain separate work.
+
 ## 0.7.0 development build
 
 The [native VM](bootstrap/README.md) executes the self-compiler and all ten kernels. It accepts source or PKB bytecode, with a file launcher for transitive imports. The portable network and canvas examples are tested against the reference runtime. The full .बीज verifier, model DSL, tensor engine, 3D graphics and interactive display remain on the Python path.

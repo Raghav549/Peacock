@@ -1,4 +1,4 @@
-# PEACOCK 0.8.0 native preview
+# PEACOCK 0.9.0 native preview
 
 Extract the ZIP. Only open trusted PKB files. The native VM and local line predictor require no Python, Node or compiler at runtime. The program uses the C runtime and covers the native subset. It does not read reference .बीज artifacts or implement the full model DSL and graphical frontend.
 
@@ -18,26 +18,33 @@ From a source checkout, `peacockvm --compile-with compiler.pkb < bootstrap/compi
 
 ## Local suggestions
 
-Feed UTF-8 text up to the cursor to `peacock-assist suggest` without adding a newline. A newline requests the next line. The command prints up to three matching lines. The MIT-licensed frequency model was trained from all 50 valid .सूत्र files in this checkout. It uses a previous-line bigram with a unigram fallback. Comments beginning a line, empty lines and lines over 384 bytes are excluded as candidates. It can repeat training text, including identifiers. It cannot invent unseen lines. There is no held-out accuracy claim. Refit with `python assistant/train.py` from the repository root and rebuild the assistant with `cc -std=c11 -O2 assistant/assist.c -o peacock-assist`.
+Feed UTF-8 text up to the cursor to `peacock-assist suggest` without adding a newline. A newline requests the next line. The command prints up to three matching lines. The MIT-licensed model combines previous-line frequencies with a neural prefix score. The default completion list contains only observed lines. Treat them as suggestions because they can contain identifiers that are unavailable in your program.
+
+## Neural model
+
+The `peacock-assist neural` command generates an unchecked continuation for one line. A two-layer causal transformer has four attention heads, a 64-character context, 172 character IDs and 92,288 parameters. It trained from scratch for 1,900 updates on 352,642 characters from all 53 valid tracked PEACOCK sources. A further 700 updates fine-tuned the same decoder on stripped code lines. The native forward pass uses per-tensor int8 weights and floating-point arithmetic. The model can generate invalid syntax. There is no held-out accuracy claim or guarantee of novelty.
+
+Reproduce training from the Git checkout with `python assistant/train.py` and `python assistant/neural.py` using CPU PyTorch 2.16.0. This optional training step still uses Python. The distributed model includes its weights. To rebuild without Python, use `make -f bootstrap/Makefile tools` or PowerShell 7 and `./bootstrap/build.ps1 -Rebuild`.
 
 `peacock-assist fix` reads a source document and prints a proposed edit for simple missing statement semicolons. This is a rule-based preview. The CLI does not change files. The editor command and MCP bridge pass the edit through the subset compiler before offering it. Review changes for multiline expressions.
 
 ## Editors and agents
 
-For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.8.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
+For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.9.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
 
-For Cursor or Claude Desktop, merge this server entry into the client's MCP settings. Supply the full absolute path to the extracted mcp.mjs. Use Node 20 or later for this optional bridge.
+For Cursor or Claude Desktop, merge this server entry into the client's MCP settings. Use the full path to peacock-mcp.exe on Windows or peacock-mcp on macOS and Linux. The server includes its own compiler and model. No Node installation or shell is required.
 
 ```json
-{"mcpServers":{"peacock":{"command":"node","args":["/absolute/path/to/mcp.mjs"]}}}
+{"mcpServers":{"peacock":{"command":"/absolute/path/to/peacock-mcp"}}}
 ```
 
-Claude Code can register the server with `claude mcp add --transport stdio peacock -- node /absolute/path/to/mcp.mjs`. For Codex add this block to the MCP configuration.
+Claude Code can register the server with `claude mcp add --transport stdio peacock -- /absolute/path/to/peacock-mcp`. For Codex add this block to the MCP configuration.
 
 ```toml
 [mcp_servers.peacock]
-command = "node"
-args = ["/absolute/path/to/mcp.mjs"]
+command = "/absolute/path/to/peacock-mcp"
 ```
 
-The bridge exposes suggest, check and fix over stdio. Each takes a source string, with a 256 KiB input limit. It runs local helpers on submitted text and does not execute the program, read project paths, save changes or contact a remote model. Check requires a complete native program, including any imported module sources.
+The bridge exposes suggest, neural, check and fix over stdio. Each takes a source string, with a 256 KiB input limit. It checks submitted text in process and does not execute the program, read project paths, save changes or contact a remote model. Check requires a complete native program, including any imported module sources.
+
+The native server embeds cJSON 1.7.19 from Dave Gamble and contributors. See [the MIT license](json/LICENSE).
