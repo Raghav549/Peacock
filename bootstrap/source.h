@@ -98,3 +98,44 @@ static PValue read_module(PString *key) {
     size_t bom=n>=3 && !memcmp(data,"\xef\xbb\xbf",3) ? 3 : 0;
     return p_string(data+bom,n-bom);
 }
+
+/* Destinations come exclusively from the CLI, never from guest strings. */
+#ifdef _WIN32
+#include <sys/stat.h>
+#endif
+static const char *out_path, *frame_prefix;
+static int frame_number,click_pending,click_x,click_y;
+static PValue write_document(PValue value,int frame) {
+    const char *path=frame ? frame_prefix : out_path;
+    if (!path || !*path) p_fail("PE4002",frame ? "provide --frames PREFIX" : "provide --output FILE");
+    int text=value.type==P_STRING;
+    if (frame) {
+        if (++frame_number>32) p_fail("PE4003","frame limit exceeded");
+        size_t n=strlen(path)+32;
+        char *s=p_alloc(n);
+        snprintf(s,n,"%s-%03d.%s",path,frame_number,text?"html":"png");
+        path=s;
+    }
+    PString *str=text ? value.as.string : NULL;
+    PList *bytes=text ? NULL : p_require_list(value,"expected bytes");
+    size_t n=text ? str->length : bytes->length;
+    if (n>8388608) p_fail("PE4003","document too large");
+    char *buf=text ? str->data : p_alloc(n+1);
+    if (!text) for (size_t i=0;i<n;i++) {
+        int64_t b=p_require_int(bytes->items[i],"expected byte");
+        if (b<0 || b>255) p_fail("PE4002","invalid byte");
+        buf[i]=(char)(unsigned char)b;
+    }
+#ifdef _WIN32
+    wchar_t *wide=wide_path(path);
+    int fd=_wopen(wide,_O_WRONLY|_O_CREAT|_O_EXCL|_O_BINARY,_S_IREAD|_S_IWRITE);
+    free(wide);
+    FILE *f=fd<0 ? NULL : _fdopen(fd,"wb");
+#else
+    FILE *f=fopen(path,"wbx");
+#endif
+    if (!f) p_fail("PE4002","cannot create output (use a new path)");
+    size_t written=fwrite(buf,1,n,f);
+    if (fclose(f) || written!=n) p_fail("PE4002","output write failed");
+    return p_unit();
+}

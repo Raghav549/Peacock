@@ -1,6 +1,7 @@
 #include <math.h>
 #ifdef PEACOCK_FILE_MODE
 #include "source.h"
+#include "loopback.h"
 #endif
 /* Runtime support for PEACOCK explicit throws and the virtual stdin file. */
 typedef struct {
@@ -93,6 +94,27 @@ static inline PValue kernel_method(const char *name, int count, PValue *args) {
 static PValue replacement;
 
 static inline PValue kernel_native(const char *name, int count, PValue *args) {
+    if (count==1 && !strcmp(name,"text.bytes")) return p_int(p_require_string(args[0],"text")->length);
+#ifdef PEACOCK_FILE_MODE
+    if (!strncmp(name,"net.",4)) return loopback(name,count,args);
+#endif
+    if (count == 2 && !strcmp(name,"integer.xor"))
+        return p_int(p_require_int(args[0],"integer") ^ p_require_int(args[1],"integer"));
+#ifdef PEACOCK_FILE_MODE
+    if (count==1 && (!strcmp(name,"output.file") || !strcmp(name,"output.frame")))
+        return write_document(args[0],!strcmp(name,"output.frame"));
+    if (count==0 && !strcmp(name,"output.click")) {
+        if (!click_pending) return p_list(0,NULL);
+        click_pending=0;
+        PValue point[]={p_int(click_x),p_int(click_y)};
+        return p_list(2,point);
+    }
+#endif
+    if (count == 1 && !strcmp(name,"integer")) {
+        double x=p_require_float(args[0],"expected decimal");
+        if (!(x >= -0x1p63 && x < 0x1p63)) p_fail("PE4002","integer out of range");
+        return p_int((int64_t)x);
+    }
     if (count == 1 && !strcmp(name,"float"))
         return p_float((double)p_require_int(args[0],"expected integer"));
     if (count == 1 && !strncmp(name,"math.",5)) {
@@ -130,6 +152,7 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
     if (count == 1 && !strcmp(name, "fs.read_text")) {
         PString *path = p_require_string(args[0], "expected virtual name");
         #include "library.inc"
+        #include "grammar.inc"
         if (path->length > 1 && path->data[0] == ':') {
 #ifdef PEACOCK_FILE_MODE
             if (source_dir) return read_module(path);

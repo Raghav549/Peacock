@@ -33,7 +33,7 @@ class BootstrapCompilerTests(unittest.TestCase):
         if controller.returncode or controller.stdout != (REPO_ROOT / "bootstrap/control.inc").read_bytes():
             raise RuntimeError("PEACOCK VM control program needs regeneration")
         (cls.root / "control.inc").write_bytes(controller.stdout)
-        cls.build("vm_driver", vm)
+        cls.build("vm_driver", vm, ["-lws2_32"] if os.name == "nt" else [])
 
     @classmethod
     def build(cls, name, source=None, flags=()):
@@ -110,6 +110,8 @@ class BootstrapCompilerTests(unittest.TestCase):
             "gpu": "matmul: [[19.0, 22.0], [43.0, 50.0]]",
             "xor": "epochs: 400", "layernorm_demo": "epochs: 100",
             "transformer_demo": "params: 976",
+            "colour_lab": "gamut: rgb(255 101 81)",
+            "tensors": "max abs difference: 0.0",
         }.items():
             with self.subTest(example=name):
                 source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
@@ -266,6 +268,37 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(pixels[0], b"8 17 42")
         self.assertEqual(pixels[36 * 128 + 60], b"230 248 255")
         self.assertEqual(pixels[95 * 128 + 64], b"254 197 81")
+
+    def test_native_matrices_and_sandhi(self):
+        source = """उपयोग तन्त्रजाल उपयोग व्याकरण
+कार्य मुख्य() {
+    अधिकार गणना;
+    स्थापय अ = तन्त्रजाल.प्राचल([[२.०, ३.०]]);
+    स्थापय ब = आयामीकरण([[४.०], [५.०]]);
+    स्थापय द = तन्त्रजाल.माध्यवर्गदोष(अ.आव्यूहगुणन(ब), आयामीकरण([[२०.०]]));
+    द.पश्चप्रसार();
+    निश्चिनु अ.अवकल[०][०] == २४.० तथा अ.अवकल[०][१] == ३०.०;
+    निश्चिनु व्याकरण.संधि("देव", "इन्द्रः") == "देवेन्द्रः";
+    मुद्रय(व्याकरण.सूत्र("8.4.68"));
+}"""
+        result = self.invoke("vm_driver", source.encode())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("8.4.68 अ अ".encode(), result.stdout)
+
+    def test_native_capabilities(self):
+        for name in ("http_server", "ui_builder", "ui_events", "scene3d"):
+            source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
+            with self.subTest(name=name):
+                result = self.invoke("vm_driver", source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"PE4002", result.stderr)
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "मयूर.html"
+            source = (REPO_ROOT / "examples/ui_builder.सूत्र").read_bytes()
+            target.write_text("keep", encoding="utf8")
+            failed = self.invoke("vm_driver", source, "--output", target)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(target.read_bytes(), b"keep")
 
     def test_native_sequence_shapes(self):
         source = (REPO_ROOT / "examples/transformer_demo.सूत्र").read_text(encoding="utf8")

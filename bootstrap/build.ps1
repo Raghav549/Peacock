@@ -67,7 +67,7 @@ if ($Rebuild -or !$Source -or !(Test-Path -LiteralPath $compiler)) {
     if ((Get-FileHash $controller).Hash -ne (Get-FileHash (Join-Path $PSScriptRoot 'control.inc')).Hash) {
         throw 'The VM controller differs from the checked-in translation.'
     }
-    Build-PeacockBinary (Join-Path $PSScriptRoot 'vm.c') (Join-Path $dir 'peacockvm.exe')
+    Build-PeacockBinary (Join-Path $PSScriptRoot 'vm.c') (Join-Path $dir 'peacockvm.exe') @('-lws2_32')
     $assistant = Join-Path $PSScriptRoot '../assistant'
     if (Test-Path -LiteralPath (Join-Path $assistant 'weights.inc')) {
         Build-PeacockBinary (Join-Path $assistant 'assist.c') (Join-Path $dir 'peacock-assist.exe')

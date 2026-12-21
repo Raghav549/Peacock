@@ -1,5 +1,25 @@
 # PEACOCK Status
 
+## 0.12.0 native preview
+
+[Commands and feature limits](bootstrap/README.md#running-the-23-examples) · [Release](https://github.com/Raghav549/Peacock/releases/tag/v0.12.0-preview.1)
+
+The native package exercises all 23 top-level examples from unchanged source and bytecode. This includes the 11 examples from 0.11 and the following additions.
+
+| Examples | Native behaviour |
+| --- | --- |
+| tensors | Rank-two matrix operations, stable softmax, automatic gradients and a closed-form cross-check |
+| colour_lab, colour_spectral | Oklab, pigment mixing, gamut mapping, wavelength and black-body colours |
+| aurora, present | PNG output and numbered presentation frames |
+| scene3d, spectral_scene | Procedural meshes, projection, depth testing, approximate shadows and supersampling |
+| ui_builder, ui_events | HTML export, hit testing and one explicit click with before and after frames |
+| vyakarana, autonomous_agent | Attributed corpus lookup, limited morphology and a deterministic offline lookup agent |
+| http_server | One opt-in loopback connection, bounded UTF-8 HTTP GET or POST |
+
+The native implementation covers the example paths. Full reference semantics, live UI and general LLM-backed agents remain separate work. Control flow, linking and the VM execution loop are written in PEACOCK. C is still required for bootstrapping, byte decoding, primitive instruction execution, memory and host I/O. Python remains in the reference toolchain, tests and table generation. Training the original base model still uses PyTorch. The native ZIP requires none of those development tools to run.
+
+![PEACOCK software rasterizer output](docs/assets/screenshots/native-spectral-012.png)
+
 ## 0.11.0 native preview
 
 The [native commands](bootstrap/README.md) open .सूत्र files directly. The PEACOCK compiler discovers transitive imports. The native tools include a self-hosted formatter, compilation checks and a PKB disassembler. The VS Code and Cursor extension exposes formatting, checking, inspection and execution.

@@ -6,6 +6,9 @@
 #elif !defined(_WIN32)
 #define _POSIX_C_SOURCE 200809L
 #endif
+#ifdef _WIN32
+#include <winsock2.h>
+#endif
 #define PEACOCK_FILE_MODE 1
 static int vm_filter;
 #define PEACOCK_FILTER vm_filter
@@ -146,11 +149,11 @@ static void operand(Instruction *i, char *s) {
     if (*s) invalid();
 }
 
+static void link_program(void);
 static void load_image(void) {
-    int blocks[MAX_NEST], depth = 0;
     if (size < sizeof magic || memcmp(image, magic, sizeof magic)) invalid();
     for (size_t pos = sizeof magic; pos < size;) {
-        if (count >= MAX_CODE || size - pos < 3 || entry >= 0) invalid();
+        if (count >= MAX_CODE || size - pos < 3) invalid();
         int pc = count++;
         Instruction *i = &code[pc];
         i->op = image[pos++];
@@ -164,46 +167,30 @@ static void load_image(void) {
         while (offset < n) decode(s, n, &offset);
         operand(i, s);
         pos += n;
-        if (!depth && i->op != OP_BEGIN && i->op != OP_ENTRY) invalid();
-        switch (i->op) {
-        case OP_ENTRY:
-            if (depth) invalid();
-            entry = i->n;
-            break;
-        case OP_BEGIN:
-            if (depth || functions[i->n]) invalid();
-            functions[i->n] = pc + 1;
-            /* fall through */
-        case OP_IF: case OP_OR: case OP_AND: case OP_TRY: case OP_FOR: case OP_LOOP:
-            if (depth == MAX_NEST) invalid();
-            blocks[depth++] = pc;
-            break;
-        case OP_ELSE: case OP_CATCH: case OP_END: case OP_NEXT: {
-            if (!depth) invalid();
-            int open = blocks[--depth];
-            Instruction *b = &code[open];
-            b->jump = pc + 1;
-            if (i->op == OP_ELSE || i->op == OP_CATCH) {
-                if (b->op != (i->op == OP_ELSE ? OP_IF : OP_TRY)) invalid();
-                blocks[depth++] = pc;
-            } else {
-                if ((i->op == OP_NEXT) != (b->op == OP_FOR) || b->op == OP_TRY) invalid();
-                if (b->op == OP_LOOP || b->op == OP_FOR) i->jump = open + 1;
-                if (b->op == OP_BEGIN) i->jump = -1;
-            }
-            break;
-        }
-        default: break;
-        }
     }
-    if (depth || entry < 0 || !functions[entry]) invalid();
-    for (int k = 0; k < count; ++k)
-        if (code[k].op == OP_CALL && !functions[code[k].n]) invalid();
+    link_program();
 }
 
 /* Bind the PEACOCK control program to a private operand stack. Calling
  * the controller must not charge guest call depth or consume guest values. */
 static PStack control_stack;
+static int run_block(PValue *reg);
+static void commit_frame(PValue *reg,int op);
+static void vm_primitive(const char *name,int n) {
+    if (!strcmp(name,"len") && n==1) {
+        p_push(&control_stack,p_len(p_pop(&control_stack)));
+        return;
+    }
+    int op=n==2 ? (int)p_require_int(p_pop(&control_stack),"terminator") : 0;
+    PList *r=p_require_list(p_pop(&control_stack),"registers");
+    if (r->length!=7) invalid();
+    if (n==1 && !strcmp(name,"vm.block")) {
+        p_push(&control_stack,p_int(run_block(r->items)));
+    } else if (n==2 && !strcmp(name,"vm.commit")) {
+        commit_frame(r->items,op);
+        p_push(&control_stack,p_unit());
+    } else invalid();
+}
 static int control_condition(int desired) {
     PValue value=p_pop(&control_stack);
     if (truth(value)!=desired) return 1;
@@ -223,11 +210,19 @@ static int control_condition(int desired) {
 #define K_CALL(n) control_##n();
 #define K_RETURN() return;
 #define K_ENTRY(n)
+#pragma push_macro("K_NATIVE")
+#pragma push_macro("K_LOOP")
+#undef K_NATIVE
+#undef K_LOOP
+#define K_NATIVE(name,n) vm_primitive(name,n);
+#define K_LOOP() for (;;) { const int loop_handlers __attribute__((unused)) = handler_count;
 #include "control.inc"
+#pragma pop_macro("K_LOOP")
+#pragma pop_macro("K_NATIVE")
 #undef operands
 #undef short_circuit
 
-_Static_assert(OP_CALL==1 && OP_RETURN==2 && OP_FOR==17 && OP_NEXT==18 &&
+_Static_assert(OP_BEGIN==0 && OP_ENTRY==41 && OP_CALL==1 && OP_RETURN==2 && OP_FOR==17 && OP_NEXT==18 &&
     OP_THROW==29 && OP_TRY==30 && OP_CATCH==31 && OP_IF==32 && OP_ELSE==33 &&
     OP_OR==34 && OP_AND==35 && OP_LOOP==36 && OP_GUARD==37 && OP_BREAK==38 &&
     OP_CONTINUE==39 && OP_END==40 && MAX_NEST==256 && P_MAX_CALL_DEPTH==128,
@@ -239,17 +234,46 @@ static Frame frames[P_MAX_CALL_DEPTH];
 static Iterator iterators[MAX_NEST];
 
 static PValue zeros(int n) {
-    PValue cells[MAX_NEST*4];
-    for (int j=0; j<n; j++) cells[j]=p_int(0);
-    return p_list(n,cells);
+    PValue list=p_list(0,NULL);
+    if (n) {
+        list.as.list->items=p_alloc(sizeof(PValue)*n);
+        list.as.list->length=list.as.list->capacity=n;
+        for (int j=0;j<n;j++) list.as.list->items[j]=p_int(0);
+    }
+    return list;
 }
 
-static void execute(void) {
-    int pc = functions[entry];
-    PValue registers=zeros(4), calls=zeros(3*P_MAX_CALL_DEPTH);
-    PValue loops=zeros(3*MAX_NEST), rescues=zeros(4*MAX_NEST);
-    PValue *reg=registers.as.list->items;
-    operands.length = 0;
+static int control_result(void) {
+    if (control_stack.length!=1) invalid();
+    return (int)p_require_int(p_pop(&control_stack),"invalid controller result");
+}
+
+static void link_program(void) {
+    PValue ops=zeros(count), args=zeros(count), jumps=zeros(count), table=zeros(MAX_FN);
+    for (int k=0;k<count;k++) {
+        ops.as.list->items[k]=p_int(code[k].op);
+        args.as.list->items[k]=p_int(code[k].n);
+    }
+    control_stack.length=0;
+    p_push(&control_stack,ops);
+    p_push(&control_stack,args);
+    p_push(&control_stack,jumps);
+    p_push(&control_stack,table);
+    p_push(&control_stack,zeros(MAX_NEST));
+    control_1();
+    entry=control_result();
+    if (entry<0 || entry>=MAX_FN) invalid();
+    for (int k=0;k<count;k++) code[k].jump=(int)jumps.as.list->items[k].as.integer;
+    functions[entry]=(int)table.as.list->items[entry].as.integer;
+}
+
+static PValue thrown_value;
+
+/* Value backend. Stop at every control transfer, including loop boundaries. */
+static int run_block(PValue *reg) {
+    int pc=(int)reg[4].as.integer;
+    if (reg[0].as.integer<0 || reg[0].as.integer>=P_MAX_CALL_DEPTH ||
+        reg[1].as.integer<0 || reg[1].as.integer>MAX_NEST) invalid();
     for (;;) {
         p_tick();
         if (pc < 0 || pc >= count) invalid();
@@ -258,17 +282,14 @@ static void execute(void) {
         int nl=(int)reg[1].as.integer;
         Frame *frame = &frames[depth];
         int target=i->jump, predicate=0;
-        PValue error=p_unit();
         switch (i->op) {
         case OP_CALL:
-            target=functions[i->n];
-            break;
         case OP_RETURN: case OP_TRY: case OP_CATCH: case OP_ELSE:
         case OP_LOOP: case OP_BREAK: case OP_CONTINUE: case OP_END:
             break;
         case OP_IF: case OP_GUARD: predicate=truth(p_pop(&operands)); break;
         case OP_AND: case OP_OR: predicate=short_circuit(i->op==OP_OR); break;
-        case OP_THROW: error=p_pop(&operands); break;
+        case OP_THROW: thrown_value=p_pop(&operands); break;
         case OP_FOR: {
             if (nl >= MAX_NEST) invalid();
             Iterator *it=&iterators[nl];
@@ -311,40 +332,46 @@ static void execute(void) {
         }
 
         reg[3]=p_int(operands.length);
-        control_stack.length=0;
-        p_push(&control_stack,registers);
-        p_push(&control_stack,calls);
-        p_push(&control_stack,loops);
-        p_push(&control_stack,rescues);
-        p_push(&control_stack,p_int(i->op));
-        p_push(&control_stack,p_int(pc));
-        p_push(&control_stack,p_int(target));
-        p_push(&control_stack,p_bool(predicate));
-        control_0();
-        if (control_stack.length!=1) invalid();
-        pc=(int)p_require_int(p_pop(&control_stack),"invalid program counter");
-        if (pc==-1) {
-            if (operands.length!=1 || p_pop(&operands).type!=P_UNIT) invalid();
-            return;
-        }
-        if (pc==-2) p_throw(error);
-        if (pc<0 || pc>=count || reg[0].as.integer<0 ||
-            reg[0].as.integer>=P_MAX_CALL_DEPTH || reg[1].as.integer<0 ||
-            reg[1].as.integer>MAX_NEST) invalid();
-        if (i->op==OP_CALL) {
-            memset(&frames[reg[0].as.integer],0,sizeof(Frame));
-        } else if (i->op==OP_NEXT && predicate) {
-            if (!pc || code[pc-1].op!=OP_FOR) invalid();
-            Iterator *it=&iterators[nl-1];
-            PValue index=p_int(it->index++);
-            frame->locals[code[pc-1].n]=it->sequence.type==P_RANGE ?
-                index : p_index_get(it->sequence,index);
-        } else if (i->op==OP_THROW) {
-            if (!pc || code[pc-1].op!=OP_CATCH || reg[3].as.integer>operands.length) invalid();
-            operands.length=(int)reg[3].as.integer;
-            frames[reg[0].as.integer].locals[code[pc-1].n]=error;
-        }
+        reg[4]=p_int(pc);
+        reg[5]=p_int(target);
+        reg[6]=p_int(predicate);
+        return i->op;
     }
+}
+
+static void commit_frame(PValue *reg,int op) {
+    int pc=(int)reg[4].as.integer, depth=(int)reg[0].as.integer;
+    if (pc<0 || pc>=count || depth<0 || depth>=P_MAX_CALL_DEPTH) invalid();
+    Frame *frame=&frames[depth];
+    if (op==OP_CALL) {
+        memset(frame,0,sizeof *frame);
+    } else if (op==OP_NEXT) {
+        int nl=(int)reg[1].as.integer;
+        if (!pc || code[pc-1].op!=OP_FOR || nl<1 || nl>MAX_NEST) invalid();
+        Iterator *it=&iterators[nl-1];
+        PValue index=p_int(it->index++);
+        frame->locals[code[pc-1].n]=it->sequence.type==P_RANGE ?
+            index : p_index_get(it->sequence,index);
+    } else if (op==OP_THROW) {
+        if (!pc || code[pc-1].op!=OP_CATCH || reg[3].as.integer>operands.length) invalid();
+        operands.length=(int)reg[3].as.integer;
+        frame->locals[code[pc-1].n]=thrown_value;
+    } else invalid();
+}
+
+static void execute(void) {
+    PValue registers=zeros(7);
+    registers.as.list->items[4]=p_int(functions[entry]);
+    operands.length=control_stack.length=0;
+    memset(frames,0,sizeof frames);
+    p_push(&control_stack,registers);
+    p_push(&control_stack,zeros(3*P_MAX_CALL_DEPTH));
+    p_push(&control_stack,zeros(3*MAX_NEST));
+    p_push(&control_stack,zeros(4*MAX_NEST));
+    control_2();
+    int result=control_result();
+    if (result==-2) p_throw(thrown_value);
+    if (result!=-1 || operands.length!=1 || p_pop(&operands).type!=P_UNIT) invalid();
 }
 
 static int option(const char *arg,const char *english,const char *sanskrit) {
@@ -386,6 +413,22 @@ int main(int argc, char **argv) {
         argc-=2;
         argv+=2;
     }
+    if (argc>=2 && option(argv[1],"--listen","श्रवणम्")) {
+        allow_listen=1;
+        argv++;
+        argc--;
+    }
+    while (argc>=3) {
+        if (option(argv[1],"--output","निर्गम")) out_path=argv[2];
+        else if (option(argv[1],"--frames","चित्रावली")) frame_prefix=argv[2];
+        else if (option(argv[1],"--click","स्पर्श")) {
+            char extra;
+            if (strlen(argv[2])>13 || sscanf(argv[2],"%6d,%6d%c",&click_x,&click_y,&extra)!=2) return 2;
+            click_pending=1;
+        } else break;
+        argc-=2;
+        argv+=2;
+    }
     const char *cmd=argc>1 ? argv[1] : "";
     int bootstrap = argc==3 && !strcmp(cmd,"--compile-with");
     int emit = option(cmd,"--emit","सङ्कलय");
@@ -407,7 +450,7 @@ int main(int argc, char **argv) {
         if (n>suffix && !strcmp(cmd+n-suffix,".सूत्र")) { direct=1; file_path=cmd; }
     }
     if (argc>3 || (argc>1 && !emit && !run && !check && !inspect && !format && !direct)) {
-        fprintf(stderr,"usage: peacockvm [--steps N] [file.सूत्र | --source | --check | --emit | --inspect | --format] [source]\n"
+        fprintf(stderr,"usage: peacockvm [--steps N] [--listen] [--output FILE] [--frames PREFIX] [--click X,Y] [file.सूत्र | --source | --check | --emit | --inspect | --format] [source]\n"
                        "       peacockvm [--run | --disassemble | --compile-with | --filter] [image.pkb]\n"
                        "       चालय  प्रारूपय  परीक्षस्व  सङ्कलय  निरीक्षस्व  निष्पादय  विवृणु\n");
         return option(cmd,"--help","साहाय्यम्") && argc==2 ? 0 : 2;
