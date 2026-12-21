@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peacock-ai"
-version = "0.9.0"
+version = "0.10.0"
 description = "PEACOCK — AI-native programming language with Sanskrit source syntax (native bootstrap sources and Python reference toolchain)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,7 +26,7 @@ include = ["peacock*"]
 "share/peacock/assistant" = ["assistant/*.c", "assistant/*.h", "assistant/*.inc", "assistant/README.md"]
 "share/peacock/assistant/json" = ["assistant/json/*.h", "assistant/json/*.c", "assistant/json/LICENSE"]
 "share/peacock/bootstrap/portable" = ["bootstrap/portable/*.सूत्र"]
-"share/peacock/bootstrap" = ["bootstrap/build.ps1", "bootstrap/run.ps1", "bootstrap/Makefile", "bootstrap/README.md", "bootstrap/*.सूत्र", "bootstrap/*.h", "bootstrap/seed.c", "bootstrap/vm.c", "bootstrap/unicode.inc"]
+"share/peacock/bootstrap" = ["bootstrap/build.ps1", "bootstrap/run.ps1", "bootstrap/Makefile", "bootstrap/README.md", "bootstrap/*.सूत्र", "bootstrap/*.h", "bootstrap/seed.c", "bootstrap/vm.c", "bootstrap/unicode.inc", "bootstrap/control.inc", "bootstrap/library.inc"]
 "share/peacock/selfhost" = ["selfhost/*.सूत्र"]
 "share/peacock/peacock/native" = ["peacock/native/*.h", "peacock/native/*.c"]
 "share/peacock/examples/modules" = ["examples/modules/*.सूत्र"]

@@ -1,5 +1,20 @@
 # PEACOCK Status
 
+## 0.10.0 native preview
+
+[Download the preview](https://github.com/Raghav549/Peacock/releases/tag/v0.10.0-preview.1) for Windows x64, Linux x64 or macOS ARM64. The unsigned archives include source and PKB for nine of the 23 top-level examples. Run trusted code only.
+
+| Tested examples | Native coverage |
+| --- | --- |
+| hello, native, tour, viparyaya | Core language, functions, collections and Unicode |
+| motion, agents | Spring integration, two easing curves and single-fact planning |
+| gpu | CPU matrix arithmetic. Hardware acceleration is unavailable. |
+| xor, layernorm_demo | Two-input, two-class dense networks with Adam and cross-entropy. Both examples use dense layers. The latter prints a Python LayerNorm reference without executing LayerNorm. |
+
+The remaining 14 examples still require the reference path. They cover colour and graphics (aurora, colour_lab, colour_spectral, present, scene3d, spectral_scene, ui_builder, ui_events), networking (autonomous_agent, http_server), models (spiral, tensors, transformer_demo) and grammar (vyakarana).
+
+[PEACOCK control flow](bootstrap/control.सूत्र) now manages calls, returns, jumps, loops and exception transfers. The VM dispatch loop, bytecode loader, values, math primitives and host services still use C. Python remains necessary for the full reference toolchain. [Local neural adaptation](assistant/README.md) uses the frozen base model without importing PyTorch.
+
 ## 0.9.0 native preview
 
 The standalone MCP server compiles submitted source without executing it. The [local transformer](assistant/README.md) uses checked-in quantized weights. Attention and depth rasterization run as PEACOCK modules. The hosted runtime is still C. Complete reference .बीज compatibility, the model DSL and interactive graphics remain separate work.

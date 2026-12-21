@@ -62,6 +62,11 @@ if ($Rebuild -or !$Source -or !(Test-Path -LiteralPath $compiler)) {
     if ((Get-FileHash -LiteralPath $one).Hash -ne (Get-FileHash -LiteralPath $two).Hash) {
         throw 'The two generated translation units differ.'
     }
+    $controller = Join-Path $dir 'control.inc'
+    Export-PeacockC $compiler (Join-Path $PSScriptRoot 'control.सूत्र') $controller
+    if ((Get-FileHash $controller).Hash -ne (Get-FileHash (Join-Path $PSScriptRoot 'control.inc')).Hash) {
+        throw 'The VM controller differs from the checked-in translation.'
+    }
     Build-PeacockBinary (Join-Path $PSScriptRoot 'vm.c') (Join-Path $dir 'peacockvm.exe')
     $assistant = Join-Path $PSScriptRoot '../assistant'
     if (Test-Path -LiteralPath (Join-Path $assistant 'weights.inc')) {

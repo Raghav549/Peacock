@@ -1,6 +1,6 @@
 # PEACOCK for VS Code (prepared)
 
-Extension 0.9.0 tracks package version 0.9.0. Open bootstrap/compiler.सूत्र and examples/modules/main.सूत्र to inspect Devanagari identifiers and imports. Run the CLI separately for semantic checks.
+Extension 0.10.0 tracks package version 0.10.0. Open bootstrap/compiler.सूत्र and examples/modules/main.सूत्र to inspect Devanagari identifiers and imports. Run the CLI separately for semantic checks.
 
 A minimal, declarative extension: language registration for `.सूत्र`, bracket and
 comment behaviour, and a TextMate grammar shared with the proposed Linguist

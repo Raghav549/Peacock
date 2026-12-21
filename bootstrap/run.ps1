@@ -28,7 +28,7 @@ function Get-PeacockImports([string]$Text) {
         } elseif ($word.StartsWith('//') -or !$word.Trim() -or $word -eq ';') {
             continue
         } elseif ($expect) {
-            if ($expect -eq 'उपयोग' -and $word -notin @('सञ्चय','पाठ्य','प्रक्रिया')) {
+            if ($expect -eq 'उपयोग' -and $word -notin @('सञ्चय','पाठ्य','प्रक्रिया','गति','अभिकर्तृ','गणनयन्त्र','गणित','तन्त्रजाल')) {
                 Write-Output $word
             }
             $expect = ''

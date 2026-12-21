@@ -424,6 +424,7 @@ static void p_buffer_value(PBuffer *b, PValue value, int nested) {
                     double roundtrip = strtod(number, &end);
                     if (end && !*end && roundtrip == x) break;
                 }
+                if (fabs(x)<1e16 && trunc(x)==x) snprintf(number,sizeof(number),"%.0f",x);
                 p_buffer_cstr(b, number);
                 if (!strchr(number, '.') && !strchr(number, 'e') && !strchr(number, 'E')) p_buffer_cstr(b, ".0");
             }

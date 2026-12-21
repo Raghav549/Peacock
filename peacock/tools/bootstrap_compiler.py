@@ -19,6 +19,7 @@ def seed(directory: Path) -> None:
     files = {
         "runtime.h": header, "runtime.c": runtime, "unicode.inc": unicode_table(),
         "host.h": (Path(__file__).resolve().parents[1] / "native/tokenizer_host.c").read_text(encoding="utf-8"),
+        "library.inc": (root / "bootstrap/library.inc").read_text(encoding="utf-8"),
         "support.h": (root / "bootstrap/support.h").read_text(encoding="utf-8"),
         "bootstrap.h": (root / "bootstrap/bootstrap.h").read_text(encoding="utf-8"),
         "compiler.सूत्र": source,

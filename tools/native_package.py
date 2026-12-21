@@ -28,6 +28,8 @@ sources = {"compiler": ["bootstrap/compiler"], "tour": ["examples/tour"],
            "train": ["bootstrap/portable/train", "bootstrap/portable/शिक्षणम्"],
            "render": ["bootstrap/portable/render", "bootstrap/portable/आलेखम्"],
            "modules": ["examples/modules/main", "examples/modules/सहायक"]}
+originals = ("motion", "agents", "gpu", "xor", "layernorm_demo", "hello", "native", "viparyaya", "tour")
+sources.update({name: ["examples/" + name] for name in originals})
 for name, files in sources.items():
     source = b"\n".join(Path(f+".सूत्र").read_bytes() for f in files)
     blob = run(vm, "--emit", data=source)
@@ -68,7 +70,7 @@ with zipfile.ZipFile(args.archive, "w", zipfile.ZIP_DEFLATED) as z:
         info.create_system = 3
         info.external_attr = (0o100755 if file.name.startswith("peacock") else 0o100644) << 16
         z.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
-    for p in [Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), *Path("bootstrap/portable").glob("*.सूत्र"),
+    for p in [*(Path("examples") / (n + ".सूत्र") for n in originals), Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), *Path("bootstrap/portable").glob("*.सूत्र"),
               *Path("editors/vscode").rglob("*")]:
         if p.is_file() and "node_modules" not in p.parts:
             z.write(p)
