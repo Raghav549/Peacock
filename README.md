@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.11.0_preview-7C3AED?logoColor=white" alt="Version 0.11.0 preview" />
+  <img src="https://img.shields.io/badge/version-0.12.0_preview-7C3AED?logoColor=white" alt="Version 0.12.0 preview" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
@@ -34,11 +34,11 @@
 
 ---
 
-## 0.11.0 native preview
+## 0.12.0 native preview
 
 [Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
 
-[Eleven original examples](STATUS.md) run from source or bytecode without installing Python, PyTorch or Node. Spiral training requires a larger step budget. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
+All [23 original examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-23-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
 
 ```sh
 ./peacockvm examples/modules/main.सूत्र
@@ -47,7 +47,7 @@
 ./peacockvm पदसीमा 1000000000 examples/spiral.सूत्र
 ```
 
-Try `./peacockvm --run < xor.pkb` after extracting the archive on Linux or macOS. The two-class model trains locally. The VM now uses PEACOCK for control flow and retains a C host for dispatch and values.
+Try `./peacockvm --run < xor.pkb` after extracting the archive on Linux or macOS. The two-class model trains locally. PEACOCK now handles bytecode linking and the execution loop. A C backend still executes value operations and provides host services.
 
 The portable library now includes rectangular matrix multiplication, masked attention and depth-tested triangles. The native VM can rebuild the compiler bytecode using compiler.pkb. The runtime still uses C and the full reference toolchain still uses Python. A small trained transformer ranks lines from the project corpus. The standalone peacock-mcp server and local inference run without Node.js or Python. Semicolon repairs use separate rules.
 
@@ -425,5 +425,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.11.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.12.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

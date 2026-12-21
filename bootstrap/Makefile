@@ -3,7 +3,7 @@ CC ?= cc
 OUT ?= build/native
 FLAGS = -std=c11 -O1 -Ibootstrap -Ipeacock/native
 RUNTIME = peacock/native/runtime.c
-HEADERS = bootstrap/formatter.inc bootstrap/source.h bootstrap/library.inc bootstrap/control.inc bootstrap/bootstrap.h bootstrap/support.h bootstrap/host.h bootstrap/unicode.inc peacock/native/runtime.h peacock/native/tokenizer_host.c
+HEADERS = bootstrap/loopback.h bootstrap/grammar.inc bootstrap/formatter.inc bootstrap/source.h bootstrap/library.inc bootstrap/control.inc bootstrap/bootstrap.h bootstrap/support.h bootstrap/host.h bootstrap/unicode.inc peacock/native/runtime.h peacock/native/tokenizer_host.c
 .DELETE_ON_ERROR:
 .PHONY: verify
 verify: $(OUT)/two.c $(OUT)/peacockvm
@@ -13,7 +13,7 @@ verify: $(OUT)/two.c $(OUT)/peacockvm
 $(OUT):
 	mkdir -p "$@"
 $(OUT)/peacockvm: bootstrap/vm.c bootstrap/seed.c $(HEADERS) $(RUNTIME) | $(OUT)
-	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
+	$(CC) $(FLAGS) $< $(RUNTIME) -lm $(if $(filter Windows_NT,$(OS)),-lws2_32) -o $@
 $(OUT)/seed: bootstrap/seed.c $(HEADERS) $(RUNTIME) | $(OUT)
 	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
 $(OUT)/one.c: $(OUT)/seed bootstrap/compiler.सूत्र
