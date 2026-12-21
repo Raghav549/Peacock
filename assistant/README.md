@@ -1,6 +1,33 @@
-# PEACOCK 0.10.0 native preview
+# PEACOCK 0.11.0 native preview
 
 Extract the ZIP. Only open trusted PKB files. The native VM and local line predictor require no Python, Node or compiler at runtime. The program uses the C runtime and covers the native subset. It does not read reference .बीज artifacts or implement the full model DSL and graphical frontend.
+
+## Direct .सूत्र commands in 0.11
+
+From the extracted folder on Linux or macOS, run `./peacockvm examples/modules/main.सूत्र`. In PowerShell use `.\peacockvm.exe examples/modules/main.सूत्र`. Paths may contain spaces when quoted. No launcher or separate compiler is needed.
+
+| Sanskrit | Alternative | Result |
+| --- | --- | --- |
+| चालय | --source | Run source from a path or stdin |
+| परीक्षस्व | --check | Compile and validate without running |
+| प्रारूपय | --format | Write formatted text to stdout, preserving the file |
+| निरीक्षस्व | --inspect | Show source instructions without executing |
+| सङ्कलय | --emit | Write binary PKB to stdout |
+| विवृणु | --disassemble | List instructions from a PKB file |
+| निष्पादय | --run | Execute trusted PKB |
+| पदसीमा N | --steps N | Set the VM budget before the command, up to two billion steps |
+
+```sh
+./peacockvm परीक्षस्व examples/modules/main.सूत्र
+./peacockvm प्रारूपय examples/hello.सूत्र
+./peacockvm निरीक्षस्व examples/xor.सूत्र
+./peacockvm सङ्कलय examples/modules/main.सूत्र > demo.pkb
+./peacockvm विवृणु demo.pkb
+./peacockvm निष्पादय < demo.pkb
+./peacockvm पदसीमा 1000000000 examples/spiral.सूत्र
+```
+
+Use a binary-safe shell for PKB redirection. Never redirect formatter output over its input file. The default VM budget is 300 million instructions. The spiral training run needs the higher limit shown above. Paths to source files enable automatic import discovery only for the trusted compiler. It uses the PEACOCK lexer, resolves embedded modules first, then searches beside the root and in its peacock_modules directory. Files share a flat namespace. Local source inputs together may occupy up to 256 KiB. Use trusted trees only. The compiler rejects incorrect module names, cycles and missing dependencies. Stdin and guest programs cannot open local modules.
 
 In Windows Command Prompt run these commands from the extracted folder.
 
@@ -41,7 +68,7 @@ The separate frequency index uses `python assistant/train.py`. The original base
 
 ## Editors and agents
 
-For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.10.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
+For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.11.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
 
 For Cursor or Claude Desktop, merge this server entry into the client's MCP settings. Use the full path to peacock-mcp.exe on Windows or peacock-mcp on macOS and Linux. The server includes its own compiler and model. No Node installation or shell is required.
 

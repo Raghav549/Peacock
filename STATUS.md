@@ -1,5 +1,13 @@
 # PEACOCK Status
 
+## 0.11.0 native preview
+
+The [native commands](bootstrap/README.md) open .सूत्र files directly. The PEACOCK compiler discovers transitive imports. The native tools include a self-hosted formatter, compilation checks and a PKB disassembler. The VS Code and Cursor extension exposes formatting, checking, inspection and execution.
+
+Eleven of the 23 top-level examples run in the native VM. The nine from 0.10 are joined by **spiral** (use `--steps 1000000000` for 250 training epochs) and **transformer_demo** (initialization of 976 real trainable parameters). Sequence initialization supports attention projections, normalization, transformer blocks and dense layers. The sequence DSL has no full forward pass or training yet. The PEACOCK spiral generator uses a seeded random stream distinct from the reference implementation.
+
+The remaining twelve examples are aurora, autonomous_agent, colour_lab, colour_spectral, http_server, present, scene3d, spectral_scene, tensors, ui_builder, ui_events and vyakarana. The VM still has a C host. The full compiler and remaining modules require Python. Rebuilding the original neural assistant from scratch still uses PyTorch. The shipped tools use the included model weights.
+
 ## 0.10.0 native preview
 
 [Download the preview](https://github.com/Raghav549/Peacock/releases/tag/v0.10.0-preview.1) for Windows x64, Linux x64 or macOS ARM64. The unsigned archives include source and PKB for nine of the 23 top-level examples. Run trusted code only.

@@ -2,18 +2,45 @@ const vscode = require('vscode');
 const path = require('node:path');
 const {execFile} = require('node:child_process');
 
-function native(name, arg, source) {
+function native(name, arg, source, file) {
   const folder = vscode.workspace.getConfiguration('peacock').get('nativeDirectory');
   if (!folder || !path.isAbsolute(folder)) throw Error('Set peacock.nativeDirectory to your extracted native package.');
   const binary = path.join(folder, name + (process.platform === 'win32' ? '.exe' : ''));
   return new Promise((resolve, reject) => {
-    const proc = execFile(binary, [arg], {timeout:10000, maxBuffer:2097152, windowsHide:true},
+    const proc = execFile(binary, file ? [arg, file] : [arg], {timeout:30000, maxBuffer:4194304, windowsHide:true},
       (err, stdout, stderr) => err ? reject(Error(stderr || err.message)) : resolve(stdout));
     proc.stdin.on('error', reject);
     proc.stdin.end(source);
   });
 }
 exports.activate = context => {
+  const output = vscode.window.createOutputChannel('PEACOCK');
+  context.subscriptions.push(output);
+  context.subscriptions.push(vscode.languages.registerDocumentFormattingEditProvider('peacock', {
+    async provideDocumentFormattingEdits(doc, options, token) {
+      const source = doc.getText(), version = doc.version;
+      const formatted = await native('peacockvm', 'प्रारूपय', source);
+      if (token.isCancellationRequested || version !== doc.version || source === formatted) return [];
+      return [vscode.TextEdit.replace(new vscode.Range(doc.positionAt(0), doc.positionAt(source.length)), formatted)];
+    }
+  }));
+  for (const [id, arg] of [['check', 'परीक्षस्व'], ['inspect', 'निरीक्षस्व'], ['run', 'चालय']]) {
+    context.subscriptions.push(vscode.commands.registerCommand('peacock.' + id, async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'peacock') return;
+      const doc = editor.document, version = doc.version;
+      try {
+        if (!vscode.workspace.isTrusted) throw Error('Use a trusted workspace for native file commands.');
+        if (doc.isDirty || doc.uri.scheme !== 'file') throw Error('Save the local source before using this command.');
+        const text = await native('peacockvm', arg, '', doc.uri.fsPath);
+        if (version !== doc.version) throw Error('Source changed while the command was running.');
+        output.clear();
+        output.appendLine(arg + '  ' + doc.fileName);
+        output.append(text);
+        output.show(true);
+      } catch (err) { vscode.window.showErrorMessage(err.message); }
+    }));
+  }
   context.subscriptions.push(vscode.languages.registerCompletionItemProvider('peacock', {
     async provideCompletionItems(doc, pos) {
       const prefix = doc.lineAt(pos).text.slice(0,pos.character);

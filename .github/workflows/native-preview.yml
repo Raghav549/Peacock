@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    tags: ['v0.10.0-preview.1']
+    tags: ['v0.11.0-preview.1']
 permissions:
   contents: read
 jobs:
@@ -36,7 +36,7 @@ jobs:
           mkdir native
           python -X utf8 assistant/train.py
           python -X utf8 tools/embed_native.py
-          git diff --exit-code -- assistant/model.inc bootstrap/library.inc
+          git diff --exit-code -- assistant/model.inc bootstrap/library.inc bootstrap/formatter.inc
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm -o "native/peacockvm$EXT"
           "$CC" -O1 -std=c11 $FLAGS assistant/assist.c -lm -o "native/peacock-assist$EXT"
           "$CC" -O1 -std=c11 $FLAGS -DCJSON_NESTING_LIMIT=64 -Ibootstrap -Ipeacock/native assistant/mcp.c assistant/json/cJSON.c peacock/native/runtime.c -lm -o "native/peacock-mcp$EXT"
@@ -47,13 +47,14 @@ jobs:
             test -s candidate.inc
           fi
           node --check editors/vscode/extension.js
-          python -X utf8 tools/native_package.py native Peacock-0.10.0-${{ matrix.label }}.zip
+          node tools/test_native_editor.cjs native
+          python -X utf8 tools/native_package.py native Peacock-0.11.0-${{ matrix.label }}.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}
           path: Peacock-*.zip
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.10.0-preview.1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.11.0-preview.1'
     needs: test
     permissions:
       contents: write
@@ -67,4 +68,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum Peacock-*.zip > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.10.0 native preview" --notes "Unsigned native subset and offline line predictor. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.11.0 native preview" --notes "Unsigned native preview with direct .सूत्र execution, Sanskrit commands, transitive imports, formatting and PKB inspection. Spiral training needs --steps 1000000000. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS

@@ -1,10 +1,10 @@
-# PEACOCK for VS Code (prepared)
+# PEACOCK for VS Code and Cursor
 
-Extension 0.10.0 tracks package version 0.10.0. Open bootstrap/compiler.सूत्र and examples/modules/main.सूत्र to inspect Devanagari identifiers and imports. Run the CLI separately for semantic checks.
+Extension 0.11.0 supports .सूत्र files, Sanskrit syntax highlighting and offline suggestions. Set `peacock.nativeDirectory` to the absolute path of the extracted native package. Select PEACOCK as the document formatter to use the bundled PEACOCK formatter.
 
-A minimal, declarative extension: language registration for `.सूत्र`, bracket and
-comment behaviour, and a TextMate grammar shared with the proposed Linguist
-submission. There is no language server, formatter or debugger yet.
+Open a saved file in a trusted workspace and search for PEACOCK in the command palette. **परीक्षस्व** checks the source, **निरीक्षस्व** lists the bytecode and **चालय** runs the saved program. Results appear in the PEACOCK output channel. Run longer training jobs in a terminal since editor commands time out after 30 seconds.
+
+Semicolon repair uses the active buffer. Its validation runs via stdin and cannot resolve additional local files. The extension has no debugger or language server.
 
 ```bash
 cd editors/vscode

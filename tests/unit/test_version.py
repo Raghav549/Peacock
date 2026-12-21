@@ -10,7 +10,7 @@ from peacock.compiler import builtins
 
 class VersionTests(unittest.TestCase):
     def test_package_metadata(self):
-        self.assertEqual(peacock.__version__, "0.10.0")
+        self.assertEqual(peacock.__version__, "0.11.0")
         root = Path(__file__).resolve().parents[2]
         package = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
         editor = json.loads((root / "editors/vscode/package.json").read_text(encoding="utf-8"))

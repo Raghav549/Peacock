@@ -1,5 +1,9 @@
 /* Single-process compiler and VM. The seed's host is reused for UTF-8,
  * value operations and stdin. No external compiler is launched at run time. */
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
+#define PEACOCK_FILE_MODE 1
 static int vm_filter;
 #define PEACOCK_FILTER vm_filter
 #define main seed_main
@@ -340,43 +344,118 @@ static void execute(void) {
     }
 }
 
+static int option(const char *arg,const char *english,const char *sanskrit) {
+    return !strcmp(arg,english) || !strcmp(arg,sanskrit);
+}
+
+static void inspect_image(void) {
+    printf("PKB 1  %zu bytes  %d instructions  entry %d\n",size,count,entry);
+    size_t pos=sizeof magic;
+    for (int pc=0;pc<count;pc++) {
+        size_t n=image[pos+1] | (image[pos+2]<<8);
+        printf("%05d  %-9s ",pc,opnames[code[pc].op]);
+        fwrite(image+pos+3,1,n,stdout);
+        putchar('\n');
+        pos+=3+n;
+    }
+}
+
 int main(int argc, char **argv) {
 #ifdef _WIN32
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
+    int nargs=0;
+    wchar_t **args=CommandLineToArgvW(GetCommandLineW(),&nargs);
+    if (!args || nargs!=argc) return 2;
+    for (int i=1;i<argc;i++) argv[i]=utf8_arg(args[i]);
+    LocalFree(args);
 #endif
-    int bootstrap = argc == 3 && !strcmp(argv[1], "--compile-with");
-    int emit = argc == 2 && !strcmp(argv[1], "--emit");
-    vm_filter = argc == 3 && !strcmp(argv[1], "--filter");
-    int run = bootstrap || vm_filter || ((argc == 2 || argc == 3) && !strcmp(argv[1], "--run"));
-    if (argc > 1 && !emit && !run) {
-        fprintf(stderr, "usage: peacockvm [--emit < source | --run [program.pkb] | --compile-with compiler.pkb]\n");
-        return 2;
+    int64_t steps=300000000;
+    if (argc>=3 && option(argv[1],"--steps","पदसीमा")) {
+        char *end=NULL;
+        errno=0;
+        long long value=strtoll(argv[2],&end,10);
+        if (errno || *end || value<1 || value>2000000000LL) {
+            fprintf(stderr,"पदसीमा 1..2000000000\n");
+            return 2;
+        }
+        steps=value;
+        argc-=2;
+        argv+=2;
     }
+    const char *cmd=argc>1 ? argv[1] : "";
+    int bootstrap = argc==3 && !strcmp(cmd,"--compile-with");
+    int emit = option(cmd,"--emit","सङ्कलय");
+    int check = option(cmd,"--check","परीक्षस्व");
+    int inspect = option(cmd,"--inspect","निरीक्षस्व");
+    int disassemble = option(cmd,"--disassemble","विवृणु");
+    int format = option(cmd,"--format","प्रारूपय");
+    static const char formatter[] =
+#include "formatter.inc"
+    ;
+    static char document[INPUT_LIMIT+1];
+    size_t document_size=0;
+    int direct = option(cmd,"--source","चालय");
+    vm_filter = argc==3 && !strcmp(cmd,"--filter");
+    int run = bootstrap || vm_filter || disassemble || option(cmd,"--run","निष्पादय");
+    const char *file_path=argc==3 ? argv[2] : NULL;
+    if (argc==2 && !run && !emit && !check && !inspect && !format && !direct) {
+        size_t n=strlen(cmd), suffix=strlen(".सूत्र");
+        if (n>suffix && !strcmp(cmd+n-suffix,".सूत्र")) { direct=1; file_path=cmd; }
+    }
+    if (argc>3 || (argc>1 && !emit && !run && !check && !inspect && !format && !direct)) {
+        fprintf(stderr,"usage: peacockvm [--steps N] [file.सूत्र | --source | --check | --emit | --inspect | --format] [source]\n"
+                       "       peacockvm [--run | --disassemble | --compile-with | --filter] [image.pkb]\n"
+                       "       चालय  प्रारूपय  परीक्षस्व  सङ्कलय  निरीक्षस्व  निष्पादय  विवृणु\n");
+        return option(cmd,"--help","साहाय्यम्") && argc==2 ? 0 : 2;
+    }
+    FILE *file=file_path ? open_input(file_path,0) : stdin;
+    if (!file) { perror(file_path); return 2; }
     if (run) {
-        FILE *file = argc == 3 ? fopen(argv[2], "rb") : stdin;
-        if (!file) { perror(argv[2]); return 2; }
         size = fread(image, 1, sizeof image, file);
         if (ferror(file) || fgetc(file) != EOF) invalid();
         if (file != stdin) fclose(file);
     } else {
-        input_size = fread(input, 1, sizeof input, stdin);
-        if (ferror(stdin) || input_size > INPUT_LIMIT) invalid();
+        input_size = fread(input, 1, sizeof input, file);
+        if (ferror(file) || input_size > INPUT_LIMIT) invalid();
+        if (file_path) {
+            fclose(file);
+            select_source(file_path);
+            source_bytes=input_size;
+        }
+        if (input_size>=3 && !memcmp(input,"\xef\xbb\xbf",3)) {
+            input_size-=3;
+            memmove(input,input+3,input_size);
+        }
         size_t pos = 0;
         while (pos < input_size) decode(input, input_size, &pos);
         const char *error = NULL;
+        if (format) {
+            _Static_assert(sizeof formatter <= sizeof input,"formatter too large");
+            document_size=input_size;
+            memcpy(document,input,document_size);
+            input_size=sizeof formatter-1;
+            memcpy(input,formatter,input_size);
+            source_dir=NULL;
+        }
         int result = peacock_run(20000000, capture, NULL, &error);
+        source_dir=NULL;
         if (result) return result;
         assemble();
     }
     input_size = 0;
-    if (run && argc == 3) {
+    if (format) {
+        vm_filter=1;
+        input_size=document_size;
+        memcpy(input,document,input_size);
+    }
+    if (run && argc == 3 && !disassemble) {
         input_size = fread(input, 1, sizeof input, stdin);
         if (ferror(stdin) || input_size > INPUT_LIMIT) invalid();
         size_t pos = 0;
         while (pos < input_size) decode(input, input_size, &pos);
     }
-    p_runtime_init(300000000);
+    p_runtime_init(steps);
     p_set_output_callback(NULL, NULL);
     load_image();
     if (bootstrap) {
@@ -386,7 +465,7 @@ int main(int argc, char **argv) {
         execute();
         p_set_output_callback(NULL, NULL);
         assemble();
-        p_runtime_init(300000000);
+        p_runtime_init(steps);
         memset(code, 0, sizeof code);
         memset(functions, 0, sizeof functions);
         count = 0;
@@ -394,7 +473,11 @@ int main(int argc, char **argv) {
         load_image();
         emit = 1;
     }
-    if (emit) {
+    if (inspect || disassemble) {
+        inspect_image();
+    } else if (check) {
+        puts("सिद्धम्");
+    } else if (emit) {
         if (fwrite(image, 1, size, stdout) != size) return 3;
     } else {
         replacement = p_unit();
