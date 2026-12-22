@@ -1,5 +1,19 @@
 # PEACOCK Roadmap
 
+## Independence audit
+
+The [direct compiler](docs/direct.md) is experimental. The following boundaries remain open. Recheck them when changing the default path.
+
+| Area | Evidence and next acceptance test |
+|---|---|
+| Bootstrap | bootstrap/compiler.सूत्र shares its frontend with the direct emitters. tools/direct.sh establishes a PKB fixed point. Compiling that same compiler with linux.pkb or windows.pkb fails the single-function check. Implement calls, function frames, records, text, list allocation, checked indexing, exceptions and I/O before attempting a standalone rebuild. |
+| Runtime | bootstrap/control.सूत्र handles control decisions. bootstrap/vm.c and peacock/native/runtime.c still implement value execution and memory. The standalone backend uses bounded local slots. It needs managed heap ownership, root tracking and reclamation, stress and memory-safety tests, thread isolation, scheduling and capability enforcement before VM retirement. |
+| Platforms | Linux ELF and Windows PE32+ handle basic stdout and termination. A macOS executable requires a Mach-O writer, appropriate CPU lowering, ABI and signing tests. Native preview CI still builds its host in C. |
+| Language coverage | The reference builtins.NATIVES mapping has 174 keys and 177 signatures. This is a raw inventory with aliases and overloads. A verified count needs stable operation identities, per-operation Sanskrit documentation, examples, behavior and failure tests. No 1,000-operation claim. |
+| Grammar | [Range expansion](research/sound-ranges.md) now runs from fourteen rows. tools/embed_grammar.py still generates corpus and bounded morphology tables. Require competing parses, context tests and licensed witnesses before extending automatic segmentation. |
+| Learning and tools | assistant/neural.py still uses PyTorch and assistant/fit.c refits a head. Test standalone tensors, differentiation against numerical gradients, checkpoint reload and held-out training before replacing these. The offline agent, MCP host, editor and headless renderer do not establish a native LSP, general reasoning, a GPU pipeline or window event loop. |
+| Distribution | The starting checkout contained 167 tracked Python files including reference code, tests and build tools. Compare the full regression suite, package creation, grammar generation and editor behavior before removing each dependency. Preserve the existing interface while replacing the host. |
+
 ## Native compiler checkpoint for 0.6.0
 
 The [independent subset](bootstrap/README.md) reproduces its C output and builds all ten kernels. For full parity, test recursive module resolution and aliases, Unicode normalization, cleanup on exceptional exits and bytecode emission against the reference compiler. Library coverage must include models and graphics before the Python CLI can be retired.

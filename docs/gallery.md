@@ -1,5 +1,13 @@
 # PEACOCK output gallery
 
+## Standalone Windows x64 output
+
+This Edge screenshot shows the [program](../bootstrap/direct/वर्गयोग.सूत्र) and the captured UTF-8 output, exit status and file sizes from five actual Windows executables. The two failure cases deliberately trigger an assertion and signed overflow. [Rebuild and run](direct.md) the same tests.
+
+![Windows executable report with the sum of squares and exit codes](assets/screenshots/direct-013.png)
+
+On this Windows x64 host, 21 launches of the 2,048-byte sum.exe after one warm-up had a median wall time of 19.28 ms and a range of 17.50–22.56 ms. Each sample timed subprocess creation through exit and captured stdout with an empty environment. Every output matched the VM. This measures local process startup and I/O as well as the small calculation. It cannot estimate instruction throughput.
+
 ## Native VM on Windows x64
 
 The [training and rendering programs](../bootstrap/README.md) run through the file launcher. This Edge capture displays the four predictions from stdout and the PPM raster at integer scale.

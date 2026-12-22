@@ -1,5 +1,7 @@
 # Native compiler bootstrap
 
+The [experimental direct compiler](../docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers integer control flow and text output. The compiler itself runs on the C-backed VM.
+
 `compiler.सूत्र` is a self-compiling PEACOCK subset. It reads UTF-8 stdin and emits a C11 translation unit using the instruction macros in `bootstrap.h`. The input compiler is a PEACOCK program. A C compiler and the existing PEACOCK runtime provide machine code, memory management and checked operations. This path is separate from the Python CLI.
 
 ## Build directly from a checkout

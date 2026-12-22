@@ -10,7 +10,9 @@ function native(name, arg, source, file) {
     const proc = execFile(binary, file ? [arg, file] : [arg], {timeout:30000, maxBuffer:4194304, windowsHide:true},
       (err, stdout, stderr) => err ? reject(Error(stderr || err.message)) : resolve(stdout));
     proc.stdin.on('error', reject);
-    proc.stdin.end(source);
+    // File commands open the path themselves and may exit before a pipe write.
+    if (file) proc.stdin.end();
+    else proc.stdin.end(source);
   });
 }
 exports.activate = context => {
