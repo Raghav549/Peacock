@@ -54,6 +54,17 @@ jobs:
           bash tools/direct.sh "native/peacockvm$EXT" direct-build
           cp direct-build/{direct,linux,windows}.pkb native/
           python -X utf8 tools/native_package.py native Peacock-0.13.0-${{ matrix.label }}.zip
+          mkdir extracted
+          python -X utf8 -m zipfile -e Peacock-*.zip extracted
+          cd extracted
+          chmod +x "./peacockvm$EXT"
+          for target in direct windows linux; do
+            PATH="" "./peacockvm$EXT" --output "$target.out" --run "$target.pkb" < bootstrap/direct/वर्गयोग.सूत्र
+          done
+          cmp windows.out ../direct-build/sum.exe
+          cmp linux.out ../direct-build/sum.elf
+          PATH="" "./peacockvm$EXT" --run direct.out > replay.txt
+          cmp replay.txt ../direct-build/sum.expected
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}
