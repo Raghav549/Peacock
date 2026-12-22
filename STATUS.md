@@ -1,5 +1,11 @@
 # PEACOCK Status
 
+## 0.13.0 experimental compiler
+
+[Rebuild and executable checks](docs/direct.md) · [Sound ranges](research/sound-ranges.md) · [Remaining engineering](ROADMAP.md#independence-audit)
+
+The PKB compiler reproduces its image through two direct emissions. The C-built host remains necessary. Only the limited x86-64 profile runs standalone. The previous preview below records the VM example coverage.
+
 ## 0.12.0 native preview
 
 [Commands and feature limits](bootstrap/README.md#running-the-23-examples) · [Release](https://github.com/Raghav549/Peacock/releases/tag/v0.12.0-preview.1)

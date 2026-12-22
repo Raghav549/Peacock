@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    tags: ['v0.12.0-preview.1']
+    tags: ['v0.13.0-preview.1']
 permissions:
   contents: read
 jobs:
@@ -53,13 +53,13 @@ jobs:
           node tools/test_native_editor.cjs native
           bash tools/direct.sh "native/peacockvm$EXT" direct-build
           cp direct-build/{direct,linux,windows}.pkb native/
-          python -X utf8 tools/native_package.py native Peacock-0.12.0-${{ matrix.label }}.zip
+          python -X utf8 tools/native_package.py native Peacock-0.13.0-${{ matrix.label }}.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}
           path: Peacock-*.zip
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.12.0-preview.1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.13.0-preview.1'
     needs: test
     permissions:
       contents: write
@@ -73,4 +73,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum Peacock-*.zip > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.12.0 native preview" --notes "Unsigned preview with 23 native example paths. Read assistant/README.md for output flags, headless rendering, the offline lookup agent, loopback HTTP and extended step budgets. The VM still includes a C backend. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.13.0 native preview" --notes "Unsigned preview with 23 VM example paths. Includes direct.pkb and experimental windows.pkb and linux.pkb for standalone x86-64 integer and text programs. See docs/direct.md for limits. Read assistant/README.md for output flags, headless rendering, the offline lookup agent, loopback HTTP and extended step budgets. The VM still includes a C backend. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS

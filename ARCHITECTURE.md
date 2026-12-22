@@ -1,5 +1,7 @@
 # PEACOCK Architecture
 
+The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers integer control flow and text output. The compiler itself runs on the C-backed VM.
+
 ## Native compilation path
 
 The [PEACOCK compiler](bootstrap/README.md) consumes UTF-8, checks declarations and types, and lowers expressions to typed stack instructions. It removes redundant arithmetic operations before emitting C. The C toolchain links runtime.c, while the reference compiler targets verified bytecode. These paths share source examples and have different trust boundaries.

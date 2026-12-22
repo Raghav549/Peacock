@@ -1,5 +1,7 @@
 # Contributing to PEACOCK
 
+The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers integer control flow and text output. The compiler itself runs on the C-backed VM.
+
 ## Native changes
 
 Run `python -m unittest tests.integration.test_bootstrap_compiler -v` with cc or PEACOCK_ZIG available. Regenerate the seed after compiler changes and compare successive emissions using the [build instructions](bootstrap/README.md). After changing packaged interpreter files run `python tools/build_playground.py` and test `tests.integration.test_playground_archive`.

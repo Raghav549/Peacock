@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 preview
+
+Added direct PKB emission with two-generation verification, experimental standalone Windows and Linux x86-64 writers and native sound-range expansion. See [the tested profile](docs/direct.md) for prerequisites and limitations.
+
 ## 0.7.0 (unreleased)
 
 - Added a standalone VM and native PKB bytecode generation, with self-compilation and kernel comparisons.
