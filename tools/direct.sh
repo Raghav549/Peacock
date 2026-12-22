@@ -47,6 +47,20 @@ targets() {
 }
 targets sum "$d/वर्गयोग.सूत्र"
 targets hello examples/hello.सूत्र
+targets recursion "$d/पुनरावृत्ति.सूत्र"
+targets arithmetic "$d/भाजक.सूत्र"
+run "$d/पुनरावृत्ति.सूत्र" > "$out/recursion.expected"
+run "$d/भाजक.सूत्र" > "$out/arithmetic.expected"
+cat > "$out/depth.सूत्र" <<'EOF'
+कार्य आवर्तनम्() -> एकक { आवर्तनम्(); }
+कार्य मुख्य() -> एकक { आवर्तनम्(); }
+EOF
+printf 'कार्य मुख्य() { मुद्रय(पाठ्यीकरण(१ / ०)); }\n' > "$out/zero.सूत्र"
+printf 'कार्य मुख्य() { स्थापय क = -९२२३३७२०३६८५४७७५८०७ - १; मुद्रय(पाठ्यीकरण(क %% -१)); }\n' > "$out/remainder.सूत्र"
+for name in depth zero remainder; do
+    run --check "$out/$name.सूत्र"
+    targets "$name" "$out/$name.सूत्र"
+done
 cat > "$out/limits.सूत्र" <<'EOF'
 प्रकरण सीमा
 कार्य मुख्य() -> एकक {
