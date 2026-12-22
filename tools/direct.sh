@@ -24,6 +24,8 @@ compile "$cc" "$out/ranges.pkb" "$d/प्रत्याहारपरीक�
 run --run "$out/ranges.pkb" > "$out/ranges.txt"
 test "$(wc -l < "$out/ranges.txt")" -eq 546
 test "$(grep -c ' -$' "$out/ranges.txt")" -eq 245
+compile "$cc" "$out/roles.pkb" "$d/कारकपरीक्षा.सूत्र"
+run --run "$out/roles.pkb"
 count=0
 for f in examples/*.सूत्र; do
     name=$(basename "$f" .सूत्र)

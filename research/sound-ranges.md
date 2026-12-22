@@ -24,3 +24,17 @@ The following entries record the material consulted. The code uses a separately 
 | [Krishnan and Kulkarni, Sanskrit Segmentation Revisited](https://aclanthology.org/2019.icon-1.12/), ICON 2019, pp. 105–114 | [Opening discussion](https://aclanthology.org/2019.icon-1.12.pdf#page=1) describes boundary changes in continuous text. Keep linguistic segmentation an explicit operation. | Article reuse unverified |
 
 The last four entries inform design constraints. This change implements sound ranges only. See [corpus provenance](../peacock/vyakarana/data/PROVENANCE.md) for the separate imported rule text and its credit conditions.
+
+## Voice and case candidates in the native VM
+
+[Preeti Patel, E-Teaching Capsule for Srimad Bhagavad-Gita](https://sanskrit.uohyd.ac.in/faculty/amba/PUBLICATIONS/Student_Thesis/Preeti_PhD.pdf#page=241) (University of Hyderabad hosted PDF, submission dated 2018, appendix C, kāraka entries 1–4) distinguishes the semantic agent in 1.4.54 and object in 1.4.49 from how they are expressed. Compare [Pāṇini with inherited context](https://sanskrit.uohyd.ac.in/scl/ashtadhyayi_simulator/aRt.html) (Sheeba et al., edition above), 2.3.1–2, 2.3.18 and 2.3.46. The instrumental may express an agent or instrument. The condition अनभिहिते matters for case assignment. Neither digital source has a verified redistribution grant here.
+
+The new VM operation models a limited set of possibilities for simple transitive clauses. It preserves multiple case analyses and accepts a caller-supplied voice. This is a software heuristic. It does not infer verb voice, rank parses, implement all exceptions or equate every nominative with an agent. The earlier कारक operation still returns a single heuristic label for compatibility.
+
+### कारकविकल्पाः
+
+`व्याकरण.कारकविकल्पाः(रूपम्: अक्षरमाला, प्रयोगः: अक्षरमाला) -> सूची<अक्षरमाला>`
+
+प्रयोगः कर्तरि, कर्मणि अथवा अनिर्णीतम् । कोशे रूपाभावे रिक्ता सूची लभ्यते । अनुचिते प्रयोगे दोषः । उदाहरणम् — `व्याकरण.कारकविकल्पाः("रामेण", "कर्मणि")` इत्यत्र कर्ता करणं च सम्भाव्ये ।
+
+Each entry gives lemma, case, number and candidate role. The operation considers only the first three cases in the embedded paradigms. See the [ambiguity and error tests](../bootstrap/direct/कारकपरीक्षा.सूत्र).
