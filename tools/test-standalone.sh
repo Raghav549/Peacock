@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "${1:?direct build directory}"
 ext=${2:-elf}
-for name in sum hello limits recursion arithmetic assert overflow depth zero remainder; do
+for name in sum hello limits recursion arithmetic lists learning negative bounds empty capacity arena assert overflow depth zero remainder; do
     f=$name.$ext
     chmod +x "$f"
     if [[ $ext == exe ]]; then
@@ -18,7 +18,7 @@ for name in sum hello limits recursion arithmetic assert overflow depth zero rem
     code=0
     timeout 5 env -i "./$f" > "$f.actual" || code=$?
     case "$name" in
-        assert|overflow|depth|zero|remainder) test "$code" = 1 && test ! -s "$f.actual" || exit 1 ;;
+        assert|overflow|depth|zero|remainder|negative|bounds|empty|capacity|arena) test "$code" = 1 && test ! -s "$f.actual" || exit 1 ;;
         *) test "$code" = 0; cmp "$name.expected" "$f.actual" ;;
     esac
 done

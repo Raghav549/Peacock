@@ -73,11 +73,24 @@ cat > "$out/limits.सूत्र" <<'EOF'
 }
 EOF
 targets limits "$out/limits.सूत्र"
+targets lists "$d/सङ्ग्रह.सूत्र"
+targets learning "$d/शिक्षणप्रयोग.सूत्र"
+run "$d/सङ्ग्रह.सूत्र" > "$out/lists.expected"
+run "$d/शिक्षणप्रयोग.सूत्र" > "$out/learning.expected"
+printf 'कार्य मुख्य() { स्थापय क = [१]; मुद्रय(पाठ्यीकरण(क[-१])); }\n' > "$out/negative.सूत्र"
+printf 'कार्य मुख्य() { स्थापय क = [१]; क[१] = ७; }\n' > "$out/bounds.सूत्र"
+printf 'कार्य मुख्य() { स्थापय क = [१]; क.निष्कासय(); क.निष्कासय(); }\n' > "$out/empty.सूत्र"
+printf 'कार्य मुख्य() { स्थापय क = [१]; यावत् दैर्घ्य(क) <= १२८ { क.योजय(०); } }\n' > "$out/capacity.सूत्र"
+printf 'कार्य मुख्य() { स्थापय परिवर्तनीय इ = ०; यावत् इ < १२९ { स्थापय क = [इ]; इ += १; } }\n' > "$out/arena.सूत्र"
+for name in negative bounds empty capacity arena; do
+    run --check "$out/$name.सूत्र"
+    targets "$name" "$out/$name.सूत्र"
+done
 printf 'कार्य मुख्य() { निश्चिनु असत्य; }\n' > "$out/assert.सूत्र"
 printf 'कार्य मुख्य() { स्थापय क = ९२२३३७२०३६८५४७७५८०७ + १; }\n' > "$out/overflow.सूत्र"
 targets assert "$out/assert.सूत्र"
 targets overflow "$out/overflow.सूत्र"
-printf 'कार्य मुख्य() { स्थापय क = [१,२]; }\n' > "$out/list.सूत्र"
+printf 'कार्य मुख्य() { स्थापय क = [सत्य,असत्य]; }\n' > "$out/list.सूत्र"
 run --check "$out/list.सूत्र"
 if compile "$out/linux.pkb" "$out/list" "$out/list.सूत्र"; then exit 1; fi
 test ! -e "$out/list"
