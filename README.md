@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.13.0_preview-7C3AED?logoColor=white" alt="Version 0.13.0 preview" />
+  <img src="https://img.shields.io/badge/version-0.14.0_preview-7C3AED?logoColor=white" alt="Version 0.14.0 preview" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
@@ -34,9 +34,11 @@
 
 ---
 
-## 0.13.0 native preview
+## 0.14.0 native preview
 
-The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers integer control flow and text output. The compiler itself runs on the C-backed VM.
+[Train an integer perceptron](docs/direct.md#शिक्षणप्रयोगः) · [Windows execution report](docs/gallery.md) · [Sanskrit role analysis](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
+
+The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
 [Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
 
@@ -427,5 +429,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.13.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.14.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

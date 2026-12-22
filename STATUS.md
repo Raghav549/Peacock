@@ -1,5 +1,11 @@
 # PEACOCK Status
 
+## 0.14.0 experimental runtime
+
+[Standalone profile](docs/direct.md) · [Training results](docs/gallery.md) · [Grammar evidence](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
+
+Windows and Linux x86-64 programs can call functions recursively, update shared integer lists and train a small perceptron. Each target has 17 execution cases. The compiler still needs its C-built VM. The standalone allocator has a fixed capacity and no collector.
+
 ## 0.13.0 experimental compiler
 
 [Rebuild and executable checks](docs/direct.md) · [Sound ranges](research/sound-ranges.md) · [Remaining engineering](ROADMAP.md#independence-audit)
