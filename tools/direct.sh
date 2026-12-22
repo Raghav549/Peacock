@@ -20,6 +20,10 @@ cmp "$out/seed.pkb" "$cc"
 cmp "$out/first.pkb" "$cc"
 compile "$cc" "$out/rejoin.pkb" "$d/संयोजन.सूत्र"
 cmp "$out/join.pkb" "$out/rejoin.pkb"
+compile "$cc" "$out/ranges.pkb" "$d/प्रत्याहारपरीक्षा.सूत्र"
+run --run "$out/ranges.pkb" > "$out/ranges.txt"
+test "$(wc -l < "$out/ranges.txt")" -eq 546
+test "$(grep -c ' -$' "$out/ranges.txt")" -eq 245
 count=0
 for f in examples/*.सूत्र; do
     name=$(basename "$f" .सूत्र)

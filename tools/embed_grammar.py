@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from peacock.vyakarana import (corpus, dhatu, pratyahara, samasa, sandhi, shabda,
+from peacock.vyakarana import (corpus, dhatu, samasa, sandhi, shabda,
                               sutra_engine, varna)
 
 
@@ -52,12 +52,6 @@ def boundaries():
 def sounds():
     for c in sorted(sandhi.VOWELS | sandhi.CONSONANTS):
         yield c, varna.classify_varna(c)
-        for m in sorted(pratyahara._MARKERS):
-            term = c+m
-            try:
-                yield term, "~".join(pratyahara.expand(term))
-            except pratyahara.PratyaharaError:
-                pass
 
 
 def declensions():
