@@ -13,3 +13,4 @@ bootstrap/Makefile text eol=lf
 assistant/head.inc text eol=lf linguist-generated=true
 assistant/model.inc text eol=lf linguist-generated=true
 assistant/weights.inc text eol=lf linguist-generated=true
+tools/direct.sh text eol=lf

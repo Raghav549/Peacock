@@ -51,6 +51,8 @@ jobs:
           fi
           node --check editors/vscode/extension.js
           node tools/test_native_editor.cjs native
+          bash tools/direct.sh "native/peacockvm$EXT" direct-build
+          cp direct-build/direct.pkb native/
           python -X utf8 tools/native_package.py native Peacock-0.12.0-${{ matrix.label }}.zip
       - uses: actions/upload-artifact@v4
         with:
