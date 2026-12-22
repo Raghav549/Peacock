@@ -1,5 +1,13 @@
 # PEACOCK output gallery
 
+## Standalone integer training on Windows x64
+
+The [PEACOCK source](../bootstrap/direct/शिक्षणप्रयोग.सूत्र) trains from zero twice and checks predictions after reversing the labels. This Edge capture shows a source excerpt, actual stdout and process exit codes. The [reproduction guide](direct.md) describes the training set and limits.
+
+![Windows training output and runtime failures](assets/screenshots/learning-014.png)
+
+After one warm-up, 21 launches of learning.exe took a median 24.35 ms, ranging from 21.48 to 29.40 ms. Each timed interval included process startup, two fits, checks and output collection on this machine with an empty environment. Every output matched the VM. This is a process measurement, unsuitable for comparing learning algorithms.
+
 ## Standalone Windows x64 output
 
 This Edge screenshot shows the [program](../bootstrap/direct/वर्गयोग.सूत्र) and the captured UTF-8 output, exit status and file sizes from five actual Windows executables. The two failure cases deliberately trigger an assertion and signed overflow. [Rebuild and run](direct.md) the same tests.

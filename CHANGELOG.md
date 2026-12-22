@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 preview
+
+Added native function linking, recursion limits, short-circuit logic, checked division and remainder, nested loop jumps, integer lists and a standalone perceptron. Native grammar can expose multiple case and role analyses with an explicit voice hint.
+
 ## 0.13.0 preview
 
 Added direct PKB emission with two-generation verification, experimental standalone Windows and Linux x86-64 writers and native sound-range expansion. See [the tested profile](docs/direct.md) for prerequisites and limitations.

@@ -2,7 +2,7 @@
 
 ## Native .सूत्र commands
 
-Download the [0.13 preview](https://github.com/Raghav549/Peacock/releases/tag/v0.13.0-preview.1). In the extracted directory use `./peacockvm examples/modules/main.सूत्र` or `.\peacockvm.exe examples/modules/main.सूत्र` on Windows. The native subset handles transitive local imports with no PowerShell launcher. The [native guide](../../bootstrap/README.md) covers परीक्षस्व, प्रारूपय, निरीक्षस्व, सङ्कलय, विवृणु, निष्पादय and पदसीमा.
+Download the [0.14 preview](https://github.com/Raghav549/Peacock/releases/tag/v0.14.0-preview.1). In the extracted directory use `./peacockvm examples/modules/main.सूत्र` or `.\peacockvm.exe examples/modules/main.सूत्र` on Windows. The native subset handles transitive local imports with no PowerShell launcher. The [native guide](../../bootstrap/README.md) covers परीक्षस्व, प्रारूपय, निरीक्षस्व, सङ्कलय, विवृणु, निष्पादय and पदसीमा.
 
 ## Reference CLI
 

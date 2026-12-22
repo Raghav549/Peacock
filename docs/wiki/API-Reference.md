@@ -80,7 +80,7 @@ offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
 
 ## Versioning contract
 
-- Package version: `peacock.__version__` (currently `0.13.0`).
+- Package version: `peacock.__version__` (currently `0.14.0`).
 - Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
 - Bytecode images carry `compiler_version` + `language_version`; the verifier
   rejects mismatches.
