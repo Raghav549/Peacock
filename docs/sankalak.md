@@ -28,7 +28,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 - Calls use a 64 MiB stack, about two million frames of a small recursive function; the Python VM allows 128 by default. Overflow fails with `PE4003`. There is no step limit.
 - `गृह्ण` catches the same faults as the Python runtime (overflow, division by zero, bad index, math domain, failed assertion, I/O errors and `क्षिप`), with the same message text. Resource limits (`PE4003`) cannot be caught. `अन्ते` runs on every way out of its block.
 - An uncaught fault prints `PE####: message` to stderr and exits with status 3. There is no stack trace.
-- The `गणित` functions and float `**` stay within 1 ulp of the exact value. Results can differ from glibc in the last digit. Domain and range faults have the same codes and messages as the Python runtime.
+- On random inputs, the `गणित` functions and float `**` were within 0.81 ulp of the exact value, except `द्विस्पर्शज्या` (`atan2`, 1.35 ulp). Results can differ from glibc in the last digit. Domain and range faults have the same codes and messages as the Python runtime.
 - `विह्वल` cannot be caught and does not run `अन्ते`; like a failed native call it prints `PE4011: message` and exits with status 3.
 - **There is no sandbox.** `अधिकार` is checked at compile time only. A compiled program can read and write anything its user can: there are no run-time grants and no filesystem root. The server binds to 127.0.0.1 only and needs `--listen`.
 
@@ -40,7 +40,11 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 | `यत्न` catches runtime faults (bad index, `% ०`) | yes | yes | no |
 | `अन्ते` | yes | yes | no |
 | `मुद्रय` of a non-text value | error | allowed | error |
-| ASCII digits in source (`12`) | error | allowed unless `--strict-source` | error |
+| ASCII digits or Latin names in source (`12`, `add`) | error | allowed unless `--strict-source` | error |
+| `;` between fields, `१_०००`, `\'` | yes | yes | no |
+| Trailing commas, `;` after `प्रकरण`, empty `;` (not in the specification grammar) | error | allowed | error |
+| `प्रति` over the characters of a string | yes | error | yes |
+| `पाठ्यीकरण` of a record whose names match library words (`ब`, `क्ष`) | `ब(क्ष=1)` | `b(x=1)` | `ब(क्ष=1)` |
 | Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
 | Reserved words used as names | error | error | allowed |
 
@@ -55,6 +59,11 @@ Only functions reachable from `मुख्य` are emitted, with their string d
   - ui: `link`, `grid`, `bounds`, `to_html`, `post_event`, `pending_events`, `set_enabled`, `focus`
 - Some signatures differ, following the C backend: `colour.oklch`, `graphics.save`, `server.respond`, `nn.parameter`, `nn.max_abs_diff`, `scene3d.rotate` and `scene3d.material` take different arguments, and `ui.next_event` needs `अधिकार दृश्य`.
 - Some natives require arguments that are optional in Python.
+- `उपयोग` with a dotted path or a `रूपेण` alias.
+- The `\0` and `\u{…}` string escapes. Exponents and `0x`/`0b`/`0o` literals are also rejected, as in `--strict-source`.
+- `आयाम<…>` type annotations outside `प्रतिमान`, and arithmetic operators on tensors (`अ + अ`, `अ * २.०`).
+- `प्रतिमान` and `अभ्यास` must follow the layout of the examples: the same sections and options in the same order, without `,` or `;` between them.
+- `अन्तर्भूत` and `सूचकाङ्क` on a list of lists or records fail at run time with `PE4006`; Python compares them by value.
 - `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
 - Linux x86-64 only, without debug information.
 

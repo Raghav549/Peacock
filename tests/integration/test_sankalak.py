@@ -403,6 +403,35 @@ class SankalakTests(unittest.TestCase):
                 result = self.run_binary(self.build(program(f"    मुद्रय(पाठ्यीकरण({expression}));"), f"pow{index}"))
                 self.assertEqual((result.returncode, result.stderr.decode()), (3, message + "\n"))
 
+    def test_field_and_digit_separators_match_the_reference(self):
+        source = (
+            "प्रकरण परीक्षा\n"
+            "संघटन बिन्दु { क: पूर्णाङ्क; ख: दशमलव, घ: अक्षरमाला }\n"
+            "कार्य मुख्य() -> एकक {\n"
+            "    मुद्रय(पाठ्यीकरण(बिन्दु(१_०००_०००, ०.२_५, \"\\'\")) + पाठ्यीकरण(१_२ + १));\n"
+            "}\n")
+        self.assert_matches_reference(source, "separators")
+        for index, literal in enumerate(("१__०", "१_", "१._५")):
+            with self.subTest(literal=literal):
+                path = self.dir / f"sep{index}.सूत्र"
+                path.write_text(program(f"    मुद्रय(पाठ्यीकरण({literal}));"), encoding="utf-8")
+                result = subprocess.run([str(self.compiler), path.name, "--check"], cwd=self.dir,
+                                        capture_output=True, timeout=60)
+                self.assertEqual(result.returncode, 3, result.stderr)
+
+    def test_uncaught_math_faults_use_the_reference_codes(self):
+        cases = {
+            "गणित.घाताङ्क(१०००.०)": "PE4000: math.exp: math range error",
+            "गणित.ज्या(अनन्तम्)": "PE4000: math.sin: math domain error",
+        }
+        for index, (expression, message) in enumerate(cases.items()):
+            with self.subTest(expression=expression):
+                body = ("    स्थापय बृहत् = १००००००००००००००००००००.० ** १५.०;\n    स्थापय अनन्तम् = बृहत् * बृहत्;\n"
+                        f"    मुद्रय(पाठ्यीकरण({expression}));")
+                source = program(body).replace("प्रकरण परीक्षा\n", "प्रकरण परीक्षा\nउपयोग गणित\n")
+                result = self.run_binary(self.build(source, f"mathfault{index}"))
+                self.assertEqual((result.returncode, result.stderr.decode()), (3, message + "\n"))
+
     def assert_matches_reference(self, source, name):
         compiled = compile_source(source)
         self.assertTrue(compiled.ok, compiled.diagnostics.render_all(source))
