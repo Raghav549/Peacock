@@ -65,13 +65,15 @@ point criteria are met. Do not label components self-hosted merely because a
   native seed `bootstrap/native/sankalak-linux-x86_64.gz` with bash, gzip and coreutils. The
   resulting binaries need no C compiler, Python, libc, assembler or dynamic loader. On
   2026-12-23 in WSL, `tools/native-compiler.sh build/sankalak` reached a byte-identical fixed
-  point of 2,553,984 bytes.
+  point of 2,669,720 bytes.
 - The Python 3.11+ reference toolchain is still required for the CLI, tests, grammar/Unicode
   table generation and reference semantics. A C compiler is optional and needed only for the
   `--c-seed` cross-check, C VM tests and C AOT workflows; this Windows/WSL environment has no
   `cc`, so those tests are skipped here while compiled programs were exercised directly.
-- Compiled programs have no run-time capability sandbox: `अधिकार` is checked by the compiler only.
-  The implementable gaps are tracked in [docs/sankalak.md](docs/sankalak.md#not-supported-yet).
+- Compiled programs support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`,
+  `--grant`/`अनुज्ञा`, `--root`/`मूलपथ`); without those flags they remain unrestricted for
+  backwards compatibility. The remaining platform/signature differences are tracked in
+  [docs/sankalak.md](docs/sankalak.md#not-supported-yet).
 
 ## Optional platform/tooling dependencies
 

@@ -8,6 +8,7 @@ is compared with the C VM.
 from __future__ import annotations
 
 import io
+import json
 import platform
 import shutil
 import socket
@@ -976,6 +977,193 @@ class SankalakTests(unittest.TestCase):
 }
 """
         self.assert_matches_reference(source, "vyakarana_rule_apply")
+
+    def test_tensor_auto_load_without_import(self):
+        source = """प्रकरण परीक्षा
+कार्य मुख्य() -> एकक {
+    स्थापय अ = आयामीकरण([[१.०, २.०], [३.०, ४.०]]);
+    मुद्रय(पाठ्यीकरण(अ));
+    स्थापय ब = आयामीकरण([[[[१.०, २.०], [३.०, ४.०]]]]);
+    मुद्रय(पाठ्यीकरण(ब));
+}
+"""
+        self.assert_runs(source,
+                         "आयाम(दशमलव[2, 2], [[1.0, 2.0], [3.0, 4.0]])\n"
+                         "आयाम(दशमलव[1, 1, 2, 2], [[[[1.0, 2.0], [3.0, 4.0]]]])\n",
+                         name="tensor_auto_load")
+
+    def test_nn_general_natives_and_model_interop(self):
+        from peacock.intelligence.layers import build_model
+        from peacock.intelligence.serialization import load_model_with_metadata, save_model
+        from peacock.intelligence.tensor import Tensor, conv2d
+
+        work = self.dir / "nn_interop"
+        work.mkdir(exist_ok=True)
+        py_model = build_model([3], [3], [
+            {"type": "dense", "units": 4, "activation": "tanh"},
+            {"type": "dense", "units": 3, "activation": "linear"},
+        ], seed=42)
+        py_path = work / "py_model.ज्ञान"
+        native_path = work / "native_model.ज्ञान"
+        tampered_path = work / "tampered.ज्ञान"
+        save_model(py_model, str(py_path), {"saved_by": "python_test"})
+        py_x = Tensor.from_nested([[0.5, -1.0, 2.0], [1.5, 0.25, -0.75]], dtype="Float32")
+        py_pred = py_model.predict(py_x).tolist()
+
+        inp = Tensor.from_nested([[[[1.0, 2.0], [3.0, 4.0]]]], dtype="Float32")
+        kern = Tensor.from_nested([[[[1.0, 0.0], [0.0, -1.0]]]], dtype="Float32")
+        expected_conv_pad = conv2d(inp, kern, stride=1, padding=1).tolist()
+
+        source = f"""प्रकरण परीक्षा
+उपयोग तन्त्रजाल
+प्रतिमान द्वारम् {{
+    निवेश क्ष: आयाम<दशमलव३२, [२]>
+    निर्गम य: आयाम<दशमलव३२, [२]>
+    क्रम {{
+        सघन(एककानि: ८, सक्रियण: धनाङ्क)
+        सघन(एककानि: २, सक्रियण: रैखिक)
+    }}
+}}
+कार्य मुख्य() -> एकक {{
+    अधिकार सञ्चय;
+    स्थापय लक्ष = आयामीकरण([[०.०, ०.०], [०.०, १.०], [१.०, ०.०], [१.०, १.०]]);
+    स्थापय लक्ष्य = आयामीकरण([[१.०, ०.०], [०.०, १.०], [०.०, १.०], [१.०, ०.०]]);
+    स्थापय द = तन्त्रजाल.दत्तरचना(लक्ष, लक्ष्य);
+    स्थापय ज = द्वारम्_प्रारम्भ(७);
+    स्थापय ह = तन्त्रजाल.अभ्यासय(ज, द, "अन्तरएन्ट्रॉपी", "आदम", ३००, ०.०५, ४, १);
+    मुद्रय("loss_drop=" + पाठ्यीकरण(ह[२९९] < ह[०]));
+    मुद्रय("acc=" + पाठ्यीकरण(तन्त्रजाल.शुद्धता(ज, द)));
+    मुद्रय("loss_match=" + पाठ्यीकरण(तन्त्रजाल.दोष(ज, द) == तन्त्रजाल.दोष(ज, द, "अन्तरएन्ट्रॉपी")));
+    स्थापय ज२ = द्वारम्_प्रारम्भ(३);
+    स्थापय ह२ = तन्त्रजाल.अभ्यासय(ज२, द, "माध्यवर्गदोष", "यादृच्छिकअवरोह", ५०, ०.१, २, २);
+    मुद्रय("sgd_mse_drop=" + पाठ्यीकरण(ह२[४९] < ह२[०]));
+    तन्त्रजाल.रक्ष(ज, "{native_path}");
+    स्थापय पठितः = तन्त्रजाल.आहारय("{native_path}");
+    मुद्रय("reload_acc=" + पाठ्यीकरण(तन्त्रजाल.शुद्धता(पठितः, द)));
+    स्थापय पूर्व = तन्त्रजाल.पूर्वानुमान(पठितः, लक्ष);
+    मुद्रय("native_pred=" + पाठ्यीकरण(पूर्व.मानानि));
+    स्थापय पा = तन्त्रजाल.आहारय("{py_path}");
+    स्थापय क्ष२ = आयामीकरण([[०.५, -१.०, २.०], [१.५, ०.२५, -०.७५]]);
+    मुद्रय("py_load_pred=" + पाठ्यीकरण(तन्त्रजाल.पूर्वानुमान(पा, क्ष२).मानानि));
+    स्थापय एक = आयामीकरण([[[[१.०, २.०], [३.०, ४.०]]]]);
+    स्थापय कर्ण = आयामीकरण([[[[१.०, ०.०], [०.०, -१.०]]]]);
+    मुद्रय("conv0=" + पाठ्यीकरण(तन्त्रजाल.अधिकतमनिरपेक्षान्तर(तन्त्रजाल.संवहनद्विक(एक, कर्ण), आयामीकरण([[[[-३.०]]]]))));
+    मुद्रय("conv_pad=" + पाठ्यीकरण(तन्त्रजाल.संवहनद्विक(एक, कर्ण, १, १).मानानि));
+}}
+"""
+        binary = self.build(source, "nn_general_interop")
+        result = self.run_binary(binary)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        lines = dict(line.split("=", 1) for line in result.stdout.decode("utf-8").strip().splitlines())
+        self.assertEqual(lines["loss_drop"], "सत्य")
+        self.assertEqual(lines["acc"], "1.0")
+        self.assertEqual(lines["loss_match"], "सत्य")
+        self.assertEqual(lines["sgd_mse_drop"], "सत्य")
+        self.assertEqual(lines["reload_acc"], "1.0")
+        self.assertEqual(lines["conv0"], "0.0")
+        self.assertEqual(json.loads(lines["conv_pad"]), expected_conv_pad)
+
+        loaded, meta = load_model_with_metadata(str(native_path))
+        self.assertEqual(meta.get("saved_by"), "nn.save")
+        xor_x = Tensor.from_nested([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]], dtype="Float32")
+        for got_row, want_row in zip(json.loads(lines["native_pred"]), loaded.predict(xor_x).tolist()):
+            for got_val, want_val in zip(got_row, want_row):
+                self.assertAlmostEqual(got_val, want_val, places=6)
+        for got_row, want_row in zip(json.loads(lines["py_load_pred"]), py_pred):
+            for got_val, want_val in zip(got_row, want_row):
+                self.assertAlmostEqual(got_val, want_val, places=6)
+
+        raw = bytearray(native_path.read_bytes())
+        raw[len(raw) // 2] ^= 1
+        tampered_path.write_bytes(raw)
+        tamper_src = f"""प्रकरण परीक्षा
+उपयोग तन्त्रजाल
+कार्य मुख्य() -> एकक {{
+    अधिकार सञ्चय;
+    यत्न {{
+        तन्त्रजाल.आहारय("{tampered_path}");
+        मुद्रय("BAD");
+    }} गृह्ण (त्रु) {{
+        मुद्रय(त्रु);
+    }}
+}}
+"""
+        tamper_bin = self.build(tamper_src, "nn_tamper")
+        t_res = self.run_binary(tamper_bin)
+        self.assertEqual(t_res.returncode, 0, t_res.stderr.decode("utf-8", "replace"))
+        self.assertIn("SHA-256 mismatch", t_res.stdout.decode("utf-8"))
+
+    def test_runtime_capability_sandbox(self):
+        source = """प्रकरण परीक्षा
+उपयोग तन्त्रजाल
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय तर्काः = प्रक्रिया.तर्कावली();
+    स्थापय क्रिया = तर्काः[०];
+    यदि क्रिया == "लेखन" {
+        सञ्चय.पाठ्यलेखन(तर्काः[१], "नमस्ते");
+        मुद्रय(सञ्चय.पाठ्यपठन(तर्काः[१]));
+    } अन्यथा यदि क्रिया == "गणना" {
+        स्थापय एक = आयामीकरण([[[[१.०, २.०], [३.०, ४.०]]]]);
+        स्थापय कर्ण = आयामीकरण([[[[१.०, ०.०], [०.०, -१.०]]]]);
+        मुद्रय(पाठ्यीकरण(तन्त्रजाल.संवहनद्विक(एक, कर्ण).मानानि));
+    } अन्यथा यदि क्रिया == "पकड़" {
+        यत्न {
+            सञ्चय.पाठ्यलेखन(तर्काः[१], "x");
+            मुद्रय("BAD");
+        } गृह्ण (त्रु) {
+            मुद्रय(त्रु);
+        }
+    }
+}
+"""
+        binary = self.build(source, "runtime_sandbox")
+        root = self.dir / "sb_root"
+        outside = self.dir / "sb_outside"
+        root.mkdir(exist_ok=True)
+        outside.mkdir(exist_ok=True)
+        secret = outside / "secret.txt"
+        secret.write_text("outside", encoding="utf-8")
+        link = root / "link.txt"
+        if link.exists() or link.is_symlink():
+            link.unlink()
+        link.symlink_to(secret)
+
+        deny_fs = self.run_binary(binary, args=("लेखन", "a.txt", "--sandbox"))
+        self.assertEqual(deny_fs.returncode, 3)
+        self.assertIn("PE4001", deny_fs.stderr.decode("utf-8"))
+
+        allow_fs = self.run_binary(binary, args=("लेखन", "a.txt", "--sandbox", "--grant", "सञ्चय", "--root", str(root)))
+        self.assertEqual(allow_fs.returncode, 0, allow_fs.stderr.decode("utf-8", "replace"))
+        self.assertEqual(allow_fs.stdout.decode("utf-8").strip(), "नमस्ते")
+
+        escape = self.run_binary(binary, args=("लेखन", "../sb_outside/bad.txt", "--sandbox", "--grant", "सञ्चय", "--root", str(root)))
+        self.assertEqual(escape.returncode, 3)
+        self.assertIn("PE4002", escape.stderr.decode("utf-8"))
+
+        sym_escape = self.run_binary(binary, args=("लेखन", "link.txt", "--sandbox", "--grant", "सञ्चय", "--root", str(root)))
+        self.assertEqual(sym_escape.returncode, 3)
+        self.assertIn("PE4002", sym_escape.stderr.decode("utf-8"))
+
+        deny_compute = self.run_binary(binary, args=("गणना", "--sandbox", "--grant", "सञ्चय"))
+        self.assertEqual(deny_compute.returncode, 3)
+        self.assertIn("PE4001", deny_compute.stderr.decode("utf-8"))
+
+        allow_compute = self.run_binary(binary, args=("गणना", "--sandbox", "--grant", "गणना"))
+        self.assertEqual(allow_compute.returncode, 0, allow_compute.stderr.decode("utf-8", "replace"))
+        self.assertEqual(allow_compute.stdout.decode("utf-8").strip(), "[[[[-3.0]]]]")
+
+        caught = self.run_binary(binary, args=("पकड़", "a.txt", "--sandbox"))
+        self.assertEqual(caught.returncode, 0, caught.stderr.decode("utf-8", "replace"))
+        self.assertIn("has not granted capability", caught.stdout.decode("utf-8"))
+
+        bad_grant = self.run_binary(binary, args=("गणना", "--grant", "अवैध"))
+        self.assertEqual(bad_grant.returncode, 3)
+        self.assertIn("PE5002", bad_grant.stderr.decode("utf-8"))
+
+        bad_root = self.run_binary(binary, args=("गणना", "--root", str(self.dir / "missing_dir")))
+        self.assertEqual(bad_root.returncode, 3)
+        self.assertIn("PE5002", bad_root.stderr.decode("utf-8"))
 
     def test_generated_unicode_tables_are_current(self):
         subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "generate_native_unicode.py"), "--check"],

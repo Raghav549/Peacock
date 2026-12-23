@@ -4,7 +4,7 @@
 
 [Guide, coverage and gaps](docs/sankalak.md)
 
-A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 24 top-level examples compile; with their output files 23 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. It builds from a native seed without C or Python. Thirty formerly missing natives now run as PEACOCK library functions; 9 general `tensor`/`nn` natives and other platforms are still missing. Compiled programs have no run-time sandbox.
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical (2,669,720 bytes). All 24 top-level examples type-check; the 10 compiled smoke examples execute cleanly. It builds from a native seed without C or Python. All 174 catalogued native functions now have PEACOCK library implementations in compiled programs (including auto-loaded `आयामीकरण`, general `तन्त्रजाल` training/eval/`conv2d`/`.ज्ञान` v1 model save & load with pure-PEACOCK SHA-256, bi-directionally verified against Python), and compiled binaries now support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`, `--grant`/`अनुज्ञा`, `--root`/`मूलपथ` with `PE4001`/`PE4002`/`PE5002` enforcement). Other platforms (Windows/macOS x86-64/ARM64) remain unported.
 
 ## 0.14.0 experimental runtime
 
