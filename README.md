@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/peacock-animated.svg" alt="PEACOCK animated coral-pink pixel-tail mark" width="200" />
+  <img src="assets/peacock-coral.png" alt="PEACOCK coral-pink pixel-tail logo" width="200" />
 </p>
 
 <h1 align="center">PEACOCK</h1>
@@ -150,7 +150,8 @@ Fresh captures from the current reference runtime at commit `9854b50` (0.15.0 / 
 
 The solid coral mark is `#ff485a`; blush and white are the presentation surfaces. The deeper rose `#b42340` supports high-contrast labels, icons and badges.
 
-- [`assets/peacock.svg`](assets/peacock.svg) — static coral-pink pixel-tail mark
+- [`assets/peacock-coral.png`](assets/peacock-coral.png) — current transparent logo used in README and documentation
+- [`assets/peacock.svg`](assets/peacock.svg) — canonical scalable vector of the same logo
 - [`assets/peacock-animated.svg`](assets/peacock-animated.svg) — animated coral-pink pixel-tail mark
 - [`assets/peacock.gif`](assets/peacock.gif) — animated coral-pink pixel-tail GIF
 - `assets/peacock-{1024,512,256,128,64}.png`, `assets/favicon.png` — transparent PNG scales
@@ -447,7 +448,7 @@ changing the language.
 Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contributors.
 
 <p align="center">
-  <img src="assets/peacock-64.png" width="48" alt="PEACOCK coral-pink pixel-tail mark" />
+  <img src="assets/peacock-coral.png" width="48" alt="PEACOCK coral-pink pixel-tail logo" />
   <br/>
   <sub><b>PEACOCK</b> · v0.15.0 preview 2 candidate · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

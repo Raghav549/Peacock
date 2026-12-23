@@ -42,7 +42,7 @@
       "lines": 2630
     }
   },
-  "bytes_total": 19421470,
+  "bytes_total": 19426881,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -115,7 +115,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1028206,
+      "bytes": 1028400,
       "files": 86
     },
     ".plist": {
@@ -123,8 +123,8 @@
       "files": 1
     },
     ".png": {
-      "bytes": 2698026,
-      "files": 32
+      "bytes": 2703243,
+      "files": 33
     },
     ".ps1": {
       "bytes": 7235,
@@ -171,7 +171,7 @@
       "files": 111
     }
   },
-  "files_total": 514,
+  "files_total": 515,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
