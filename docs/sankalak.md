@@ -20,7 +20,7 @@ cd सङ्कलक
 
 Usage: `sankalak [--check] [--library BUNDLE.inc]... ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
 
-On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110 MiB, and `hello.सूत्र` compiles in under 50 ms to a 77 KB binary.
+Only functions reachable from `मुख्य` are emitted, with their string data. On a 2-core x86-64 machine the compiler compiles itself in about 0.4 s using 125 MiB, and `hello.सूत्र` compiles in about 50 ms to a 10 KB binary.
 
 ## Runtime behaviour
 
@@ -46,7 +46,6 @@ On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110
 
 ## Not supported yet
 
-- The string methods `.बृहदक्षर`, `.लघ्वक्षर`, `.आरम्भयुक्त` and `.अन्तयुक्त`.
 - 50 of the 174 native functions in the Python catalog, listed by their English identifiers:
   - global: `tensor`
   - colour: `srgb`, `oklab`, `mix`, `lighten`, `darken`, `rotate_hue`, `complement`, `luminance`, `contrast`, `palette`, `adapt`, `tone_map`

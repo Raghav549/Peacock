@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""Generate सङ्कलक/आधारवर्गः.सूत्र from bootstrap/unicode.inc.
+"""Generate सङ्कलक/आधारवर्गः.सूत्र.
 
 The native runtime classifies characters exactly like the C runtime, so both
-use the same Unicode tables. Each range is encoded as three numbers (gap from
-the previous range end, length, flags) in a compact base-32 form.
+use the same Unicode tables (bootstrap/unicode.inc). Each range is encoded as
+three numbers (gap from the previous range end, length, flags) in a compact
+base-32 form.
+
+Case conversion follows Python's str.upper()/str.lower() (full mappings and
+the Greek final sigma), taken from this Python's Unicode database when it has
+the pinned CASE_UNICODE version; otherwise the checked-in block is kept.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "bootstrap" / "unicode.inc"
 TARGET = ROOT / "सङ्कलक" / "आधारवर्गः.सूत्र"
+CASE_UNICODE = "14.0.0"  # Python 3.11, as used by CI
+CASE_MARKER = "// ── रूपभेदः (बृहदक्षर/लघ्वक्षर) ──"
 
 # 0..31 terminate a number, 32..63 continue it.
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -43,6 +51,118 @@ def ranges() -> list[tuple[int, int, int]]:
     if not found:
         raise SystemExit(f"no ranges found in {SOURCE}")
     return found
+
+
+def code_points():
+    return (c for c in range(0x110000) if not 0xD800 <= c < 0xE000)
+
+
+def runs(values: dict[int, int]) -> list[tuple[int, int, int, int]]:
+    """Compress {code point: delta} into (start, count, stride, delta) runs."""
+    items = sorted(values.items())
+    found, i = [], 0
+    while i < len(items):
+        start, delta = items[i]
+        stride, j = 1, i + 1
+        if j < len(items) and items[j][1] == delta and items[j][0] - start in (1, 2):
+            stride = items[j][0] - start
+            while j < len(items) and items[j][1] == delta and items[j][0] - items[j - 1][0] == stride:
+                j += 1
+        found.append((start, j - i, stride, delta))
+        i = j
+    return found
+
+
+def packed(name: str, values: dict[int, int]) -> str:
+    parts, previous = [], 0
+    for start, count, stride, delta in runs(values):
+        zigzag = 2 * delta if delta >= 0 else -2 * delta - 1
+        parts.append(encode(start - previous) + encode(count - 1) + encode(stride) + encode(zigzag))
+        previous = start
+    encoded = "".join(parts)
+    body = "\n".join(f'    भागाः.योजय("{encoded[i : i + 96]}");' for i in range(0, len(encoded), 96))
+    return f"""कार्य {name}() -> अक्षरमाला {{
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+{body}
+    प्रत्यानय भागाः.संयोजय("");
+}}
+"""
+
+
+def case_block() -> str:
+    upper, lower, special = {}, {}, []
+    cased, ignorable = {}, {}
+    for c in code_points():
+        ch = chr(c)
+        up, low = ch.upper(), ch.lower()
+        if len(up) > 1:
+            special.append(f'    यदि म == {devanagari(c)} {{ प्रत्यानय "{up}"; }}')
+        elif up != ch:
+            upper[c] = ord(up) - c
+        if low != ch and len(low) == 1:
+            lower[c] = ord(low) - c
+        # CPython's final-sigma rule, probed rather than re-derived.
+        if (ch + "\u03a3").lower().endswith("\u03c2"):
+            cased[c] = 0
+        elif ("A" + ch + "\u03a3").lower().endswith("\u03c2"):
+            ignorable[c] = 0
+    assert [c for c in code_points() if len(chr(c).lower()) > 1] == [0x130]
+    specials = "\n".join(special)
+    return f"""{CASE_MARKER}
+// मूलम्: Python unicodedata {CASE_UNICODE}। सार्वत्रिकानि २००..२२४: विकूटितसारण्यः।
+
+{packed("आधार_बृहत्सङ्केतः", upper)}
+{packed("आधार_लघुसङ्केतः", lower)}
+{packed("आधार_अक्षरवत्सङ्केतः", cased)}
+{packed("आधार_रूपोपेक्ष्यसङ्केतः", ignorable)}
+// एकस्मात् अधिकैः अक्षरैः बृहद्रूपम् (यथा ß → SS)।
+कार्य आधार_विशेषबृहत्(म: पूर्णाङ्क) -> अक्षरमाला {{
+{specials}
+    प्रत्यानय "";
+}}
+
+// [आरम्भः, अन्तः, पदम्, भेदः]* क्रमेण विकूटयति।
+कार्य आधार_रूपसारणी(स्थानम्: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {{
+    स्थापय वै = स्मृति.सार्वत्रिकम्();
+    यदि स्मृति.पठ(वै + स्थानम्) != ० {{ प्रत्यानय स्मृति.पूर्णाङ्कसूची(स्मृति.पठ(वै + स्थानम्)); }}
+    स्थापय परिवर्तनीय सङ्केतः = "";
+    यदि स्थानम् == २०० {{ सङ्केतः = आधार_बृहत्सङ्केतः(); }}
+    अन्यथा यदि स्थानम् == २०८ {{ सङ्केतः = आधार_लघुसङ्केतः(); }}
+    अन्यथा यदि स्थानम् == २१६ {{ सङ्केतः = आधार_अक्षरवत्सङ्केतः(); }}
+    अन्यथा {{ सङ्केतः = आधार_रूपोपेक्ष्यसङ्केतः(); }}
+    स्थापय सङ्ख्याः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय सञ्चितम् = ०;
+    प्रति क्र मध्ये ०..पाठ्य.अष्टकसंख्या(सङ्केतः) {{
+        स्थापय म = आधार_वर्णाङ्कमानम्(स्मृति.पठाष्टकम्(स्मृति.पतिः(सङ्केतः) + ४० + क्र));
+        यदि म >= {devanagari(32)} {{ सञ्चितम् = सञ्चितम् * {devanagari(32)} + म - {devanagari(32)}; }}
+        अन्यथा {{ सङ्ख्याः.योजय(सञ्चितम् * {devanagari(32)} + म); सञ्चितम् = ०; }}
+    }}
+    स्थापय सारणी: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय आरम्भः = ०;
+    स्थापय परिवर्तनीय क्र = ०;
+    यावत् क्र < दैर्घ्य(सङ्ख्याः) {{
+        आरम्भः += सङ्ख्याः[क्र];
+        स्थापय पदम् = सङ्ख्याः[क्र + २];
+        स्थापय भेदः = सङ्ख्याः[क्र + ३];
+        सारणी.योजय(आरम्भः);
+        सारणी.योजय(आरम्भः + सङ्ख्याः[क्र + १] * पदम्);
+        सारणी.योजय(पदम्);
+        यदि भेदः % २ == ० {{ सारणी.योजय(भेदः / २); }} अन्यथा {{ सारणी.योजय(-(भेदः / २) - १); }}
+        क्र += ४;
+    }}
+    स्मृति.लिख(वै + स्थानम्, स्मृति.पतिः(सारणी));
+    प्रत्यानय सारणी;
+}}
+"""
+
+
+def pinned_case_block() -> str:
+    if unicodedata.unidata_version == CASE_UNICODE:
+        return case_block()
+    text = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
+    if CASE_MARKER not in text:
+        raise SystemExit(f"case tables need Unicode {CASE_UNICODE}, this Python has {unicodedata.unidata_version}")
+    return text[text.index(CASE_MARKER) :]
 
 
 def render() -> str:
@@ -127,7 +247,8 @@ def render() -> str:
 कार्य आधार_वर्गः(प: पूर्णाङ्क) -> पूर्णाङ्क {{
     प्रत्यानय आधार_वर्गमानम्(आधार_अक्षराङ्कः(प));
 }}
-"""
+
+""" + pinned_case_block()
 
 
 def main() -> int:

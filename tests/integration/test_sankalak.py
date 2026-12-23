@@ -106,6 +106,13 @@ class SankalakTests(unittest.TestCase):
         self.assertNotIn(3, types, "PT_INTERP: the binary needs a dynamic loader")
         self.assertNotIn(2, types, "PT_DYNAMIC: the binary is dynamically linked")
 
+    def test_unreachable_functions_are_not_emitted(self):
+        hello = self.build(program('    मुद्रय("नमः");'), "tiny")
+        upper = self.build(program('    मुद्रय("नमः".बृहदक्षर());'), "upper")
+        self.assertLess(hello.stat().st_size, 20_000)
+        # The case-mapping tables are linked only when used.
+        self.assertGreater(upper.stat().st_size, hello.stat().st_size + 15_000)
+
     def test_compiler_reproduces_itself(self):
         out = self.dir / "again"
         subprocess.run([str(self.compiler), *LIBRARY, "आदेशः.सूत्र", "-o", str(out)], cwd=SOURCES, check=True,
@@ -485,6 +492,17 @@ class SankalakTests(unittest.TestCase):
     यत्न { मुद्रय(पाठ्यीकरण(निरपेक्ष(-९२२३३७२०३६८५४७७५८०७ - १))); } गृह्ण (त्रु) { मुद्रय(त्रु); }"""
         source = "प्रकरण परीक्षा\nउपयोग पाठ्य\nसंघटन धारक { प: सीमा }\nकार्य मुख्य() -> एकक {\n" + body + "\n}\n"
         self.assert_matches_reference(source, "ranges")
+
+    def test_string_methods_match_the_reference(self):
+        words = ["", "abc XyZ", "straße ﬁx ǅ İ ᾳ 𐐨", "ΣΟΦΟΣ. ΟΔΟΣ'Σ Σ ΑΣ\u0301 Σ1", "संस्कृतम् ²", "\u1f88\u0390"]
+        literals = ", ".join(f'"{w}"' for w in words)
+        source = program(
+            f"    प्रति श मध्ये [{literals}] {{\n"
+            "        मुद्रय(श.बृहदक्षर() + \"|\" + श.लघ्वक्षर() + \"|\" + पाठ्यीकरण(दैर्घ्य(श.बृहदक्षर())));\n"
+            "        मुद्रय(पाठ्यीकरण(श.आरम्भयुक्त(\"ab\")) + पाठ्यीकरण(श.अन्तयुक्त(\"Σ1\"))"
+            " + पाठ्यीकरण(श.आरम्भयुक्त(\"\")) + पाठ्यीकरण(श.अन्तयुक्त(श)));\n"
+            "    }")
+        self.assert_matches_reference(source, "strings")
 
     def test_math_on_special_values_matches_the_reference(self):
         """Fault messages must be identical; results may differ by one ulp."""

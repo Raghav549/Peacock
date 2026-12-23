@@ -106,3 +106,215 @@
 कार्य आधार_वर्गः(प: पूर्णाङ्क) -> पूर्णाङ्क {
     प्रत्यानय आधार_वर्गमानम्(आधार_अक्षराङ्कः(प));
 }
+
+// ── रूपभेदः (बृहदक्षर/लघ्वक्षर) ──
+// मूलम्: Python unicodedata 14.0.0। सार्वत्रिकानि २००..२२४: विकूटितसारण्यः।
+
+कार्य आधार_बृहत्सङ्केतः() -> अक्षरमाला {
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+    भागाः.योजय("jBZBhfiUABhuOhLWBhfYGBhfHABnSCXCBhQABuPCCCBHHCBRWCBhPCCBFAByXBABsGDBCBFABBEABBGABBDABmCEABBBABqG");
+    भागाः.योजय("EABoEDCCBHABBFABBDABBEBCBFABBEABBCABjQGABBBABDCABBBABDCABBBABDCHCBPABkdCICBTABBBABDCABBETCBhKICB");
+    भागाः.योजय("ZABBDBB1jeDABBFECBJAB1heBAB1hYBAB1hcBABtDBABsbCBBsZDABsTCABsVBABiy0eEABsZBABiy0WCABsdCABiyyQBABi");
+    भागाः.योजय("y0ICABtBBABtFBABiy0IBAB0/OBABiy0CDABtFCAB0/aBABtJDABtLIAB0+ODABtTCABiy0GBABtTEABiyyUBABtTBABkJBB");
+    भागाः.योजय("BtRCABkNGABtVLABiyxKBABiyxElHABlIhMBCBGABBECBoEhRABiLBCBiJEQBhfRABhdBIBhfJABjfBBBjdDABjbBABjREAB");
+    भागाः.योजय("idBABjLBABPCLCBXABlLBABkfBABOBABnHCABlfDABBDABBhVfBhfhAPBkfRQCBhKaCBhXGCBNABdChPCBkQhFBifi7PhKBl");
+    भागाः.योजय("8AhNCBl8A3bFBPikIABsmbBABsmZBABsmHBBBsmDCABsmFBABslXBABsiJBABik8EnRABilgIEABnuMRABiljQjTiKCBkaAB");
+    भागाः.योजय("jVGhPCBifHBQQFBQQHBQQHBQQFBQRDCQPHBQQBBkUCDBlMEBBmICBBoACBBnACBBnchUBBQOABuiJSBBQQBBQFABOrJABhXh");
+    भागाः.योजय("CPBfUABB6MZBhTh7AhPBifhRABBEAB1iVBAB1iPCCCBLABBDABBLhRCBjLBCBHABBNhFBulfhHABulfGABulf+oUWCBiANCB");
+    भागाः.योजय("lCGCBQeCBiHBCBFECBNABBFBCBDABjADJCBeHCBTBCBJABBGBCBfABB6dABh5fdiPBir8f0+RZBhfhnHhHBiPlQhDBiPlfKB");
+    भागाः.योजय("iNMOBiNQGBiNIBBiNh4FhSBjfjgAfBhf1tAfBhf+2ChBBiD");
+    प्रत्यानय भागाः.संयोजय("");
+}
+
+कार्य आधार_लघुसङ्केतः() -> अक्षरमाला {
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+    भागाः.योजय("iBZBiAjfWBiAYGBiAhIXCChSCCCHHCCRWCChOABnRBCCCIABtEBBCCEABscBABCCBBsaCABCDABkeBABsUBABsWBABCCABsa");
+    भागाः.योजय("BABseCABtGBABtCBABCEABtGBABtKCABtMBCCCGABtUBABCCABtUDABCCABtUBABCCBBtSCBCCEABtWBABCEABCIABEBABCC");
+    भागाः.योजय("ABEBABCCABEBICCTICCTABEBBCCEABmBBABjPBTCChIABoDCICCYAB1iWBABCCABqFBAB1iQDABCCABsFBABkKBABkOBECCp");
+    भागाः.योजय("KBCCGABCJABnIHABiMCCBiKEABkACBBjeDQBiASIBiAhMABQJLCCcABjXDABCCABNBABCDCBoDDPBlAQfBiAiQQCChKaCChW");
+    भागाः.योजय("ABeBGCCPhPCCjBhFBjAi7PhFBumAhHABumAGABumA2TiPBir9AiQFBQilAhKBl7fhNCBl7fqDiKCCkeABu7dChPCCjIHBPQF");
+    भागाः.योजय("BPQHBPQHBPQFBPRDCPPHBPhAHBPQHBPQHBPQBBPCBBkTCABRMDBlLEABRMBBPCBBmHOBBPCBBmfCABNMBBnfCBBnbCABRpKA");
+    भागाः.योजय("Bu1ZEABwrdBABwkLHABhYhOPBhAhDABC5TZBhUh6KhPBjAjAABCCAB0/NBABnuLBAB0+NDCCCGAB1hXBAB0/ZBAB1hdBAB1h");
+    भागाः.योजय("bCABCDABCJBB1jdChRCCjLBCCHABC+qOWCCiANCClCGCCQeCCiHBCCEABilgHBECCNABCCABiyyPDBCCGJCCUABiy0HBABiy");
+    भागाः.योजय("0dBABiy0VBABiy0BBABiy0HCABiyxDBABiyyTBABiyxJBABh6ABHCCQABifBABiy0FBABiljPBBCCJABCGBCCfABC15MZBiA");
+    भागाः.योजय("hmfhHBiQlQhDBiQmAKBiOMOBiOQGBiOIBBiOh3MhSBkAjhAfBiA1tAfBiA+2AhBBiE");
+    प्रत्यानय भागाः.संयोजय("");
+}
+
+कार्य आधार_अक्षरवत्सङ्केतः() -> अक्षरमाला {
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+    भागाः.योजय("iBZBAhAZBAiJABALABAFABAGWBAYeBAhAmCBAmEDBAImPBAmRaBAmbDBAGBBAFCBAEABAHBCADBBADBCADSBAUiSBAiUkKBA");
+    भागाः.योजय("kTlFBAlHhFBAhPhIBAi6AhFBAhHABAGABADhKBAhNCBA1DiVBAiYFBAikIIBAQhKBAhNCBAiDhLBAjLMBAOhBBAkHoVBAoYF");
+    भागाः.योजय("BAIhFBAhIFBAIHBAJDCAHdBAhAhUBAhWGBAIABAECBAEGBAKDBAGFBAKMBASCBAEGBAoMABAFABADJBALABAEEBALDCAHCBA");
+    भागाः.योजय("EFBAKABADDBAJEBAJABASfBAhDBBA5ThTBAh6KjbBAjejGBAjNDBAHBBAOhFBAhHABAGABA+oThNBAiAbBAlCiNBAiPWBAaD");
+    भागाः.योजय("BAFhaBAiABBADBCADDBAfBBAFABA5WhKBAhQIBAQiPBAz8QGBATEBAhgOZBAhAZBAhlfiPBAlQhDBAhIhDBAkYKBAMOBAQGB");
+    भागाः.योजय("AIBBADKBAMOBAQGBAIBBAh2FhSBAiAhSBAi/AhfBA1tAhfBA5uAiUBAiWiGBAiIBBAEABADBBAEDBAFLBANBCADFBAHiABAi");
+    भागाः.योजय("CDBAGHBAJGBAIbBAdDBAFEBAGABAEGBAIqTBAqWYBAaYBAaeBAhAYBAaeBAhAYBAaeBAhAYBAaeBAhAYBAaHBAh5cJBALTBA");
+    भागाः.योजय("ivViDBAihQZBAhAZBAhAZBA");
+    प्रत्यानय भागाः.संयोजय("");
+}
+
+कार्य आधार_रूपोपेक्ष्यसङ्केतः() -> अक्षरमाला {
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+    भागाः.योजय("hHABAHABAMABAhEBCAiKABAFBCAHABADBBAvZlfBAmEBBAGABAKBBADABAncGBAmWABAGABAhShMBAhOBCADBCADBCAhPABA");
+    भागाः.योजय("MFBAQKBAMABAhEABALUBAhFABAjGHBAJJBALDBAhFBCAhBaBAjWKBAiFKBAPABADABAZXBAiDCBAhPABAIBBAIHBAhRhZBAj");
+    भागाः.योजय("RBCAHHBAMABAEGBARBBAPABAQABAhbABAFDBAMABAVBBAcABADBBAhbABAFBBAGBBAECBAGABAfBBAFABAMBBAhbABAFEBAG");
+    भागाः.योजय("BBAGABAVBBAYFBAHABAhbABADBCADCBALABAIBBANBBAhAABAheABANABAhTABAEABAhYBCADBBAHCBAEDBALBBANBBAfABA");
+    भागाः.योजय("hbABADABAHABAGBBAWBBAeBBAhbBBAGDBAMABAVBBAfABAiJABAICBAEABAibABADGBASIBAjLABADIBASBCADEBAiPBBAdC");
+    भागाः.योजय("CAhcNBAPEBAGBBAHKBAMhDBAhNABAjHDBAFFBAHBBAEBBAbBBAGCBATDBARABADBBAIABAQABAifABAzBCBA9VCBAhABBAhA");
+    भागाः.योजय("BBAhABBAiCBBADGBAPABADKBAOABAGABAhOEBAhYABAiCBBAhEABAjXCBAHBBALABAHCBAmeBBAEABAhbBCADFBAHBCAFHBA");
+    भागाः.योजय("OJBAMABAhIABAJeBAiQDBAhUBCADDBAFABAGABAhJIBAVBBAhCDBAGBBADCBAhbBCADABAEBCADBBAhcHBAKBBAiCFBAiYCB");
+    भागाः.योजय("AEMBAOGBALABAHABAEBBAhUheBAiMABAhDjEBAxCBCADBBANCBAQCBAQCBAQBBAOEBANBBAMABADABADEBAhWEBAGJBALABA");
+    भागाः.योजय("OABARMBAiAhABAi9MBBAjTCBAkAABAQABAjBfBAiPABAuWABAhFDBAHEBAKABAieFBAjDCBA74ZABAhnDFBAoUABAjDDBAFJ");
+    भागाः.योजय("BALABAdDBAiUBBAQhBBAjQABAYCBAjKCBAGBBAKABAEABAFABAaBBAHABAkYBBAcRBAfABAhHHBAhBKBAhZCBAhTABADDBAG");
+    भागाः.योजय("BBATABAWBBAiEFBAIBBAEBBAOABAJABAhEABAMABAhUBCADBBAEBBAHBBADABAcABAPBBAHBBADABAjFEBAOCBAjcABADABA");
+    भागाः.योजय("FABAz5RABAkUQBAyOPBATABANPBAhSABADABAlKABAIABAHABAMABAhEBCAhSABAhOBBAiFABAWCBAwEABAnDABAkWEBAhgK");
+    भागाः.योजय("FBAHhJBAhLIBAyPCBAEBBAHDBAhMCBAHABAlGBBAxfDBAsHBBAkbKBAhcDBAjfABAhXOBAhYABADBBAMCBAhUDBAGBBAEABA");
+    भागाः.योजय("FABALABAhTCBAhHEBAGHBAiGABANBBAhWIBATDBAGABAjACBAFBCADABAHABAlBABAEHBAdBBAhbBBAFABAhGGBAKEBAmIHB");
+    भागाः.योजय("AKCBAEABAYABAiVFBAHABAFBBADBBAnQDBAKBBADBBAdBBAiXHBAKBCADABAjLBCAFFBAHABAjGCBAFDBAFEBAoIIBAKBBAo");
+    भागाः.योजय("CBBADABAFABAkRDBAGBBAGABAhBJBAhSFBAIDBAMABAKFBAICBAhRMBAOBBAsYGBAIFBAHABAiTVBAYGBAIBBADBBAjcFBAJ");
+    भागाः.योजय("BCADBCADFBAHABAiJBBAFBCAqeBBAlpdIBAt2AEBAiAGBAQDBAhgPABAiAQBAiRBBADBBAwgNDBAFGBAIBBAjlABBADDBAkz");
+    भागाः.योजय("AhNBAhQWBAxXCBAMPBASGBAhFDBAkYCBAh9ehWBAhbhRBAhaABAPABAXEBAGOBAhqfGBAIQBATGBAIBBADEBAoKNBAreABAh");
+    भागाः.योजय("eDBAhvEGBAjUHBAi1XEBA4jgGABAfifBAnAnPBA");
+    प्रत्यानय भागाः.संयोजय("");
+}
+
+// एकस्मात् अधिकैः अक्षरैः बृहद्रूपम् (यथा ß → SS)।
+कार्य आधार_विशेषबृहत्(म: पूर्णाङ्क) -> अक्षरमाला {
+    यदि म == २२३ { प्रत्यानय "SS"; }
+    यदि म == ३२९ { प्रत्यानय "ʼN"; }
+    यदि म == ४९६ { प्रत्यानय "J̌"; }
+    यदि म == ९१२ { प्रत्यानय "Ϊ́"; }
+    यदि म == ९४४ { प्रत्यानय "Ϋ́"; }
+    यदि म == १४१५ { प्रत्यानय "ԵՒ"; }
+    यदि म == ७८३० { प्रत्यानय "H̱"; }
+    यदि म == ७८३१ { प्रत्यानय "T̈"; }
+    यदि म == ७८३२ { प्रत्यानय "W̊"; }
+    यदि म == ७८३३ { प्रत्यानय "Y̊"; }
+    यदि म == ७८३४ { प्रत्यानय "Aʾ"; }
+    यदि म == ८०१६ { प्रत्यानय "Υ̓"; }
+    यदि म == ८०१८ { प्रत्यानय "Υ̓̀"; }
+    यदि म == ८०२० { प्रत्यानय "Υ̓́"; }
+    यदि म == ८०२२ { प्रत्यानय "Υ̓͂"; }
+    यदि म == ८०६४ { प्रत्यानय "ἈΙ"; }
+    यदि म == ८०६५ { प्रत्यानय "ἉΙ"; }
+    यदि म == ८०६६ { प्रत्यानय "ἊΙ"; }
+    यदि म == ८०६७ { प्रत्यानय "ἋΙ"; }
+    यदि म == ८०६८ { प्रत्यानय "ἌΙ"; }
+    यदि म == ८०६९ { प्रत्यानय "ἍΙ"; }
+    यदि म == ८०७० { प्रत्यानय "ἎΙ"; }
+    यदि म == ८०७१ { प्रत्यानय "ἏΙ"; }
+    यदि म == ८०७२ { प्रत्यानय "ἈΙ"; }
+    यदि म == ८०७३ { प्रत्यानय "ἉΙ"; }
+    यदि म == ८०७४ { प्रत्यानय "ἊΙ"; }
+    यदि म == ८०७५ { प्रत्यानय "ἋΙ"; }
+    यदि म == ८०७६ { प्रत्यानय "ἌΙ"; }
+    यदि म == ८०७७ { प्रत्यानय "ἍΙ"; }
+    यदि म == ८०७८ { प्रत्यानय "ἎΙ"; }
+    यदि म == ८०७९ { प्रत्यानय "ἏΙ"; }
+    यदि म == ८०८० { प्रत्यानय "ἨΙ"; }
+    यदि म == ८०८१ { प्रत्यानय "ἩΙ"; }
+    यदि म == ८०८२ { प्रत्यानय "ἪΙ"; }
+    यदि म == ८०८३ { प्रत्यानय "ἫΙ"; }
+    यदि म == ८०८४ { प्रत्यानय "ἬΙ"; }
+    यदि म == ८०८५ { प्रत्यानय "ἭΙ"; }
+    यदि म == ८०८६ { प्रत्यानय "ἮΙ"; }
+    यदि म == ८०८७ { प्रत्यानय "ἯΙ"; }
+    यदि म == ८०८८ { प्रत्यानय "ἨΙ"; }
+    यदि म == ८०८९ { प्रत्यानय "ἩΙ"; }
+    यदि म == ८०९० { प्रत्यानय "ἪΙ"; }
+    यदि म == ८०९१ { प्रत्यानय "ἫΙ"; }
+    यदि म == ८०९२ { प्रत्यानय "ἬΙ"; }
+    यदि म == ८०९३ { प्रत्यानय "ἭΙ"; }
+    यदि म == ८०९४ { प्रत्यानय "ἮΙ"; }
+    यदि म == ८०९५ { प्रत्यानय "ἯΙ"; }
+    यदि म == ८०९६ { प्रत्यानय "ὨΙ"; }
+    यदि म == ८०९७ { प्रत्यानय "ὩΙ"; }
+    यदि म == ८०९८ { प्रत्यानय "ὪΙ"; }
+    यदि म == ८०९९ { प्रत्यानय "ὫΙ"; }
+    यदि म == ८१०० { प्रत्यानय "ὬΙ"; }
+    यदि म == ८१०१ { प्रत्यानय "ὭΙ"; }
+    यदि म == ८१०२ { प्रत्यानय "ὮΙ"; }
+    यदि म == ८१०३ { प्रत्यानय "ὯΙ"; }
+    यदि म == ८१०४ { प्रत्यानय "ὨΙ"; }
+    यदि म == ८१०५ { प्रत्यानय "ὩΙ"; }
+    यदि म == ८१०६ { प्रत्यानय "ὪΙ"; }
+    यदि म == ८१०७ { प्रत्यानय "ὫΙ"; }
+    यदि म == ८१०८ { प्रत्यानय "ὬΙ"; }
+    यदि म == ८१०९ { प्रत्यानय "ὭΙ"; }
+    यदि म == ८११० { प्रत्यानय "ὮΙ"; }
+    यदि म == ८१११ { प्रत्यानय "ὯΙ"; }
+    यदि म == ८११४ { प्रत्यानय "ᾺΙ"; }
+    यदि म == ८११५ { प्रत्यानय "ΑΙ"; }
+    यदि म == ८११६ { प्रत्यानय "ΆΙ"; }
+    यदि म == ८११८ { प्रत्यानय "Α͂"; }
+    यदि म == ८११९ { प्रत्यानय "Α͂Ι"; }
+    यदि म == ८१२४ { प्रत्यानय "ΑΙ"; }
+    यदि म == ८१३० { प्रत्यानय "ῊΙ"; }
+    यदि म == ८१३१ { प्रत्यानय "ΗΙ"; }
+    यदि म == ८१३२ { प्रत्यानय "ΉΙ"; }
+    यदि म == ८१३४ { प्रत्यानय "Η͂"; }
+    यदि म == ८१३५ { प्रत्यानय "Η͂Ι"; }
+    यदि म == ८१४० { प्रत्यानय "ΗΙ"; }
+    यदि म == ८१४६ { प्रत्यानय "Ϊ̀"; }
+    यदि म == ८१४७ { प्रत्यानय "Ϊ́"; }
+    यदि म == ८१५० { प्रत्यानय "Ι͂"; }
+    यदि म == ८१५१ { प्रत्यानय "Ϊ͂"; }
+    यदि म == ८१६२ { प्रत्यानय "Ϋ̀"; }
+    यदि म == ८१६३ { प्रत्यानय "Ϋ́"; }
+    यदि म == ८१६४ { प्रत्यानय "Ρ̓"; }
+    यदि म == ८१६६ { प्रत्यानय "Υ͂"; }
+    यदि म == ८१६७ { प्रत्यानय "Ϋ͂"; }
+    यदि म == ८१७८ { प्रत्यानय "ῺΙ"; }
+    यदि म == ८१७९ { प्रत्यानय "ΩΙ"; }
+    यदि म == ८१८० { प्रत्यानय "ΏΙ"; }
+    यदि म == ८१८२ { प्रत्यानय "Ω͂"; }
+    यदि म == ८१८३ { प्रत्यानय "Ω͂Ι"; }
+    यदि म == ८१८८ { प्रत्यानय "ΩΙ"; }
+    यदि म == ६४२५६ { प्रत्यानय "FF"; }
+    यदि म == ६४२५७ { प्रत्यानय "FI"; }
+    यदि म == ६४२५८ { प्रत्यानय "FL"; }
+    यदि म == ६४२५९ { प्रत्यानय "FFI"; }
+    यदि म == ६४२६० { प्रत्यानय "FFL"; }
+    यदि म == ६४२६१ { प्रत्यानय "ST"; }
+    यदि म == ६४२६२ { प्रत्यानय "ST"; }
+    यदि म == ६४२७५ { प्रत्यानय "ՄՆ"; }
+    यदि म == ६४२७६ { प्रत्यानय "ՄԵ"; }
+    यदि म == ६४२७७ { प्रत्यानय "ՄԻ"; }
+    यदि म == ६४२७८ { प्रत्यानय "ՎՆ"; }
+    यदि म == ६४२७९ { प्रत्यानय "ՄԽ"; }
+    प्रत्यानय "";
+}
+
+// [आरम्भः, अन्तः, पदम्, भेदः]* क्रमेण विकूटयति।
+कार्य आधार_रूपसारणी(स्थानम्: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
+    स्थापय वै = स्मृति.सार्वत्रिकम्();
+    यदि स्मृति.पठ(वै + स्थानम्) != ० { प्रत्यानय स्मृति.पूर्णाङ्कसूची(स्मृति.पठ(वै + स्थानम्)); }
+    स्थापय परिवर्तनीय सङ्केतः = "";
+    यदि स्थानम् == २०० { सङ्केतः = आधार_बृहत्सङ्केतः(); }
+    अन्यथा यदि स्थानम् == २०८ { सङ्केतः = आधार_लघुसङ्केतः(); }
+    अन्यथा यदि स्थानम् == २१६ { सङ्केतः = आधार_अक्षरवत्सङ्केतः(); }
+    अन्यथा { सङ्केतः = आधार_रूपोपेक्ष्यसङ्केतः(); }
+    स्थापय सङ्ख्याः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय सञ्चितम् = ०;
+    प्रति क्र मध्ये ०..पाठ्य.अष्टकसंख्या(सङ्केतः) {
+        स्थापय म = आधार_वर्णाङ्कमानम्(स्मृति.पठाष्टकम्(स्मृति.पतिः(सङ्केतः) + ४० + क्र));
+        यदि म >= ३२ { सञ्चितम् = सञ्चितम् * ३२ + म - ३२; }
+        अन्यथा { सङ्ख्याः.योजय(सञ्चितम् * ३२ + म); सञ्चितम् = ०; }
+    }
+    स्थापय सारणी: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय आरम्भः = ०;
+    स्थापय परिवर्तनीय क्र = ०;
+    यावत् क्र < दैर्घ्य(सङ्ख्याः) {
+        आरम्भः += सङ्ख्याः[क्र];
+        स्थापय पदम् = सङ्ख्याः[क्र + २];
+        स्थापय भेदः = सङ्ख्याः[क्र + ३];
+        सारणी.योजय(आरम्भः);
+        सारणी.योजय(आरम्भः + सङ्ख्याः[क्र + १] * पदम्);
+        सारणी.योजय(पदम्);
+        यदि भेदः % २ == ० { सारणी.योजय(भेदः / २); } अन्यथा { सारणी.योजय(-(भेदः / २) - १); }
+        क्र += ४;
+    }
+    स्मृति.लिख(वै + स्थानम्, स्मृति.पतिः(सारणी));
+    प्रत्यानय सारणी;
+}
