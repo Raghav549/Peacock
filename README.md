@@ -34,6 +34,15 @@
 
 ---
 
+## सङ्कलक: self-hosted native compiler (unreleased)
+
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux x86-64 executables and rebuilds itself byte for byte. All 23 top-level examples compile with it. It needs a C compiler only for the first build and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
+
+```sh
+tools/native-compiler.sh build/sankalak
+build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
+```
+
 ## 0.14.0 native preview
 
 [Train an integer perceptron](docs/direct.md#शिक्षणप्रयोगः) · [Windows execution report](docs/gallery.md) · [Sanskrit role analysis](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
@@ -396,7 +405,7 @@ changing the language.
 
 ## ⚠️ Known limitations (v0.8.0)
 
-- **Full-language self-hosting remains open.** The native subset emits C. The complete bytecode pipeline, model DSL and graphics use Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 67 of 174 natives; the reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).

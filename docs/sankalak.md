@@ -1,0 +1,60 @@
+# सङ्कलक: self-hosted native compiler
+
+`सङ्कलक/` compiles `.सूत्र` programs straight to static x86-64 Linux executables. The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
+
+This is a third native path. The [direct PKB backend](direct.md) covers a smaller language profile and its compiler runs on the C VM. The [C AOT backend](native.md) emits C.
+
+## Build
+
+```sh
+tools/native-compiler.sh build/sankalak
+build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
+```
+
+The first build needs a C compiler and coreutils to compile the checked-in seed, and takes about 20 s on two cores. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3. After that the compiler needs nothing else:
+
+```sh
+cd सङ्कलक
+../build/sankalak/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o sankalak-next
+```
+
+Usage: `sankalak [--check] [--library BUNDLE.inc]... ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
+
+On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110 MiB, and `hello.सूत्र` compiles in under 50 ms to a 77 KB binary.
+
+## Runtime behaviour
+
+- Memory is managed by a conservative mark-sweep collector. The heap is capped at half of physical memory (at least 256 MiB); running out fails with `PE4003`.
+- Calls use a 64 MiB stack, about two million frames of a small recursive function; the Python VM allows 128 by default. Overflow fails with `PE4003`. There is no step limit.
+- Faults (overflow, division by zero, bad index, failed assertion, uncaught `क्षिप`) print `PE####: message` to stderr and exit with status 3. There is no stack trace.
+- `sqrt`, `exp`, `log`, `sin`, `cos` and float `**` stay within 1 ulp of the exact value. Results can differ from glibc in the last digit.
+- **There is no sandbox.** `अधिकार` is checked at compile time only. A compiled program can read and write anything its user can: there are no run-time grants and no filesystem root. The server binds to 127.0.0.1 only and needs `--listen`.
+
+## Differences from the other implementations
+
+| Behaviour | सङ्कलक | Python | C VM |
+|---|---|---|---|
+| Nested block redeclares an outer name | error | allowed | error |
+| `यत्न` catches runtime faults (bad index, `% ०`) | no | yes | no |
+| `मुद्रय` of a non-text value | error | allowed | error |
+| Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
+| Reserved words used as names | error | error | allowed |
+
+## Not supported yet
+
+- `अन्ते`, ranges as values (`स्थापय र = ०..३;`) and string methods such as `.बृहदक्षर`.
+- 67 of the 174 native functions in the Python catalog, listed by their English identifiers:
+  - global: `range`, `tensor`, `int`, `abs`, `panic`
+  - math (only `sqrt`, `exp`, `log`, `sin`, `cos` exist): `log2`, `tan`, `atan2`, `pow`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`, `pi`, `e`
+  - colour: `srgb`, `oklab`, `mix`, `lighten`, `darken`, `rotate_hue`, `complement`, `luminance`, `contrast`, `palette`, `adapt`, `tone_map`
+  - graphics: `clear`, `line`, `glow`; text: `chr`; agent: `facts`; gpu: `backends`, `multiply`, `relu`
+  - nn: `cross_entropy`, `dataset`, `train`, `accuracy`, `loss`, `predict`, `conv2d`, `solve`, `save`, `load`
+  - vyakarana: `search`, `adhikara_info`, `literature`, `conjugation_table`, `samasa_type`, `karaka_info`, `karaka_list`, `prakriti_vibhaga`, `validation_sentence`, `rule_apply`, `viccheda`, `sandhi_validate`
+  - ui: `link`, `grid`, `bounds`, `to_html`, `post_event`, `pending_events`, `set_enabled`, `focus`
+- Some natives require arguments that are optional in Python.
+- `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
+- Linux x86-64 only, without debug information.
+
+## Verification
+
+`python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 23 top-level examples compile. With their output files, 22 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.

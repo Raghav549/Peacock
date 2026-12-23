@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added सङ्कलक, a self-hosted compiler and runtime in PEACOCK that emits static Linux x86-64 executables and reproduces itself. See [the guide](docs/sankalak.md) for coverage and gaps.
+- The C seed's input, output, stack, call-depth and step limits can be overridden at build time; defaults are unchanged.
+
 ## 0.14.0 preview
 
 Added native function linking, recursion limits, short-circuit logic, checked division and remainder, nested loop jumps, integer lists and a standalone perceptron. Native grammar can expose multiple case and role analyses with an explicit voice hint.
