@@ -77,7 +77,7 @@ From a source checkout, `peacockvm --compile-with compiler.pkb < bootstrap/compi
 
 ## Local suggestions
 
-Feed UTF-8 text up to the cursor to `peacock-assist suggest` without adding a newline. A newline requests the next line. The command prints up to three matching lines. The MIT-licensed model combines previous-line frequencies with a neural prefix score. The default completion list contains only observed lines. Treat them as suggestions because they can contain identifiers that are unavailable in your program.
+Feed UTF-8 text up to the cursor to `peacock-assist suggest` without adding a newline. A newline requests the next line. The command prints up to three matching lines. The project-licensed model (see [license and earlier grants](../LICENSE.md)) combines previous-line frequencies with a neural prefix score. The default completion list contains only observed lines. Treat them as suggestions because they can contain identifiers that are unavailable in your program.
 
 ## Neural model
 
@@ -117,4 +117,4 @@ command = "/absolute/path/to/peacock-mcp"
 
 The bridge exposes suggest, neural, check and fix over stdio. Each takes a source string, with a 256 KiB input limit. It checks submitted text in process and does not execute the program, read project paths, save changes or contact a remote model. Check requires a complete native program, including any imported module sources.
 
-The native server embeds cJSON 1.7.19 from Dave Gamble and contributors. See [the MIT license](json/LICENSE).
+The native server embeds cJSON 1.7.19 from Dave Gamble and contributors. See [the original third-party license notice](json/LICENSE).

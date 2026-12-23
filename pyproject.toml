@@ -8,12 +8,15 @@ version = "0.15.0"
 description = "PEACOCK — AI-native programming language with Sanskrit source syntax (native bootstrap sources and Python reference toolchain)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 authors = [{ name = "PEACOCK AI contributors" }]
 dependencies = []
 
 [project.scripts]
 peacock = "peacock.cli:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "LICENSE.md", "licenses/*.txt", "assistant/json/LICENSE"]
 
 [tool.setuptools.packages.find]
 include = ["peacock*"]
@@ -24,6 +27,7 @@ include = ["peacock*"]
 "peacock.native" = ["*.c", "*.h"]
 
 [tool.setuptools.data-files]
+"share/peacock/licenses" = ["LICENSE", "LICENSE.md", "licenses/legacy-project-license.txt", "licenses/README.md"]
 "share/peacock/assistant" = ["assistant/*.c", "assistant/*.h", "assistant/*.inc", "assistant/README.md"]
 "share/peacock/assistant/json" = ["assistant/json/*.h", "assistant/json/*.c", "assistant/json/LICENSE"]
 "share/peacock/bootstrap/portable" = ["bootstrap/portable/*.सूत्र"]

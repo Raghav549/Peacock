@@ -10,6 +10,8 @@ tensor/autodiff/transformer engine, and a CPU graphics stack. The reference CLI 
 
 > **Status:** toolchain 0.15.0, language 0.4. Preview 2 is the current candidate; see [Release History](Release-History.md) for published assets. The Python reference toolchain now carries a 2,185-symbol Sanskrit math registry and 1,327 native commands (174 original + 1,153 expanded). The [native subset](../../bootstrap/README.md) compiles itself and [सङ्कलक](../sankalak.md) rebuilds standalone on Linux x86-64 with the original 174 natives; the expanded catalog and symbol registry are Python-reference only. See [Roadmap & Status](Roadmap-and-Status.md).
 
+**License:** [PEACOCK Public License 1.0](../../LICENSE.md), custom license framework; [legacy and third-party notices](../../licenses/README.md) preserved.
+
 ## Reference guides
 
 [Mathematics](../mathematics.md) · [Historical sources](../../research/primary-texts.md) · [Command registry](../../research/commands.md) · [Native compiler](../sankalak.md) · [Release history](../../CHANGELOG.md)

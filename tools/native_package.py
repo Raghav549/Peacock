@@ -181,7 +181,7 @@ with zipfile.ZipFile(args.archive, "w", zipfile.ZIP_DEFLATED) as z:
         info.create_system = 3
         info.external_attr = (0o100755 if file.name.startswith("peacock") else 0o100644) << 16
         z.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
-    for p in [Path("docs/direct.md"), *sorted(Path("bootstrap/direct").glob("*.सूत्र")), Path("bootstrap/compiler.सूत्र"), Path("tools/direct.sh"), Path("tools/test-standalone.sh"), *sorted(Path("examples/modules").glob("*.सूत्र")), *(Path("examples") / (n + ".सूत्र") for n in originals), Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), Path("peacock/vyakarana/data/PROVENANCE.md"), *sorted(Path("bootstrap/portable").glob("*.सूत्र")),
+    for p in [Path("docs/direct.md"), *sorted(Path("bootstrap/direct").glob("*.सूत्र")), Path("bootstrap/compiler.सूत्र"), Path("tools/direct.sh"), Path("tools/test-standalone.sh"), *sorted(Path("examples/modules").glob("*.सूत्र")), *(Path("examples") / (n + ".सूत्र") for n in originals), Path("LICENSE"), Path("LICENSE.md"), Path("licenses/legacy-project-license.txt"), Path("licenses/README.md"), Path("assets/peacock-coral.png"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), Path("peacock/vyakarana/data/PROVENANCE.md"), *sorted(Path("bootstrap/portable").glob("*.सूत्र")),
               *sorted(Path("editors/vscode").rglob("*"))]:
         if p.is_file() and "node_modules" not in p.parts:
             info = zipfile.ZipInfo(p.as_posix())

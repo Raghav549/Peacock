@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
 
-  <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-b42340?labelColor=b42340" alt="MIT license" /></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-PPL%201.0-b42340?labelColor=b42340" alt="PEACOCK Public License 1.0" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release&amp;labelColor=b42340&amp;color=b42340" alt="Latest release" /></a>
   <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-reference-b42340?labelColor=b42340&amp;logo=github&amp;logoColor=white" alt="Wiki" /></a>
 </p>
@@ -445,7 +445,7 @@ changing the language.
 - **Implementation:** original work by the repository author and contributors,
   preserved in full git history.
 
-Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contributors.
+**License:** [PEACOCK Public License 1.0](LICENSE.md), a reusable custom permissive licensing framework for expressly covered project material. Prior grants and third-party notices remain effective; see [scope and historical notices](licenses/README.md). This custom license is not OSI-approved.
 
 <p align="center">
   <img src="assets/peacock-coral.png" width="48" alt="PEACOCK coral-pink pixel-tail logo" />

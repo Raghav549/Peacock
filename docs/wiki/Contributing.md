@@ -66,7 +66,7 @@ Use the PR template. Every PR needs:
 
 ## Attribution & licensing
 
-- MIT — see [`LICENSE`](https://github.com/Raghav549/Peacock/blob/main/LICENSE).
+- [PEACOCK Public License 1.0](../../LICENSE.md) for expressly covered new material; [earlier and third-party notices](../../licenses/README.md) remain effective. New contributions require authorization from their rights holder.
 - Keep legitimate authorship and history intact; don't rewrite git history.
 - Corpus provenance (Aṣṭādhyāyī data): `peacock/vyakarana/data/PROVENANCE.md`.
 

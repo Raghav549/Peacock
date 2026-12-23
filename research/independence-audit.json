@@ -39,10 +39,10 @@
     },
     "tools_python": {
       "files": 12,
-      "lines": 2630
+      "lines": 2632
     }
   },
-  "bytes_total": 19426881,
+  "bytes_total": 19498594,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -63,8 +63,8 @@
   ],
   "extensions": {
     "(none)": {
-      "bytes": 5783,
-      "files": 7
+      "bytes": 43221,
+      "files": 8
     },
     ".bib": {
       "bytes": 79579,
@@ -107,7 +107,7 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3797258,
+      "bytes": 3797277,
       "files": 15
     },
     ".m": {
@@ -115,8 +115,8 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1028400,
-      "files": 86
+      "bytes": 1051450,
+      "files": 88
     },
     ".plist": {
       "bytes": 1283,
@@ -131,7 +131,7 @@
       "files": 2
     },
     ".py": {
-      "bytes": 2086441,
+      "bytes": 2086707,
       "files": 196
     },
     ".sh": {
@@ -147,12 +147,12 @@
       "files": 1
     },
     ".toml": {
-      "bytes": 1701,
+      "bytes": 1924,
       "files": 1
     },
     ".txt": {
-      "bytes": 1279,
-      "files": 2
+      "bytes": 2359,
+      "files": 3
     },
     ".xml": {
       "bytes": 595,
@@ -163,7 +163,7 @@
       "files": 7
     },
     ".zip": {
-      "bytes": 546303,
+      "bytes": 555940,
       "files": 1
     },
     ".सूत्र": {
@@ -171,7 +171,7 @@
       "files": 111
     }
   },
-  "files_total": 515,
+  "files_total": 519,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,

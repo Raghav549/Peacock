@@ -4,7 +4,7 @@
   "description": "PEACOCK source execution, checking, formatting, bytecode inspection and offline completions.",
   "version": "0.15.0",
   "publisher": "peacock-language",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.75.0"
   },
