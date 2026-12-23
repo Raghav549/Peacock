@@ -374,7 +374,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- See the [0.7.0 verification notes](docs/release-notes/v0.7.0.md) for current regression counts and platform skips.
+- Use [Actions](https://github.com/Raghav549/Peacock/actions) for per-commit verification and `python -m pytest -ra` for local skip reasons.
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
 - All **24 examples** pass `./bin/peacock check`

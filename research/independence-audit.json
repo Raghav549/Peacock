@@ -42,7 +42,7 @@
       "lines": 2630
     }
   },
-  "bytes_total": 25641227,
+  "bytes_total": 25641550,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -115,7 +115,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 993123,
+      "bytes": 993298,
       "files": 78
     },
     ".plist": {
@@ -159,7 +159,7 @@
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 9570,
+      "bytes": 9718,
       "files": 7
     },
     ".zip": {
