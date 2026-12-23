@@ -13,7 +13,8 @@ Start with the [0.7.0 verification notes](release-notes/v0.7.0.md), [native buil
 | [compiler/bootstrap.md](compiler/bootstrap.md) | Python bootstrap boundary and staged self-hosting plan |
 | [compiler/bytecode.md](compiler/bytecode.md) | PIR, instruction set, image format, verification |
 | [sankalak.md](sankalak.md) | सङ्कलक, the self-hosted x86-64 native compiler: build, coverage, differences and gaps |
-| [mathematics.md](mathematics.md) | Unlimited integers and historical algorithms, with sources, limits and tests |
+| [mathematics.md](mathematics.md) | Unlimited integers, historical algorithms, the 2,185-symbol registry and expanded command catalog, with sources, limits and tests |
+| [release-notes/v0.15.0.md](release-notes/v0.15.0.md) | 0.15.0 preview scope, verification and honest boundaries |
 | [language/sanskrit.md](language/sanskrit.md) | Sanskrit vocabulary, Pāṇinian foundations, Unicode rules, and research boundaries |
 | [language/vyakarana.md](language/vyakarana.md) | complete sūtra text corpus, executable pratyāhāra/sandhi, CLI and literature scope |
 | [language/idioms.md](language/idioms.md) | valid v0.4 patterns and common mistakes |

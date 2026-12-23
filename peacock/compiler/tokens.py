@@ -141,7 +141,7 @@ KNOWN_CAPABILITIES = ("compute", "fs", "ui", "network")
 SOURCE_CAPABILITIES = tuple(INTERNAL_TO_SOURCE[name] for name in KNOWN_CAPABILITIES)
 KNOWN_NAMESPACES = (
     "math", "nn", "colour", "graphics", "motion", "vyakarana", "ui",
-    "scene3d", "agent", "gpu", "server",
+    "scene3d", "agent", "gpu", "server", "anka", "tarka",
 )
 
 #: Withdrawn English words are recognized only to issue PE1007.

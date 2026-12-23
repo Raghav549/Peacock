@@ -1784,6 +1784,28 @@ _IMPLS = {
 _IMPLS.update(_math_impls())
 
 
+def _catalog_impl(full_name: str):
+    """Build a VM dispatch wrapper for one expanded-catalog command."""
+
+    def impl(ctx, args):
+        from peacock.math.catalog import CommandArgumentError, invoke
+
+        try:
+            return invoke(full_name, args)
+        except CommandArgumentError as exc:
+            _fail(str(exc))
+
+    return impl
+
+
+from peacock.math import catalog as _MT_CATALOG  # noqa: E402
+
+for _mt_name in _MT_CATALOG.COMMANDS:
+    _IMPLS[_mt_name] = _catalog_impl(_mt_name)
+
+del _MT_CATALOG
+
+
 def call_native(ctx: NativeContext, name: str, args: list):
     impl = _IMPLS.get(name)
     if impl is None:

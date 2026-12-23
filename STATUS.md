@@ -1,10 +1,18 @@
 # PEACOCK Status
 
+## 0.15.0 preview: Sanskrit mathematics and command expansion
+
+[Mathematics](docs/mathematics.md) · [Symbols](research/symbols.md) · [Commands](research/commands.md) · [Audit](research/independence-audit.md) · [Primary texts](research/primary-texts.md)
+
+The Python reference toolchain now has an executable **2,185-symbol** Sanskrit mathematical registry (`peacock/math/symbols.py`, unique ids/glyphs/names/definitions, all with executable bindings; 528 `attested`, 43 `modern-generalization`, 10 `conventional`, 1,604 `peacock-original`) and an expanded native catalog of **1,327 commands** (`peacock/math/catalog.py`): the original 174 entries are preserved and 1,153 distinct commands were added under `अङ्क` and `तर्क` (300 primes, 149 factorials, 199 unit fractions, 249 radicals, 256 ternary truth functions), all with Sanskrit names, docs, examples and independent verification. New source ledger [research/primary-texts.md](research/primary-texts.md) records what was verified on 2026-12-23 and separates attested sources from modern generalizations and PEACOCK-original definitions; 23 bibliography entries were added (237 keys). [research/independence-audit.md](research/independence-audit.md) records the current repository inventory and boundaries via `tools/independence_audit.py`.
+
+**Honest boundary:** the expanded command catalog and symbol registry are Python-reference components. The standalone Linux x86-64 सङ्कलक compiler and its portable library remain at the original 174 catalogued natives and do not embed those additions; the optional `torch` import in `assistant/neural.py` remains the only third-party Python import found by the audit.
+
 ## Unreleased: सङ्कलक native compiler
 
 [Guide, coverage and gaps](docs/sankalak.md)
 
-A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical (2,669,720 bytes). All 24 top-level examples type-check; the 10 compiled smoke examples execute cleanly. It builds from a native seed without C or Python. All 174 catalogued native functions now have PEACOCK library implementations in compiled programs (including auto-loaded `आयामीकरण`, general `तन्त्रजाल` training/eval/`conv2d`/`.ज्ञान` v1 model save & load with pure-PEACOCK SHA-256, bi-directionally verified against Python), and compiled binaries now support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`, `--grant`/`अनुज्ञा`, `--root`/`मूलपथ` with `PE4001`/`PE4002`/`PE5002` enforcement). Other platforms (Windows/macOS x86-64/ARM64) remain unported.
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical (2,669,720 bytes). All 24 top-level examples type-check; the 10 compiled smoke examples execute cleanly. It builds from a native seed without C or Python. All 174 original catalogued native functions now have PEACOCK library implementations in compiled programs (including auto-loaded `आयामीकरण`, general `तन्त्रजाल` training/eval/`conv2d`/`.ज्ञान` v1 model save & load with pure-PEACOCK SHA-256, bi-directionally verified against Python), and compiled binaries now support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`, `--grant`/`अनुज्ञा`, `--root`/`मूलपथ` with `PE4001`/`PE4002`/`PE5002` enforcement). Other platforms (Windows/macOS x86-64/ARM64) remain unported.
 
 ## 0.14.0 experimental runtime
 

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.14.0_preview-7C3AED?logoColor=white" alt="Version 0.14.0 preview" />
+  <img src="https://img.shields.io/badge/version-0.15.0_preview-7C3AED?logoColor=white" alt="Version 0.15.0 preview" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
@@ -42,6 +42,12 @@
 tools/native-compiler.sh build/sankalak
 build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
 ```
+
+## 0.15.0 preview — Sanskrit mathematics and command expansion
+
+The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded native command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
+
+**Boundary:** the 2,185-symbol registry and 1,153 expanded commands are Python-reference components. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler and its portable library remain at the original 174 catalogued natives; all 174 now have portable PEACOCK implementations, and compiled binaries add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
 ## 0.14.0 native preview
 
@@ -405,7 +411,7 @@ changing the language.
 
 ## ⚠️ Known limitations (v0.8.0)
 
-- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 9 of 174 natives; the reference toolchain still uses Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives; the 1,153 expanded Python-reference commands and the 2,185-symbol registry are not embedded in it. The reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).
@@ -438,5 +444,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.14.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.15.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

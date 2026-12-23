@@ -459,6 +459,25 @@ _V03_LEXICON: dict[str, str] = {
 }
 _LEXICON.update(_V03_LEXICON)
 
+# Additive 0.15.0 vocabulary: namespaces for the expanded native catalog.
+_V04_LEXICON: dict[str, str] = {
+    "anka": "अङ्क",
+    "tarka": "तर्क",
+}
+_LEXICON.update(_V04_LEXICON)
+
+# Generated catalog members (e.g. अभाज्य_१ <-> abhaajya_1).  The suffix is an
+# arbitrary non-negative integer written with Devanagari digits in source.
+# Base words are globally unique across generated namespaces.
+_GENERATED_MEMBER_SOURCE: dict[str, str] = {
+    "abhaajya": "अभाज्य",
+    "kramagunana": "क्रमगुणन",
+    "bhinnanka": "भिन्नाङ्क",
+    "ankamoola": "अङ्कमूल",
+    "satyatrika": "सत्यत्रिक",
+}
+_GENERATED_SOURCE_TO_MEMBER = {source: internal for internal, source in _GENERATED_MEMBER_SOURCE.items()}
+
 # Sanskrit string values accepted where an algorithm name is a value rather than
 # an identifier (training declarations, nn.train/nn.loss and motion.ease).
 _ENUM_VALUES = {
@@ -483,7 +502,7 @@ _ENUM_VALUES = {
 # Mathematical single-letter names remain available as user identifiers; the
 # rest of the withdrawn English standard vocabulary receives PE1007.
 LEGACY_STANDARD_WORDS = frozenset(
-    set(_LEXICON) - set(_V03_LEXICON)
+    set(_LEXICON) - set(_V03_LEXICON) - set(_V04_LEXICON)
     - {"x", "y", "a", "b", "c", "t", "r", "g", "e", "x0", "x1", "y0", "y1"}
 )
 
@@ -542,6 +561,11 @@ def _build_reverse() -> dict[str, str]:
 
 SOURCE_TO_INTERNAL = _build_reverse()
 INTERNAL_TO_SOURCE = dict(_LEXICON)
+for _generated_internal, _generated_source in _GENERATED_SOURCE_TO_MEMBER.items():
+    if _generated_source in SOURCE_TO_INTERNAL:
+        raise RuntimeError(
+            f"generated Sanskrit member base {_generated_source!r} collides with exact vocabulary"
+        )
 SOURCE_ENUM_TO_INTERNAL = {source: internal for internal, source in _ENUM_VALUES.items()}
 INTERNAL_ENUM_TO_SOURCE = dict(_ENUM_VALUES)
 
@@ -610,10 +634,28 @@ def generated_ident(prefix: str, name: str) -> str:
     return f"{prefix}{digest}"
 
 
+def _internalise_generated(normalised: str) -> str | None:
+    """Map a generated ``base_digits`` standard name to its internal form."""
+
+    base, separator, suffix = normalised.rpartition("_")
+    if not separator or not suffix or not all(ch.isdecimal() for ch in suffix):
+        return None
+    internal_base = _GENERATED_SOURCE_TO_MEMBER.get(base)
+    if internal_base is None:
+        return None
+    number = "".join(str(decimal_value(ch)) for ch in suffix)
+    return f"{internal_base}_{int(number)}"
+
+
 def internalise(text: str) -> str:
     """Map one reserved Sanskrit identifier to its stable internal name."""
 
-    return SOURCE_TO_INTERNAL.get(normalize_identifier(text), normalize_identifier(text))
+    normalised = normalize_identifier(text)
+    exact = SOURCE_TO_INTERNAL.get(normalised)
+    if exact is not None:
+        return exact
+    generated = _internalise_generated(normalised)
+    return generated if generated is not None else normalised
 
 
 def link_name(name: str) -> str:
@@ -637,10 +679,20 @@ def source_name(name: str) -> str:
     return ENTRY_POINT if name == ENTRY_LINK_NAME else name
 
 
+def _surface_part(part: str) -> str:
+    exact = INTERNAL_TO_SOURCE.get(part)
+    if exact is not None:
+        return exact
+    base, separator, suffix = part.rpartition("_")
+    if separator and suffix.isdigit() and base in _GENERATED_MEMBER_SOURCE:
+        return f"{_GENERATED_MEMBER_SOURCE[base]}_{devanagari_digits(suffix)}"
+    return part
+
+
 def surface(text: str) -> str:
     """Render an internal *standard* identifier or dotted native name in Sanskrit."""
 
-    return ".".join(INTERNAL_TO_SOURCE.get(part, part) for part in text.split("."))
+    return ".".join(_surface_part(part) for part in text.split("."))
 
 
 _TYPE_CONSTRUCTORS = frozenset({

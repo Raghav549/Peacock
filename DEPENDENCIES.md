@@ -4,7 +4,9 @@
 
 Running the reference CLI requires Python. Rebuilding the native subset from the checked-in seed requires a C compiler with GNU extensions and 128-bit integers. The Windows build uses PowerShell 7 and Zig. The [native guide](bootstrap/README.md) lists the Make targets and separate reference regeneration steps.
 
-Status audited 2026-10-22. This file distinguishes dependencies needed to build
+Status audited 2026-12-23 by `tools/independence_audit.py` (results in
+[research/independence-audit.md](research/independence-audit.md)); earlier
+detailed audit 2026-10-22. This file distinguishes dependencies needed to build
 or run the current implementation from tools required only for optional
 platform work. No external service or paid compute is required for the current
 core workflow.
@@ -22,6 +24,17 @@ core workflow.
 React, Flutter, downloaded model or external training dataset is required by the
 current core. The attributed Aṣṭādhyāyī sūtra corpus is vendored package data,
 not a runtime download; its provenance is recorded under `peacock/vyakarana/data/`.
+The 0.15.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
+repository data and is shipped through `pyproject.toml` package data; it adds no
+dependency. The only third-party Python import found by the audit's AST scan is
+`torch` in `assistant/neural.py`, an optional assistant dependency not required
+by the core package.
+
+The expanded 1,153-command catalog and 2,185-symbol registry are implemented in
+the Python reference toolchain (`peacock/math/`, `peacock/compiler/builtins.py`,
+`peacock/runtime/native.py`). The standalone सङ्कलक compiler's portable library
+still implements only the original 174 catalogued natives; the expanded catalog
+and symbol registry are not embedded in the सङ्कलक binary or the C VM.
 
 ## Current migration state
 
@@ -105,7 +118,9 @@ into a standalone executable whose output matched the VM. This validates the
 local wheel path, not a published release or every platform. No lockfile is applicable
 while runtime dependencies are empty. Platform-specific dependencies must not be
 added to the core requirement set unless the implementation genuinely imports
-them and has tests/build coverage.
+them and has tests/build coverage. For 0.15.0, `pyproject.toml` package data
+includes `peacock.math` JSON/Markdown and `examples/math`; no wheel was built in
+this environment.
 
 ## Dependency reduction milestones
 

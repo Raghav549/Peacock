@@ -91,8 +91,61 @@ Sign and magnitude in blocks of nine digits. Values never change; every function
 - The library states what a text's rule computes. It makes no claim about priority over other traditions.
 - `नष्टम्`, `उद्दिष्टम्` and `वृत्तसङ्ख्या` amount to binary conversion and fast doubling. The texts speak of metres, not of binary numbers.
 
+## Symbol registry and expanded commands (0.15.0, Python reference)
+
+Two Python-reference components extend the mathematics programme beyond the
+PEACOCK library modules above:
+
+* **Executable math symbol registry** — `peacock/math/symbols.py` and
+  `peacock/math/data/symbols.json` contain **2,185 unique symbols** with
+  distinct ids, glyphs, names, definitions and executable bindings. The
+  families cover Devanagari digits (10), Āryabhaṭa alphabetical numeration
+  (297), Kaṭapayādi consonants (33), Māheśvara sūtras (14), row-local
+  pratyāhāra expansions (43), Piṅgala gaṇas (8), Āryabhaṭa place names (10),
+  Bhūtasaṃkhyā words (166), ternary Boolean truth functions (256), radicals
+  (299), unit fractions (199), factorials (149), primes (300), Fibonacci
+  values (201) and squares (200). Provenance is explicit: 528 `attested`,
+  43 `modern-generalization`, 10 `conventional` and 1,604
+  `peacock-original`. `peacock.math.symbols.lookup` finds an entry by
+  id/name/glyph and `evaluate` runs its binding; the generated catalogue is
+  [research/symbols.md](../research/symbols.md), and
+  [research/primary-texts.md](../research/primary-texts.md) records exactly
+  what was verified in each cited source.
+* **Expanded native command catalog** — `peacock/math/catalog.py` adds
+  **1,153 distinct commands** to the Python reference compiler/VM, bringing the
+  catalog to **1,327 commands** (the original 174 entries are preserved).
+  `अङ्क` (`anka`) provides 300 indexed primes, 149 factorials, 199 unit
+  fractions and 249 radicals; `तर्क` (`tarka`) provides all 256 ternary
+  Boolean truth functions. Every command has a signature, English and Sanskrit
+  documentation, a Sanskrit example and an executable binding. All entries are
+  labelled `conventional`: the operations are standard modern mathematics and
+  the Sanskrit technical names are assigned by PEACOCK, not attributed to a
+  historical text. The generated catalogue is
+  [research/commands.md](../research/commands.md).
+
+```peacock
+उपयोग अङ्क
+उपयोग तर्क
+
+कार्य मुख्य() -> एकक {
+    मुद्रय(अङ्क.अभाज्य_१());
+    मुद्रय(अङ्क.क्रमगुणन_५());
+    मुद्रय(अङ्क.भिन्नाङ्क_२());
+    मुद्रय(अङ्क.अङ्कमूल_२());
+    मुद्रय(तर्क.सत्यत्रिक_६(सत्य, असत्य, सत्य));
+}
+```
+
+**Honest boundary.** Both components are implemented and tested in the Python
+reference toolchain. The standalone Linux x86-64
+[सङ्कलक](sankalak.md) compiler and its portable library remain at the original
+174 catalogued natives; the 1,153 expanded commands and the 2,185-entry symbol
+registry are not embedded in the सङ्कलक binary. The machine-readable
+independence inventory is
+[research/independence-audit.md](../research/independence-audit.md).
+
 ## Tests
 
-`python3 -m unittest tests.library.test_mathematics tests.unit.test_algorithm_registry`
+`python3 -m unittest tests.library.test_mathematics tests.unit.test_algorithm_registry tests.unit.test_symbol_registry tests.unit.test_command_catalog tests.unit.test_independence_audit`
 
 Results are checked against methods that share no code with the library: Python integers for `महासङ्ख्या`, continued fractions for the least solution of every non-square up to 1100, brute force for the pulverizer, Machin's formula for 400 digits of π, and chords of a circle for the quadrilateral. Worked examples from the Līlāvatī, the Bakhshālī manuscript and the Gaṇitakaumudī are included.

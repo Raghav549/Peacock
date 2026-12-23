@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from peacock.math import catalog as _CATALOG
+
 from . import types as T
 
 
@@ -441,6 +443,18 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     "motion.ease": (NativeSignature((_p("name", S), _p("t", F)), F),),
 }
 
+# Expanded native catalog (0.15.0): generated conventional families with
+# Sanskrit technical names.  The original 174 entries above are unchanged.
+_CATALOG_TYPES = {"I": I, "F": F, "B": B}
+for _catalog_name, _catalog_spec in _CATALOG.COMMANDS.items():
+    _catalog_params = tuple(
+        _p(param_name, _CATALOG_TYPES[param_ty])
+        for param_name, param_ty in _catalog_spec.params
+    )
+    NATIVES[_catalog_name] = (
+        NativeSignature(_catalog_params, _CATALOG_TYPES[_catalog_spec.returns]),
+    )
+
 #: Human-readable descriptions used by tooling and tests.
 NATIVE_DOCS: dict[str, str] = {
     "print": "Write a value to standard output followed by a newline.",
@@ -631,6 +645,9 @@ NATIVE_DOCS: dict[str, str] = {
     "text.is_space": "True if a one-character String is Unicode whitespace.",
     "text.split_lines": "Split a String on line boundaries, discarding the separators.",
 }
+
+for _catalog_name, _catalog_spec in _CATALOG.COMMANDS.items():
+    NATIVE_DOCS[_catalog_name] = _catalog_spec.doc_en
 
 #: Namespaces that can be imported with ``use``. Derived from NATIVES.
 _ns_sets: dict[str, set[str]] = {}

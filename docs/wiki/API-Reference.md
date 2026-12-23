@@ -12,15 +12,31 @@ module docstrings — they are part of the evidence trail.
 
 ```
 peacock/
-  cli.py            # every CLI command (cmd_* functions)
+  peacock/          # package and CLI
   compiler/         # lexer, parser, types, PIR, bytecode, verifier
   runtime/          # VM, frames, faults, host policy
+  math/             # 2,185-symbol registry + 1,153 expanded commands
   intelligence/     # tensors, autodiff, layers, training, agents
   frontend/         # colour, canvas, ui, scene3d, motion
   vyakarana/        # sūtra corpus + derivation engine
-  intelligence/…    # attention/transformers
   tools/            # bench, fuzz, bootstrap, package
 ```
+
+## Mathematics (0.15.0, Python reference)
+
+```python
+from peacock.math import symbols
+from peacock.math import catalog
+
+symbol = symbols.lookup("क")        # Āryabhaṭa syllable for 1
+assert symbols.evaluate(symbol) == 1
+assert catalog.invoke("anka.abhaajya_1", []) == 2
+assert catalog.invoke("tarka.satyatrika_6", [False, False, True]) is True
+```
+
+The 2,185-symbol registry and 1,153 expanded `अङ्क`/`तर्क` commands are
+implemented by the Python reference compiler/VM. The standalone सङ्कलक
+compiler's portable library remains at the original 174 catalogued natives.
 
 ## Compile & run (embedding)
 
@@ -80,7 +96,7 @@ offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
 
 ## Versioning contract
 
-- Package version: `peacock.__version__` (currently `0.14.0`).
+- Package version: `peacock.__version__` (currently `0.15.0`).
 - Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
 - Bytecode images carry `compiler_version` + `language_version`; the verifier
   rejects mismatches.

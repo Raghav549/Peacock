@@ -54,7 +54,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Not supported yet
 
-- All 174 catalogued native functions in the Python catalog now have native implementations in compiled programs when bundled with `bootstrap/library.inc` and `bootstrap/grammar.inc` (all 9 remaining `tensor`/`nn` gaps are closed below).
+- All 174 original catalogued native functions in the Python catalog now have native implementations in compiled programs when bundled with `bootstrap/library.inc` and `bootstrap/grammar.inc` (all 9 remaining `tensor`/`nn` gaps are closed below). The 1,153 expanded `अङ्क`/`तर्क` commands and the 2,185-entry math symbol registry added in 0.15.0 are Python-reference components only and are **not** embedded in the सङ्कलक binary or its portable library; see [mathematics](mathematics.md#symbol-registry-and-expanded-commands-0150-python-reference).
 - Some signatures still differ from Python, following the C backend or portable types: `colour.oklch`, `graphics.save`, `server.respond`, `nn.parameter`, `nn.max_abs_diff`, `scene3d.rotate` and `scene3d.material` take different arguments, and `ui.next_event` needs `अधिकार दृश्य`. `nn.save`/`nn.load` serialize dense sequential models (`.ज्ञान` v1 binary with IEEE-754 float32 payload and pure-PEACOCK SHA-256 integrity check), and `nn.conv2d` operates on 4-D `चतुरायाम` (NCHW/OIHW) tensors without optional bias/autograd.
 - Some natives require arguments that are optional in Python.
 - `उपयोग` with a dotted path or a `रूपेण` alias.
@@ -67,7 +67,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Ordinary library coverage
 
-All 174 catalogued native functions now have PEACOCK implementations in `bootstrap/portable/*.सूत्र`, bundled through `bootstrap/library.inc`:
+All 174 original catalogued native functions now have PEACOCK implementations in `bootstrap/portable/*.सूत्र`, bundled through `bootstrap/library.inc`. This is the complete सङ्कलक portable catalog; the 1,153 expanded Python-reference commands and the 2,185-entry symbol registry are separate (see above).
 
 - Global `आयामीकरण` (`tensor`): `सङ्कलक` now auto-loads `तन्त्रजाल` (from the embedded library) when source tokens call `आयामीकरण` without importing `तन्त्रजाल` or `गणनयन्त्र`, supporting both 2-D `मात्रिका` and 4-D `चतुरायाम` literals.
 - `तन्त्रजाल` (general `nn` natives): `दत्तरचना` (`nn.dataset`), `अभ्यासय` (`nn.train` with `अन्तरएन्ट्रॉपी`/`माध्यवर्गदोष` and `आदम`/`यादृच्छिकअवरोह`, finite loss/grad guards and seeded shuffling), `शुद्धता` (`nn.accuracy`), generalized `दोष` (`nn.loss` with optional objective defaulting to `अन्तरएन्ट्रॉपी`), `पूर्वानुमान` (`nn.predict`), `संवहनद्विक` (`nn.conv2d` over 4-D NCHW/OIHW `चतुरायाम` with optional stride/padding), `रक्ष` (`nn.save`) and `आहारय` (`nn.load`). Model save/load implements the exact `.ज्ञान` v1 binary format (magic `PEACOCKM`, uint16 version, uint32 header len, canonical JSON header, little-endian IEEE-754 float32 payload, and a pure-PEACOCK SHA-256 digest) on top of sandboxed binary byte-list I/O (`सञ्चय.अष्टकपठन`/`सञ्चय.अष्टकलेखन`), verified bi-directionally with Python `peacock.intelligence.serialization`. Earlier additions `अन्तरएन्ट्रॉपी` and `समाधाय` remain.

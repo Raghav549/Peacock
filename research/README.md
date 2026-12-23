@@ -32,7 +32,11 @@ is the honest substrate for these questions.
 
 | File | Contents |
 |---|---|
-| [references.bib](references.bib) | 214 bibliographic entries (papers, books, standards, RFCs) covering the areas PEACOCK draws on |
+| [references.bib](references.bib) | 237 bibliographic entries (papers, books, standards, primary texts, RFCs) covering the areas PEACOCK draws on |
+| [primary-texts.md](primary-texts.md) | Primary-source ledger for Sanskrit grammatical and mathematical texts, with separate attested / modern-generalization / conventional / PEACOCK-original classes and session verification limits |
+| [symbols.md](symbols.md) | Generated catalogue of 2,185 unique math symbols with provenance, source citations and executable bindings; data in `peacock/math/data/symbols.json` |
+| [commands.md](commands.md) | Generated catalogue of 1,153 expanded native commands (1,327 total with the original 174); data in [commands.json](commands.json) |
+| [independence-audit.md](independence-audit.md) | Reproducible repository inventory, dependency scan, verifier status and documented boundaries; data in [independence-audit.json](independence-audit.json) |
 | [literature-review.md](literature-review.md) | What the literature establishes, what PEACOCK adopts or rejects, and where the implementation is thinner than the state of the art |
 | [open-questions.md](open-questions.md) | 18 numbered research questions with hypotheses, experiment designs, metrics, decision rules and current status |
 | [architecture-decisions.md](architecture-decisions.md) | ADR-0001 … ADR-0023: context, decision, alternatives, consequences, and what would reverse each decision |
@@ -43,6 +47,7 @@ is the honest substrate for these questions.
 | Area | Sources used as background | Artifact in this repository | Depth |
 |---|---|---|---|
 | Sanskrit grammar and native technical vocabulary | [panini1x1x1], [panini1x3x2], [panini3x1x1], [krishna2015derivative], [dave2020sandhi], [jayanti2026indic] | `sanskrit.py`, Unicode lexer, `vyakarana/`, generated editor grammars | 3,983 texts, generic pratyāhāra and 4 sandhi rules; no full morphology |
+| Sanskrit mathematics, notation and logic | [aryabhata2020aryabhatiya], [clark1930aryabhatiya], [ctlf2026pratyahara], [shastri1874chandahsutra], [katapayadi2026jnanasangraha], [bhutasamkhya2026jnanasangraha] | `peacock/math/symbols.py`, `peacock/math/catalog.py`, `research/primary-texts.md` | 2,185 executable symbols (528 attested, 43 modern generalizations, 10 conventional, 1,604 PEACOCK-original) and 1,153 conventional commands in the Python reference; primary texts verified at the stated level only |
 | Recursive-descent parsing, diagnostics | [aho2006compilers], [cooper2011engineering] | `lexer.py`, `parser.py`, `diagnostics.py` | textbook subset |
 | Static typing, scopes | [pierce2002types], [milner1978theory], [wright1994syntactic] | `types.py`, `semantic.py` (monomorphic, no inference) | small subset |
 | IR and optimisation | [click1995simple], [muchnick1997advanced], [cytron1991ssa] | linear PIR, folding/DCE, verifier | no SSA, no register allocation |
@@ -67,10 +72,13 @@ all machine-verified. For the Sanskrit-native migration, the primary Pāṇinian
 sūtra pages, the catalogue record for the *Mahābhāṣya* edition, the digital
 *Vākyapadīya* contents, and all eight added arXiv abstracts/metadata were fetched
 and checked on **2026-10-22**. Those new entries carry explicit verification
-notes. This does not retroactively verify every older identifier. Before citing
-the file externally, verify each entry against its publisher/DOI resolver. If an
-error is found, correct it in a pull request — do not add an entry you cannot
-verify.
+notes. On **2026-12-23** the Sanskrit mathematical and grammatical primary-text
+sources listed in [primary-texts.md](primary-texts.md) were fetched and checked
+at the limits stated there; 23 new entries were added, bringing the bibliography
+to 237 keys. This does not retroactively verify every older identifier. Before
+citing the file externally, verify each entry against its publisher/DOI resolver.
+If an error is found, correct it in a pull request — do not add an entry you
+cannot verify.
 
 This is why the review below says "the literature establishes X" only for
 well-established results and labels contested or implementation-specific claims
