@@ -357,7 +357,7 @@ class VM:
                 raise VMFault(f"cannot assign through an index of {type_name(base)}", "PE4002")
             if not (0 <= index < len(base)):
                 raise VMFault(
-                    f"index {index} out of bounds for List of length {len(base)}", "PE4002"
+                    f"index {index} out of bounds for {type_name(base)} of length {len(base)}", "PE4002"
                 )
             base[index] = value
         elif op == "MAKE_LIST":
@@ -444,10 +444,15 @@ class VM:
                 raise VMFault("FINALLY_RESUME without a matching saved completion", "PE4999")
             frame.cleanups.pop()
             completion = frame.completions.pop()
+            # A saved jump or return must still run every enclosing cleanup
+            # that it leaves, not only the one that just finished.
             if completion.kind == "jump":
-                self._prune_handlers(frame, completion.target)
-                frame.pc = completion.target
+                if not self._begin_completion(frame, ip, "jump", target=completion.target):
+                    self._prune_handlers(frame, completion.target)
+                    frame.pc = completion.target
             elif completion.kind == "return":
+                if self._begin_completion(frame, ip, "return", value=completion.value):
+                    return False, None
                 return True, completion.value
             elif completion.kind == "error" and completion.error is not None:
                 frame.skip_trace_error = completion.error
@@ -540,7 +545,9 @@ class VM:
             handler = frame.handlers[index]
             if handler.kind != "finally" or not (handler.start <= ip < handler.end):
                 continue
-            if kind == "jump" and handler.start <= target < handler.end:
+            # ``end`` is the region's own TRY_END/FINALLY_END instruction: a
+            # branch that lands on it has not left the region yet.
+            if kind == "jump" and handler.start <= target <= handler.end:
                 continue
             self._enter_finally(frame, index, handler, Completion(kind, value=value, target=target))
             return True
@@ -548,7 +555,7 @@ class VM:
 
     def _prune_handlers(self, frame: Frame, target: int) -> None:
         frame.handlers = [
-            h for h in frame.handlers if h.start <= target < h.end
+            h for h in frame.handlers if h.start <= target <= h.end
         ]
 
     # -- capabilities ------------------------------------------------------

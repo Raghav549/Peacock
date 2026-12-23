@@ -26,7 +26,8 @@ On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110
 
 - Memory is managed by a conservative mark-sweep collector. The heap is capped at half of physical memory (at least 256 MiB); running out fails with `PE4003`.
 - Calls use a 64 MiB stack, about two million frames of a small recursive function; the Python VM allows 128 by default. Overflow fails with `PE4003`. There is no step limit.
-- Faults (overflow, division by zero, bad index, failed assertion, uncaught `क्षिप`) print `PE####: message` to stderr and exit with status 3. There is no stack trace.
+- `गृह्ण` catches the same faults as the Python runtime (overflow, division by zero, bad index, math domain, failed assertion, I/O errors and `क्षिप`), with the same message text. Resource limits (`PE4003`) cannot be caught. `अन्ते` runs on every way out of its block.
+- An uncaught fault prints `PE####: message` to stderr and exits with status 3. There is no stack trace.
 - `sqrt`, `exp`, `log`, `sin`, `cos` and float `**` stay within 1 ulp of the exact value. Results can differ from glibc in the last digit.
 - **There is no sandbox.** `अधिकार` is checked at compile time only. A compiled program can read and write anything its user can: there are no run-time grants and no filesystem root. The server binds to 127.0.0.1 only and needs `--listen`.
 
@@ -35,14 +36,15 @@ On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110
 | Behaviour | सङ्कलक | Python | C VM |
 |---|---|---|---|
 | Nested block redeclares an outer name | error | allowed | error |
-| `यत्न` catches runtime faults (bad index, `% ०`) | no | yes | no |
+| `यत्न` catches runtime faults (bad index, `% ०`) | yes | yes | no |
+| `अन्ते` | yes | yes | no |
 | `मुद्रय` of a non-text value | error | allowed | error |
 | Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
 | Reserved words used as names | error | error | allowed |
 
 ## Not supported yet
 
-- `अन्ते`, ranges as values (`स्थापय र = ०..३;`) and string methods such as `.बृहदक्षर`.
+- Ranges as values (`स्थापय र = ०..३;`) and string methods such as `.बृहदक्षर`.
 - 67 of the 174 native functions in the Python catalog, listed by their English identifiers:
   - global: `range`, `tensor`, `int`, `abs`, `panic`
   - math (only `sqrt`, `exp`, `log`, `sin`, `cos` exist): `log2`, `tan`, `atan2`, `pow`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`, `pi`, `e`

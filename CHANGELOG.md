@@ -4,6 +4,8 @@
 
 - Added सङ्कलक, a self-hosted compiler and runtime in PEACOCK that emits static Linux x86-64 executables and reproduces itself. See [the guide](docs/sankalak.md) for coverage and gaps.
 - The C seed's input, output, stack, call-depth and step limits can be overridden at build time; defaults are unchanged.
+- सङ्कलक supports `अन्ते`, and `गृह्ण` now catches runtime faults with the Python runtime's messages.
+- Fixed two `अन्ते`/`गृह्ण` bugs in the Python VM and `selfhost/vm.सूत्र`: a branch to the end of a `यत्न` body dropped its handler (an error could escape a `गृह्ण`, or fail with `PE4999`), and `प्रत्यानय`, `विच्छिन्दु` or `अनुवर्तय` through nested `अन्ते` blocks skipped the outer ones.
 
 ## 0.14.0 preview
 

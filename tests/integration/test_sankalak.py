@@ -7,6 +7,7 @@ is compared with the C VM.
 """
 from __future__ import annotations
 
+import io
 import platform
 import shutil
 import socket
@@ -17,6 +18,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from peacock.compiler.pipeline import compile_source
+from peacock.runtime.host import HostPolicy
+from peacock.runtime.vm import VM
 from tests.support import REPO_ROOT
 
 SOURCES = REPO_ROOT / "सङ्कलक"
@@ -382,7 +386,7 @@ class SankalakTests(unittest.TestCase):
                                  f"{2.0 ** 0.5!r} {1.1 ** -7.3!r} -15.625\n-0.0 0.0\n", name="power")
         faults = {
             "२ ** -१": "PE4004: integer exponent must be non-negative",
-            "३ ** ४०": "PE4004: integer overflow",
+            "३ ** ४०": "PE4004: integer overflow in exponentiation",
             "(-८.०) ** (१.० / ३.०)": "PE4004: float exponentiation: math domain error",
             "०.० ** -१.०": "PE4004: float exponentiation: math domain error",
             "१०.० ** ४००.०": "PE4004: float exponentiation: math range error",
@@ -391,6 +395,84 @@ class SankalakTests(unittest.TestCase):
             with self.subTest(expression=expression):
                 result = self.run_binary(self.build(program(f"    मुद्रय(पाठ्यीकरण({expression}));"), f"pow{index}"))
                 self.assertEqual((result.returncode, result.stderr.decode()), (3, message + "\n"))
+
+    def assert_matches_reference(self, source, name):
+        compiled = compile_source(source)
+        self.assertTrue(compiled.ok, compiled.diagnostics.render_all(source))
+        output = io.StringIO()
+        VM(compiled.image, HostPolicy(), stdout=output).run()
+        self.assert_runs(source, output.getvalue(), name=name)
+
+    def test_runtime_faults_are_catchable_like_the_reference(self):
+        body = []
+        for statement in (
+            "स्थापय म = ९२२३३७२०३६८५४७७५८०७; मुद्रय(पाठ्यीकरण(म + १));",
+            "स्थापय म = -९२२३३७२०३६८५४७७५८०७; मुद्रय(पाठ्यीकरण(म - २));",
+            "स्थापय म = ९२२३३७२०३६८५४७७५८०७; मुद्रय(पाठ्यीकरण(म * २));",
+            "स्थापय म = -९२२३३७२०३६८५४७७५८०७ - १; मुद्रय(पाठ्यीकरण(-म));",
+            "स्थापय म = -९२२३३७२०३६८५४७७५८०७ - १; मुद्रय(पाठ्यीकरण(म / -१));",
+            "स्थापय श = ०; मुद्रय(पाठ्यीकरण(७ / श));",
+            "स्थापय श = ०; मुद्रय(पाठ्यीकरण(७ % श));",
+            "स्थापय श = ०.०; मुद्रय(पाठ्यीकरण(७.० / श));",
+            "स्थापय सू = [१, २]; मुद्रय(पाठ्यीकरण(सू[-१]));",
+            "स्थापय सू = [१, २]; सू[२] = ३;",
+            "मुद्रय(पाठ्यीकरण(३ ** ४०));",
+            "मुद्रय(पाठ्यीकरण(गणित.वर्गमूल(-४.०)));",
+            "मुद्रय(पाठ्यीकरण(गणित.लघुगणक(०.०)));",
+            "निश्चिनु असत्य, \"न सिद्धम्\";",
+            "निश्चिनु असत्य;",
+            "क्षिप \"अहम्\";",
+        ):
+            body.append("    यत्न { %s } गृह्ण (त्रुटिः) { मुद्रय(त्रुटिः); }" % statement)
+        source = "प्रकरण परीक्षा\nउपयोग गणित\nकार्य मुख्य() -> एकक {\n%s\n}\n" % "\n".join(body)
+        self.assert_matches_reference(source, "faults")
+
+    def test_finally_matches_the_reference(self):
+        source = program(
+            """
+    यत्न { मुद्रय("देह"); } अन्ते { मुद्रय("अन्ते"); }
+    यत्न { क्षिप "दोषः"; } गृह्ण (अ) { मुद्रय("ग्रह " + अ); } अन्ते { मुद्रय("पश्चात्"); }
+    यत्न { यत्न { क्षिप "पुनः"; } अन्ते { मुद्रय("आन्तरम्"); } } गृह्ण (अ) { मुद्रय("बाह्यम् " + अ); }
+    यत्न { यत्न { क्षिप "क"; } गृह्ण (अ) { क्षिप अ + "ख"; } अन्ते { मुद्रय("अन्ते२"); } } गृह्ण (ब) { मुद्रय(ब); }
+    यत्न { यत्न { क्षिप "प्रथमः"; } अन्ते { क्षिप "द्वितीयः"; } } गृह्ण (अ) { मुद्रय(अ); }
+    प्रति क मध्ये ०..५ {
+        यत्न { यदि क == १ { अनुवर्तय; } यदि क == ३ { विच्छिन्दु; } मुद्रय("देह " + पाठ्यीकरण(क)); }
+        अन्ते { मुद्रय("अन्ते " + पाठ्यीकरण(क)); }
+    }
+    स्थापय परिवर्तनीय ग = ०;
+    यावत् ग < ४ {
+        ग += १;
+        यत्न {
+            यत्न { क्षिप "घ"; } गृह्ण (अ) { यदि ग == २ { अनुवर्तय; } यदि ग == ३ { विच्छिन्दु; } }
+            अन्ते { मुद्रय("अन्तः " + पाठ्यीकरण(ग)); }
+        } अन्ते { मुद्रय("बहिः " + पाठ्यीकरण(ग)); }
+    }
+    मुद्रय(मूल्यम्());
+    मुद्रय(पाठ्यीकरण(गणना()));
+    मुद्रय(स्थानान्तरम्());""",
+            """कार्य मूल्यम्() -> अक्षरमाला {
+    यत्न { यत्न { प्रत्यानय "प्रथमम्"; } अन्ते { मुद्रय("आ"); प्रत्यानय "द्वितीयम्"; } }
+    अन्ते { मुद्रय("ब"); }
+}
+कार्य गणना() -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय य = १;
+    यत्न { प्रत्यानय य; } अन्ते { य = २; मुद्रय("य " + पाठ्यीकरण(य)); }
+}
+कार्य स्थानान्तरम्() -> अक्षरमाला {
+    प्रति क मध्ये ०..३ {
+        यत्न { प्रति ख मध्ये ०..३ { यत्न { यदि ख == १ { प्रत्यानय "फलम्"; } } अन्ते { मुद्रय("ख"); } } }
+        अन्ते { मुद्रय("क"); }
+    }
+    प्रत्यानय "नास्ति";
+}
+""")
+        self.assert_matches_reference(source, "finally")
+
+    def test_uncaught_faults_inside_finally_keep_their_code(self):
+        result = self.run_binary(self.build(program(
+            "    यत्न { स्थापय श = ०; मुद्रय(पाठ्यीकरण(१ / श)); } अन्ते { मुद्रय(\"अन्ते\"); }"), "uncaught"))
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (3, "अन्ते\n".encode(), b"PE4005: division by zero\n"))
 
     def test_bare_blocks_capability_lists_and_core_syntax_fixture(self):
         self.assert_runs(program(
@@ -465,9 +547,9 @@ class SankalakTests(unittest.TestCase):
 
     def test_traps_exit_with_status_three(self):
         cases = {
-            "bounds": ("    स्थापय अ = [१, २];\n    मुद्रय(पाठ्यीकरण(अ[२]));", "PE4002: list index out of bounds"),
-            "overflow": ("    स्थापय अ = ९२२३३७२०३६८५४७७५८०७;\n    मुद्रय(पाठ्यीकरण(अ + १));", "PE4004: integer overflow"),
-            "divide": ("    स्थापय अ = ०;\n    मुद्रय(पाठ्यीकरण(७ % अ));", "PE4005: division by zero"),
+            "bounds": ("    स्थापय अ = [१, २];\n    मुद्रय(पाठ्यीकरण(अ[२]));", "PE4002: index 2 out of bounds for सूची of length 2"),
+            "overflow": ("    स्थापय अ = ९२२३३७२०३६८५४७७५८०७;\n    मुद्रय(पाठ्यीकरण(अ + १));", "PE4004: integer overflow in addition"),
+            "divide": ("    स्थापय अ = ०;\n    मुद्रय(पाठ्यीकरण(७ % अ));", "PE4005: remainder by zero"),
             "float_divide": ("    स्थापय अ = ०.०;\n    मुद्रय(पाठ्यीकरण(१.० / अ));", "PE4005: float division by zero"),
             "throw": ("    क्षिप \"मम दोषः\";", "PE4020: मम दोषः"),
             "assert": ("    निश्चिनु १ == २;", "PE4010: assertion failed"),

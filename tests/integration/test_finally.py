@@ -78,6 +78,59 @@ class FinallyExecutionTests(unittest.TestCase):
                     ["outer cleanup", "nested", "nested cleanup", "caught original"],
                 )
 
+    def test_branch_to_region_end_keeps_the_region(self):
+        # An ``if`` that ends a try body branches to TRY_END / FINALLY_END.
+        source = """
+        कार्य मुख्य() -> एकक {
+            स्थापय परिवर्तनीय n = १;
+            यत्न {
+                यत्न { यदि n == २ { मुद्रय("x"); } } गृह्ण(दोष) { मुद्रय("inner " + दोष); }
+                क्षिप "outer";
+            } गृह्ण(दोष) { मुद्रय("caught " + दोष); }
+            प्रति i मध्ये ०..३ {
+                यत्न { यदि i == १ { अनुवर्तय; } } अन्ते { मुद्रय("cleanup " + पाठ्यीकरण(i)); }
+            }
+        }
+        """
+        for optimize in (False, True):
+            with self.subTest(optimize=optimize):
+                result = compile_source(source, optimize_ir=optimize)
+                self.assertTrue(result.ok, result.diagnostics.render_all(source))
+                output = io.StringIO()
+                VM(result.image, HostPolicy(), stdout=output).run()
+                self.assertEqual(
+                    output.getvalue().splitlines(),
+                    ["caught outer", "cleanup 0", "cleanup 1", "cleanup 2"],
+                )
+
+    def test_leaving_nested_regions_runs_every_cleanup(self):
+        source = """
+        कार्य मूल्य() -> अक्षरमाला {
+            यत्न { यत्न { प्रत्यानय "value"; } अन्ते { मुद्रय("inner"); } }
+            अन्ते { मुद्रय("outer"); }
+        }
+        कार्य मुख्य() -> एकक {
+            मुद्रय(मूल्य());
+            प्रति i मध्ये ०..३ {
+                यत्न {
+                    यत्न { क्षिप "x"; }
+                    गृह्ण(दोष) { यदि i == ० { अनुवर्तय; } यदि i == १ { विच्छिन्दु; } }
+                    अन्ते { मुद्रय("inner " + पाठ्यीकरण(i)); }
+                } अन्ते { मुद्रय("outer " + पाठ्यीकरण(i)); }
+            }
+        }
+        """
+        for optimize in (False, True):
+            with self.subTest(optimize=optimize):
+                result = compile_source(source, optimize_ir=optimize)
+                self.assertTrue(result.ok, result.diagnostics.render_all(source))
+                output = io.StringIO()
+                VM(result.image, HostPolicy(), stdout=output).run()
+                self.assertEqual(
+                    output.getvalue().splitlines(),
+                    ["inner", "outer", "value", "inner 0", "outer 0", "inner 1", "outer 1"],
+                )
+
     def test_new_cleanup_error_supersedes_original(self):
         source = """
         कार्य मुख्य() -> एकक {
