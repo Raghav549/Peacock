@@ -285,6 +285,22 @@ class BootstrapCompilerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("8.4.68 अ अ".encode(), result.stdout)
 
+    def test_compute_permission_follows_call_scope(self):
+        check = 'प्रक्रिया.अनुमतिपरीक्षा("गणना");'
+        for grant, expected in ((True, 0), (False, 1)):
+            source = (
+                'कार्य परीक्षा() { ' + check + ' } '
+                'कार्य अनुमतिः() { अधिकार गणना; परीक्षा(); } '
+                'कार्य मुख्य() { अनुमतिः(); ' +
+                ('अधिकार गणना; ' if grant else '') + 'परीक्षा(); }'
+            )
+            result = self.invoke("vm_driver", source.encode())
+            if expected:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"PE4002", result.stderr)
+            else:
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_native_capabilities(self):
         for name in ("http_server", "ui_builder", "ui_events", "scene3d"):
             source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
