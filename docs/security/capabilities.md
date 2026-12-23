@@ -2,7 +2,9 @@
 
 A compiled native executable inherits operating system permissions. Use the reference VM for grant checks. Passing an explicit module file limits compiler input selection and provides no runtime isolation.
 
-Three layers, all required:
+The C bootstrap uses a separate policy. Its computation grant follows the call chain and expires on return. It rejects arbitrary byte-file paths, including model persistence requests. For the standalone Linux compiler see [सङ्कलक](../sankalak.md).
+
+The Python reference VM requires all three layers.
 
 1. **Static.** A function must contain `अधिकार नाम;` in its own body to call
    a protected native. Capabilities are not inherited by callees.

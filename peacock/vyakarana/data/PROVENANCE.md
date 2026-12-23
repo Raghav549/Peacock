@@ -1,5 +1,7 @@
 # Aṣṭādhyāyī corpus provenance and scope
 
+For the distinction between grammatical source material and the mathematical symbol registry see [the primary-text ledger](../../../research/primary-texts.md). Generated registry identifiers do not establish textual provenance.
+
 Distribution note for 0.6.0 — the playground archive includes the JSON data alongside the Python library. Repackaging does not modify attribution or expand grammar coverage. The archive integration test exercises lookup and sandhi.
 
 `ashtadhyayi.json` is a compact derivative of `sutraani/data.txt` from

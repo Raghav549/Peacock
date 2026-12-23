@@ -1,5 +1,7 @@
 # Runtime
 
+In the C bootstrap, child calls inherit computation grants. Returning restores the parent scope. See [execution profiles](../runtime/execution.md).
+
 The [native runtime](../native.md) links directly into compiled programs. Native executables run outside the bytecode VM and its capability checks.
 
 [Home](Home.md) · [Compiler](Compiler.md) · [Security](Security.md)

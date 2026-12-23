@@ -120,6 +120,8 @@ def render_doc(payload: dict) -> str:
         "",
         "## Automated checks",
         "",
+        "The [symbol registry](symbols.md) counts mathematical symbols separately from callable commands.",
+        "",
         "```sh",
         "python tools/generate_command_catalog.py --check",
         "python tools/verify_command_catalog.py",

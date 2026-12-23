@@ -19,6 +19,15 @@ class ComputeBackendTests(unittest.TestCase):
         for left, right in zip(actual.data, expected.data):
             self.assertAlmostEqual(left, right, places=5)
 
+    def test_opencl_loader_without_platforms(self):
+        api = _OpenCLAPI.__new__(_OpenCLAPI)
+        api.lib = Mock()
+        api.lib.clGetPlatformIDs.return_value = -1001
+        self.assertEqual(api.platforms_devices(), [])
+        api.lib.clGetPlatformIDs.return_value = -30
+        with self.assertRaisesRegex(GPUError, "clGetPlatformIDs.*-30"):
+            api.platforms_devices()
+
     def test_discovery_preserves_addressable_opencl_handles(self):
         # Model the two-pass count/fill API without requiring a GPU driver.
         def fill(count, handles, size, address):

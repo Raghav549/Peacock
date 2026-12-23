@@ -1,5 +1,7 @@
 # Troubleshooting
 
+An installed OpenCL loader can report zero available platforms. Choose the CPU backend when no supported GPU or accelerator is available.
+
 If native tests skip for missing cc, point PEACOCK_ZIG at zig.exe before launching unittest. For a mismatched seed inspect line endings and compare build/native/one.c with two.c.
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [CLI Reference](CLI-Reference.md)

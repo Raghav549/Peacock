@@ -1,5 +1,7 @@
 # Dependencies and bootstrap boundary
 
+The Python reference installation has no third-party runtime requirements. An OpenCL loader may be present with zero platforms. The CPU backend remains usable in that case. Preview builds need Python, Node and a host compiler. See the [generated inventory](research/independence-audit.md) for optional training imports.
+
 ## Choosing a build
 
 Running the reference CLI requires Python. Rebuilding the native subset from the checked-in seed requires a C compiler with GNU extensions and 128-bit integers. The Windows build uses PowerShell 7 and Zig. The [native guide](bootstrap/README.md) lists the Make targets and separate reference regeneration steps.

@@ -1,6 +1,6 @@
 # Transformers & Attention
 
-Use `python -m peacock check examples/transformer_demo.सूत्र --strict-source` to validate the model example. Transformer execution remains on the reference path.
+Use `python -m peacock check examples/transformer_demo.सूत्र --strict-source` to validate the model example. The bootstrap VM also runs this example. The full Python API is described below.
 
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 

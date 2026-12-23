@@ -1,5 +1,7 @@
 # Linguist submission notes
 
+Before submission, run `cmp linguist/peacock.tmLanguage.json editors/vscode/syntaxes/peacock.tmLanguage.json` at the checkout root and review the [classification notes](../docs/linguist.md).
+
 For the 0.6.0 source inventory include bootstrap/compiler.सूत्र as genuine language source. Exclude generated C and the bundled playground archive from PEACOCK sample counts.
 
 Status: **prepared only**. No upstream pull request has been opened and nothing

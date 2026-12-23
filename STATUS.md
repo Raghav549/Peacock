@@ -28,7 +28,7 @@ The PKB compiler reproduces its image through two direct emissions. The C-built 
 
 ## 0.12.0 native preview
 
-[Commands and feature limits](bootstrap/README.md#running-the-23-examples) · [Release](https://github.com/Raghav549/Peacock/releases/tag/v0.12.0-preview.1)
+[Commands and feature limits](bootstrap/README.md#running-the-24-examples) · [Release](https://github.com/Raghav549/Peacock/releases/tag/v0.12.0-preview.1)
 
 The native package exercises all 23 top-level examples from unchanged source and bytecode. This includes the 11 examples from 0.11 and the following additions.
 

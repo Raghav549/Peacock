@@ -1,5 +1,7 @@
 # Native ahead-of-time compilation
 
+The [differential report](benchmarks/differential.md) compares the Python VM with C11 AOT. It excludes compiler startup from run time. For the separate Linux machine-code compiler see [सङ्कलक](sankalak.md).
+
 The [experimental direct compiler](direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
 On Windows, set PEACOCK_ZIG to the path of zig.exe to build executables and DLLs. A host must copy errors from the library before unloading it.

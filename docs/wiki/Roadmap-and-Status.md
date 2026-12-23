@@ -1,5 +1,7 @@
 # Roadmap & Status
 
+The [candidate notes](../preview.md) describe the next packaging changes. Check [published releases](https://github.com/Raghav549/Peacock/releases) for available binaries.
+
 [Home](Home.md) · [Contributing](Contributing.md) · [Troubleshooting](Troubleshooting.md)
 
 Authoritative, living documents:

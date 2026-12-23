@@ -1,10 +1,12 @@
-# PEACOCK 0.14.0 native preview
+# PEACOCK 0.15.0 native preview candidate
 
 The [experimental direct compiler](../docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
 Extract the ZIP. Only open trusted PKB files. The native VM and local line predictor require no Python, Node or compiler at runtime. The program uses the C runtime and covers the native subset. It does not read reference .बीज artifacts or implement the full model DSL and graphical frontend.
 
-## Running the 23 examples
+## Running the 24 examples
+
+Run `./peacockvm examples/historical_math.सूत्र` from the extracted archive. The चक्रवालम् example prints 1766319049 and 226153980, a solution of x² − 61y² = 1. The bootstrap accepts computation grants within the declaring call and its descendants. Arbitrary byte-file paths remain unavailable.
 
 All top-level examples ship as UTF-8 .सूत्र sources and PKB programs. Run these commands in a fresh extracted directory. On Windows use `.\peacockvm.exe` in place of `./peacockvm`. The executable accepts ordinary paths, including paths with spaces when quoted. Only run trusted files.
 

@@ -2,7 +2,7 @@
 
 The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
-## Implementation profiles in 0.7.0
+## Implementation profiles in 0.15.0
 
 The language version remains 0.4. The reference implementation defines the broader surface below. The [native profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. Rejecting an unsupported construct there does not remove it from the language.
 

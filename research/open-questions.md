@@ -1,5 +1,9 @@
 # Open questions
 
+## Cross-backend evidence
+
+What evidence would establish equivalent file policies across the bootstrap and standalone backends? Compare permitted paths, denial errors and grant lifetime independently. Native example parity alone cannot answer this question.
+
 ## Follow-up experiment
 
 Can a clean POSIX build reproduce the Windows seed byte for byte? Record compiler, target, checkout line endings and locale. Compare emitted C before investigating platform-specific binary differences.

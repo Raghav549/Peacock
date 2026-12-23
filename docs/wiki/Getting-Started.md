@@ -1,5 +1,7 @@
 # Getting Started
 
+Use `python -m peacock version` from the checkout to distinguish the 0.15.0 toolchain from language 0.4.
+
 For the native subset use [the seed build](../../bootstrap/README.md). The Python prerequisites below cover the full reference CLI.
 
 [Home](Home.md) · [Tutorials](Tutorials.md) · [CLI Reference](CLI-Reference.md)

@@ -1,5 +1,7 @@
 # Self-hosted PEACOCK components
 
+These reference pipeline experiments are distinct from the [C bootstrap](../bootstrap/README.md) and the [standalone Linux compiler](../docs/sankalak.md). The S-expression below is parser output.
+
 The [native compiler](../bootstrap/README.md) builds each of the ten top-level sources in this directory. The formatter needs filter mode. The VM-based pipeline below checks reference agreement independently.
 
 This directory contains programs written in PEACOCK that reimplement parts of the

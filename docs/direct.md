@@ -42,7 +42,7 @@ From the repository root with a matching 0.13 VM and Bash, run `bash tools/direc
 
 1. The seed builds संयोजन.सूत्र. This composition tool replaces the old emission function in compiler.सूत्र using two source boundaries. Missing or duplicate boundaries stop the build. The input includes अष्टक.सूत्र and the chosen backend. Keep these fragments in order. They are parts of the compiler.
 2. The seed builds the resulting PKB compiler once. The next two generations execute the compiler as a guest, writing PKB records directly via सञ्चय.निर्गम. The frontend, typed instruction stream and optimizer are shared. The legacy seed still uses C-style assembly text. The direct generations bypass that assembler.
-3. Compare three images byte for byte, rebuild the composer, compare 23 example images against seed output and reject a type error. Native package tests independently exercise VM replay. The range test traverses 546 sound pairs.
+3. Compare three images byte for byte, rebuild the composer, compare 24 example images against seed output and reject a type error. Native package tests independently exercise VM replay. The range test traverses 546 sound pairs.
 4. Compile both machine-code writers using direct.pkb. Windows x64 and Linux x86-64 each execute 17 programs. Seven successful programs must match the VM byte for byte. Ten failure programs must return status 1 with empty stdout. macOS can cross-emit these images only.
 
 ## Standalone profile

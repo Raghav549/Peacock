@@ -1,5 +1,7 @@
 # Native दृश्य UI builder
 
+The [portable UI module](../../bootstrap/portable/दृश्य.सूत्र) compares URI schemes using ASCII case folding. It accepts HTTP, HTTPS and mailto schemes and relative destinations. A rejected scheme raises an assertion before the link node is created.
+
 Check `examples/ui_builder.सूत्र` for construction and `examples/ui_events.सूत्र` for event handling. Both use the reference frontend. The [site captures](../gallery.md) document a separate HTML export path.
 
 `peacock/frontend/ui.py` and the `दृश्य` namespace implement a retained-mode UI

@@ -1,5 +1,7 @@
 # Sanskrit-native grammar and literary foundations
 
+For executable mathematics vocabulary see the [command families](../../research/commands.md). PEACOCK assigns Sanskrit names to modern operations. Consult the [source ledger](../../research/primary-texts.md) before attributing a term or procedure to an earlier text.
+
 The [sound-range study](../../research/sound-ranges.md) documents the native प्रत्याहार algorithm, sources, marker selection and limits.
 
 This document explains the linguistic design of PEACOCK 0.4. The

@@ -124,7 +124,9 @@ Get-Content -Raw -Encoding utf8 bootstrap/portable/render.सूत्र,bootst
 
 The reference, native executable and bytecode VM tests compare the entire 128 × 96 raster. The reference frontend remains necessary for PNG export, 3D scenes and interactive displays.
 
-## Running the 23 examples
+## Running the 24 examples
+
+Run `./peacockvm examples/historical_math.सूत्र` from the extracted archive. The चक्रवालम् example prints 1766319049 and 226153980, a solution of x² − 61y² = 1. The bootstrap accepts computation grants within the declaring call and its descendants. Arbitrary byte-file paths remain unavailable.
 
 All top-level examples ship as UTF-8 .सूत्र sources and PKB programs. Run these commands in a fresh extracted directory. On Windows use `.\peacockvm.exe` in place of `./peacockvm`. The executable accepts ordinary paths, including paths with spaces when quoted. Only run trusted files.
 

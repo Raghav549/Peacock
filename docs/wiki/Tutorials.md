@@ -1,5 +1,7 @@
 # Tutorials
 
+Try `python -m peacock run examples/historical_math.सूत्र` to reproduce the [historical algorithm examples](../mathematics.md).
+
 After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the [native transcript](../assets/screenshots/native.png).
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Language Syntax](Language-Syntax.md)

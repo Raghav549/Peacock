@@ -1,5 +1,7 @@
 # Colour science and advanced mixing
 
+The [spectral capture](../gallery.md) exercises native colour conversion. The C bootstrap maps द्विस्पर्शज्या to atan2 with the vertical coordinate first. Rounding operations reject results outside signed 64-bit range.
+
 Compare the [spectral bands](../assets/screenshots/spectral_colour.png) with examples/colour_spectral.सूत्र. The reference run reported rgb(255 0 0) at 650 nm and rgb(255 247 253) at 6500 K. These inputs use different physical units.
 
 `peacock/frontend/colour.py` stores unbounded linear-light sRGB plus straight

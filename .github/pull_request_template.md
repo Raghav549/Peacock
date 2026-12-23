@@ -1,5 +1,7 @@
 ## Summary
 
+- [ ] If source data changed, verify generated includes, assistant model, playground archive and independence reports from a clean checkout.
+
 <!-- What does this PR change, and why? -->
 
 ## Evidence (required — see CONTRIBUTING.md)

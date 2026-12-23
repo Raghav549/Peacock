@@ -1,5 +1,7 @@
 # Contributing
 
+Run `python -m pytest tests/integration/test_documentation.py` to exercise complete reference programs in the guides.
+
 If you change interpreter sources, rebuild docs/playground/peacock-pkg.zip with `python tools/build_playground.py` and run the archive integration test.
 
 [Home](Home.md) · [Troubleshooting](Troubleshooting.md) · [Roadmap & Status](Roadmap-and-Status.md)

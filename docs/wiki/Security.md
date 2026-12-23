@@ -1,5 +1,7 @@
 # Security & Capabilities
 
+The bootstrap rejects arbitrary byte-file paths. See [backend-specific limits](../security/capabilities.md).
+
 Review the [native code boundary](../../SECURITY.md) before executing compiled programs. Restricting compiler inputs does not restrict OS permissions at runtime.
 
 [Home](Home.md) · [Runtime](Runtime.md) · [Contributing](Contributing.md)

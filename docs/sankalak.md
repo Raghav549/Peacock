@@ -1,5 +1,7 @@
 # सङ्कलक: self-hosted native compiler
 
+The [integration suite](../tests/integration/test_sankalak.py) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
+
 `सङ्कलक/` compiles `.सूत्र` programs straight to static x86-64 Linux executables. The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
 
 This is a third native path. The [direct PKB backend](direct.md) covers a smaller language profile and its compiler runs on the C VM. The [C AOT backend](native.md) emits C.

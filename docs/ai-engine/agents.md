@@ -1,5 +1,7 @@
 # Native अभिकर्तृ agents
 
+The [packaging harness](../../tools/native_package.py) compares source and PKB runs of `agents` and `autonomous_agent`. These examples require no remote model credentials. They do not exercise the optional external provider.
+
 Run `python -m peacock check examples/agents.सूत्र --strict-source` before granting a program access to tools. Agent execution uses the reference runtime. A native compiler rebuild does not install agent services.
 
 `peacock/intelligence/agent.py` provides a bounded agent substrate based on an

@@ -101,6 +101,7 @@ __kernel void peacock_matmul(__global const float *a, __global const float *b,
 """
 
 _CL_DEVICE_NOT_FOUND = -1
+_CL_PLATFORM_NOT_FOUND_KHR = -1001
 _CL_DEVICE_TYPE_GPU = 1 << 2
 _CL_DEVICE_TYPE_ACCELERATOR = 1 << 3
 _CL_MEM_WRITE_ONLY = 1 << 1
@@ -163,7 +164,10 @@ class _OpenCLAPI:
 
     def platforms_devices(self):
         count = ctypes.c_uint32()
-        self.check(self.lib.clGetPlatformIDs(0, None, ctypes.byref(count)), "clGetPlatformIDs")
+        status = self.lib.clGetPlatformIDs(0, None, ctypes.byref(count))
+        if status == _CL_PLATFORM_NOT_FOUND_KHR:
+            return []
+        self.check(status, "clGetPlatformIDs")
         if not count.value:
             return []
         platforms = (ctypes.c_void_p * count.value)()

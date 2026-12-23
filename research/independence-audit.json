@@ -19,7 +19,7 @@
     },
     "peacock_sources_selfhost": {
       "files": 18,
-      "lines": 5841
+      "lines": 5843
     },
     "peacock_sources_total": {
       "files": 107,
@@ -27,22 +27,22 @@
     },
     "peacock_sources_website": {
       "files": 2,
-      "lines": 656
+      "lines": 658
     },
     "reference_python_compiler_runtime_frontend": {
       "files": 95,
-      "lines": 30086
+      "lines": 30090
     },
     "tests_python": {
-      "files": 85,
-      "lines": 13684
+      "files": 86,
+      "lines": 13736
     },
     "tools_python": {
       "files": 12,
-      "lines": 2626
+      "lines": 2630
     }
   },
-  "bytes_total": 25154604,
+  "bytes_total": 25641227,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -107,15 +107,15 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3790148,
-      "files": 13
+      "bytes": 3792202,
+      "files": 14
     },
     ".m": {
       "bytes": 1825,
       "files": 1
     },
     ".md": {
-      "bytes": 977354,
+      "bytes": 993123,
       "files": 78
     },
     ".plist": {
@@ -123,16 +123,16 @@
       "files": 1
     },
     ".png": {
-      "bytes": 8476278,
-      "files": 33
+      "bytes": 8938581,
+      "files": 34
     },
     ".ps1": {
       "bytes": 7235,
       "files": 2
     },
     ".py": {
-      "bytes": 2082218,
-      "files": 195
+      "bytes": 2085049,
+      "files": 196
     },
     ".sh": {
       "bytes": 15044,
@@ -163,7 +163,7 @@
       "files": 7
     },
     ".zip": {
-      "bytes": 542623,
+      "bytes": 546289,
       "files": 1
     },
     ".सूत्र": {
@@ -171,7 +171,7 @@
       "files": 107
     }
   },
-  "files_total": 498,
+  "files_total": 501,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -265,7 +265,7 @@
         "assistant/neural.py"
       ]
     },
-    "total_import_statements": 1264
+    "total_import_statements": 1271
   },
   "schema": 1,
   "symbol_registry": {
@@ -310,8 +310,8 @@
       "win32": 1
     },
     "static_skip_decorators": 27,
-    "test_files": 85,
-    "test_methods": 1006
+    "test_files": 86,
+    "test_methods": 1008
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

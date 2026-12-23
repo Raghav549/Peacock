@@ -1,5 +1,7 @@
 # PEACOCK Roadmap
 
+The next native preview requires Python verification, native packaging and extracted replay on all three target hosts. Track release blockers separately from longer-term language work in the [candidate notes](docs/preview.md).
+
 ## Independence audit
 
 The [direct compiler](docs/direct.md) is experimental. The following boundaries remain open. Recheck them when changing the default path.

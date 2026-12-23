@@ -21,6 +21,8 @@ Valid patterns:
 }
 ```
 
+Create `input.txt` in the sandbox root before running the reader with `--grant सञ्चय`.
+
 ```peacock
 उपयोग सञ्चय
 उपयोग पाठ्य
@@ -42,6 +44,8 @@ Valid patterns:
 
 `सञ्चय.निधिरचना` is sandbox-rooted and still requires both the source declaration
 and host `--grant सञ्चय`; see [capabilities](../security/capabilities.md).
+
+Use `--grant दृश्य --present frames` for a headless capture.
 
 ```peacock
 उपयोग रङ्ग

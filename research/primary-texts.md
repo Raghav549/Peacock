@@ -1,5 +1,7 @@
 # Primary-text source ledger
 
+The [historical mathematics example](../examples/historical_math.सूत्र) and its [package check](../tools/native_package.py) reproduce a numerical identity. Attribution and dating depend on textual evidence recorded here.
+
 This ledger records the Sanskrit grammatical and mathematical sources consulted for
 PEACOCK's native catalog, symbol registry and research notes. It is an audit trail,
 not a critical edition. Records were fetched on **2026-12-23** unless a different

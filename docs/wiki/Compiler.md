@@ -1,5 +1,7 @@
 # Compiler
 
+For a Linux x86-64 fixed point without Python or C, follow the [standalone build](../sankalak.md).
+
 The [self-compiling subset](../../bootstrap/README.md) lowers typed instructions to C and verifies repeated emission. The pipeline below targets the reference VM.
 
 [Home](Home.md) · [Runtime](Runtime.md) · [Language Syntax](Language-Syntax.md)

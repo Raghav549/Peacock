@@ -1,5 +1,7 @@
 # CPython repository inspection — 2026-10-22
 
+This historical inspection predates the [standalone Linux compiler](sankalak.md). The [dependency inventory](../research/independence-audit.md) separates reference imports, build prerequisites and seed files.
+
 For 0.6.0 count the native rebuild separately. The checked-in C seed and PEACOCK compiler bypass CPython. Recreating the seed with the reference compiler, running unittest and executing the full CLI still use CPython.
 
 ## Source and method

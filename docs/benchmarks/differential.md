@@ -1,5 +1,11 @@
 # Differential benchmark: VM vs native AOT
 
+## Linux sample at 0b8d8d6
+
+[Raw measurements](../../benchmarks/differential-0b8d8d6.json) from a clean checkout on CPython 3.12.14 and GCC 14.2.0 gave a 7.4173 s VM median and a 0.2513 s native median. Both printed checksum 40354591. The 29.5× ratio excludes compilation and applies only to this integer workload. Other verification jobs shared the machine. Use the command below in a fresh checkout to avoid replacing the older report.
+
+## Earlier baseline
+
 For native comparisons, use identical source bytes and compare stdout and exit status separately from generated C. Include the C compiler version and distinguish cold seed builds from compilation with an existing peacockc. The historical timings below measure their original workloads.
 
 One program, two backends: the Python reference VM and the `peacock native`
