@@ -8,11 +8,11 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **496** (25,150,126 bytes)
-- Python files: **194**
+- Files scanned: **498** (25,154,604 bytes)
+- Python files: **195**
 - PEACOCK `.सूत्र` files: **107**
 - C/C++ header/source files: **20**
-- Markdown files: **77**
+- Markdown files: **78**
 - JSON data files: **13**
 
 ### Source areas
@@ -21,9 +21,9 @@ repository, and `--check` in CI to detect drift.
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,086 |
 | `tests_python` | 85 | 13,684 |
-| `tools_python` | 11 | 2,577 |
-| `peacock_sources_total` | 107 | 21,705 |
-| `peacock_sources_portable` | 20 | 5,332 |
+| `tools_python` | 12 | 2,626 |
+| `peacock_sources_total` | 107 | 21,712 |
+| `peacock_sources_portable` | 20 | 5,339 |
 | `peacock_sources_selfhost` | 18 | 5,841 |
 | `peacock_sources_sankalak` | 20 | 7,195 |
 | `peacock_sources_examples` | 27 | 738 |
@@ -100,7 +100,7 @@ repository, and `--check` in CI to detect drift.
 - `bootstrap/portable` modules: **20**
 - Modules embedded by `tools/embed_native.py`: **16**
 - Portable modules not embedded: **4** `attention`, `depth`, `render`, `train`
-- `bootstrap/library.inc` size: **449,669 bytes**
+- `bootstrap/library.inc` size: **449,939 bytes**
 
 ## External dependency inventory
 
