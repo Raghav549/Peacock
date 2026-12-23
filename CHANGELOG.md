@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `व्याकरण.नियमप्रयोग` (`rule_apply`) is now a PEACOCK function in `bootstrap/portable/व्याकरण.सूत्र`. Compiled programs, the C VM and the Python VM write the same derivation trace, result and conflict list. The whole `व्याकरण` namespace is now available in compiled programs; missing natives: 38 of 174.
 - सङ्कलक now provides eleven more `व्याकरण` natives as PEACOCK functions in `bootstrap/portable/व्याकरण.सूत्र`: `अन्वेषय` (search), `अधिकारविवरण`, `साहित्य`, `धातुरूपावली`, `समासप्रकार`, `कारकसूची`, `कारकविवरण`, `प्रकृतिविभाग`, `संधिविच्छेद`, `संधिसत्यापन` and `वाक्यसाधुत्व`. Compiled programs, the C VM and the Python VM give the same results; `नियमप्रयोग` (`rule_apply`) is still missing in compiled programs. `tools/embed_grammar.py` now also generates the `अधिकारकोशः` table from the corpus; the bundled compiler grows from 1.83 MB to 2.49 MB.
 - Added a mathematics library written in PEACOCK: `महासङ्ख्या` (unlimited integers) and `प्राचीनगणितम्` (historical algorithms, each with its source in [research/algorithms.json](research/algorithms.json)). See [the guide](docs/mathematics.md).
 - Functions are values in the reference implementation and सङ्कलक: `कार्य(दशमलव) -> दशमलव` is a type, and a function can be stored, passed, returned and called through a variable. There are no closures. The C VM and the C AOT backend reject them.
