@@ -7,6 +7,8 @@ than generic syntax errors.
 
 from __future__ import annotations
 
+from peacock.sanskrit import internalise
+
 from .ast_nodes import (
     AssertStmt,
     AssignStmt,
@@ -292,14 +294,14 @@ class Parser:
         while not self.at(TokenKind.RBRACE) and not self.at(TokenKind.EOF):
             # 'input', 'output' and 'stack' are contextual keywords: they remain
             # usable as ordinary identifiers elsewhere.
-            if self.at(TokenKind.IDENT) and self.current.value in ("input", "output"):
-                section = str(self.advance().value)
+            if self.at(TokenKind.IDENT) and internalise(str(self.current.value)) in ("input", "output"):
+                section = internalise(str(self.advance().value))
                 f_name = self.expect(TokenKind.IDENT, f"as {section} name")
                 self.expect(TokenKind.COLON, f"after {section} name")
                 f_type = self.parse_type()
                 target = inputs if section == "input" else outputs
                 target.append(StructField(str(f_name.value), f_type, f_name.span.merge(f_type.span)))
-            elif self.at(TokenKind.IDENT) and self.current.value == "stack":
+            elif self.at(TokenKind.IDENT) and internalise(str(self.current.value)) == "stack":
                 self.advance()
                 self.expect(TokenKind.LBRACE, "to open stack block")
                 while not self.at(TokenKind.RBRACE) and not self.at(TokenKind.EOF):
@@ -334,18 +336,21 @@ class Parser:
                 # Bare symbolic argument: IDENT followed by ',' or ')'.
                 if self.at(TokenKind.IDENT) and self.peek().kind in (TokenKind.COMMA, TokenKind.RPAREN):
                     sym_tok = self.advance()
-                    value: Expr = Name(str(sym_tok.value), sym_tok.span)
-                    arg = LayerArg(str(a_name.value), value, a_name.span.merge(sym_tok.span), str(sym_tok.value))
+                    symbol = internalise(str(sym_tok.value))
+                    value: Expr = Name(sym_tok.span, symbol)
+                    arg = LayerArg(
+                        internalise(str(a_name.value)), value, a_name.span.merge(sym_tok.span), symbol
+                    )
                 else:
                     value = self.parse_expr()
-                    arg = LayerArg(str(a_name.value), value, a_name.span.merge(value.span), None)
+                    arg = LayerArg(internalise(str(a_name.value)), value, a_name.span.merge(value.span), None)
                 args.append(arg)
                 if not self.match(TokenKind.COMMA):
                     break
                 if self.at(TokenKind.RPAREN):
                     break
         self.expect(TokenKind.RPAREN, "after layer arguments")
-        return LayerDecl(str(name_tok.value), args, self._merge(start))
+        return LayerDecl(internalise(str(name_tok.value)), args, self._merge(start))
 
     def parse_training(self) -> TrainingDecl:
         start = self.advance().span
@@ -356,7 +361,7 @@ class Parser:
             f_name = self.expect(TokenKind.IDENT, "as training option")
             self.expect(TokenKind.COLON, "after training option name")
             value = self.parse_expr()
-            fields.append(TrainingField(str(f_name.value), value, f_name.span.merge(value.span)))
+            fields.append(TrainingField(internalise(str(f_name.value)), value, f_name.span.merge(value.span)))
             self.match(TokenKind.COMMA, TokenKind.SEMICOLON)
         self.expect(TokenKind.RBRACE, "to close training body")
         return TrainingDecl(str(name_tok.value), fields, self._merge(start), name_tok.span)
@@ -367,7 +372,8 @@ class Parser:
         if self.at(TokenKind.IDENT):
             name_tok = self.advance()
             name = str(name_tok.value)
-            if name == "Tensor":
+            constructor = internalise(name)
+            if constructor == "Tensor":
                 if not self.match(TokenKind.LT):
                     self.error(
                         "PE2020",
@@ -398,12 +404,12 @@ class Parser:
                 self.expect(TokenKind.GT, "to close Tensor type")
                 return TensorTypeExpr(
                     name_tok.span.merge(self.tokens[self.index - 1].span),
-                    str(dtype_tok.value),
+                    internalise(str(dtype_tok.value)),
                     dtype_tok.span,
                     shape,
                     shape_span,
                 )
-            if name == "List":
+            if constructor == "List":
                 self.expect(TokenKind.LT, "after List")
                 elem = self.parse_type()
                 self.expect(TokenKind.GT, "to close List type")
@@ -536,7 +542,7 @@ class Parser:
         spans: list[Span] = []
         while True:
             tok = self.expect(TokenKind.IDENT, "as capability name")
-            names.append(str(tok.value))
+            names.append(internalise(str(tok.value)))
             spans.append(tok.span)
             if not self.match(TokenKind.COMMA):
                 break

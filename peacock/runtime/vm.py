@@ -37,7 +37,7 @@ from peacock.intelligence import tensor as TI
 from peacock.intelligence.datasets import Dataset
 from peacock.intelligence.layers import Model, build_model
 from peacock.intelligence.training import evaluate_accuracy, train_model
-from peacock.sanskrit import surface
+from peacock.sanskrit import source_name, surface
 
 from .artifact import ArtifactFormatError
 from .errors import VMFault, add_trace
@@ -155,7 +155,7 @@ class VM:
     def run(self, entry: str = "main") -> ExecutionResult:
         if entry not in self.functions:
             raise VMFault(
-                f"program has no '{surface(entry)}' function; a runnable PEACOCK program must define मुख्य() -> एकक",
+                f"program has no '{source_name(entry)}' function; a runnable PEACOCK program must define मुख्य() -> एकक",
                 "PE4002",
             )
         fn = self.functions[entry]
@@ -288,7 +288,7 @@ class VM:
             receiver = args[0]
             stack.append(call_method(self._ctx, receiver, name, args[1:]))
         elif op == "MODEL_INIT":
-            self._require_capability(frame, "compute", f"model initialisation '{surface(instr[1])}'")
+            self._require_capability(frame, "compute", f"model initialisation '{instr[1]}'")
             args = self._pop_args(stack, instr[2])
             stack.append(self._model_init(instr[1], args))
         elif op == "TRAINING_METHOD":
@@ -570,7 +570,7 @@ class VM:
     def _require_capability(self, frame: Frame, capability: str, what: str) -> None:
         if capability not in frame.caps:
             raise CapabilityError(
-                f"{what} requires capability '{surface(capability)}', but function '{surface(frame.name)}' does not declare it",
+                f"{what} requires capability '{surface(capability)}', but function '{source_name(frame.name)}' does not declare it",
                 "PE4001",
             )
         if capability not in self.host.grants:

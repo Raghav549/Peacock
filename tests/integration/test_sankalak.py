@@ -21,6 +21,7 @@ from pathlib import Path
 from peacock.compiler.pipeline import compile_source
 from peacock.runtime.host import HostPolicy
 from peacock.runtime.vm import VM
+from tests.native_toolchain import c_vm, sankalak
 from tests.support import REPO_ROOT
 
 SOURCES = REPO_ROOT / "सङ्कलक"
@@ -41,14 +42,8 @@ class SankalakTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.dir = Path(tmp.name)
-        subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), str(cls.dir / "build")],
-                       check=True, capture_output=True, timeout=600)
-        cls.compiler = cls.dir / "build" / "sankalak"
-        cls.vm = cls.dir / "peacockvm"
-        subprocess.run(["cc", "-std=c11", "-O1", "-I", str(REPO_ROOT / "bootstrap"),
-                        "-I", str(REPO_ROOT / "peacock" / "native"), str(REPO_ROOT / "bootstrap" / "vm.c"),
-                        str(REPO_ROOT / "peacock" / "native" / "runtime.c"), "-lm", "-o", str(cls.vm)],
-                       check=True, capture_output=True, timeout=600)
+        cls.compiler = sankalak()
+        cls.vm = c_vm()
 
     def compile(self, path: Path, name: str, cwd: Path | None = None) -> Path:
         out = self.dir / name

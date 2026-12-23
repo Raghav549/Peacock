@@ -58,7 +58,7 @@ from .ast_nodes import (
     Unary,
     WhileStmt,
 )
-from peacock.sanskrit import internalise_enum, surface, surface_enum, surface_type
+from peacock.sanskrit import ENTRY_POINT, internalise, internalise_enum, surface, surface_enum, surface_type
 
 from .diagnostics import DiagnosticBag, Span
 from .tokens import KNOWN_CAPABILITIES, KNOWN_NAMESPACES
@@ -161,7 +161,7 @@ class TypedProgram:
 
     @property
     def main(self) -> FunctionSymbol | None:
-        return self.functions.get("main")
+        return self.functions.get(ENTRY_POINT)
 
 
 class SemanticAnalyzer:
@@ -201,6 +201,14 @@ class SemanticAnalyzer:
         if best is None:
             return None
         return best[1]
+
+    def _suggest_standard(self, name: str, standard, user) -> str | None:
+        """Suggest a Sanskrit spelling, also for a near-miss of an internal name."""
+        found = self._suggest(name, [surface(n) for n in standard] + list(user))
+        if found is None:
+            internal = self._suggest(name, standard)
+            found = surface(internal) if internal is not None else None
+        return found
 
     def _push_scope(self) -> None:
         self.scopes.append({})
@@ -267,7 +275,7 @@ class SemanticAnalyzer:
             # File imports: effective name is alias if present else last component
             if effective in self.file_modules:
                 if effective in seen:
-                    self.diag.error("PE3001", f"module '{surface(effective)}' is imported more than once", use.span)
+                    self.diag.error("PE3001", f"module '{effective}' is imported more than once", use.span)
                     continue
                 seen.add(effective)
                 self.namespaces.add(effective)
@@ -279,7 +287,7 @@ class SemanticAnalyzer:
             if use.alias and use.alias in self.native_aliases:
                 canonical = self.native_aliases[use.alias]
                 if effective in seen:
-                    self.diag.error("PE3001", f"module '{surface(effective)}' is imported more than once", use.span)
+                    self.diag.error("PE3001", f"module '{effective}' is imported more than once", use.span)
                     continue
                 seen.add(effective)
                 self.namespaces.add(effective)
@@ -292,14 +300,14 @@ class SemanticAnalyzer:
                     hint="write 'उपयोग तन्त्रजाल;' rather than 'उपयोग तन्त्रजाल.अभ्यासय;'",
                 )
                 continue
-            ns = use.path[0]
+            ns = internalise(use.path[0])
             if ns not in B.NAMESPACES:
-                suggestion = self._suggest(ns, list(B.NAMESPACES.keys()) + list(self.file_modules.keys()))
+                suggestion = self._suggest_standard(use.path[0], B.NAMESPACES, self.file_modules)
                 self.diag.error(
                     "PE3006",
-                    f"unknown module '{ns}'",
+                    f"unknown module '{use.path[0]}'",
                     use.span,
-                    hint=f"did you mean 'उपयोग {surface(suggestion)};'?" if suggestion else f"known modules: {', '.join(surface(n) for n in sorted(B.NAMESPACES))}",
+                    hint=f"did you mean 'उपयोग {suggestion};'?" if suggestion else f"known modules: {', '.join(surface(n) for n in sorted(B.NAMESPACES))}",
                 )
                 continue
             if ns in seen:
@@ -354,11 +362,11 @@ class SemanticAnalyzer:
             self.functions[decl.name] = FunctionSymbol(
                 decl.name, decl, param_types, return_type
             )
-            if decl.name == "main":
+            if decl.name == ENTRY_POINT:
                 self._check_entry_point()
 
     def _check_entry_point(self) -> None:
-        symbol = self.functions.get("main")
+        symbol = self.functions.get(ENTRY_POINT)
         if symbol is None:
             return
         decl = symbol.decl
@@ -386,7 +394,8 @@ class SemanticAnalyzer:
         ):
             self.diag.error("PE3001", f"'{name}' is already declared", span)
             return True
-        if name in B.NATIVES or name in B.NAMESPACES:
+        standard = internalise(name)
+        if standard in B.NATIVES or standard in B.NAMESPACES:
             self.diag.error(
                 "PE3001",
                 f"'{name}' conflicts with a built-in name",
@@ -394,7 +403,7 @@ class SemanticAnalyzer:
                 hint="choose a different name",
             )
             return True
-        if name in _PRIMITIVES or name in _OPAQUE or name in ("Tensor", "List"):
+        if standard in _PRIMITIVES or standard in _OPAQUE or standard in ("Tensor", "List"):
             self.diag.error(
                 "PE3001",
                 f"'{name}' is a built-in type name and cannot be redeclared",
@@ -430,17 +439,18 @@ class SemanticAnalyzer:
                     te.span,
                 )
                 return T.ErrorType
-            if name in _PRIMITIVES:
-                return _PRIMITIVES[name]
-            if name == "Any":
+            standard = internalise(name)
+            if standard in _PRIMITIVES:
+                return _PRIMITIVES[standard]
+            if standard == "Any":
                 self._error(
                     "PE3012",
-                    "'Any' is reserved for native signatures and cannot be written in source",
+                    "'सर्व' is reserved for native signatures and cannot be written in source",
                     te.span,
                 )
                 return T.ErrorType
-            if name in _OPAQUE:
-                return _OPAQUE[name]
+            if standard in _OPAQUE:
+                return _OPAQUE[standard]
             if name in self.structs:
                 return T.StructType(name)
             if name in self.models or name in self.trainings:
@@ -451,8 +461,8 @@ class SemanticAnalyzer:
                     hint="use the opaque 'प्रतिमानप्रकार' type for model values",
                 )
                 return T.ErrorType
-            suggestion = self._suggest(
-                name, list(_PRIMITIVES) + list(_OPAQUE) + list(self.structs)
+            suggestion = self._suggest_standard(
+                name, (*_PRIMITIVES, *_OPAQUE), self.structs
             )
             self._error(
                 "PE3003",
@@ -1016,7 +1026,7 @@ class SemanticAnalyzer:
                     if name not in KNOWN_CAPABILITIES:
                         self.diag.error(
                             "PE3005",
-                            f"unknown capability '{name}'",
+                            f"unknown capability '{surface(name)}'",
                             span,
                             hint=f"known capabilities in 0.3: {', '.join(surface(c) for c in KNOWN_CAPABILITIES)}",
                         )
@@ -1276,7 +1286,7 @@ class SemanticAnalyzer:
                     "PE3007",
                     f"cannot assign to immutable variable '{sym.name}'",
                     target.span,
-                    hint=f"declare it with 'स्थापय परिवर्तनीय {surface(sym.name)} = ...'",
+                    hint=f"declare it with 'स्थापय परिवर्तनीय {sym.name} = ...'",
                 )
             expected = sym.ty
         elif isinstance(target, Field):
@@ -1540,6 +1550,9 @@ class SemanticAnalyzer:
         return T.ListType(first)
 
     # -- names -------------------------------------------------------------
+    def _namespace_imported(self, ident: str) -> bool:
+        return ident in self.namespaces or internalise(ident) in self.namespaces
+
     def _resolve_entity(self, name: Name):
         local = self._lookup_local(name.ident)
         if local is not None:
@@ -1552,14 +1565,15 @@ class SemanticAnalyzer:
             return "model", self.models[name.ident]
         if name.ident in self.trainings:
             return "training", self.trainings[name.ident]
-        if name.ident in B.NAMESPACES:
-            return "namespace", name.ident
+        standard = internalise(name.ident)
+        if standard in B.NAMESPACES:
+            return "namespace", standard
         if name.ident in self.native_aliases:
             return "namespace", self.native_aliases[name.ident]
         if name.ident in self.file_modules:
             return "file_module", name.ident
-        if name.ident in B.GLOBAL_NATIVES:
-            return "native", B.GLOBAL_NATIVES[name.ident]
+        if standard in B.GLOBAL_NATIVES:
+            return "native", B.GLOBAL_NATIVES[standard]
         return "unknown", None
 
     def _check_name(self, expr: Name) -> T.Type:
@@ -1588,12 +1602,12 @@ class SemanticAnalyzer:
         if kind == "training":
             return T.TrainingDeclType(expr.ident)
         if kind == "namespace":
-            if expr.ident not in self.namespaces:
+            if not self._namespace_imported(expr.ident):
                 return self._error(
                     "PE3006",
                     f"module '{expr.ident}' is used but not imported",
                     expr.span,
-                    hint=f"add 'उपयोग {surface(expr.ident)};'",
+                    hint=f"add 'उपयोग {expr.ident};'",
                 )
             expr.ty = T.NamespaceType
             return T.NamespaceType
@@ -1628,7 +1642,7 @@ class SemanticAnalyzer:
                     "PE3015",
                     f"struct '{struct.name}' has no field '{field.name}'",
                     field.name_span,
-                    hint=f"fields: {', '.join(surface(n) for n in struct.field_names)}",
+                    hint=f"fields: {', '.join(struct.field_names)}",
                 )
             idx = struct.field_index(field.name)
             field.field_kind = "struct_field"
@@ -1636,7 +1650,7 @@ class SemanticAnalyzer:
             return struct.field_types[idx]
         category = _category(base_ty)
         if category is not None:
-            prop = B.PROPERTIES.get((category, field.name))
+            prop = B.PROPERTIES.get((category, internalise(field.name)))
             if prop is not None:
                 field.field_kind = "property"
                 if isinstance(prop, T.TensorType) and isinstance(base_ty, T.TensorType):
@@ -1644,11 +1658,11 @@ class SemanticAnalyzer:
                 return prop
             if for_assignment:
                 return self._error(
-                    "PE3007", f"property '{surface(field.name)}' of {base_ty.display()} is read-only", field.name_span
+                    "PE3007", f"property '{field.name}' of {base_ty.display()} is read-only", field.name_span
                 )
             return self._error(
                 "PE3015",
-                f"{base_ty.display()} has no property '{surface(field.name)}'",
+                f"{base_ty.display()} has no property '{field.name}'",
                 field.name_span,
             )
         if isinstance(base_ty, T.ModelDeclType):
@@ -1690,12 +1704,13 @@ class SemanticAnalyzer:
                 f"{base_ty.display()} has no methods",
                 field.name_span,
             )
-        spec = B.METHODS.get((category, field.name))
+        method = internalise(field.name)
+        spec = B.METHODS.get((category, method))
         if spec is None:
             available = sorted(name for (cat, name) in B.METHODS if cat == category)
             return self._error(
                 "PE3015",
-                f"{base_ty.display()} has no method '{surface(field.name)}'",
+                f"{base_ty.display()} has no method '{field.name}'",
                 field.name_span,
                 hint=f"available: {', '.join(surface(n) for n in available)}",
             )
@@ -1727,31 +1742,31 @@ class SemanticAnalyzer:
             if not T.is_assignable(got, want):
                 self._error(
                     "PE3003",
-                    f"argument {i} of method '{surface(field.name)}' expects {want.display()}, found {got.display()}",
+                    f"argument {i} of method '{field.name}' expects {want.display()}, found {got.display()}",
                     call.args[i - 1].span,
                 )
         call.call_kind = "method"
-        call.target = (category, field.name)
-        if field.name == "join" and elem is not None and elem != T.StringType:
+        call.target = (category, method)
+        if method == "join" and elem is not None and elem != T.StringType:
             return self._error(
                 "PE3003", "संयोजय() requires सूची<अक्षरमाला>", call.span
             )
-        if field.name == "sort" and elem is not None and elem not in (T.IntType, T.FloatType):
+        if method == "sort" and elem is not None and elem not in (T.IntType, T.FloatType):
             return self._error(
                 "PE3003", "क्रमय() requires a सूची of पूर्णाङ्क or दशमलव", call.span
             )
         if capability is not None:
-            self._require_capability(capability, call.span, f"method '{surface(field.name)}'")
+            self._require_capability(capability, call.span, f"method '{field.name}'")
         if ret == B.ELEM:
             return elem if elem is not None else T.ErrorType
         if ret == B.TENSOR_PLACEHOLDER:
             if isinstance(base_ty, T.TensorType):
-                if field.name == "reshape":
+                if method == "reshape":
                     return T.TensorType(base_ty.dtype, None)
-                if field.name == "transpose":
+                if method == "transpose":
                     shape = tuple(reversed(base_ty.shape)) if base_ty.shape is not None else None
                     return T.TensorType(base_ty.dtype, shape)
-                if field.name == "matmul":
+                if method == "matmul":
                     arg_ty = call.args[0].ty if call.args else None
                     if isinstance(base_ty, T.TensorType) and isinstance(arg_ty, T.TensorType):
                         if base_ty.dtype != arg_ty.dtype:
@@ -1790,8 +1805,14 @@ class SemanticAnalyzer:
         span: Span,
         callee: str,
         emit: bool = True,
+        standard: bool = False,
     ) -> list[int] | None:
         """Map parameters to source argument indices; -1 means omitted (default)."""
+        # Built-in parameters use internal names; user parameters keep the source
+        # spelling, so only the former are translated here.
+        if standard:
+            arg_names = [None if name is None else internalise(name) for name in arg_names]
+        show = surface if standard else str
         slots = [-1] * len(param_names)
         for i, name in enumerate(arg_names):
             if name is None:
@@ -1810,9 +1831,9 @@ class SemanticAnalyzer:
                     if emit:
                         self._error(
                             "PE3004",
-                            f"{callee} has no parameter named '{surface(name)}'",
+                            f"{callee} has no parameter named '{show(name)}'",
                             args[i].span if i < len(args) else span,
-                            hint=f"parameters: {', '.join(surface(n) for n in param_names)}",
+                            hint=f"parameters: {', '.join(show(n) for n in param_names)}",
                         )
                     return None
                 target = param_names.index(name)
@@ -1820,7 +1841,7 @@ class SemanticAnalyzer:
                     if emit:
                         self._error(
                             "PE3004",
-                            f"parameter '{surface(name)}' of {callee} is supplied twice",
+                            f"parameter '{show(name)}' of {callee} is supplied twice",
                             args[i].span if i < len(args) else span,
                         )
                     return None
@@ -1830,7 +1851,7 @@ class SemanticAnalyzer:
             if emit:
                 self._error(
                     "PE3004",
-                    f"missing argument(s) to {callee}: {', '.join(missing)}",
+                    f"missing argument(s) to {callee}: {', '.join(show(n) for n in missing)}",
                     span,
                 )
             return None
@@ -1855,7 +1876,7 @@ class SemanticAnalyzer:
             if kind == "struct":
                 return self._check_struct_constructor(call, symbol)
             if kind == "native":
-                return self._check_native_call(call, callee.ident, symbol)
+                return self._check_native_call(call, internalise(callee.ident), symbol)
             if kind == "namespace":
                 for arg in call.args:
                     self._check_expr(arg)
@@ -1863,14 +1884,14 @@ class SemanticAnalyzer:
                     "PE3012",
                     f"namespace '{callee.ident}' is not callable",
                     callee.span,
-                    hint=f"call one of its functions, e.g. {callee.ident}.{B.NAMESPACES[callee.ident][0]}",
+                    hint=f"call one of its functions, e.g. {callee.ident}.{surface(B.NAMESPACES[symbol][0])}",
                 )
             if kind in ("model", "training"):
                 for arg in call.args:
                     self._check_expr(arg)
                 return self._error(
                     "PE3012",
-                    f"'{callee.ident}' is a declaration; call a member such as .init(...)",
+                    f"'{callee.ident}' is a declaration; call a member such as .प्रारम्भ(...)",
                     callee.span,
                 )
             for arg in call.args:
@@ -1926,7 +1947,7 @@ class SemanticAnalyzer:
                 "PE3004",
                 "named arguments are not supported for struct constructors in 0.3",
                 call.span,
-                hint=f"pass fields in declaration order: {', '.join(surface(n) for n in struct.field_names)}",
+                hint=f"pass fields in declaration order: {', '.join(struct.field_names)}",
             )
             for arg in call.args:
                 self._check_expr(arg)
@@ -1936,7 +1957,7 @@ class SemanticAnalyzer:
                 "PE3004",
                 f"struct '{struct.name}' expects {len(struct.field_names)} field value(s), found {len(call.args)}",
                 call.span,
-                hint=f"fields: {', '.join(surface(n) for n in struct.field_names)}",
+                hint=f"fields: {', '.join(struct.field_names)}",
             )
         arg_types = [
             self._check_expr(arg, struct.field_types[i] if i < len(struct.field_types) else None)
@@ -1993,7 +2014,7 @@ class SemanticAnalyzer:
             if len(call.args) > len(sig.params):
                 continue
             if any(
-                n is not None and n not in [p.name for p in sig.params]
+                n is not None and internalise(n) not in [p.name for p in sig.params]
                 for n in call.arg_names
             ):
                 continue
@@ -2007,6 +2028,7 @@ class SemanticAnalyzer:
                 call.span,
                 f"'{surface(name)}'",
                 emit=False,
+                standard=True,
             )
             if slots is not None:
                 feasible.append((sig, slots))
@@ -2020,15 +2042,16 @@ class SemanticAnalyzer:
                     call.args,
                     call.span,
                     f"'{surface(name)}'",
+                    standard=True,
                 )
             else:
                 self._error(
                     "PE3004",
-                    f"no overload of '{name}' accepts {len(call.args)} argument(s)",
+                    f"no overload of '{surface(name)}' accepts {len(call.args)} argument(s)",
                     call.span,
                     hint="overloads: "
                     + "; ".join(
-                        f"({', '.join(p.name for p in sig.params)})" for sig in overloads
+                        f"({', '.join(surface(p.name) for p in sig.params)})" for sig in overloads
                     ),
                 )
             for arg in call.args:
@@ -2192,24 +2215,23 @@ class SemanticAnalyzer:
             base.resolution = kind
             base.symbol = symbol
             if kind == "namespace":
-                # base.ident may be an alias (native_aliases maps alias->canonical)
-                canonical = self.native_aliases.get(base.ident, base.ident)
-                if base.ident not in self.namespaces:
+                # ``symbol`` is the canonical namespace, also when base.ident is an alias.
+                namespace = symbol
+                if not self._namespace_imported(base.ident):
                     for arg in call.args:
                         self._check_expr(arg)
                     return self._error(
                         "PE3006",
                         f"module '{base.ident}' is used but not imported",
                         base.span,
-                        hint=f"add 'उपयोग {surface(base.ident)};'",
+                        hint=f"add 'उपयोग {base.ident};'",
                     )
-                namespace = canonical
-                full_name = f"{namespace}.{field.name}"
+                full_name = f"{namespace}.{internalise(field.name)}"
                 if full_name not in B.NATIVES:
                     available = B.NAMESPACES.get(namespace, ())
                     return self._error(
                         "PE3006",
-                        f"module '{namespace}' has no function '{field.name}'",
+                        f"module '{base.ident}' has no function '{field.name}'",
                         field.name_span,
                         hint=f"available: {', '.join(surface(n) for n in available)}",
                     )
@@ -2249,7 +2271,7 @@ class SemanticAnalyzer:
                     self._check_expr(arg)
                 return self._error(
                     "PE3006",
-                    f"module '{surface(mod_name)}' has no member '{field.name}'",
+                    f"module '{mod_name}' has no member '{field.name}'",
                     field.name_span,
                     hint=f"available in file module: {', '.join(fn.name for fn in imported_mod.functions)}",
                 )
@@ -2284,13 +2306,13 @@ class SemanticAnalyzer:
         table: dict,
         what: str,
     ) -> T.Type:
-        name = call.callee.name if isinstance(call.callee, Field) else "?"
+        name = internalise(call.callee.name) if isinstance(call.callee, Field) else "?"
         if name not in table:
             for arg in call.args:
                 self._check_expr(arg)
             return self._error(
                 "PE3015",
-                f"{what} declaration has no method '{name}'",
+                f"{what} declaration has no method '{surface(name)}'",
                 call.span,
                 hint=f"available: {', '.join(surface(n) for n in sorted(table))}",
             )
@@ -2302,6 +2324,7 @@ class SemanticAnalyzer:
             call.args,
             call.span,
             f"'{surface(name)}'",
+            standard=True,
         )
         if slots is None:
             for arg in call.args:
@@ -2345,9 +2368,9 @@ class SemanticAnalyzer:
         if capability not in fn.capabilities:
             self._error(
                 "PE3005",
-                f"{what} requires capability '{surface(capability)}', which '{surface(fn.name)}' does not declare",
+                f"{what} requires capability '{surface(capability)}', which '{fn.name}' does not declare",
                 span,
-                hint=f"add 'अधिकार {surface(capability)};' directly inside function '{surface(fn.name)}' (the host must also grant it)",
+                hint=f"add 'अधिकार {surface(capability)};' directly inside function '{fn.name}' (the host must also grant it)",
             )
 
 

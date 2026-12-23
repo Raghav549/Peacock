@@ -84,10 +84,10 @@ class TypeCheckingTests(unittest.TestCase):
         diagnostic = expect_diagnostic(
             'कार्य मुख्य() -> एकक { स्थापय क्ष: Strng = "a"; }', "PE3003", "unknown type"
         )
-        self.assertIn("String", diagnostic.hint or "")
+        self.assertIn("अक्षरमाला", diagnostic.hint or "")
 
     def test_any_cannot_be_written_in_source(self):
-        expect_diagnostic('कार्य मुख्य() -> एकक { स्थापय क्ष: सर्व = 1; }', "PE3012", "Any")
+        expect_diagnostic('कार्य मुख्य() -> एकक { स्थापय क्ष: सर्व = 1; }', "PE3012", "सर्व")
 
 
 class NameResolutionTests(unittest.TestCase):

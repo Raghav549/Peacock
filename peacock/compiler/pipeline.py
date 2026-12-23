@@ -18,7 +18,7 @@ from .lexer import lex
 from .optimizer import optimize
 from .parser import parse
 from .semantic import SemanticAnalyzer, TypedProgram
-from peacock.sanskrit import SOURCE_EXTENSION
+from peacock.sanskrit import SOURCE_EXTENSION, internalise
 
 
 class InternalCompilerError(Exception):
@@ -253,7 +253,7 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
             parent_module.trainings.append(tr)
         # Merge builtin uses and alias maps from imported module
         for u in imported_mod.uses:
-            if u.path and len(u.path) == 1 and u.path[0] in B.NAMESPACES and u not in parent_module.uses:
+            if u.path and len(u.path) == 1 and internalise(u.path[0]) in B.NAMESPACES and u not in parent_module.uses:
                 parent_module.uses.append(u)
         if hasattr(imported_mod, "native_aliases"):
             if not hasattr(parent_module, "native_aliases"):
@@ -273,7 +273,7 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
             if not use.path:
                 remaining.append(use)
                 continue
-            first = use.path[0]
+            first = internalise(use.path[0])
             # Builtin namespace import (with optional alias)
             if first in B.NAMESPACES and len(use.path) == 1:
                 if use.alias:

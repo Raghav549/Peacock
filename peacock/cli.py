@@ -28,8 +28,10 @@ from peacock.sanskrit import (
     ARTIFACT_EXTENSION,
     SOURCE_EXTENSION,
     internalise,
+    source_name,
     surface,
 )
+from peacock.compiler.ast_nodes import CapabilityStmt, type_source
 from peacock.compiler.diagnostics import DiagnosticBag, PeacockError
 from peacock.compiler.lexer import lex
 from peacock.compiler.parser import parse
@@ -656,11 +658,11 @@ def cmd_audit(argv: list[str]) -> int:
                 f"{surface(c['name'])}({surface(c['capability'])})"
                 for c in info["capability_calls"]
             ) or "none"
-            print(f"  कार्य {surface(name)}: declared={caps}; privileged calls={calls}")
+            print(f"  कार्य {source_name(name)}: declared={caps}; privileged calls={calls}")
         if payload["models"]:
-            print(f"models: {', '.join(surface(m) for m in payload['models'])}")
+            print(f"models: {', '.join(payload['models'])}")
         if payload["trainings"]:
-            print(f"training declarations: {', '.join(surface(t) for t in payload['trainings'])}")
+            print(f"training declarations: {', '.join(payload['trainings'])}")
     return EXIT_OK
 
 
@@ -1071,19 +1073,28 @@ def cmd_doc(argv: list[str]) -> int:
         lines.append(f"प्रकरण: `{module.name}`")
         lines.append("")
     for use in module.uses:
-        lines.append(f"- उपयोग `{use}`")
+        alias = f" रूपेण {use.alias}" if use.alias else ""
+        lines.append(f"- उपयोग `{'.'.join(use.path)}{alias}`")
     if module.uses:
         lines.append("")
     for fn in module.functions:
-        lines.append(f"## कार्य `{fn.name}`({', '.join(p.name for p in fn.params)}) -> {fn.return_type}")
-        if getattr(fn, "capabilities", None):
-            lines.append(f"अधिकार: {', '.join(fn.capabilities)}")
-        lines.append(f"slots: {fn.slot_count if hasattr(fn, 'slot_count') else '?'}")
+        params = ", ".join(f"{p.name}: {type_source(p.annotation)}" for p in fn.params)
+        result = type_source(fn.return_type) if fn.return_type is not None else surface("Unit")
+        lines.append(f"## कार्य `{fn.name}({params}) -> {result}`")
+        capabilities = [
+            name
+            for statement in fn.body.statements
+            if isinstance(statement, CapabilityStmt)
+            for name in statement.capabilities
+        ]
+        if capabilities:
+            lines.append("")
+            lines.append(f"अधिकार: {', '.join(surface(name) for name in capabilities)}")
         lines.append("")
     for st in module.structs:
         lines.append(f"## संघटन `{st.name}`")
         for field in st.fields:
-            lines.append(f"- {field.name}: {field.type}")
+            lines.append(f"- `{field.name}: {type_source(field.annotation)}`")
         lines.append("")
     for m in module.models:
         lines.append(f"## प्रतिमान `{m.name}`")

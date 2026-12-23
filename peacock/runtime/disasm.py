@@ -7,7 +7,7 @@ canonical Sanskrit surface vocabulary.
 
 from __future__ import annotations
 
-from peacock.sanskrit import surface, surface_enum, surface_type
+from peacock.sanskrit import source_name, surface, surface_enum, surface_type
 
 
 def _label_targets(image: dict) -> dict[tuple[str, int], str]:
@@ -25,13 +25,14 @@ def _label_targets(image: dict) -> dict[tuple[str, int], str]:
     return labels
 
 
-def _source_argument(opcode: str, index: int, arg):
-    """Translate only operands known to be source identifiers, never user text."""
+def _source_argument(opcode: str, index: int, arg, kind: str | None = None):
+    """Translate standard names only; user symbols are stored as written."""
 
-    if index == 1 and opcode in {
-        "CALL", "CALL_NATIVE", "METHOD", "MODEL_INIT", "STRUCT_NEW",
-        "FIELD_GET", "FIELD_SET", "TRAINING_METHOD",
-    }:
+    if index == 1 and opcode == "CALL":
+        return source_name(arg)
+    if index == 1 and opcode in {"CALL_NATIVE", "METHOD"}:
+        return surface(arg)
+    if index == 1 and opcode == "FIELD_GET" and kind != "struct_field":
         return surface(arg)
     if index == 2 and opcode == "TRAINING_METHOD":
         return surface(arg)
@@ -41,16 +42,16 @@ def _source_argument(opcode: str, index: int, arg):
 def disassemble(image: dict) -> str:
     labels = _label_targets(image)
     lines: list[str] = []
-    lines.append(f"; PEACOCK bytecode {image.get('language_version')} module={surface(image.get('module', ''))!r}")
+    lines.append(f"; PEACOCK bytecode {image.get('language_version')} module={image.get('module', '')!r}")
     lines.append(f"; source={image.get('source_path')} sha256={image.get('source_sha256', '')[:16]}...")
     order = sorted(image["functions"], key=lambda n: (n != "main", n))
     for name in order:
         fn = image["functions"][name]
-        params = ", ".join(surface(param) for param in fn.get("params", []))
+        params = ", ".join(fn.get("params", []))
         caps = ", ".join(surface(capability) for capability in fn["caps"]) or "none"
         lines.append("")
         lines.append(
-            f"function {surface(name)}({params}) -> "
+            f"function {source_name(name)}({params}) -> "
             f"{surface_type(fn.get('return_type', 'Unit'))}"
         )
         lines.append(f"  slots={fn['slots']} capabilities={caps}")
@@ -65,7 +66,7 @@ def disassemble(image: dict) -> str:
                 elif instr[0] in ("TRY_BEGIN", "FINALLY_BEGIN", "FINALLY_END") and index == 1:
                     args.append(labels.get((name, arg), str(arg)))
                 else:
-                    args.append(repr(_source_argument(instr[0], index, arg)))
+                    args.append(repr(_source_argument(instr[0], index, arg, instr[2] if len(instr) > 2 else None)))
             rendered = instr[0]
             if args:
                 rendered += " " + ", ".join(args)
@@ -109,7 +110,7 @@ def disassemble(image: dict) -> str:
                     parts.append(f"{surface('Dense')}({units},{surface_enum(activation)})")
             layers = " -> ".join(parts)
             lines.append(
-                f"  {surface(name)}: [{surface_type(spec['input_dtype'])}{spec['input_shape']}] -> "
+                f"  {name}: [{surface_type(spec['input_dtype'])}{spec['input_shape']}] -> "
                 f"[{surface_type(spec['output_dtype'])}{spec['output_shape']}] {layers}"
             )
     trainings = image.get("trainings", {})
@@ -120,7 +121,7 @@ def disassemble(image: dict) -> str:
                 f"{surface(key)}={surface_enum(value) if isinstance(value, str) else value!r}"
                 for key, value in sorted(config.items())
             )
-            lines.append(f"  {surface(name)}: {options}")
+            lines.append(f"  {name}: {options}")
     if image.get("uses"):
         lines.append(f"uses: {', '.join(surface(use) for use in image['uses'])}")
     return "\n".join(lines)

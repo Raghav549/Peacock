@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 from peacock.sources import source_root
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident
+from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident, source_name
 
 from .bytecode import compile_bytecode
 from .ir import build_ir
@@ -36,13 +36,13 @@ def _surface_name(name: str) -> str:
 def _vm_digest_py(image: dict) -> str:
     """Canonical digest matching PEACOCK vm_module_digest (lenient)."""
     # Use same shape as bytecode digest but for VM: (module name) + (kary name) lines
-    mod = _surface_name(image.get("module", "") or "")
+    mod = image.get("module") or ""
     first = f"(module {mod})"
     for u in image.get("uses", []) if isinstance(image.get("uses"), list) else []:
         first += f" (use {_surface_name(u)})"
     out = [first]
     for fname, f in image.get("functions", {}).items():
-        surf_fn = _surface_name(fname)
+        surf_fn = source_name(fname)
         out.append(f"(kary {surf_fn})")
         # Include code length for lenient check
         code = f.get("code", [])
@@ -58,12 +58,12 @@ def _emit_vm_module(image: dict) -> list[str]:
     and then call vm_module_digest + vm_verify_module.
     """
     lines: list[str] = []
-    mod_name = _surface_name(image.get("module", "") or "")
+    mod_name = image.get("module") or ""
     lines.append(f'    स्थापय mod = नूतन_आभासयन्त्र_एकांश({_quote(mod_name)});')
     for use in image.get("uses", []) if isinstance(image.get("uses"), list) else []:
         lines.append(f'    आभासयन्त्र_एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     for fname, f in image.get("functions", {}).items():
-        surf_fn = _surface_name(fname)
+        surf_fn = source_name(fname)
         arity = f.get("arity", 0)
         slots = f.get("slots", 0)
         caps = ",".join(f.get("caps", [])) if isinstance(f.get("caps"), (list, tuple)) else ""
@@ -109,7 +109,7 @@ def _emit_vm_module(image: dict) -> list[str]:
             elif op in ("JUMP_IF_FALSE", "BRANCH", "JUMP_IF_TRUE"):
                 lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"JUMP_IF_FALSE\", {_quote(str(args[0]))}, \"\", \"\");')
             elif op in ("CALL", "CALL_NATIVE"):
-                callee = _surface_name(str(args[0])) if args else ""
+                callee = source_name(args[0]) if op == "CALL" else _surface_name(args[0])
                 # bytecode CALL: [op, name, argc]; but some have args as list length
                 argc = str(args[1]) if len(args) > 1 else "0"
                 # normalize argc to int repr
@@ -124,7 +124,7 @@ def _emit_vm_module(image: dict) -> list[str]:
                 lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
             elif op == "METHOD":
                 callee = _surface_name(str(args[0])) if args else ""
-                argc = str(len(args[2])) + 1 if len(args) > 2 and args[2] else "1"
+                argc = str(args[1])
                 lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"CALL\", {_quote(callee)}, {_quote(argc)}, \"\");')
             elif op in ("RET", "RETURN"):
                 # RET arg0: 1 if has value else 0

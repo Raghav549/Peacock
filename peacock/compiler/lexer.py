@@ -11,7 +11,6 @@ from peacock.sanskrit import (
     LEGACY_STANDARD_WORDS,
     ascii_digits,
     identifier_scripts,
-    internalise,
     is_decimal_digit,
     is_identifier_continue,
     is_identifier_start,
@@ -250,9 +249,10 @@ class Lexer:
                 span,
                 hint="देवनागरीलिपिं प्रयुङ्क्ताम्। strict identifiers allow Devanagari letters, marks, digits and underscore; strings, comments, URLs and FFI names stay exempt",
             )
-        # Standard Sanskrit names canonicalise to stable internal identifiers;
-        # all user-defined Unicode names retain their NFC spelling.
-        return Token(TokenKind.IDENT, text, internalise(normalised), span)
+        # The lexer cannot know whether a word names a user symbol or standard
+        # vocabulary, so it keeps the NFC source spelling. The parser and the
+        # semantic analyser call ``internalise`` where only standard names fit.
+        return Token(TokenKind.IDENT, text, normalised, span)
 
     def _check_strict_number(self, text: str, start: int, line: int, col: int) -> None:
         """Strict source mode accepts Devanagari digits in numeric literals.

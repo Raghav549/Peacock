@@ -35,7 +35,7 @@ class ParserStructureTests(unittest.TestCase):
     def test_module_and_uses(self):
         module = parse_ok('प्रकरण app\nउपयोग तन्त्रजाल\nउपयोग गणित;\nकार्य मुख्य() -> एकक { प्रत्यानय; }')
         self.assertEqual(module.name, "app")
-        self.assertEqual([u.path for u in module.uses], [["nn"], ["math"]])
+        self.assertEqual([u.path for u in module.uses], [["तन्त्रजाल"], ["गणित"]])
         self.assertEqual(len(module.functions), 1)
 
     def test_operator_precedence(self):
@@ -66,7 +66,7 @@ class ParserStructureTests(unittest.TestCase):
         call = module.functions[0].body.statements[0].init
         self.assertIsInstance(call, Call)
         self.assertEqual(len(call.args), 3)
-        self.assertEqual(call.arg_names, [None, None, "seed"])
+        self.assertEqual(call.arg_names, [None, None, "बीज"])
 
     def test_control_flow_nodes(self):
         module = parse_ok(
@@ -120,8 +120,8 @@ class ParserStructureTests(unittest.TestCase):
         module = parse_ok(source)
         self.assertEqual(module.structs[0].name, "Point")
         model = module.models[0]
-        self.assertEqual(model.inputs[0].name, "x")
-        self.assertEqual(model.outputs[0].name, "y")
+        self.assertEqual(model.inputs[0].name, "क्ष")
+        self.assertEqual(model.outputs[0].name, "य")
         self.assertEqual(len(model.layers), 2)
         self.assertEqual(model.layers[0].args[1].symbol, "relu")
         self.assertEqual(module.trainings[0].name, "Train")
@@ -131,7 +131,7 @@ class ParserStructureTests(unittest.TestCase):
         expr = module.functions[0].body.statements[0].init
         self.assertEqual(expr.name, "d")
         self.assertEqual(expr.base.__class__.__name__, "Call")
-        self.assertEqual(expr.base.callee.name, "c")
+        self.assertEqual(expr.base.callee.name, "च")
         callee_base = expr.base.callee.base
         self.assertEqual(callee_base.__class__.__name__, "Index")
 
@@ -193,7 +193,7 @@ class ParserDiagnosticTests(unittest.TestCase):
     def test_alias_is_accepted(self):
         mod, errors = parse_errors('उपयोग तन्त्रजाल रूपेण network;\nकार्य मुख्य() -> एकक { }')
         self.assertEqual(len(errors), 0)
-        self.assertEqual(mod.uses[0].path, ["nn"])
+        self.assertEqual(mod.uses[0].path, ["तन्त्रजाल"])
         self.assertEqual(mod.uses[0].alias, "network")
 
     def test_recovery_reports_multiple_items(self):

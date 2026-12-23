@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from peacock.sanskrit import surface
+
 from .diagnostics import Span
 
 
@@ -46,6 +48,20 @@ class FunctionTypeExpr(TypeExpr):
 
     params: list[TypeExpr]
     result: TypeExpr
+
+
+def type_source(annotation: TypeExpr) -> str:
+    """Render a type annotation in source notation."""
+
+    if isinstance(annotation, ListTypeExpr):
+        return f"{surface('List')}<{type_source(annotation.element)}>"
+    if isinstance(annotation, TensorTypeExpr):
+        shape = "" if annotation.shape is None else f", {annotation.shape}"
+        return f"{surface('Tensor')}<{surface(annotation.dtype)}{shape}>"
+    if isinstance(annotation, NamedTypeExpr):
+        args = ", ".join(type_source(arg) for arg in annotation.args)
+        return f"{annotation.name}<{args}>" if args else annotation.name
+    raise TypeError(f"unsupported type annotation {type(annotation).__name__}")
 
 
 # ---------------------------------------------------------------------------
