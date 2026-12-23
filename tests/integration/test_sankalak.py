@@ -1,6 +1,6 @@
 """Tests for सङ्कलक, the self-hosted x86-64 native compiler.
 
-The compiler is bootstrapped once from the C seed (tools/native-compiler.sh,
+The compiler is built once from the native seed (tools/native-compiler.sh,
 which also checks that stage1 reproduces itself and that stage2 == stage3).
 Programs compiled by it are static ELF files; where possible their behaviour
 is compared with the C VM.
@@ -21,6 +21,7 @@ from pathlib import Path
 from peacock.compiler.pipeline import compile_source
 from peacock.runtime.host import HostPolicy
 from peacock.runtime.vm import VM
+from tests.native_toolchain import CC, c_vm, sankalak
 from tests.support import REPO_ROOT
 
 SOURCES = REPO_ROOT / "सङ्कलक"
@@ -41,14 +42,8 @@ class SankalakTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.dir = Path(tmp.name)
-        subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), str(cls.dir / "build")],
-                       check=True, capture_output=True, timeout=600)
-        cls.compiler = cls.dir / "build" / "sankalak"
-        cls.vm = cls.dir / "peacockvm"
-        subprocess.run(["cc", "-std=c11", "-O1", "-I", str(REPO_ROOT / "bootstrap"),
-                        "-I", str(REPO_ROOT / "peacock" / "native"), str(REPO_ROOT / "bootstrap" / "vm.c"),
-                        str(REPO_ROOT / "peacock" / "native" / "runtime.c"), "-lm", "-o", str(cls.vm)],
-                       check=True, capture_output=True, timeout=600)
+        cls.compiler = sankalak()
+        cls.vm = c_vm()
 
     def compile(self, path: Path, name: str, cwd: Path | None = None) -> Path:
         out = self.dir / name
@@ -119,6 +114,42 @@ class SankalakTests(unittest.TestCase):
                        capture_output=True, timeout=60, env={})
         self.assertEqual(out.read_bytes(), self.compiler.read_bytes())
 
+    @unittest.skipUnless(CC, "needs a C compiler")
+    def test_native_and_c_seeds_reach_the_same_compiler(self):
+        """Two unrelated seeds, one result: neither can add anything of its own."""
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), tmp, "--c-seed"],
+                           check=True, capture_output=True, timeout=600)
+            self.assertEqual((Path(tmp) / "sankalak").read_bytes(), sankalak().read_bytes())
+
+    def test_runtime_directory_replaces_the_embedded_runtime(self):
+        """PCK-0012: a compiler built by an older one must take the runtime of its own source tree."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in SOURCES.glob("*.सूत्र"):
+                shutil.copy(path, tmp)
+            changed = Path(tmp) / "आधाररूपम्.सूत्र"
+            text = changed.read_text(encoding="utf-8")
+            self.assertIn('"असत्य"', text)
+            changed.write_text(text.replace('"असत्य"', '"नैव"'), encoding="utf-8")
+            entry = Path(tmp) / "प.सूत्र"
+            entry.write_text(program("मुद्रय(पाठ्यीकरण([१ > २]));"), encoding="utf-8")
+            for options, expected in (((), "[असत्य]\n"), (("--runtime", tmp + "/"), "[नैव]\n")):
+                subprocess.run([str(sankalak()), *options, str(entry), "-o", tmp + "/p"], check=True, timeout=60)
+                self.assertEqual(subprocess.run([tmp + "/p"], capture_output=True, timeout=60).stdout.decode(), expected)
+        script = (REPO_ROOT / "tools" / "native-compiler.sh").read_text(encoding="utf-8")
+        self.assertIn('"$out/stage0" --runtime ./', script)
+
+    def test_build_needs_neither_c_nor_python(self):
+        tools = ("bash", "dirname", "basename", "mkdir", "cmp", "cp", "stat", "gzip", "chmod")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bin"
+            path.mkdir()
+            for tool in tools:
+                (path / tool).symlink_to(shutil.which(tool))
+            subprocess.run([str(path / "bash"), str(REPO_ROOT / "tools" / "native-compiler.sh"), str(Path(tmp) / "out")],
+                           check=True, capture_output=True, timeout=600, env={"PATH": str(path)})
+            self.assertEqual((Path(tmp) / "out" / "sankalak").read_bytes(), sankalak().read_bytes())
+
     def test_native_build_of_the_c_backend_compiler_reproduces_seed(self):
         native = self.compile(REPO_ROOT / "bootstrap" / "compiler.सूत्र", "peacockc_native")
         for source, expected in (("compiler.सूत्र", "seed.c"), ("control.सूत्र", "control.inc")):
@@ -131,7 +162,7 @@ class SankalakTests(unittest.TestCase):
 
     def test_repository_programs_match_the_vm(self):
         for relative in ("examples/hello.सूत्र", "examples/native.सूत्र", "examples/tour.सूत्र",
-                         "examples/viparyaya.सूत्र", "bootstrap/direct/वर्गयोग.सूत्र",
+                         "examples/viparyaya.सूत्र", "examples/historical_math.सूत्र", "bootstrap/direct/वर्गयोग.सूत्र",
                          "bootstrap/portable/render.सूत्र", "bootstrap/portable/attention.सूत्र",
                          "bootstrap/portable/depth.सूत्र", "bootstrap/portable/train.सूत्र",
                          "selfhost/bytecode.सूत्र", "selfhost/ir.सूत्र", "selfhost/native.सूत्र",

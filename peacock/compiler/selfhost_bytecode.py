@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 from peacock.sources import source_root
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident
+from peacock.sanskrit import INTERNAL_TO_SOURCE, generated_ident, source_name, surface_type
 
 from .bytecode import compile_bytecode
 from .ir import build_ir
@@ -34,6 +34,11 @@ def _quote(s: str) -> str:
     return f'"{e}"'
 
 
+def _member(args) -> str:
+    """Record fields are source names; only built-in properties are translated."""
+    return args[1] if args[2] == "struct_field" else _surface_name(args[1])
+
+
 def _surface_name(name: str) -> str:
     if "." in name:
         return ".".join(INTERNAL_TO_SOURCE.get(p, p) for p in name.split("."))
@@ -42,19 +47,19 @@ def _surface_name(name: str) -> str:
 
 def _bytecode_digest_py(image: dict) -> str:
     """Canonical digest matching PEACOCK bc_module_digest."""
-    lines = [f"(module {_surface_name(image.get('module',''))}"]
+    lines = [f"(module {image.get('module') or ''}"]
     uses = image.get("uses", [])
     if uses:
         # first line includes uses
         pass
     # Build first line with uses
-    first = f"(module {_surface_name(image.get('module','') or '')}"
+    first = f"(module {image.get('module') or ''}"
     for u in image.get("uses", []):
         first += f" (use {_surface_name(u)})"
     first += ")"
     out = [first]
     for fname, f in image.get("functions", {}).items():
-        surf_fn = _surface_name(fname)
+        surf_fn = source_name(fname)
         caps = ",".join(f.get("caps", []))
         header = f"(fn {surf_fn} arity={f['arity']} slots={f['slots']} ret={f.get('return_type','')}"
         if caps:
@@ -65,15 +70,16 @@ def _bytecode_digest_py(image: dict) -> str:
             args = instr[1:]
             # render like bc_instr_digest: "(OP arg0 arg1)"
             # surface callee names for call-like ops
-            if op in ("CALL", "CALL_NATIVE", "METHOD", "MODEL_INIT", "STRUCT_NEW") and args:
+            if op == "CALL":
+                parts = [op, source_name(args[0]), *map(str, args[1:])]
+            elif op in ("CALL_NATIVE", "METHOD") and args:
                 surfaced = [_surface_name(str(args[0]))] + [str(x) for x in args[1:]]
                 parts = [op] + surfaced
             elif op == "TRAINING_METHOD" and len(args) >= 2:
-                surfaced = [_surface_name(str(args[0])), _surface_name(str(args[1]))] + [str(x) for x in args[2:]]
+                surfaced = [str(args[0]), _surface_name(str(args[1]))] + [str(x) for x in args[2:]]
                 parts = [op] + surfaced
-            elif op == "FIELD_GET" and args:
-                surfaced = [_surface_name(str(args[0]))] + [str(x) for x in args[1:]]
-                parts = [op] + surfaced
+            elif op == "FIELD_GET" and args and args[1] != "struct_field":
+                parts = [op, _surface_name(str(args[0])), *map(str, args[1:])]
             else:
                 normed = []
                 for a in args:
@@ -96,28 +102,27 @@ def _bytecode_digest_py(image: dict) -> str:
             out.append(f"  ({joined})")
         out.append(")")
     for sname, fields in image.get("structs", {}).items():
-        out.append(f"(struct {_surface_name(sname)} {' '.join(_surface_name(ff) for ff in fields)})")
+        out.append(f"(struct {sname} {' '.join(fields)})")
     return "\n".join(out)
 
 
 def _emit_bc_module(ir) -> list[str]:
     """Emit PEACOCK probe lines that build बीज_एकांश from IR via bytecode.सूत्र APIs."""
     lines: list[str] = []
-    mod_name = _surface_name(ir.name) if ir.name else ""
+    mod_name = ir.name or ""
     lines.append(f'    स्थापय mod = नूतन_बीज_एकांश({_quote(mod_name)});')
     for use in ir.uses:
         lines.append(f'    बीज_एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     for sname, fields in ir.structs.items():
-        desc = f"(struct {_surface_name(sname)} {' '.join(_surface_name(f) for f in fields)})"
+        desc = f"(struct {sname} {' '.join(fields)})"
         lines.append(f'    बीज_एकांश_योजन_संरचना(mod, {_quote(desc)});')
     for fn_name, fn in ir.functions.items():
         bvar = generated_ident("b_", fn_name)
         caps = ",".join(sorted(fn.capabilities))
         ret_key = fn.return_type.display() if hasattr(fn.return_type, 'display') else str(fn.return_type)
         # surface ret type
-        for k, v in INTERNAL_TO_SOURCE.items():
-            ret_key = ret_key.replace(k, v)
-        lines.append(f'    स्थापय {bvar} = नूतन_बीज_निर्माता({_quote(_surface_name(fn_name))}, {len(fn.decl.params)}, {fn.slot_count}, {_quote(ret_key)}, {_quote(caps)});')
+        ret_key = surface_type(ret_key)
+        lines.append(f'    स्थापय {bvar} = नूतन_बीज_निर्माता({_quote(source_name(fn_name))}, {len(fn.decl.params)}, {fn.slot_count}, {_quote(ret_key)}, {_quote(caps)});')
         for instr in fn.instrs:
             op = instr.op
             dest = instr.dest
@@ -143,7 +148,7 @@ def _emit_bc_module(ir) -> list[str]:
             elif op == "unop":
                 lines.append(f'    बीज_उपरि_एकक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]});')
             elif op == "call":
-                callee = _surface_name(args[0]) if args[0] else ""
+                callee = source_name(args[0]) if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_call_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
@@ -173,35 +178,35 @@ def _emit_bc_module(ir) -> list[str]:
             elif op == "index_set":
                 lines.append(f'    बीज_उपरि_अनुक्रम_निर्धारण({bvar}, {args[0]}, {args[1]}, {args[2]});')
             elif op == "field_get":
-                fname = _surface_name(args[1]) if args[1] else ""
+                fname = _member(args) if args[1] else ""
                 kind = args[2] if len(args) > 2 else "struct_field"
                 lines.append(f'    बीज_उपरि_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')
             elif op == "struct_new":
-                callee = _surface_name(args[0]) if args[0] else ""
+                callee = args[0] if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_s_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
                 lines.append(f'    बीज_उपरि_संरचना_नूतन({bvar}, {dest}, {_quote(callee)}, {tmp});')
             elif op == "field_set":
-                fname = _surface_name(args[1]) if len(args) > 1 else ""
+                fname = args[1] if len(args) > 1 else ""
                 lines.append(f'    बीज_उपरि_क्षेत्र_निर्धारण({bvar}, {args[0]}, {_quote(fname)}, {args[2]});')
             elif op == "len":
                 lines.append(f'    बीज_उपरि_लम्बन({bvar}, {dest}, {args[0]});')
             elif op == "model_init":
-                mname = _surface_name(args[0]) if args[0] else ""
+                mname = args[0] if args[0] else ""
                 regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_mod_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
                 lines.append(f'    बीज_उपरि_प्रतिरूपक_आरम्भिक({bvar}, {dest}, {_quote(mname)}, {tmp});')
             elif op == "training_method":
-                tname = _surface_name(args[0]) if args[0] else ""
+                tname = args[0] if args[0] else ""
                 mname = _surface_name(args[1]) if len(args) > 1 else ""
                 regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_tr_{len(lines)}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in regs)}];')
                 lines.append(f'    बीज_उपरि_प्रशिक्षण_विधि({bvar}, {dest}, {_quote(tname)}, {_quote(mname)}, {tmp});')
             elif op == "field_get":
-                fname = _surface_name(args[1]) if args[1] else ""
+                fname = _member(args) if args[1] else ""
                 kind = args[2] if len(args) > 2 else "struct_field"
                 # encode kind as field|kind
                 lines.append(f'    बीज_उपरि_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(fname + "|" + kind)});')

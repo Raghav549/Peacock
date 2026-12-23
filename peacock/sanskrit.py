@@ -21,6 +21,7 @@ ARTIFACT_EXTENSION = ".बीज"
 MODEL_EXTENSION = ".ज्ञान"
 LANGUAGE_NAME = "मयूर"
 ENTRY_POINT = "मुख्य"
+ENTRY_LINK_NAME = "main"
 
 # Internal name -> native source name.  These are reserved standard vocabulary,
 # not translations performed on arbitrary user identifiers.
@@ -615,25 +616,58 @@ def internalise(text: str) -> str:
     return SOURCE_TO_INTERNAL.get(normalize_identifier(text), normalize_identifier(text))
 
 
-def internalise_path(parts: list[str] | tuple[str, ...]) -> list[str]:
-    return [internalise(part) for part in parts]
+def link_name(name: str) -> str:
+    """Return the key a user function has in IR and ``.बीज`` images.
+
+    Only the entry point has a machine name (``main``). Every other function
+    is keyed by its source spelling.
+    """
+
+    return ENTRY_LINK_NAME if name == ENTRY_POINT else name
+
+
+def source_name(name: str) -> str:
+    """Return the source spelling of a function key; the inverse of :func:`link_name`.
+
+    User functions, records, fields, parameters and declarations are stored as
+    written and must never pass through :func:`surface`, which translates
+    standard vocabulary only (``b`` is not ``ब``).
+    """
+
+    return ENTRY_POINT if name == ENTRY_LINK_NAME else name
 
 
 def surface(text: str) -> str:
-    """Render an internal identifier or dotted native name in Sanskrit."""
+    """Render an internal *standard* identifier or dotted native name in Sanskrit."""
 
     return ".".join(INTERNAL_TO_SOURCE.get(part, part) for part in text.split("."))
 
 
-def surface_type(text: str) -> str:
-    """Localise the standard type constructors inside a displayed type."""
+_TYPE_CONSTRUCTORS = frozenset({
+    "Int", "Float", "Bool", "String", "Unit", "Never", "Any", "List", "Tensor", "Color", "Canvas",
+    "Model", "Dataset", "Range", "Float32", "Float64", "Int32", "UI", "Scene3D", "Agent",
+})
 
-    result = text
-    # Longest first prevents Int being replaced inside Int32.
-    for internal in sorted(INTERNAL_TO_SOURCE, key=len, reverse=True):
-        if internal in {"Int", "Float", "Bool", "String", "Unit", "Never", "Any", "List", "Tensor", "Color", "Canvas", "Model", "Dataset", "Range", "Float32", "Float64", "Int32"}:
-            result = result.replace(internal, INTERNAL_TO_SOURCE[internal])
-    return result
+
+def surface_type(text: str) -> str:
+    """Localise the standard type constructors inside a displayed type.
+
+    Only whole words are translated: a record named ``Interval`` or ``Colored``
+    keeps its spelling.
+    """
+
+    result: list[str] = []
+    word: list[str] = []
+    for ch in text + "\0":
+        if is_identifier_continue(ch):
+            word.append(ch)
+            continue
+        if word:
+            name = "".join(word)
+            result.append(_LEXICON[name] if name in _TYPE_CONSTRUCTORS else name)
+            word.clear()
+        result.append(ch)
+    return "".join(result[:-1])
 
 
 def internalise_enum(value: str) -> str:

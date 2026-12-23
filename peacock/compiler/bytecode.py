@@ -32,6 +32,8 @@ OPCODES: dict[str, tuple[int, int]] = {
     "BINOP": (1, 1),
     "UNOP": (1, 1),
     "CALL": (2, 2),
+    "PUSH_FUNCTION": (1, 1),
+    "CALL_VALUE": (1, 1),
     "CALL_NATIVE": (2, 2),
     "METHOD": (2, 2),
     "MODEL_INIT": (2, 2),
@@ -152,6 +154,14 @@ class BytecodeCompiler:
                 for r in regs:
                     emit(["PUSH_SLOT", r], span)
                 emit(["CALL", name, len(regs)], span)
+                emit(["STORE_SLOT", instr.dest], span)
+            elif op == "function":
+                emit(["PUSH_FUNCTION", instr.args[0]], span)
+                emit(["STORE_SLOT", instr.dest], span)
+            elif op == "call_value":
+                for r in (instr.args[0], *instr.args[1]):
+                    emit(["PUSH_SLOT", r], span)
+                emit(["CALL_VALUE", len(instr.args[1])], span)
                 emit(["STORE_SLOT", instr.dest], span)
             elif op == "call_native":
                 name, regs = instr.args
@@ -308,6 +318,14 @@ def compile_bytecode(module: IRModule) -> BytecodeResult:
     return BytecodeCompiler(module).compile()
 
 
+# The first operand of these is looked up by name, so it must be text.
+_NAMED_OPERAND = frozenset(
+    {"BINOP", "UNOP", "CALL", "CALL_NATIVE", "PUSH_FUNCTION", "METHOD", "MODEL_INIT", "TRAINING_METHOD", "STRUCT_NEW", "FIELD_GET"}
+)
+# Which operand says how many values the instruction takes from the stack.
+_COUNT_OPERAND = {"CALL": 2, "CALL_NATIVE": 2, "CALL_VALUE": 1, "METHOD": 2, "STRUCT_NEW": 2, "MAKE_LIST": 1}
+
+
 def verify_image(image: dict[str, Any]) -> None:
     """Validate a bytecode program image; raises BytecodeError on invalid input."""
     if not isinstance(image, dict):
@@ -360,13 +378,18 @@ def verify_image(image: dict[str, Any]) -> None:
             if not isinstance(instr, list) or not instr:
                 raise BytecodeError(f"function '{name}' instruction {ip} is malformed")
             op = instr[0]
-            if op not in OPCODES:
+            if not isinstance(op, str) or op not in OPCODES:
                 raise BytecodeError(f"function '{name}' uses unknown opcode '{op}'")
             lo, hi = OPCODES[op]
             if not (lo <= len(instr) - 1 <= hi):
                 raise BytecodeError(
                     f"function '{name}' instruction {ip} ('{op}') has wrong argument count"
                 )
+            if op in _NAMED_OPERAND and not isinstance(instr[1], str):
+                raise BytecodeError(f"function '{name}' instruction {ip} ('{op}') needs a name")
+            count = instr[_COUNT_OPERAND[op]] if op in _COUNT_OPERAND else 0
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise BytecodeError(f"function '{name}' instruction {ip} ('{op}') has an invalid operand count")
             if op in ("PUSH_SLOT", "STORE_SLOT"):
                 slot = instr[1]
                 if not isinstance(slot, int) or not (0 <= slot < slots):
@@ -387,6 +410,9 @@ def verify_image(image: dict[str, Any]) -> None:
             elif op == "UNOP":
                 if instr[1] not in _UNOPS:
                     raise BytecodeError(f"function '{name}' instruction {ip}: unknown unop")
+            elif op == "PUSH_FUNCTION":
+                if instr[1] not in functions:
+                    raise BytecodeError(f"function '{name}' refers to unknown function '{instr[1]}'")
             elif op == "CALL":
                 callee = instr[1]
                 argc = instr[2]

@@ -74,6 +74,8 @@ container with a SHA-256 digest. The VM verifies the image again on load.
 | `UNOP` | operator | pop 1, push 1 |
 | `CALL` | function, argc | pop args, push result |
 | `CALL_NATIVE` | name, argc | pop args, push result |
+| `PUSH_FUNCTION` | name | push a function value |
+| `CALL_VALUE` | argc | pop args and the function value below them, push result |
 | `METHOD` | receiver type, name, argc | pop receiver+args, push result |
 | `MODEL_INIT` | model, seed-count | pop seed, push Model |
 | `TRAINING_METHOD` | training, method, argc | pop args, push result |
@@ -122,7 +124,8 @@ reachability alone would consider them dead.
 * every opcode is known and operands have the expected types/arity;
 * slot indices are within `slots`;
 * jump and catch targets are in range and point at instruction boundaries;
-* `CALL`/`CALL_NATIVE`/`METHOD`/`TRAINING_METHOD` names and arities;
+* `CALL`/`CALL_NATIVE`/`PUSH_FUNCTION`/`METHOD`/`TRAINING_METHOD` names and arities;
+* the number of values taken by `CALL_VALUE`, `METHOD`, `STRUCT_NEW` and `MAKE_LIST`;
 * capability names are known;
 * struct field order and model/training references;
 * `main` exists as a zero-arity function for execution.

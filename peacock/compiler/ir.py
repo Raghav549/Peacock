@@ -16,6 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from peacock.sanskrit import internalise, link_name
+
 from . import builtins as B
 from . import types as T
 from .ast_nodes import (
@@ -106,7 +108,7 @@ class IRModule:
 
 
 #: Operations whose output is a pure function of their inputs, used by DCE.
-PURE_OPS = {
+PURE_OPS = {"function", 
     "const",
     "move",
     "make_range",
@@ -149,7 +151,7 @@ class IRBuilder:
         self.stmts(self.fn.decl.body.statements)
         self.emit("return", args=(None,))
         return IRFunction(
-            self.fn.name,
+            link_name(self.fn.name),
             self.fn.decl,
             self.fn.return_type,
             self.next_reg,
@@ -247,7 +249,7 @@ class IRBuilder:
                 self.emit(
                     "field_get",
                     old,
-                    (base, target.name, target.field_kind or "struct_field"),
+                    (base, _member_name(target), target.field_kind or "struct_field"),
                     span=target.span,
                     dest_type=target.ty,
                 )
@@ -432,6 +434,8 @@ class IRBuilder:
             r = self.new_reg()
             if expr.resolution == "local":
                 self.emit("slot_get", r, (expr.symbol.slot,), dest_type=expr.ty, span=expr.span)
+            elif expr.resolution == "function":
+                self.emit("function", r, (link_name(expr.symbol.name),), dest_type=expr.ty, span=expr.span)
             else:
                 raise AssertionError(f"non-local name reached codegen: {expr.ident} ({expr.resolution})")
             return r
@@ -463,7 +467,7 @@ class IRBuilder:
             self.emit(
                 "field_get",
                 r,
-                (base, expr.name, expr.field_kind or "struct_field"),
+                (base, _member_name(expr), expr.field_kind or "struct_field"),
                 dest_type=expr.ty,
                 span=expr.span,
             )
@@ -551,7 +555,13 @@ class IRBuilder:
             provided = [self.expr(arg) for arg in expr.args]
             ordered = [provided[i] for i in expr.arg_order if i >= 0]
             r = self.new_reg()
-            self.emit("call", r, (expr.target.name, tuple(ordered)), dest_type=expr.ty, span=expr.span)
+            self.emit("call", r, (link_name(expr.target.name), tuple(ordered)), dest_type=expr.ty, span=expr.span)
+            return r
+        if kind == "value":
+            callee = self.expr(expr.callee)
+            args = [self.expr(arg) for arg in expr.args]
+            r = self.new_reg()
+            self.emit("call_value", r, (callee, tuple(args)), dest_type=expr.ty, span=expr.span)
             return r
         if kind == "struct":
             provided = [self.expr(arg) for arg in expr.args]
@@ -573,7 +583,7 @@ class IRBuilder:
             self.emit(
                 "method",
                 r,
-                (field.name, receiver, tuple(args)),
+                (expr.target[1], receiver, tuple(args)),
                 dest_type=expr.ty,
                 span=expr.span,
             )
@@ -614,10 +624,18 @@ class IRBuilder:
         raise AssertionError(f"unhandled call kind {kind}")
 
 
+def _member_name(expr: Field) -> str:
+    """Record fields keep the source spelling; built-in properties use internal names."""
+
+    if (expr.field_kind or "struct_field") == "struct_field":
+        return expr.name
+    return internalise(expr.name)
+
+
 def build_ir(program: TypedProgram, source: str = "", source_path: str = "<source>") -> IRModule:
     functions: dict[str, IRFunction] = {}
     for name, fn in program.functions.items():
-        functions[name] = IRBuilder(fn).build()
+        functions[link_name(name)] = IRBuilder(fn).build()
     structs = {name: list(sym.field_names) for name, sym in program.structs.items()}
     models: dict[str, ModelSpec] = {}
     for name, model in program.models.items():
@@ -783,6 +801,12 @@ class IRVerifier:
                 for target in (t, f):
                     if target not in labels:
                         self.fail(fn, index, f"branch target '{target}' does not exist")
+            elif op == "function":
+                if instr.args[0] not in self.module.functions:
+                    self.fail(fn, index, f"reference to unknown function '{instr.args[0]}'")
+            elif op == "call_value":
+                for reg in (instr.args[0], *instr.args[1]):
+                    self._check_reg(fn, index, reg, reg_types)
             elif op == "call":
                 name, arg_regs = instr.args
                 if name not in self.module.functions:

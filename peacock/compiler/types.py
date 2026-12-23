@@ -60,6 +60,15 @@ class ListType(Type):
 
 
 @dataclass(frozen=True, slots=True)
+class FunctionType(Type):
+    params: tuple[Type, ...]
+    result: Type
+
+    def display(self) -> str:
+        return f"कार्य({', '.join(p.display() for p in self.params)}) -> {self.result.display()}"
+
+
+@dataclass(frozen=True, slots=True)
 class StructType(Type):
     name: str
 

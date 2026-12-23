@@ -11,7 +11,6 @@ from peacock.sanskrit import (
     LEGACY_STANDARD_WORDS,
     ascii_digits,
     identifier_scripts,
-    internalise,
     is_decimal_digit,
     is_identifier_continue,
     is_identifier_start,
@@ -133,7 +132,7 @@ class Lexer:
                 self._advance()
                 tokens.append(Token(_PUNCT2[two], two, None, self._span_from(start, line, col)))
                 continue
-            if ch in _PUNCT1:
+            if ch in _PUNCT1 and two != "=>":
                 self._advance()
                 tokens.append(Token(_PUNCT1[ch], ch, None, self._span_from(start, line, col)))
                 continue
@@ -148,7 +147,7 @@ class Lexer:
             elif ch == "!":
                 self.diag.error(
                     "PE1004",
-                    "unexpected '!'; use the keyword 'not' for logical negation",
+                    "unexpected '!'; use the keyword 'न' for logical negation",
                     self._span_from(start, line, col),
                 )
             elif ch == "=" and self._peek(1) == ">":
@@ -250,9 +249,10 @@ class Lexer:
                 span,
                 hint="देवनागरीलिपिं प्रयुङ्क्ताम्। strict identifiers allow Devanagari letters, marks, digits and underscore; strings, comments, URLs and FFI names stay exempt",
             )
-        # Standard Sanskrit names canonicalise to stable internal identifiers;
-        # all user-defined Unicode names retain their NFC spelling.
-        return Token(TokenKind.IDENT, text, internalise(normalised), span)
+        # The lexer cannot know whether a word names a user symbol or standard
+        # vocabulary, so it keeps the NFC source spelling. The parser and the
+        # semantic analyser call ``internalise`` where only standard names fit.
+        return Token(TokenKind.IDENT, text, normalised, span)
 
     def _check_strict_number(self, text: str, start: int, line: int, col: int) -> None:
         """Strict source mode accepts Devanagari digits in numeric literals.
@@ -424,7 +424,11 @@ class Lexer:
                         return None
                     self._advance()
                     try:
-                        parts.append(chr(int(hex_digits, 16)))
+                        code = int(hex_digits, 16)
+                        # A lone surrogate is not a scalar value and has no UTF-8 form.
+                        if 0xD800 <= code <= 0xDFFF:
+                            raise ValueError(code)
+                        parts.append(chr(code))
                     except (ValueError, OverflowError):
                         self.diag.error(
                             "PE1024",

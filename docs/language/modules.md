@@ -28,6 +28,10 @@ self-hosting the compiler.
   (`तन्त्रजाल`, `सञ्चय`, `गणित`, `पाठ्य`, etc.) is treated as a file import.
 * File search: `<base_dir>/<dotted_path>.सूत्र` and `<base_dir>/peacock_modules/<dotted_path>.सूत्र`
   with both internal and surface (Sanskrit) file-name variants.
+* A name not found there is looked up in the PEACOCK library
+  (`bootstrap/portable/`): `महासङ्ख्या`, `प्राचीनगणितम्`.
+* A file imported from several places is loaded and merged once.
+* `क.ख(…)` finds the function `ख` declared in `क`, or else `क_ख`.
 * Imports are merged flat: top-level `कार्य`/`संघटन`/`प्रतिमान`/`अभ्यास` become
   available in the importer. Duplicate names are errors.
 * Recursive imports are resolved depth-first; circular imports are rejected

@@ -32,9 +32,10 @@ use-decl       = "उपयोग" IDENT { "." IDENT } [ "रूपेण" IDENT
 * `प्रकरण` is optional but, if present, MUST be the first item.
 * A module name does not create a namespace for values; v0.4 has one flat
   value namespace per program plus qualified file-module namespaces.
-* `उपयोग` imports a namespace. Two forms are supported:
+* `उपयोग` imports a namespace. Three forms are supported:
   - **Standard-library namespace:** `गणित`, `तन्त्रजाल`, `रङ्ग`, `चित्र`, `गति`, `सञ्चय`, `पाठ्य`, `प्रक्रिया`, `व्याकरण`, `दृश्य`, `त्रिअयाम`, `अभिकर्तृ`, `गणनयन्त्र`, or `सेवक`. Example: `उपयोग गणित;` or `उपयोग गणित रूपेण g;` with optional `रूपेण` alias.
-  - **File module:** `उपयोग सहायक;` or `उपयोग pkg.गणित;` or `उपयोग सहायक रूपेण S;`. The path is resolved to `<base_dir>/<dotted>.सूत्र` and `<base_dir>/peacock_modules/<dotted>.सूत्र` (both internal and surface spellings). File imports are merged flat for unqualified use and kept for qualified `सहायक.वर्ग` / `S.वर्ग` calls. Recursive imports are depth-first; circular imports are `PE3001`. When `रूपेण` is used, only the alias is the valid namespace; the original name is not injected.
+  - **Library written in PEACOCK:** `महासङ्ख्या` (unlimited integers) and `प्राचीनगणितम्` (historical algorithms). See [the mathematics guide](docs/mathematics.md). A file of the same name beside the program takes precedence in the reference implementation; the native compiler uses its built-in copy.
+  - **File module:** `उपयोग सहायक;` or `उपयोग pkg.गणित;` or `उपयोग सहायक रूपेण S;`. The path is resolved to `<base_dir>/<dotted>.सूत्र` and `<base_dir>/peacock_modules/<dotted>.सूत्र` (both internal and surface spellings). File imports are merged flat for unqualified use and kept for qualified `सहायक.वर्ग` / `S.वर्ग` calls. `क.ख(…)` finds the function `ख` declared in `क`, or else `क_ख`. Recursive imports are depth-first; circular imports are `PE3001`. A file imported from several places is loaded once. When `रूपेण` is used, only the alias is the valid namespace; the original name is not injected.
 * A namespace (builtin or file) MUST be imported before its members are used.
 * Declarations are order-independent: a function may call one declared later.
 * Names are Unicode identifiers. The first character is `_` or a Unicode
@@ -670,7 +671,7 @@ layout.
 The following are **not** part of this version and must not be assumed to work:
 
 * user-defined modules/files, generics, traits, enums, pattern matching,
-  closures, first-class functions, operator overloading;
+  closures (function values capture nothing), operator overloading;
 * classes/inheritance, interfaces, visibility, `सार्वजनिक`, `स्थिर`;
 * general concurrency, async/await, language threads or generators (host HTTP
   and window implementations use bounded implementation threads internally);

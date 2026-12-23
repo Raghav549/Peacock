@@ -32,7 +32,7 @@ is the honest substrate for these questions.
 
 | File | Contents |
 |---|---|
-| [references.bib](references.bib) | 178 bibliographic entries (papers, books, standards, RFCs) covering the areas PEACOCK draws on |
+| [references.bib](references.bib) | 214 bibliographic entries (papers, books, standards, RFCs) covering the areas PEACOCK draws on |
 | [literature-review.md](literature-review.md) | What the literature establishes, what PEACOCK adopts or rejects, and where the implementation is thinner than the state of the art |
 | [open-questions.md](open-questions.md) | 18 numbered research questions with hypotheses, experiment designs, metrics, decision rules and current status |
 | [architecture-decisions.md](architecture-decisions.md) | ADR-0001 … ADR-0023: context, decision, alternatives, consequences, and what would reverse each decision |

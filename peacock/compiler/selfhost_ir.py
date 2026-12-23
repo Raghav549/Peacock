@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from peacock.sources import source_root
 
-from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS, generated_ident
+from peacock.sanskrit import INTERNAL_TO_SOURCE, LEGACY_KEYWORDS, generated_ident, source_name
 
 from . import types as T
 from .ir import build_ir, IRModule, IRFunction, IRInstr
@@ -97,7 +97,7 @@ def _instr_digest_py(instr: IRInstr) -> str:
         suffix = f" :{tk}" if tk else ""
         return f"({op}{dest_part} {args[0]} {args[1]}{suffix})"
     if op in ("call", "call_native"):
-        callee = _surface_name(args[0]) if args[0] else ""
+        callee = source_name(args[0]) if op == "call" else _surface_name(args[0])
         joined = ",".join(str(x) for x in args[1]) if len(args) > 1 and isinstance(args[1], (list, tuple)) else ""
         suffix = f" :{_surface_type_key(dest_type)}" if dest_type is not None else ""
         if joined:
@@ -120,10 +120,10 @@ def _instr_digest_py(instr: IRInstr) -> str:
         return f"({op}{dest_part} {args[0]} {args[1]} {args[2]})"
     if op == "field_get":
         suffix = f" :{tk}" if tk else ""
-        fname = _surface_name(args[1]) if args[1] else ""
+        fname = _member(args) if args[1] else ""
         return f"({op}{dest_part} {args[0]} {fname}{suffix})"
     if op == "field_set":
-        fname = _surface_name(args[1]) if len(args) > 1 else ""
+        fname = args[1] if len(args) > 1 else ""
         return f"({op}{dest_part} {args[0]} {fname} {args[2]})"
     if op == "len":
         suffix = f" :{tk}" if tk else ""
@@ -135,14 +135,14 @@ def _instr_digest_py(instr: IRInstr) -> str:
     if op == "struct_new":
         joined = ",".join(str(x) for x in args[1]) if len(args) > 1 and isinstance(args[1], (list, tuple)) else ""
         suffix = f" :{tk}" if tk else ""
-        sname = _surface_name(args[0]) if args[0] else ""
+        sname = args[0] if args[0] else ""
         if joined:
             return f"({op}{dest_part} {sname} [{joined}]{suffix})"
         return f"({op}{dest_part} {sname}{suffix})"
     if op in ("model_init", "training_method"):
         # model_init: args (model_name, tuple), training_method: (training_name, method, tuple)
         if op == "model_init":
-            mname = _surface_name(args[0]) if args[0] else ""
+            mname = args[0] if args[0] else ""
             arg_regs = args[1] if len(args) > 1 else []
             joined = ",".join(str(x) for x in arg_regs) if arg_regs else ""
             suffix = f" :{_surface_type_key(dest_type)}" if dest_type is not None else ""
@@ -150,7 +150,7 @@ def _instr_digest_py(instr: IRInstr) -> str:
                 return f"({op}{dest_part} {mname} [{joined}]{suffix})"
             return f"({op}{dest_part} {mname}{suffix})"
         else:
-            tname = _surface_name(args[0]) if args[0] else ""
+            tname = args[0] if args[0] else ""
             mname = _surface_name(args[1]) if len(args) > 1 else ""
             arg_regs = args[2] if len(args) > 2 else []
             joined = ",".join(str(x) for x in arg_regs) if arg_regs else ""
@@ -181,6 +181,11 @@ def _instr_digest_py(instr: IRInstr) -> str:
     parts = " ".join(str(a) for a in args)
     return f"({op}{dest_part} {parts})"
 
+def _member(args) -> str:
+    """Record fields are source names; only built-in properties are translated."""
+    return args[1] if args[2] == "struct_field" else _surface_name(args[1])
+
+
 def _surface_name(name: str) -> str:
     # Convert internal identifiers to Sanskrit surface where mapping exists
     # Handles dotted names like "text.is_alpha" -> "पाठ्य.वर्णः"
@@ -190,21 +195,24 @@ def _surface_name(name: str) -> str:
     return INTERNAL_TO_SOURCE.get(name, name)
 
 def _surface_type_key(ty) -> str:
+    # Record names belong to the program; only standard type names are translated.
+    if isinstance(ty, T.ListType):
+        return f"list<{_surface_type_key(ty.element)}>"
+    if isinstance(ty, T.StructType):
+        return ty.name
     k = _type_key(ty)
-    # Surface primitive and opaque type names inside key
     for internal, surface in INTERNAL_TO_SOURCE.items():
-        # Replace only whole-word occurrences to avoid partial
         k = re.sub(rf'\b{re.escape(internal)}\b', surface, k)
     return k
 
 def ir_module_digest(ir: IRModule) -> str:
-    mod_name = _surface_name(ir.name) if ir.name else ""
+    mod_name = ir.name or ""
     lines = [f"(module {mod_name}"]
     for use in ir.uses:
         lines[0] += f" (use {_surface_name(use)})"
     lines[0] += ")"
     for fn_name, fn in ir.functions.items():
-        surf_fn = _surface_name(fn.name)
+        surf_fn = source_name(fn.name)
         surf_ret = _surface_type_key(fn.return_type)
         lines.append(f"(fn {surf_fn} slots={fn.slot_count} ret={surf_ret}")
         for instr in fn.instrs:
@@ -212,8 +220,8 @@ def ir_module_digest(ir: IRModule) -> str:
             lines.append(f"  {d}")
         lines.append(")")
     for sname, fields in ir.structs.items():
-        surf_s = _surface_name(sname)
-        surf_fields = " ".join(_surface_name(f) for f in fields)
+        surf_s = sname
+        surf_fields = " ".join(fields)
         lines.append(f"(struct {surf_s} {surf_fields})")
     return "\n".join(lines)
 
@@ -226,13 +234,13 @@ def _peacock_type_key(ty) -> str:
 
 def _emit_ir_module(ir: IRModule) -> list[str]:
     lines: list[str] = []
-    mod_name = _surface_name(ir.name) if ir.name else ""
+    mod_name = ir.name or ""
     lines.append(f'    स्थापय mod = नूतन_एकांश({_quote(mod_name)});')
     for use in ir.uses:
         lines.append(f'    एकांश_योजन_प्रयोग(mod, {_quote(_surface_name(use))});')
     _counter = 0
     for fn_name, fn in ir.functions.items():
-        surf_fn = _surface_name(fn_name)
+        surf_fn = source_name(fn_name)
         bvar = generated_ident("b_", fn_name)
         tk = _peacock_type_key(fn.return_type)
         lines.append(f'    स्थापय {bvar} = नूतन_निर्माता({_quote(surf_fn)}, {fn.decl.slot_count}, {_quote(tk)});')
@@ -266,7 +274,7 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
             elif op == "unop":
                 lines.append(f'    लेखन_एकक्रिया({bvar}, {dest}, {_quote(args[0])}, {args[1]}, {_quote(tk2)});')
             elif op == "call":
-                callee = _surface_name(args[0]) if args[0] else ""
+                callee = source_name(args[0]) if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 else []
                 arr = f"[{','.join(str(x) for x in arg_regs)}]" if arg_regs else "[]"
                 tmp = f"tmp_call_{_counter}"
@@ -304,9 +312,9 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
             elif op == "index_set":
                 lines.append(f'    लेखन_अनुक्रम_निर्धारण({bvar}, {args[0]}, {args[1]}, {args[2]});')
             elif op == "field_get":
-                lines.append(f'    लेखन_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(_surface_name(args[1]))}, {_quote(tk2)});')
+                lines.append(f'    लेखन_क्षेत्र_प्राप्ति({bvar}, {dest}, {args[0]}, {_quote(_member(args))}, {_quote(tk2)});')
             elif op == "field_set":
-                lines.append(f'    लेखन_क्षेत्र_निर्धारण({bvar}, {args[0]}, {_quote(_surface_name(args[1]))}, {args[2]});')
+                lines.append(f'    लेखन_क्षेत्र_निर्धारण({bvar}, {args[0]}, {_quote(args[1])}, {args[2]});')
             elif op == "len":
                 lines.append(f'    लेखन_लम्बन({bvar}, {dest}, {args[0]}, {_quote(tk2)});')
             elif op == "assert":
@@ -315,7 +323,7 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
                 else:
                     lines.append(f'    लेखन_निश्चय({bvar}, {args[0]}, -१);')
             elif op == "struct_new":
-                callee = _surface_name(args[0]) if args[0] else ""
+                callee = args[0] if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_sargs_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
@@ -338,13 +346,13 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
             elif op == "finally_end":
                 lines.append(f'    लेखन_अन्तिम_अन्त({bvar}, {_quote(args[0])});')
             elif op == "model_init":
-                mname = _surface_name(args[0]) if args[0] else ""
+                mname = args[0] if args[0] else ""
                 arg_regs = list(args[1]) if len(args) > 1 and args[1] else []
                 tmp = f"tmp_model_{_counter}"
                 lines.append(f'    स्थापय {tmp}: सूची<पूर्णाङ्क> = [{",".join(str(x) for x in arg_regs)}];')
                 lines.append(f'    लेखन_प्रतिरूपक_आरम्भिक({bvar}, {dest}, {_quote(mname)}, {tmp}, {_quote(tk2)});')
             elif op == "training_method":
-                tname = _surface_name(args[0]) if args[0] else ""
+                tname = args[0] if args[0] else ""
                 mname = _surface_name(args[1]) if len(args) > 1 else ""
                 arg_regs = list(args[2]) if len(args) > 2 and args[2] else []
                 tmp = f"tmp_train_{_counter}"
@@ -359,8 +367,8 @@ def _emit_ir_module(ir: IRModule) -> list[str]:
         # verification
         lines.append(f'    निश्चिनु(सत्यापन_कृत्य({generated_ident("kary_", fn_name)}) == "");')
     for sname, fields in ir.structs.items():
-        surf_s = _surface_name(sname)
-        surf_fields = " ".join(_surface_name(f) for f in fields)
+        surf_s = sname
+        surf_fields = " ".join(fields)
         desc = f"(struct {surf_s} {surf_fields})"
         lines.append(f'    एकांश_योजन_संरचना(mod, {_quote(desc)});')
     lines.append(f'    मुद्रय(एकांश_सारांश(mod));')

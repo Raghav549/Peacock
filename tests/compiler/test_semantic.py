@@ -84,10 +84,10 @@ class TypeCheckingTests(unittest.TestCase):
         diagnostic = expect_diagnostic(
             'कार्य मुख्य() -> एकक { स्थापय क्ष: Strng = "a"; }', "PE3003", "unknown type"
         )
-        self.assertIn("String", diagnostic.hint or "")
+        self.assertIn("अक्षरमाला", diagnostic.hint or "")
 
     def test_any_cannot_be_written_in_source(self):
-        expect_diagnostic('कार्य मुख्य() -> एकक { स्थापय क्ष: सर्व = 1; }', "PE3012", "Any")
+        expect_diagnostic('कार्य मुख्य() -> एकक { स्थापय क्ष: सर्व = 1; }', "PE3012", "सर्व")
 
 
 class NameResolutionTests(unittest.TestCase):
@@ -110,9 +110,10 @@ class NameResolutionTests(unittest.TestCase):
     def test_duplicate_parameter(self):
         expect_diagnostic('कार्य f(क्ष: पूर्णाङ्क, क्ष: पूर्णाङ्क) -> पूर्णाङ्क { प्रत्यानय क्ष; }', "PE3001")
 
-    def test_function_as_value_rejected(self):
+    def test_function_is_a_value_and_a_record_type_is_not(self):
+        compile_ok('कार्य f() -> एकक { }\nकार्य मुख्य() -> एकक { स्थापय ग = f; }')
         expect_diagnostic(
-            'कार्य f() -> एकक { }\nकार्य मुख्य() -> एकक { स्थापय ग = f; }', "PE3012", "first-class"
+            'संघटन त { क: पूर्णाङ्क }\nकार्य मुख्य() -> एकक { स्थापय ग = त; }', "PE3012", "must be constructed"
         )
 
     def test_unused_variable_warning(self):

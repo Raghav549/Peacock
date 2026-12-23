@@ -49,6 +49,13 @@ class RangeValue:
         return max(0, self.end - self.start)
 
 
+@dataclass(frozen=True)
+class FunctionValue:
+    """A reference to a declared function; there is no captured state."""
+
+    name: str
+
+
 def is_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -74,6 +81,8 @@ def type_name(value) -> str:
         return INTERNAL_TO_SOURCE["Range"]
     if isinstance(value, StructInstance):
         return value.type_name
+    if isinstance(value, FunctionValue):
+        return "कार्य"
     from peacock.frontend.ui import UIBuilder
 
     if isinstance(value, UIBuilder):

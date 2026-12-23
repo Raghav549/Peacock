@@ -314,6 +314,9 @@ class Optimizer:
             elif op in ("call", "call_native", "struct_new", "model_init"):
                 for arg in instr.args[1]:
                     used.add(arg)
+            elif op == "call_value":
+                used.add(instr.args[0])
+                used.update(instr.args[1])
             elif op == "method":
                 used.add(instr.args[1])
                 for arg in instr.args[2]:

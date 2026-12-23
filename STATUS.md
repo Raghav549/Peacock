@@ -4,7 +4,7 @@
 
 [Guide, coverage and gaps](docs/sankalak.md)
 
-A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 23 top-level examples compile; with their output files 22 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. The first build uses the C seed. `अन्ते`, runtime-fault catching, 67 natives and other platforms are missing. Compiled programs have no run-time sandbox.
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 24 top-level examples compile; with their output files 23 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. It builds from a native seed without C or Python. 50 of the 174 catalogued natives and other platforms are missing. Compiled programs have no run-time sandbox.
 
 ## 0.14.0 experimental runtime
 
@@ -267,7 +267,7 @@ byte-for-byte. Android/iOS were not built.
   and model declarations are not silently
   compiled. Embedded C state is currently process-global, not thread-safe or
   reentrant; the ABI is not stable across versions.
-* **Language:** user modules are file-based `उपयोग` with qualified `module.func` and `रूपेण` aliases (flat+qualified merge, no visibility control or package versioning); generics, closures, enums/match, traits, first-class functions, general concurrency and async/await remain unimplemented.
+* **Language:** user modules are file-based `उपयोग` with qualified `module.func` and `रूपेण` aliases (flat+qualified merge, no visibility control or package versioning); functions can be stored and passed as values without captured state; generics, closures, enums/match, traits, general concurrency and async/await remain unimplemented.
 * **LLM agents:** bounded iteration over host-registered tools, not AGI,
   unrestricted autonomy or a bundled model. No external hosted-model quality
   evaluation was performed. Tool handlers are cooperative and need their own
