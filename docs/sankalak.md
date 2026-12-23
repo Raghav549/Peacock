@@ -28,7 +28,8 @@ On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110
 - Calls use a 64 MiB stack, about two million frames of a small recursive function; the Python VM allows 128 by default. Overflow fails with `PE4003`. There is no step limit.
 - `गृह्ण` catches the same faults as the Python runtime (overflow, division by zero, bad index, math domain, failed assertion, I/O errors and `क्षिप`), with the same message text. Resource limits (`PE4003`) cannot be caught. `अन्ते` runs on every way out of its block.
 - An uncaught fault prints `PE####: message` to stderr and exits with status 3. There is no stack trace.
-- `sqrt`, `exp`, `log`, `sin`, `cos` and float `**` stay within 1 ulp of the exact value. Results can differ from glibc in the last digit.
+- The `गणित` functions and float `**` stay within 1 ulp of the exact value. Results can differ from glibc in the last digit. Domain and range faults have the same codes and messages as the Python runtime.
+- `विह्वल` cannot be caught and does not run `अन्ते`; like a failed native call it prints `PE4011: message` and exits with status 3.
 - **There is no sandbox.** `अधिकार` is checked at compile time only. A compiled program can read and write anything its user can: there are no run-time grants and no filesystem root. The server binds to 127.0.0.1 only and needs `--listen`.
 
 ## Differences from the other implementations
@@ -39,20 +40,21 @@ On a 2-core x86-64 machine the compiler compiles itself in about 0.2 s using 110
 | `यत्न` catches runtime faults (bad index, `% ०`) | yes | yes | no |
 | `अन्ते` | yes | yes | no |
 | `मुद्रय` of a non-text value | error | allowed | error |
+| ASCII digits in source (`12`) | error | allowed unless `--strict-source` | error |
 | Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
 | Reserved words used as names | error | error | allowed |
 
 ## Not supported yet
 
-- Ranges as values (`स्थापय र = ०..३;`) and string methods such as `.बृहदक्षर`.
-- 67 of the 174 native functions in the Python catalog, listed by their English identifiers:
-  - global: `range`, `tensor`, `int`, `abs`, `panic`
-  - math (only `sqrt`, `exp`, `log`, `sin`, `cos` exist): `log2`, `tan`, `atan2`, `pow`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`, `pi`, `e`
+- The string methods `.बृहदक्षर`, `.लघ्वक्षर`, `.आरम्भयुक्त` and `.अन्तयुक्त`.
+- 50 of the 174 native functions in the Python catalog, listed by their English identifiers:
+  - global: `tensor`
   - colour: `srgb`, `oklab`, `mix`, `lighten`, `darken`, `rotate_hue`, `complement`, `luminance`, `contrast`, `palette`, `adapt`, `tone_map`
-  - graphics: `clear`, `line`, `glow`; text: `chr`; agent: `facts`; gpu: `backends`, `multiply`, `relu`
+  - graphics: `clear`, `line`, `glow`; agent: `facts`; gpu: `backends`, `multiply`, `relu`
   - nn: `cross_entropy`, `dataset`, `train`, `accuracy`, `loss`, `predict`, `conv2d`, `solve`, `save`, `load`
   - vyakarana: `search`, `adhikara_info`, `literature`, `conjugation_table`, `samasa_type`, `karaka_info`, `karaka_list`, `prakriti_vibhaga`, `validation_sentence`, `rule_apply`, `viccheda`, `sandhi_validate`
   - ui: `link`, `grid`, `bounds`, `to_html`, `post_event`, `pending_events`, `set_enabled`, `focus`
+- Some signatures differ, following the C backend: `colour.oklch`, `graphics.save`, `server.respond`, `nn.parameter`, `nn.max_abs_diff`, `scene3d.rotate` and `scene3d.material` take different arguments, and `ui.next_event` needs `अधिकार दृश्य`.
 - Some natives require arguments that are optional in Python.
 - `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
 - Linux x86-64 only, without debug information.

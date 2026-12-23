@@ -468,6 +468,67 @@ class SankalakTests(unittest.TestCase):
 """)
         self.assert_matches_reference(source, "finally")
 
+    def test_ranges_conversions_and_code_points_match_the_reference(self):
+        body = """    स्थापय र = ०..३;
+    स्थापय श = परिसर(५, ५);
+    मुद्रय(पाठ्यीकरण(र) + " " + पाठ्यीकरण(दैर्घ्य(र)) + " " + पाठ्यीकरण(दैर्घ्य(श)) + " " + प्रकारनाम(श));
+    मुद्रय(पाठ्यीकरण([र, श, परिसर(-३, १०)]) + पाठ्यीकरण(धारक(१..२)));
+    मुद्रय(पाठ्यीकरण([र, श].अन्तर्भूत(परिसर(५, ५))) + पाठ्यीकरण([र, श].सूचकाङ्क(१..२)));
+    प्रति क मध्ये र { मुद्रय(पाठ्यीकरण(क)); }
+    प्रति क मध्ये १ + १..५ - १ { मुद्रय(पाठ्यीकरण(क)); }
+    मुद्रय(पाठ्यीकरण(पूर्णीकरण(-३.९)) + " " + पाठ्यीकरण(पूर्णीकरण(५)) + " " + पाठ्यीकरण(दशमलवीकरण(२))
+        + " " + पाठ्यीकरण(निरपेक्ष(-२.५)) + " " + पाठ्यीकरण(निरपेक्ष(-०.०)) + " " + पाठ्यीकरण(निरपेक्ष(-७)));
+    मुद्रय(पाठ्य.सङ्ख्याक्षर(६५) + पाठ्य.सङ्ख्याक्षर(२३२५) + पाठ्य.सङ्ख्याक्षर(१२८५१२) + पाठ्य.सङ्ख्याक्षर(२३३));
+    प्रति क मध्ये [५५२९६, -१, १११४११२] {
+        यत्न { मुद्रय(पाठ्य.सङ्ख्याक्षर(क)); } गृह्ण (त्रु) { मुद्रय(त्रु); }
+    }
+    यत्न { मुद्रय(पाठ्यीकरण(निरपेक्ष(-९२२३३७२०३६८५४७७५८०७ - १))); } गृह्ण (त्रु) { मुद्रय(त्रु); }"""
+        source = "प्रकरण परीक्षा\nउपयोग पाठ्य\nसंघटन धारक { प: सीमा }\nकार्य मुख्य() -> एकक {\n" + body + "\n}\n"
+        self.assert_matches_reference(source, "ranges")
+
+    def test_math_on_special_values_matches_the_reference(self):
+        """Fault messages must be identical; results may differ by one ulp."""
+        one = ["वर्गमूल", "घाताङ्क", "लघुगणक", "द्विलघुगणक", "ज्या", "कोटिज्या", "स्पर्शज्या",
+               "अधोमूल्य", "ऊर्ध्वमूल्य", "पूर्णीत"]
+        two = ["घात", "द्विस्पर्शज्या", "न्यूनतम", "अधिकतम"]
+
+        def attempt(expression):
+            return f"    यत्न {{ मुद्रय(पाठ्यीकरण({expression})); }} गृह्ण (त्रु) {{ मुद्रय(त्रु); }}\n"
+
+        calls = "".join(attempt(f"गणित.{name}(क)") for name in one)
+        calls += "".join(attempt(e) for e in ("पूर्णीकरण(क)", "निरपेक्ष(क)", "गणित.सीमित(क, -१.५, १.५)"))
+        pairs = "".join(attempt(f"गणित.{name}(क, ख)") for name in two) + attempt("क ** ख")
+        source = ("प्रकरण परीक्षा\nउपयोग गणित\nकार्य मुख्य() -> एकक {\n"
+                  "    स्थापय बृहत् = १००००००००००००००००००००.० ** १५.०;\n"
+                  "    स्थापय अ = बृहत् * बृहत्;\n"
+                  "    स्थापय सू = [०.०, -०.०, १.०, -१.०, ०.५, -२.०, ३.०, अ, -अ, अ - अ, बृहत्, १०००.०, -१०००.०, ७१०.०, ४५०३५९९६२७३७०४९५.५];\n"
+                  "    प्रति क मध्ये सू {\n" + calls + "    प्रति ख मध्ये सू {\n" + pairs + "    }\n    }\n}\n")
+        compiled = compile_source(source)
+        self.assertTrue(compiled.ok, compiled.diagnostics.render_all(source))
+        output = io.StringIO()
+        VM(compiled.image, HostPolicy(max_steps=10_000_000), stdout=output).run()
+        result = self.run_binary(self.build(source, "special"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        got, want = result.stdout.decode("utf-8").split("\n"), output.getvalue().split("\n")
+        self.assertEqual(len(got), len(want))
+        for line, (g, w) in enumerate(zip(got, want)):
+            if g != w:
+                self.assertTrue(self.within_one_ulp(g, w), f"line {line}: {g!r} != {w!r}")
+
+    @staticmethod
+    def within_one_ulp(got: str, want: str) -> bool:
+        try:
+            a, b = (struct.unpack("q", struct.pack("d", float(v)))[0] for v in (got, want))
+        except ValueError:
+            return False
+        return (a < 0) == (b < 0) and abs(a - b) <= 1
+
+    def test_panic_exits_without_running_finally(self):
+        self.assert_runs(
+            program("    मुद्रय(पाठ्यीकरण(भीति(१)));\n    यत्न { भीति(०); } गृह्ण (त्रु) { मुद्रय(त्रु); } अन्ते { मुद्रय(\"अन्ते\"); }",
+                    "कार्य भीति(क: पूर्णाङ्क) -> पूर्णाङ्क {\n    यदि क > ० { प्रत्यानय क; } अन्यथा { विह्वल(\"ऋणम्\"); }\n}\n"),
+            "1\n", code=3, stderr="PE4011: ऋणम्\n", name="panic")
+
     def test_uncaught_faults_inside_finally_keep_their_code(self):
         result = self.run_binary(self.build(program(
             "    यत्न { स्थापय श = ०; मुद्रय(पाठ्यीकरण(१ / श)); } अन्ते { मुद्रय(\"अन्ते\"); }"), "uncaught"))
