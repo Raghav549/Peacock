@@ -33,6 +33,12 @@ def sutras():
                "~".join(meta["adhikara"]), meta["kind"], meta["domain"], meta["description"])
 
 
+def adhikara_refs():
+    for rule in corpus.all_sutras():
+        if rule.adhikara:
+            yield rule.id, "~".join(ref.display() for ref in rule.adhikara)
+
+
 def boundaries():
     # Compile productive vowel, visarga and consonant boundaries, with an
     # invariant prefix to detect replacements spanning more than one letter.
@@ -78,6 +84,7 @@ if __name__ == "__main__":
         "सुबन्तकोशः": declensions(), "तिङ्कोशः": verbs(),
         "धातुकोशः": ((r["dhatu"], r["artha"], r["gana"]) for r in dhatu.list_dhatus()),
         "समासकोशः": ((k, v["type"], v["vigraha"], v["sutra"]) for k, v in samasa.KNOWN_SAMASAS.items()),
+        "अधिकारकोशः": adhikara_refs(),
     }
     payload = "".join(pack(k, v) for k, v in tables.items())
     (ROOT / "bootstrap/grammar.inc").write_bytes(payload.encode())
