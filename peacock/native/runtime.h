@@ -5,9 +5,17 @@
 #include <stdint.h>
 #include <setjmp.h>
 
+/* Defaults bound untrusted programs. A trusted build (the native compiler
+ * seed) may raise them with -D. */
+#ifndef P_MAX_STACK
 #define P_MAX_STACK 1024
+#endif
+#ifndef P_MAX_CALL_DEPTH
 #define P_MAX_CALL_DEPTH 128
+#endif
+#ifndef P_MAX_OUTPUT
 #define P_MAX_OUTPUT (1024 * 1024)
+#endif
 
 typedef enum {
     P_UNINIT, P_UNIT, P_INT, P_FLOAT, P_BOOL, P_STRING, P_LIST, P_RANGE, P_STRUCT

@@ -7,7 +7,12 @@
 #include <io.h>
 #endif
 
+#ifndef INPUT_LIMIT
 #define INPUT_LIMIT (256u * 1024u)
+#endif
+#ifndef PEACOCK_STEP_LIMIT
+#define PEACOCK_STEP_LIMIT (PEACOCK_PARSER ? 300000000 : 20000000)
+#endif
 static char input[INPUT_LIMIT + 1];
 static size_t input_size;
 static int dump_tokens;
@@ -99,7 +104,7 @@ int main(int argc, char **argv) {
     size_t offset = 0;
     while (offset < input_size) decode(input, input_size, &offset);
     const char *error = NULL;
-    int status = peacock_run(PEACOCK_PARSER ? 300000000 : 20000000, NULL, NULL, &error);
+    int status = peacock_run(PEACOCK_STEP_LIMIT, NULL, NULL, &error);
     if (status) fprintf(stderr, "%s\n", error);
     return status;
 }
