@@ -97,20 +97,20 @@ The following PNGs are program output. Run the corresponding sources under examp
 
 ![Fourth frame](assets/screenshots/present.png)
 
-## Local website export
+## Historical local website export (pre-rebrand)
 
-These 1440 × 1000 Edge captures show the initial viewport of each [exported page](../website/README.md). The playground image shows its host page. The sample tests exercise the archive locally under CPython. They do not verify a network-loaded Pyodide session.
+These archived 1440 × 1000 Edge captures record the initial viewport of each [exported page](../website/README.md). The playground image shows its host page. The sample tests exercise the archive locally under CPython. They do not verify a network-loaded Pyodide session.
 
-- [Ai Engine](assets/screenshots/site/ai-engine.png)
-- [Community](assets/screenshots/site/community.png)
-- [Compiler](assets/screenshots/site/compiler.png)
-- [Docs](assets/screenshots/site/docs.png)
-- [Download](assets/screenshots/site/download.png)
-- [Examples](assets/screenshots/site/examples.png)
-- [Frontend Studio](assets/screenshots/site/frontend-studio.png)
-- [Index](assets/screenshots/site/index.png)
-- [Language](assets/screenshots/site/language.png)
-- [Playground](assets/screenshots/site/playground.png)
-- [Research](assets/screenshots/site/research.png)
-- [Roadmap](assets/screenshots/site/roadmap.png)
-- [Security](assets/screenshots/site/security.png)
+- [Ai Engine](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/ai-engine.png)
+- [Community](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/community.png)
+- [Compiler](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/compiler.png)
+- [Docs](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/docs.png)
+- [Download](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/download.png)
+- [Examples](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/examples.png)
+- [Frontend Studio](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/frontend-studio.png)
+- [Index](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/index.png)
+- [Language](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/language.png)
+- [Playground](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/playground.png)
+- [Research](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/research.png)
+- [Roadmap](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/roadmap.png)
+- [Security](https://github.com/Raghav549/Peacock/blob/01430c81bd99efb8937eea9c7aa52c6d9ed442f6/docs/assets/screenshots/site/security.png)

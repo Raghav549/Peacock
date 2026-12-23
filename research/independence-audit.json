@@ -7,7 +7,7 @@
     },
     "peacock_sources_examples": {
       "files": 32,
-      "lines": 1049
+      "lines": 1051
     },
     "peacock_sources_portable": {
       "files": 20,
@@ -23,7 +23,7 @@
     },
     "peacock_sources_total": {
       "files": 111,
-      "lines": 22006
+      "lines": 22008
     },
     "peacock_sources_website": {
       "files": 2,
@@ -35,14 +35,14 @@
     },
     "tests_python": {
       "files": 86,
-      "lines": 13736
+      "lines": 13759
     },
     "tools_python": {
       "files": 12,
       "lines": 2630
     }
   },
-  "bytes_total": 26526401,
+  "bytes_total": 19423936,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -79,11 +79,11 @@
       "files": 1
     },
     ".gif": {
-      "bytes": 94568,
+      "bytes": 43605,
       "files": 1
     },
     ".gradle": {
-      "bytes": 791,
+      "bytes": 1291,
       "files": 3
     },
     ".gz": {
@@ -91,15 +91,15 @@
       "files": 1
     },
     ".html": {
-      "bytes": 16894,
+      "bytes": 17994,
       "files": 1
     },
     ".inc": {
-      "bytes": 6892323,
+      "bytes": 6892291,
       "files": 8
     },
     ".java": {
-      "bytes": 1644,
+      "bytes": 3787,
       "files": 1
     },
     ".js": {
@@ -115,35 +115,35 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1026040,
+      "bytes": 1028206,
       "files": 86
     },
     ".plist": {
-      "bytes": 985,
+      "bytes": 1283,
       "files": 1
     },
     ".png": {
-      "bytes": 9757290,
-      "files": 44
+      "bytes": 2700492,
+      "files": 32
     },
     ".ps1": {
       "bytes": 7235,
       "files": 2
     },
     ".py": {
-      "bytes": 2085049,
+      "bytes": 2086441,
       "files": 196
     },
     ".sh": {
-      "bytes": 15044,
+      "bytes": 15406,
       "files": 7
     },
     ".svg": {
-      "bytes": 11749,
-      "files": 3
+      "bytes": 6870,
+      "files": 4
     },
     ".swift": {
-      "bytes": 1383,
+      "bytes": 2945,
       "files": 1
     },
     ".toml": {
@@ -155,7 +155,7 @@
       "files": 2
     },
     ".xml": {
-      "bytes": 545,
+      "bytes": 595,
       "files": 1
     },
     ".yml/.yaml": {
@@ -163,15 +163,15 @@
       "files": 7
     },
     ".zip": {
-      "bytes": 546289,
+      "bytes": 546303,
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 1807723,
+      "bytes": 1808343,
       "files": 111
     }
   },
-  "files_total": 525,
+  "files_total": 514,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -311,7 +311,7 @@
     },
     "static_skip_decorators": 27,
     "test_files": 86,
-    "test_methods": 1008
+    "test_methods": 1010
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

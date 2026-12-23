@@ -265,7 +265,7 @@ quick-tour (check → run → the program itself); nav and in-page route
 counts updated 12 → 13. (2) `website/dist` regenerated through the
 documented export, plus a documented copy step for the binary runner
 assets (`site.सूत्र` writes text only): `dist/playground/{index.html,
-peacock-pkg.zip}` and `dist/assets/peacock-64.png`. `test_website.py`
+peacock-pkg.zip}`; the site generator writes the canonical `dist/assets/peacock.svg`. `test_website.py`
 now pins 13 routes, copies the runner in setup, and stays green (4/4);
 every route and asset returns HTTP 200 on the local export server
 (live preview). (3) `create_deployment` attempted with `git_source`

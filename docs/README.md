@@ -1,5 +1,7 @@
 # PEACOCK documentation index
 
+![PEACOCK coral-pink pixel-tail logo](../assets/peacock-64.png)
+
 Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
 
 > **Start here:** [Quick start](../README.md#-quick-start) ·

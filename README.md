@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/peacock-animated.svg" alt="PEACOCK animated feather-eye logo" width="200" />
+  <img src="assets/peacock-animated.svg" alt="PEACOCK animated coral-pink pixel-tail mark" width="200" />
 </p>
 
 <h1 align="center">PEACOCK</h1>
@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-7C3AED?logoColor=white" alt="Version 0.15.0 preview 2 candidate" />
-  <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
+  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/python-package.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: regression workflow" /></a>
+  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.15.0 preview 2 candidate" />
+  <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
+  <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
 
-  <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
-  <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
-  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-reference-2563EB?logo=github" alt="Wiki" /></a>
+  <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-b42340?labelColor=b42340" alt="MIT license" /></a>
+  <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release&amp;labelColor=b42340&amp;color=b42340" alt="Latest release" /></a>
+  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-reference-b42340?labelColor=b42340&amp;logo=github&amp;logoColor=white" alt="Wiki" /></a>
 </p>
 
 <p align="center">
@@ -142,16 +142,21 @@ Fresh captures from the current reference runtime at commit `9854b50` (0.15.0 / 
 [Reproduce the showcase and inspect current evidence](docs/gallery.md#current-reference-renders). Older platform measurements are retained in the historical gallery with their original dates and versions.
 
 <details>
-<summary><b>Animated brand assets</b> (logo, social preview, banner)</summary>
+<summary><b>PEACOCK brand assets</b> (coral-pink logo, social preview, banner)</summary>
 
 <br/>
 
-- [`assets/peacock.svg`](assets/peacock.svg) — static feather-eye mark (original, emerald/sapphire/violet/gold)
-- [`assets/peacock-animated.svg`](assets/peacock-animated.svg) — animated SVG (breathe · spin · twinkle)
-- [`assets/peacock.gif`](assets/peacock.gif) — 24-frame GIF animation
-- `assets/peacock-{1024,512,256,128,64}.png`, `assets/favicon.png` — PNG scales
-- [`assets/social-preview.png`](assets/social-preview.png) — repository social preview (1280×630)
-- [`assets/peacock-banner.svg`](assets/peacock-banner.svg) — wide banner
+<img src="assets/peacock-banner.svg" alt="PEACOCK banner with coral-pink pixel-tail logo on a light surface" width="100%"/>
+
+The solid coral mark is `#ff485a`; blush and white are the presentation surfaces. The deeper rose `#b42340` supports high-contrast labels, icons and badges.
+
+- [`assets/peacock.svg`](assets/peacock.svg) — static coral-pink pixel-tail mark
+- [`assets/peacock-animated.svg`](assets/peacock-animated.svg) — animated coral-pink pixel-tail mark
+- [`assets/peacock.gif`](assets/peacock.gif) — animated coral-pink pixel-tail GIF
+- `assets/peacock-{1024,512,256,128,64}.png`, `assets/favicon.png` — transparent PNG scales
+- [`assets/peacock-app-icon.png`](assets/peacock-app-icon.png) — opaque blush-backed iOS launcher rendition
+- [`assets/social-preview.png`](assets/social-preview.png) — repository social preview (1280×630), coral mark on a light surface
+- [`assets/peacock-banner.svg`](assets/peacock-banner.svg) — wide light-surface banner with the coral mark
 
 </details>
 
@@ -442,7 +447,7 @@ changing the language.
 Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contributors.
 
 <p align="center">
-  <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
+  <img src="assets/peacock-64.png" width="48" alt="PEACOCK coral-pink pixel-tail mark" />
   <br/>
   <sub><b>PEACOCK</b> · v0.15.0 preview 2 candidate · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

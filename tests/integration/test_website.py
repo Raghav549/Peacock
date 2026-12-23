@@ -117,10 +117,6 @@ class PeacockWebsiteTests(unittest.TestCase):
         runner_dst.mkdir(parents=True, exist_ok=True)
         shutil.copy(runner_src / "index.html", runner_dst / "index.html")
         shutil.copy(runner_src / "peacock-pkg.zip", runner_dst / "peacock-pkg.zip")
-        shutil.copy(
-            REPO_ROOT / "assets" / "peacock-64.png",
-            cls.output_dir / "assets" / "peacock-64.png",
-        )
 
     @classmethod
     def tearDownClass(cls):
@@ -135,7 +131,10 @@ class PeacockWebsiteTests(unittest.TestCase):
         pages = {path.name for path in self.output_dir.glob("*.html")}
         self.assertEqual(pages, ROUTES)
         self.assertTrue((self.output_dir / "styles.css").is_file())
-        self.assertTrue((self.output_dir / "assets/peacock.svg").is_file())
+        self.assertEqual(
+            (self.output_dir / "assets/peacock.svg").read_bytes(),
+            (REPO_ROOT / "assets/peacock.svg").read_bytes(),
+        )
         self.assertIn("Built 13 PEACOCK-authored pages", self.build_output)
         self.assertFalse(list(self.output_dir.rglob("*.js")))
 
@@ -154,6 +153,9 @@ class PeacockWebsiteTests(unittest.TestCase):
                 self.assertEqual(parser.nav_link_count, 13)
                 self.assertEqual(parser.script_count, 0)
                 self.assertTrue(parser.images_have_alt)
+                html = path.read_text(encoding="utf-8")
+                self.assertIn('src="assets/peacock.svg"', html)
+                self.assertIn('rel="icon" type="image/svg+xml" href="assets/peacock.svg"', html)
                 for href in parser.links:
                     if href.startswith(("https://", "http://", "mailto:")):
                         continue
@@ -185,6 +187,16 @@ class PeacockWebsiteTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion: reduce", css)
         self.assertIn(":focus-visible", css)
         self.assertIn("scrollbar-width: thin", css)
+
+    def test_light_coral_brand_is_used_in_site_and_exported_playground(self):
+        css = (self.output_dir / "styles.css").read_text(encoding="utf-8")
+        for token in ("color-scheme: light", "#ff485a", "#fff5f6", "#48202a", "#b42340"):
+            self.assertIn(token, css)
+        self.assertNotIn("color-scheme: dark", css)
+        playground = (self.output_dir / "playground/index.html").read_text(encoding="utf-8")
+        self.assertIn('src="../assets/peacock.svg"', playground)
+        self.assertIn('href="../assets/peacock.svg"', playground)
+        self.assertTrue((self.output_dir / "playground/../assets/peacock.svg").is_file())
 
 
 if __name__ == "__main__":

@@ -27,10 +27,10 @@ From the repository root with Python 3.11+:
 ./bin/peacock run website/site.सूत्र \
   --grant सञ्चय --root . --max-steps 10000000 -- website/dist
 # The playground runner is a separate HTML/JavaScript document loading Pyodide
-# and a ZIP of Python resources; site.सूत्र writes text only, so copy these files:
+# and a ZIP of Python resources; site.सूत्र writes text only, so copy these files.
+# Both pages use the canonical SVG already exported to website/dist/assets/:
 mkdir -p website/dist/playground
 cp docs/playground/index.html docs/playground/peacock-pkg.zip website/dist/playground/
-cp assets/peacock-64.png website/dist/assets/
 ```
 
 The website generator currently needs the explicit 10,000,000-step budget
