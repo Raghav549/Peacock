@@ -405,7 +405,7 @@ changing the language.
 
 ## ⚠️ Known limitations (v0.8.0)
 
-- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 38 of 174 natives; the reference toolchain still uses Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 35 of 174 natives; the reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).

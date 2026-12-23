@@ -809,6 +809,36 @@ class SankalakTests(unittest.TestCase):
         named = named.replace("प्रकरण परीक्षा\n", "प्रकरण परीक्षा\nउपयोग व्याकरण\n")
         self.assert_matches_reference(named, "vyakarana_named")
 
+    def test_graphics_natives_match_the_vm(self):
+        """clear, line and glow draw on the compiled canvas; the C VM and native code agree."""
+        source = """प्रकरण परीक्षा
+उपयोग चित्र
+उपयोग रङ्ग
+कार्य मुख्य() -> एकक {
+    स्थापय फ = चित्र.चित्रपट्ट(१६, १२);
+    स्थापय रक्त = रङ्ग.षोडशात्("#ff0000");
+    स्थापय नील = रङ्ग.षोडशात्("#0000ff");
+    स्थापय श्वेत = रङ्ग.षोडशात्("#ffffff");
+    चित्र.शुद्धय(फ, रक्त);
+    निश्चिनु फ.वर्णाः[०] == १६७११६८० तथा फ.वर्णाः[१९१] == १६७११६८०;
+    स्थापय पूर्वम् = फ.वर्णाः[६ * १६ + ८];
+    चित्र.रेखा(फ, २.०, ६.०, १३.०, ६.०, २.०, नील);
+    निश्चिनु फ.वर्णाः[६ * १६ + ८] != पूर्वम्;
+    निश्चिनु फ.वर्णाः[०] == १६७११६८०;
+    स्थापय मध्यम् = फ.वर्णाः[६ * १६ + ८];
+    चित्र.प्रभा(फ, ८.०, ६.०, ४.०, श्वेत);
+    निश्चिनु फ.वर्णाः[६ * १६ + ८] != मध्यम्;
+    निश्चिनु फ.वर्णाः[०] == १६७११६८०;
+    मुद्रय(पाठ्यीकरण(पूर्वम्) + " " + पाठ्यीकरण(मध्यम्) + " " + पाठ्यीकरण(फ.वर्णाः[६ * १६ + ८]));
+}
+"""
+        path = self.dir / "graphics_natives.सूत्र"
+        path.write_text(source, encoding="utf-8")
+        self.assert_matches_vm(path)
+        result = self.run_binary(self.compile(path, "graphics_natives"))
+        self.assertEqual((result.returncode, result.stdout.decode()),
+                         (0, "16711680 65791 11447807\n"), result.stderr)
+
     def test_generated_unicode_tables_are_current(self):
         subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "generate_native_unicode.py"), "--check"],
                        check=True, capture_output=True, timeout=60)

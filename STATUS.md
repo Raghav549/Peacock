@@ -4,7 +4,7 @@
 
 [Guide, coverage and gaps](docs/sankalak.md)
 
-A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 24 top-level examples compile; with their output files 23 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. It builds from a native seed without C or Python. 38 of the 174 catalogued natives and other platforms are missing. Compiled programs have no run-time sandbox.
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 24 top-level examples compile; with their output files 23 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. It builds from a native seed without C or Python. 35 of the 174 catalogued natives and other platforms are missing. Compiled programs have no run-time sandbox.
 
 ## 0.14.0 experimental runtime
 

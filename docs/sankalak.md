@@ -54,10 +54,10 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Not supported yet
 
-- 38 of the 174 native functions in the Python catalog, listed by their English identifiers:
+- 35 of the 174 native functions in the Python catalog, listed by their English identifiers:
   - global: `tensor`
   - colour: `srgb`, `oklab`, `mix`, `lighten`, `darken`, `rotate_hue`, `complement`, `luminance`, `contrast`, `palette`, `adapt`, `tone_map`
-  - graphics: `clear`, `line`, `glow`; agent: `facts`; gpu: `backends`, `multiply`, `relu`
+  - agent: `facts`; gpu: `backends`, `multiply`, `relu`
   - nn: `cross_entropy`, `dataset`, `train`, `accuracy`, `loss`, `predict`, `conv2d`, `solve`, `save`, `load`
 
 ## व्याकरण natives in सङ्कलक
@@ -73,6 +73,10 @@ All twelve व्याकरण natives that were missing are now PEACOCK funct
 - `अन्तर्भूत` and `सूचकाङ्क` on a list of lists or records fail at run time with `PE4006`; Python compares them by value.
 - `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
 - Linux x86-64 only, without debug information.
+
+## Graphics natives in सङ्कलक
+
+`चित्र.शुद्धय` (`clear`, 2 arguments), `चित्र.रेखा` (`line`, 7 arguments) and `चित्र.प्रभा` (`glow`, 5 arguments) are PEACOCK functions in `bootstrap/portable/चित्र.सूत्र`. They draw on the compiled canvas (`चित्रफलम्`), which stores packed sRGB bytes, not the Python float RGBA canvas. `शुद्धय` fills the canvas with one colour (like `पूरय`), `रेखा` anti-aliases a thick segment with 4×4 coverage and mixes it into the existing pixels, and `प्रभा` adds a squared radial falloff within its radius. Compiled programs and the C VM give the same pixels; the output differs from the Python VM's canvas, which has a different pixel model and alpha compositing.
 
 ## Verification
 
