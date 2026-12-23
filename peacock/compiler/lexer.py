@@ -132,7 +132,7 @@ class Lexer:
                 self._advance()
                 tokens.append(Token(_PUNCT2[two], two, None, self._span_from(start, line, col)))
                 continue
-            if ch in _PUNCT1:
+            if ch in _PUNCT1 and two != "=>":
                 self._advance()
                 tokens.append(Token(_PUNCT1[ch], ch, None, self._span_from(start, line, col)))
                 continue
@@ -147,7 +147,7 @@ class Lexer:
             elif ch == "!":
                 self.diag.error(
                     "PE1004",
-                    "unexpected '!'; use the keyword 'not' for logical negation",
+                    "unexpected '!'; use the keyword 'न' for logical negation",
                     self._span_from(start, line, col),
                 )
             elif ch == "=" and self._peek(1) == ">":
@@ -424,7 +424,11 @@ class Lexer:
                         return None
                     self._advance()
                     try:
-                        parts.append(chr(int(hex_digits, 16)))
+                        code = int(hex_digits, 16)
+                        # A lone surrogate is not a scalar value and has no UTF-8 form.
+                        if 0xD800 <= code <= 0xDFFF:
+                            raise ValueError(code)
+                        parts.append(chr(code))
                     except (ValueError, OverflowError):
                         self.diag.error(
                             "PE1024",

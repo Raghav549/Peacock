@@ -1052,10 +1052,10 @@ class SemanticAnalyzer:
                 )
         self._pop_scope()
         decl.slot_count = self.max_slots
-        if self.next_slot > 255:
+        if self.max_slots > 256:
             self.diag.error(
                 "PE3012",
-                f"function '{fn.name}' needs {self.next_slot} local slots; the 0.3 VM supports at most 256",
+                f"function '{fn.name}' needs {self.max_slots} local slots; the VM supports at most 256",
                 decl.name_span,
             )
         self.current_function = None

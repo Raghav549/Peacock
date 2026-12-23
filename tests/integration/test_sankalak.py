@@ -1,6 +1,6 @@
 """Tests for सङ्कलक, the self-hosted x86-64 native compiler.
 
-The compiler is bootstrapped once from the C seed (tools/native-compiler.sh,
+The compiler is built once from the native seed (tools/native-compiler.sh,
 which also checks that stage1 reproduces itself and that stage2 == stage3).
 Programs compiled by it are static ELF files; where possible their behaviour
 is compared with the C VM.
@@ -21,7 +21,7 @@ from pathlib import Path
 from peacock.compiler.pipeline import compile_source
 from peacock.runtime.host import HostPolicy
 from peacock.runtime.vm import VM
-from tests.native_toolchain import c_vm, sankalak
+from tests.native_toolchain import CC, c_vm, sankalak
 from tests.support import REPO_ROOT
 
 SOURCES = REPO_ROOT / "सङ्कलक"
@@ -113,6 +113,25 @@ class SankalakTests(unittest.TestCase):
         subprocess.run([str(self.compiler), *LIBRARY, "आदेशः.सूत्र", "-o", str(out)], cwd=SOURCES, check=True,
                        capture_output=True, timeout=60, env={})
         self.assertEqual(out.read_bytes(), self.compiler.read_bytes())
+
+    @unittest.skipUnless(CC, "needs a C compiler")
+    def test_native_and_c_seeds_reach_the_same_compiler(self):
+        """Two unrelated seeds, one result: neither can add anything of its own."""
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), tmp, "--c-seed"],
+                           check=True, capture_output=True, timeout=600)
+            self.assertEqual((Path(tmp) / "sankalak").read_bytes(), sankalak().read_bytes())
+
+    def test_build_needs_neither_c_nor_python(self):
+        tools = ("bash", "dirname", "basename", "mkdir", "cmp", "cp", "stat", "gzip", "chmod")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bin"
+            path.mkdir()
+            for tool in tools:
+                (path / tool).symlink_to(shutil.which(tool))
+            subprocess.run([str(path / "bash"), str(REPO_ROOT / "tools" / "native-compiler.sh"), str(Path(tmp) / "out")],
+                           check=True, capture_output=True, timeout=600, env={"PATH": str(path)})
+            self.assertEqual((Path(tmp) / "out" / "sankalak").read_bytes(), sankalak().read_bytes())
 
     def test_native_build_of_the_c_backend_compiler_reproduces_seed(self):
         native = self.compile(REPO_ROOT / "bootstrap" / "compiler.सूत्र", "peacockc_native")

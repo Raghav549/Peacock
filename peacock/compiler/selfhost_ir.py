@@ -195,10 +195,13 @@ def _surface_name(name: str) -> str:
     return INTERNAL_TO_SOURCE.get(name, name)
 
 def _surface_type_key(ty) -> str:
+    # Record names belong to the program; only standard type names are translated.
+    if isinstance(ty, T.ListType):
+        return f"list<{_surface_type_key(ty.element)}>"
+    if isinstance(ty, T.StructType):
+        return ty.name
     k = _type_key(ty)
-    # Surface primitive and opaque type names inside key
     for internal, surface in INTERNAL_TO_SOURCE.items():
-        # Replace only whole-word occurrences to avoid partial
         k = re.sub(rf'\b{re.escape(internal)}\b', surface, k)
     return k
 

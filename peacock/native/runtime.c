@@ -418,13 +418,16 @@ static void p_buffer_value(PBuffer *b, PValue value, int nested) {
             if (isnan(x)) p_buffer_cstr(b, "NaN");
             else if (isinf(x)) p_buffer_cstr(b, x > 0 ? "Infinity" : "-Infinity");
             else {
-                for (int precision = 1; precision <= 17; precision++) {
+                int precision = 1;
+                for (; precision <= 17; precision++) {
                     snprintf(number, sizeof(number), "%.*g", precision, x);
                     char *end = NULL;
                     double roundtrip = strtod(number, &end);
                     if (end && !*end && roundtrip == x) break;
                 }
                 if (fabs(x)<1e16 && trunc(x)==x) snprintf(number,sizeof(number),"%.0f",x);
+                /* %g keeps 17 integer digits; the language switches to an exponent at 1e16. */
+                else if (fabs(x)>=1e16 && !strchr(number, 'e')) snprintf(number,sizeof(number),"%.*e",precision-1,x);
                 p_buffer_cstr(b, number);
                 if (!strchr(number, '.') && !strchr(number, 'e') && !strchr(number, 'E')) p_buffer_cstr(b, ".0");
             }
@@ -604,6 +607,16 @@ PValue result = p_string(b.data ? b.data : "", b.length); p_free(b.data); return
     if (receiver.type == P_STRING) {
         PString *s = receiver.as.string;
         if (!strcmp(name, "len") && argc == 1) return p_int((int64_t)p_utf8_length(s));
+        if (!strcmp(name, "reverse") && argc == 1) {
+            PValue result = p_string(s->data, s->length);
+            for (size_t pos = 0; pos < s->length;) {
+                size_t end = pos + 1;
+                while (end < s->length && ((unsigned char)s->data[end] & 0xC0) == 0x80) end++;
+                memcpy(result.as.string->data + s->length - end, s->data + pos, end - pos);
+                pos = end;
+            }
+            return result;
+        }
         if ((!strcmp(name, "contains") || !strcmp(name, "starts_with") || !strcmp(name, "ends_with")) && argc == 2) {
             PString *part = p_require_string(args[1], "string argument required");
             int found = 0;

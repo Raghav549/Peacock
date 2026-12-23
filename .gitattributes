@@ -15,3 +15,5 @@ assistant/model.inc text eol=lf linguist-generated=true
 assistant/weights.inc text eol=lf linguist-generated=true
 tools/direct.sh text eol=lf
 tools/test-standalone.sh text eol=lf
+bootstrap/native/*.gz binary
+bootstrap/native/*.gz linguist-generated=true

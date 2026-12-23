@@ -109,7 +109,7 @@ class LexerTests(unittest.TestCase):
         expect_diagnostic('स्थापय क्ष = 1__0;', "PE1012", "underscores")
 
     def test_bang_and_bitwise_are_targeted_errors(self):
-        expect_diagnostic('स्थापय क्ष = !सत्य;', "PE1004", "not")
+        expect_diagnostic('स्थापय क्ष = !सत्य;', "PE1004", "'न'")
         expect_diagnostic('स्थापय क्ष = 1 & 2;', "PE1003", "not part of PEACOCK")
 
     def test_error_recovery_reports_multiple_lex_errors(self):

@@ -152,7 +152,7 @@ class Parser:
         if self.at(TokenKind.MODULE):
             self.advance()
             try:
-                name_tok = self.expect(TokenKind.IDENT, "after 'module'")
+                name_tok = self.expect(TokenKind.IDENT, "after 'प्रकरण'")
                 name = str(name_tok.value)
                 self.match(TokenKind.SEMICOLON)
             except ParseError:
@@ -178,13 +178,13 @@ class Parser:
                 elif self.at(TokenKind.MODULE):
                     self.error(
                         "PE2003",
-                        "the 'module' declaration must appear once, before all items",
+                        "the 'प्रकरण' declaration must appear once, before all items",
                         self.current.span,
                     )
                 else:
                     self.error(
                         "PE2004",
-                        f"expected a declaration (fn, struct, model, training, use), found "
+                        f"expected a declaration (कार्य, संघटन, प्रतिमान, अभ्यास, उपयोग), found "
                         f"{self.current.kind.describe()}",
                         self.current.span,
                     )
@@ -234,7 +234,7 @@ class Parser:
     # -- declarations ------------------------------------------------------
     def parse_use(self) -> UseDecl:
         start = self.advance().span
-        path = [str(self.expect(TokenKind.IDENT, "after 'use'").value)]
+        path = [str(self.expect(TokenKind.IDENT, "after 'उपयोग'").value)]
         while self.match(TokenKind.DOT):
             path.append(str(self.expect(TokenKind.IDENT, "in module path").value))
         alias: str | None = None
@@ -248,7 +248,7 @@ class Parser:
 
     def parse_function(self) -> FunctionDecl:
         start = self.advance().span
-        name_tok = self.expect(TokenKind.IDENT, "after 'fn'")
+        name_tok = self.expect(TokenKind.IDENT, "after 'कार्य'")
         self.expect(TokenKind.LPAREN, "after function name")
         params: list[Param] = []
         if not self.at(TokenKind.RPAREN):
@@ -272,7 +272,7 @@ class Parser:
 
     def parse_struct(self) -> StructDecl:
         start = self.advance().span
-        name_tok = self.expect(TokenKind.IDENT, "after 'struct'")
+        name_tok = self.expect(TokenKind.IDENT, "after 'संघटन'")
         self.expect(TokenKind.LBRACE, "to open struct body")
         fields: list[StructField] = []
         while not self.at(TokenKind.RBRACE) and not self.at(TokenKind.EOF):
@@ -286,7 +286,7 @@ class Parser:
 
     def parse_model(self) -> ModelDecl:
         start = self.advance().span
-        name_tok = self.expect(TokenKind.IDENT, "after 'model'")
+        name_tok = self.expect(TokenKind.IDENT, "after 'प्रतिमान'")
         self.expect(TokenKind.LBRACE, "to open model body")
         inputs: list[StructField] = []
         outputs: list[StructField] = []
@@ -354,7 +354,7 @@ class Parser:
 
     def parse_training(self) -> TrainingDecl:
         start = self.advance().span
-        name_tok = self.expect(TokenKind.IDENT, "after 'training'")
+        name_tok = self.expect(TokenKind.IDENT, "after 'अभ्यास'")
         self.expect(TokenKind.LBRACE, "to open training body")
         fields: list[TrainingField] = []
         while not self.at(TokenKind.RBRACE) and not self.at(TokenKind.EOF):
@@ -456,11 +456,11 @@ class Parser:
             return self.parse_return()
         if self.at(TokenKind.BREAK):
             span = self.advance().span
-            self.expect(TokenKind.SEMICOLON, "after 'break'")
+            self.expect(TokenKind.SEMICOLON, "after 'विच्छिन्दु'")
             return BreakStmt(span)
         if self.at(TokenKind.CONTINUE):
             span = self.advance().span
-            self.expect(TokenKind.SEMICOLON, "after 'continue'")
+            self.expect(TokenKind.SEMICOLON, "after 'अनुवर्तय'")
             return ContinueStmt(span)
         if self.at(TokenKind.CAPABILITY):
             return self.parse_capability()

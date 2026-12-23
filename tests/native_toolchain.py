@@ -26,7 +26,7 @@ def _directory() -> Path:
 
 @functools.lru_cache(maxsize=1)
 def sankalak() -> Path:
-    """The self-hosted compiler, rebuilt from the C seed with its fixed-point checks."""
+    """The self-hosted compiler, rebuilt from the native seed with its fixed-point checks."""
     out = _directory() / "build"
     subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), str(out)],
                    check=True, capture_output=True, timeout=600)

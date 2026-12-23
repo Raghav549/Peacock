@@ -1,25 +1,37 @@
 #!/usr/bin/env bash
-# Build the self-hosted x86-64 compiler from the C seed and verify that it
-# reproduces itself byte for byte.
+# Build the self-hosted x86-64 compiler and verify that it reproduces itself
+# byte for byte.
 #
-#   C seed -> peacockc (C) -> stage0 (C) -> stage1 (ELF) -> stage2 -> stage3
+#   seed ELF ----------------------------> stage1 -> stage2 -> stage3
+#   C seed -> peacockc (C) -> stage0 (C) -> stage1 -> stage2 -> stage3
 #
-# A C compiler is needed only for the first two arrows. stage1 and later are
-# static ELF programs produced by the Peacock compiler itself. stage1 must
-# reproduce itself; stage2 adds the standard library (--library) and must
-# reproduce itself too.
+# The default uses the checked-in native seed and needs neither C nor Python.
+# --c-seed starts from bootstrap/seed.c instead. Both routes must end in the same
+# bytes, so each seed checks the other. --from uses any earlier sankalak binary.
 #
-# usage: tools/native-compiler.sh OUT-DIR
+# usage: tools/native-compiler.sh OUT-DIR [--c-seed | --from SANKALAK]
 set -euo pipefail
 
+usage() { echo "usage: tools/native-compiler.sh OUT-DIR [--c-seed | --from SANKALAK]" >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
-out=${1:?usage: tools/native-compiler.sh OUT-DIR}
-src=$root/सङ्कलक
-cc=${CC:-cc}
+[ $# -ge 1 ] || usage
+out=$1
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+from=$out/seed-native
+case "${2:-}" in
+    "") [ $# -eq 1 ] || usage
+        gzip -dc "$root/bootstrap/native/sankalak-linux-x86_64.gz" > "$from"
+        chmod +x "$from" ;;
+    --c-seed) [ $# -eq 2 ] || usage; from= ;;
+    --from) [ $# -eq 3 ] && [ -x "$3" ] || usage
+        from=$(cd "$(dirname "$3")" && pwd)/$(basename "$3") ;;
+    *) usage ;;
+esac
+src=$root/सङ्कलक
+cc=${CC:-cc}
 
-# The compiler is larger and recurses deeper than the sandbox defaults allow.
+# The C route only: the compiler is larger and recurses deeper than the sandbox defaults allow.
 limits=(-DINPUT_LIMIT='(4u*1024u*1024u)' -DP_MAX_OUTPUT='(16*1024*1024)'
         -DP_MAX_CALL_DEPTH=100000 -DP_MAX_STACK=1048576 -DPEACOCK_STEP_LIMIT=2000000000)
 flags=(-std=c11 -O1 -I"$root/bootstrap" -I"$root/peacock/native" "${limits[@]}")
@@ -34,29 +46,35 @@ if command -v python3 >/dev/null; then
     python3 "$root/tools/generate_native_unicode.py" --check
 fi
 
-echo "== C seed compiler"
-$cc "${flags[@]}" "$root/bootstrap/seed.c" "$runtime" -lm -o "$out/seed"
-"$out/seed" < "$root/bootstrap/compiler.सूत्र" > "$out/peacockc.c"
-$cc "${flags[@]}" "$out/peacockc.c" "$runtime" -lm -o "$out/peacockc"
+if [ -n "$from" ]; then
+    echo "== stage1 (built by a native binary, no C)"
+    # Two rounds, so that an older compiler also reaches the fixed point.
+    (cd "$src" && "$from" आदेशः.सूत्र -o "$out/stage0" && "$out/stage0" आदेशः.सूत्र -o "$out/stage1")
+else
+    echo "== C seed compiler"
+    $cc "${flags[@]}" "$root/bootstrap/seed.c" "$runtime" -lm -o "$out/seed"
+    "$out/seed" < "$root/bootstrap/compiler.सूत्र" > "$out/peacockc.c"
+    $cc "${flags[@]}" "$out/peacockc.c" "$runtime" -lm -o "$out/peacockc"
 
-echo "== stage0 (compiler built through C)"
-{
-    printf 'प्रकरण बीज\n'
-    for module in "${core[@]}" बीज; do
-        grep -v -E '^(प्रकरण|उपयोग) ' "$src/$module.सूत्र"
-    done
-} > "$out/stage0.सूत्र"
-"$out/peacockc" < "$out/stage0.सूत्र" > "$out/stage0.c"
-$cc "${flags[@]}" "$out/stage0.c" "$runtime" -lm -o "$out/stage0"
+    echo "== stage0 (compiler built through C)"
+    {
+        printf 'प्रकरण बीज\n'
+        for module in "${core[@]}" बीज; do
+            grep -v -E '^(प्रकरण|उपयोग) ' "$src/$module.सूत्र"
+        done
+    } > "$out/stage0.सूत्र"
+    "$out/peacockc" < "$out/stage0.सूत्र" > "$out/stage0.c"
+    $cc "${flags[@]}" "$out/stage0.c" "$runtime" -lm -o "$out/stage0"
 
-echo "== stage1 (first native ELF)"
-for module in आदेशः "${core[@]}" "${runtime_modules[@]}"; do
-    printf '@@@ %s\n' "$module"
-    cat "$src/$module.सूत्र"
-done > "$out/bundle"
-"$out/stage0" < "$out/bundle" > "$out/stage1.hex"
-tr -d '\n' < "$out/stage1.hex" | basenc --base16 -d > "$out/stage1"
-chmod +x "$out/stage1"
+    echo "== stage1 (first native ELF)"
+    for module in आदेशः "${core[@]}" "${runtime_modules[@]}"; do
+        printf '@@@ %s\n' "$module"
+        cat "$src/$module.सूत्र"
+    done > "$out/bundle"
+    "$out/stage0" < "$out/bundle" > "$out/stage1.hex"
+    tr -d '\n' < "$out/stage1.hex" | basenc --base16 -d > "$out/stage1"
+    chmod +x "$out/stage1"
+fi
 
 echo "== bare fixed point (stage1 reproduces itself)"
 (cd "$src" && "$out/stage1" आदेशः.सूत्र -o "$out/stage1-self")
