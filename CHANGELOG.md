@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.15.0 preview 2 (unreleased)
+## 0.15.0 preview 2 (candidate; no release tag yet)
 
 - Restore tensor, colour and graphics compilation in the C bootstrap and scope computation grants to calls.
 - Make link validation portable, distinguish empty OpenCL installations from driver errors and regenerate assistant suggestions.
 - Check the 24 native examples by name and include per-platform archive manifests. Release publication requires the tagged Python and native jobs.
+- Refresh the current documentation and Wiki source; regenerate the gallery from actual 0.15.0 reference runs, with reproducible showcase programs, a captured CLI transcript and machine-specific benchmark report. Preserve historical captures separately.
 
 ## 0.15.0 preview
 

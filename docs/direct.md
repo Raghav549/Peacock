@@ -1,4 +1,4 @@
-# Direct compiler preview 0.14.0
+# Direct PKB / machine-code compiler (bounded 0.14 profile)
 
 ## प्रयोगः
 
@@ -38,7 +38,7 @@ The compiler reads a single UTF-8 stream. It can use embedded modules. For local
 
 ## Rebuild and test
 
-From the repository root with a matching 0.13 VM and Bash, run `bash tools/direct.sh ./peacockvm fresh-build`. Windows Git Bash uses `./peacockvm.exe`. Use a fresh directory each time. The test harness uses ordinary shell utilities including cmp and timeout. It requires no Python, external compiler or assembler. The initial host executable is a trusted, C-built bootstrap dependency.
+From the repository root with the bootstrap VM built from the same checkout and Bash, run `bash tools/direct.sh ./peacockvm fresh-build`. Windows Git Bash uses `./peacockvm.exe`. Use a fresh directory each time. The test harness uses ordinary shell utilities including cmp and timeout. It requires no Python, external compiler or assembler. The initial host executable is a trusted, C-built bootstrap dependency.
 
 1. The seed builds संयोजन.सूत्र. This composition tool replaces the old emission function in compiler.सूत्र using two source boundaries. Missing or duplicate boundaries stop the build. The input includes अष्टक.सूत्र and the chosen backend. Keep these fragments in order. They are parts of the compiler.
 2. The seed builds the resulting PKB compiler once. The next two generations execute the compiler as a guest, writing PKB records directly via सञ्चय.निर्गम. The frontend, typed instruction stream and optimizer are shared. The legacy seed still uses C-style assembly text. The direct generations bypass that assembler.
@@ -53,7 +53,7 @@ The limits are 128 active calls including मुख्य, 512 local slots per f
 
 Integer lists must begin with a nonempty literal. A stack-backed arena reserves 33 pages of 4 KiB for up to 128 allocations. Each has a length word and 128 eight-byte integer slots. Assignment and calls share references. Indexed access, mutation, compound assignment, दैर्घ्य, प्राप्नु, योजय and निष्कासय check the relevant bounds. A list may become empty after removal. No space is recycled before process exit. A loop allocating a list per iteration can exhaust the arena even if earlier references are gone.
 
-Print literal strings or an integer through पाठ्यीकरण directly inside मुद्रय. UTF-8 text goes to stdout. Arithmetic overflow, bounds errors, resource exhaustion, assertion failure or a short write terminate the program. There is no diagnostic recovery. Records, arbitrary text values, generic collections, exceptions, a managed heap, networking, graphics and general tensor operations still require further work. Use the VM for the 23 examples.
+Print literal strings or an integer through पाठ्यीकरण directly inside मुद्रय. UTF-8 text goes to stdout. Arithmetic overflow, bounds errors, resource exhaustion, assertion failure or a short write terminate the program. There is no diagnostic recovery. Records, arbitrary text values, generic collections, exceptions, a managed heap, networking, graphics and general tensor operations still require further work. Use the bootstrap VM for its 24 top-level examples or the separate [सङ्कलक](sankalak.md) Linux-only backend for its larger native profile.
 
 ### शिक्षणप्रयोगः
 

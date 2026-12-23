@@ -10,13 +10,16 @@ Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](
 
 | Document | What it covers |
 |---|---|
-| [compiler/bootstrap.md](compiler/bootstrap.md) | Python bootstrap boundary and staged self-hosting plan |
+| [compiler/bootstrap.md](compiler/bootstrap.md) | Python reference/shadow bootstrap boundary and staged self-hosting plan |
 | [compiler/bytecode.md](compiler/bytecode.md) | PIR, instruction set, image format, verification |
+| [native-bootstrap.md](native-bootstrap.md) | C-seed compiler, kernel generation and reproducibility |
+| [direct.md](direct.md) | Direct PKB and bounded Linux/Windows machine-code compiler |
 | [sankalak.md](sankalak.md) | सङ्कलक, the self-hosted x86-64 native compiler: build, coverage, differences and gaps |
 | [mathematics.md](mathematics.md) | Unlimited integers, historical algorithms, the 2,185-symbol registry and expanded command catalog, with sources, limits and tests |
 | [release-notes/v0.15.0.md](release-notes/v0.15.0.md) | 0.15.0 preview scope, verification and honest boundaries |
 | [language/sanskrit.md](language/sanskrit.md) | Sanskrit vocabulary, Pāṇinian foundations, Unicode rules, and research boundaries |
 | [language/vyakarana.md](language/vyakarana.md) | complete sūtra text corpus, executable pratyāhāra/sandhi, CLI and literature scope |
+| [language/modules.md](language/modules.md) | Reference and native module resolution, qualifiers and aliases |
 | [language/idioms.md](language/idioms.md) | valid v0.4 patterns and common mistakes |
 | [runtime/execution.md](runtime/execution.md) | frames, values, errors, limits |
 | [security/capabilities.md](security/capabilities.md) | threat model, capability enforcement, sandbox |
@@ -28,6 +31,8 @@ Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](
 | [frontend/scene3d.md](frontend/scene3d.md) | CPU meshes, perspective, depth buffering and coloured lights |
 | [frontend/motion.md](frontend/motion.md) | easing, springs, timelines, layout, physics |
 | [platforms/README.md](platforms/README.md) | interactive hosts, native shells, HTTP servers and platform verification |
+| [benchmarks/differential.md](benchmarks/differential.md) | Historical differential VM and C-AOT measurements |
+| [implementation-matrix.md](implementation-matrix.md) | Historical capability baseline and acceptance criteria |
 | [native.md](native.md) | verified-subset C AOT, shared-library ABI and executed native evidence |
 | [CPYTHON_AUDIT.md](CPYTHON_AUDIT.md) | pinned CPython inspection, implemented response and remaining gaps |
 | [../website/README.md](../website/README.md) | PEACOCK-authored website source, static export and limits |

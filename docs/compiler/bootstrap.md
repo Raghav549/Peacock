@@ -6,10 +6,7 @@ For the current compiler seed, run `make -f bootstrap/Makefile verify`. This com
 
 The seven-kernel VM pipeline checks agreement with reference artifacts. The [native build](../../bootstrap/README.md) instead compiles compiler.सूत्र with its own previous generation and compares the resulting C bytes. Run both when changing shared syntax. Only the latter exercises self-compilation.
 
-PEACOCK's long-term implementation must be written in PEACOCK. The current
-toolchain is written in Python because a self-hosted compiler cannot exist before
-the language and its runtime exist. This document defines the boundary, the
-allowed uses of Python, and the staged plan to remove it.
+PEACOCK ships several separately scoped toolchains. The Python reference is authoritative for complete reference-language coverage, the C bootstrap has a reproducible subset, and the separate Linux [सङ्कलक](../sankalak.md) compiler reaches a machine-code fixed point without Python or C from its native seed. The staged plan below describes the reference parser/semantic/bytecode pipeline only, not the status of the standalone compiler.
 
 ## 1. What "bootstrap" means here
 
@@ -99,7 +96,7 @@ Because 0.4 still lacks sum types, the port currently emits strings. That is suf
 for syntax parity and self-parsing, but not for the semantic analyser. The
 language additions that stage 3 will require are:
 
-* user modules and imports;
+* parity of module semantics in the selfhost shadow pipeline (the reference [module resolver](../language/modules.md) already supports file imports);
 * `enum` and `match`, or an explicit tagged-value convention;
 * string building efficient enough for diagnostics.
 

@@ -2,7 +2,7 @@
 
 For native output use a fresh destination with `build/native/peacockvm --output scene.png examples/scene3d.सूत्र`. The [package harness](../../tools/native_package.py) expects 320 × 200 pixels.
 
-Compare the [588-triangle scene](../assets/screenshots/scene3d.png) and the [3,164-triangle spectral scene](../assets/screenshots/spectral_scene.png). The second example enables shadows and 2 × 2 supersampling, so the two renders have different costs.
+Compare the historical [588-triangle scene](../assets/screenshots/scene3d.png) and the [3,164-triangle spectral scene](../assets/screenshots/spectral_scene.png). The second example enables shadows and 2 × 2 supersampling, so the two renders have different costs.
 
 `peacock/frontend/scene3d.py` implements real CPU triangle rendering. It does
 not wrap a GPU library and does not relabel a 2-D effect as 3-D.

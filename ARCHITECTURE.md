@@ -8,9 +8,14 @@ The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEA
 
 The [PEACOCK compiler](bootstrap/README.md) consumes UTF-8, checks declarations and types, and lowers expressions to typed stack instructions. It removes redundant arithmetic operations before emitting C. The C toolchain links runtime.c, while the reference compiler targets verified bytecode. These paths share source examples and have different trust boundaries.
 
-Status: describes the v0.4 bootstrap implementation. The language definition is
-independent of this implementation; the Python toolchain is a temporary host
-(ADR-0001). Components marked **planned** do not exist yet.
+The language specification version remains 0.4, while the package version is 0.15.0. The detailed reference-pipeline descriptions below originate in the v0.4 implementation. They should be read alongside the [current status](STATUS.md) and the distinct native profiles:
+
+- Reference: Python frontend and VM, `.बीज` artifacts and the expanded mathematics catalog.
+- Portable native preview: `bootstrap/compiler.सूत्र` plus a C-backed VM, PKB images and documented subset semantics.
+- Direct compiler: PEACOCK PKB emission and limited standalone x86-64 Windows/Linux output.
+- Standalone सङ्कलक: native Linux x86-64 seed → self-compiled PEACOCK compiler/runtime → static executable, with a byte-identical fixed point and a separate portable standard library. Its larger language subset does not yet cover every reference feature.
+
+The runtime and artifact boundaries are not interchangeable. Components marked **planned** below describe the reference architecture unless a newer milestone explicitly supersedes them.
 
 ## 1. Goals and non-goals
 

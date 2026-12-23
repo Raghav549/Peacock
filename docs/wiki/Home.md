@@ -1,10 +1,12 @@
 # Welcome to PEACOCK 🦚
 
+PEACOCK provides three distinct execution paths: the Python reference toolchain, the cross-platform C-backed bootstrap VM, and the standalone Linux x86-64 compiler. The [execution profiles](Runtime.md) distinguish these; support in one does not guarantee support in another.
+
 **PEACOCK** is an AI-native programming language with **Sanskrit source syntax**
 (`.सूत्र`), a verified bytecode compiler (`.बीज`), a capability-sandboxed VM, its own
 tensor/autodiff/transformer engine, and a CPU graphics stack. The reference CLI requires Python 3.11+ and its standard library. Native builds, editor tools and optional training have [separate dependencies](../../DEPENDENCIES.md).
 
-> **Status:** 0.15.0 preview. The Python reference toolchain now carries a 2,185-symbol Sanskrit math registry and 1,327 native commands (174 original + 1,153 expanded). The [native subset](../../bootstrap/README.md) compiles itself and [सङ्कलक](../../docs/sankalak.md) rebuilds standalone on Linux x86-64 with the original 174 natives; the expanded catalog and symbol registry are Python-reference only. See [Roadmap & Status](Roadmap-and-Status.md).
+> **Status:** toolchain 0.15.0, language 0.4. Preview 2 is the current candidate; see [Release History](Release-History.md) for published assets. The Python reference toolchain now carries a 2,185-symbol Sanskrit math registry and 1,327 native commands (174 original + 1,153 expanded). The [native subset](../../bootstrap/README.md) compiles itself and [सङ्कलक](../sankalak.md) rebuilds standalone on Linux x86-64 with the original 174 natives; the expanded catalog and symbol registry are Python-reference only. See [Roadmap & Status](Roadmap-and-Status.md).
 
 ## Reference guides
 
@@ -28,7 +30,9 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 | [Getting Started](Getting-Started.md) | Installation, first program, examples, grants |
 | [Language Syntax](Language-Syntax.md) | Types, declarations, control flow, generics, errors |
 | [Sanskrit Grammar](Sanskrit-Grammar.md) | Vocabulary, Unicode rules, व्याकरण engine, boundaries |
-| [Tutorials](Tutorials.md) | Walkthroughs: tour, XOR net, tensors, aurora, 3D, UI |
+| [Tutorials](Tutorials.md) | Tour, XOR net, tensors, aurora, 3D, UI |
+| [Mathematics](Mathematics.md) | Historical algorithms, executable symbols and source provenance |
+| [Standard Library](Standard-Library.md) | Command registry and reference/native boundaries |
 
 ### Build
 | Page | Covers |
@@ -40,6 +44,7 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 | [Graphics](Graphics.md) | Colour science, rasteriser, UI, 3D, motion |
 | [CLI Reference](CLI-Reference.md) | Every command, grants, exit codes |
 | [API Reference](API-Reference.md) | Python embedding surface |
+| [Application Development](Application-Development.md) | Modular applications, HTML export and host boundaries |
 
 ### Ship
 | Page | Covers |
@@ -47,14 +52,17 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 | [Security](Security.md) | Capability model, sandbox, threat model |
 | [Contributing](Contributing.md) | Evidence-first workflow, tests, design issues |
 | [Troubleshooting](Troubleshooting.md) | Common errors, fixes, FAQ |
-| [Roadmap & Status](Roadmap-and-Status.md) | What works, what doesn't, what's next |
+| [Roadmap & Status](Roadmap-and-Status.md) | Verified results, limits and next milestones |
+| [FAQ](FAQ.md) | Versions, dependencies, trust boundaries |
+| [Release History](Release-History.md) | Version history and downloadable archives |
 
 ## 🖼️ See it running
 
-Real captured output lives in the
-[repository README](https://github.com/Raghav549/Peacock#-screenshots):
-CLI session, aurora gradient rendered by `examples/aurora.सूत्र`, 3D scene
-(588 triangles), and presented animation frames.
+Real captured output lives in the [gallery](../gallery.md). The current reference renderer produced the 17,392-triangle burger model in assembled and exploded views; this is a procedural CPU scene, not a photograph. [Current CLI output](../assets/screenshots/current/terminal.png) demonstrates the current checkout; earlier Windows CLI and native screenshots remain historical evidence.
+
+![Current PEACOCK render: assembled burger](../assets/screenshots/current/burger-assembled.png)
+
+The 13-page static export is regenerated and source-level route checks are tested. The historical browser captures are in the [gallery](../gallery.md).
 
 ## 🔗 Elsewhere
 

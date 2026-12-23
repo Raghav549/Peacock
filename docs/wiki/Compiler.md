@@ -1,8 +1,10 @@
 # Compiler
 
+Native self-hosting now includes a Linux x86-64 compiler/runtime fixed point; this does not mean all reference modules or development tools were rewritten. See [independence audit](../../research/independence-audit.md).
+
 For a Linux x86-64 fixed point without Python or C, follow the [standalone build](../sankalak.md).
 
-The [self-compiling subset](../../bootstrap/README.md) lowers typed instructions to C and verifies repeated emission. The pipeline below targets the reference VM.
+The [C-backed bootstrap](../../bootstrap/README.md) executes the self-compiler and PKB modules. The separate [direct compiler](../direct.md) emits a constrained Windows/Linux x86-64 executable profile; सङ्कलक emits native Linux x86-64 code directly. The pipeline below targets the reference VM.
 
 [Home](Home.md) · [Runtime](Runtime.md) · [Language Syntax](Language-Syntax.md)
 
@@ -79,9 +81,9 @@ friends. This is part of the **self-hosting migration**, not yet the default pat
 
 ## Bootstrap boundary
 
-The compiler is written in pure Python (`peacock/`), dependency-free, and is a
+The reference compiler is written in Python (`peacock/`), without third-party runtime dependencies, and is a
 **bootstrap** implementation (ADR-0001): PEACOCK-written kernels in `selfhost/`
 (tokenizer, parser, type model, bytecode…) achieve pipeline-digest parity for
-stages they cover; Python remains authoritative until the migration completes.
+stages they cover; Python remains authoritative for the complete reference semantics. The 2,185-symbol registry and expanded 1,153 commands have not been embedded in the native toolchains.
 
 **Next:** [Runtime](Runtime.md) · [CLI Reference](CLI-Reference.md)

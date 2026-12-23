@@ -6,7 +6,7 @@ The [sound-range study](../../research/sound-ranges.md) documents the native प
 
 The playground grammar sample calls the reference library using Sanskrit identifiers. Run `python -m unittest tests.integration.test_playground_archive` to check it against the actual bundled grammar data.
 
-The `व्याकरण` namespace and `peacock/vyakarana/` package provide a **complete offline corpus and executable Pāṇinian derivation engine**. All 3,983 sūtra texts are vendored, 46 sūtra transformations are directly executable (20 sandhi + varṇa/paribhāṣā/kāraka/samāsa/śabda/dhātu), and 3983 rules are ordered with conflict resolution, adhikāra tracking and derivation logging. No network, no Python/JS injection.
+The `व्याकरण` namespace and `peacock/vyakarana/` package provide an **offline Aṣṭādhyāyī text corpus and bounded Pāṇinian rule experiments**. The vendored edition contains 3,983 sūtra records. The dedicated sandhi implementation reports 20 supported rule IDs, while the ordered-rule engine reports 46 registered operation hooks; those counts overlap and are not additive. Some ordered hooks annotate a form or return it unchanged, rather than implementing a full grammatical transformation. The engine supports ordered rule traces and conflict metadata, not full automatic derivation of all 3,983 rules. No network access is required.
 
 ## Complete sūtra text corpus
 
@@ -34,8 +34,8 @@ In compiled PEACOCK programs, every function in this table runs as native PEACOC
 `peacock/vyakarana/sutra_engine.py` implements:
 
 - **3983 ordered rules** — numeric ID order with section-aware tripādī vs sapāda domains.
-- **5 paribhāṣā**: `1.4.2` विप्रतिषेधे परं कार्यम् (conflict → later wins), `1.4.1` उत्सर्गापवाद, `1.1.66` तस्मिन्निति निर्दिष्टे पूर्वस्य, `1.1.11 ईदूदेद्द्विवचनं प्रगृह्यम्`, plus asiddha.
-- **Executive types**: 46 `executable_transformations` (sandhi/varṇa/paribhāṣā/kāraka/samāsa/śabda/dhātu) wired to `EXECUTABLE_RULE_IDS`.
+- **5 registered paribhāṣā entries**: `1.4.2` विप्रतिषेधे परं कार्यम्, `1.4.1` आ कडारादेका संज्ञा, `8.2.1` पूर्वत्रासिद्धम्, `1.1.66` तस्मिन्निति निर्दिष्टे पूर्वस्य and `1.1.67` तस्मादित्युत्तरस्य. These are simplified engine metadata, not full formal derivational semantics.
+- **Registered operation hooks**: 46 `executable_transformations` in the ordered engine (coverage field name). Only a subset delegates to real sandhi, and does so with explicit boundary context; other hooks may annotate or preserve input. The dedicated sandhi registry `EXECUTABLE_RULE_IDS` is separate.
 - **Derivation tracking**: `DerivationResult` logs per-rule step text, conflicts array, `trace_text()`.
 - CLI: `peacock व्याकरण सूत्रविवरण 6.1.101`, `नियमप्रयोग राम+इन्द्रः 6.1.87,6.1.101`.
 
@@ -43,9 +43,11 @@ In compiled PEACOCK programs, every function in this table runs as native PEACOC
 
 `peacock/vyakarana/varna.py` — 42 varṇas classified as `अच्/हल्`, `अल्`, `ह्रस्व/दीर्घ/प्लुत`, `उदात्त/अनुदात्त/स्वरित`, `स्थान` (kaṇṭhya etc.), `करण`, `घोष/अघोष`. CLI: `वर्णभेद अ` → `अच्`. Exposed as `व्याकरण.वर्णभेद(वर्ण)`.
 
-## Executable sandhi — 20 rules
+## Executable sandhi — 20 registered rule IDs
 
 `व्याकरण.संधि(वाम, दक्षिण)` with explicit boundary, virāma/visarga/anusvāra handling, viccheda validation.
+
+Selected boundary examples below are illustrative, not an exhaustive list of all 20 registered IDs. Use `peacock व्याकरण आच्छादन` to print the complete current list and `peacock व्याकरण सूत्र ID` to read the vendored sūtra.
 
 | Rule | Boundary examples |
 |---|---|
@@ -56,7 +58,7 @@ In compiled PEACOCK programs, every function in this table runs as native PEACOC
 | `6.1.77` इको यणचि | नदी + अत्र → नद्यत्र; सु + आगतम् → स्वागतम् |
 | `6.1.78` एचोऽयवायावः | हरे + ए → हरये; हरे + आगच्छ → हरयागच्छ |
 | `6.1.109` एङः पदान्तादति (pūrvārūpa) | ते + अपि → तेऽपि (wins over 6.1.78) |
-| `6.1.113` एङ्पररूपम्?/ओत्कार? actually 6.1.113 सोऽचि लोप etc → रामः + अत्र → रामोऽत्र | रामः + अत्र → रामोऽत्र |
+| `6.1.113` अतो रोरप्लुतादप्लुते | रामः + अत्र → रामोऽत्र |
 | `8.3.15` खरवसानयोर्विसर्जनीयः | राम + स् → रामः (visarga) |
 | `8.3.34` विसर्जनीयस्य सः | रामः + च → रामश्च |
 | `8.2.66` ससजुषो रुः | पुनर् etc |
@@ -178,8 +180,8 @@ Examples:
 
 Literature catalogue (Kāśikā, Mahābhāṣya, Siddhānta-kaumudī, Paribhāṣenduśekhara, Vākyapadīya, Dhātu/Gaṇa/Uṇādi/Liṅgānuśāsana/Śikṣā/Tarkasaṅgraha) links upstream — **catalogue only**, not vendored.
 
-**Executable**: all 3,983 sūtra texts present; 20 sandhi rules + 26 paribhāṣā/varṇa/kāraka/samāsa/śabda/dhātu transforms executable (46 `executable_transformations`); śabda (12 paradigms)/dhātu (12 dhātus)/samāsa (17)/kāraka (9 sentences)/derivation (10)/validator fully executable with derivation tracing and validation. Remaining sūtras are texts with structured metadata (kind/adhikāra/anuvṛtti/domain).
+**Coverage boundary:** all 3,983 sūtra records are available; 20 sandhi rule IDs and the separately registered 46 ordered-engine operation hooks are bounded implementations. The ordered engine can return an unchanged form when the requested rule has no applicable transformation or boundary context. Module-specific śabda, dhātu, samāsa, kāraka, derivation and validation routines support documented paradigms and examples, not arbitrary Sanskrit morphology. The rest of the corpus is text and structured metadata (kind/adhikāra/anuvṛtti/domain).
 
 ## Zero-budget, offline
 
-`./bin/peacock compile`, `peacock test`, `peacock verify` need only the standard library + vendored JSON. No PaaS keys.
+The Python-reference `./bin/peacock check examples/vyakarana.सूत्र`, `./bin/peacock run examples/vyakarana.सूत्र` and offline grammar commands need only Python 3.11+ and bundled JSON. The tests additionally exercise the available host build tools where applicable. No PaaS keys.

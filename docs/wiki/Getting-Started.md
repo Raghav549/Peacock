@@ -1,12 +1,14 @@
 # Getting Started
 
+Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) currently targets Linux x86-64 only; it rebuilds from a checked-in native seed, but does not embed the expanded 1,153-command catalog.
+
 Use `python -m peacock version` from the checkout to distinguish the 0.15.0 toolchain from language 0.4.
 
-For the native subset use [the seed build](../../bootstrap/README.md). The Python prerequisites below cover the full reference CLI.
+For the native subset check the [releases](https://github.com/Raghav549/Peacock/releases) for an archive matching your OS; verify its checksum before extraction. Alternatively, follow [the seed build](../../bootstrap/README.md). Run only trusted code. The Python prerequisites below cover the full reference CLI.
 
 [Home](Home.md) · [Tutorials](Tutorials.md) · [CLI Reference](CLI-Reference.md)
 
-## Requirements
+## Reference requirements
 
 - **Python 3.11+** (CPython; no third-party packages needed)
 - A POSIX shell (Linux, macOS, WSL) — `bin/peacock.cmd` exists for Windows
@@ -48,7 +50,7 @@ Save as `hello.सूत्र` (the Devanagari extension is canonical):
 
 ## Understand grants
 
-PEACOCK is **capability-sandboxed**: nothing sensitive works without an explicit
+The reference VM is **capability-sandboxed**: protected operations require an explicit
 grant on both sides (source declaration *and* host flag):
 
 ```bash

@@ -30,7 +30,7 @@ diagnostics, documentation and status report agree.
 
 ## Development setup
 
-Requirements: Python 3.11+ and a POSIX shell. No third-party packages.
+Requirements for the reference runtime: Python 3.11+ and a POSIX shell, with no third-party runtime packages. For the reference CI workflow install pytest and flake8; native preview builds have additional toolchain requirements listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ```bash
 git clone <repository>
@@ -40,7 +40,7 @@ cd Peacock
 ./bin/peacock run examples/aurora.सूत्र --grant सञ्चय
 ```
 
-There is no build step and no network access needed for tests.
+Running the basic reference CLI requires no installation/build step. The test suite itself does not need network access; installing CI tooling and platform toolchains may. Native integration tests require their corresponding toolchain. Use a fresh output directory for the Linux [सङ्कलक](docs/sankalak.md) fixed-point build and follow the explicit candidate release gates in [docs/preview.md](docs/preview.md).
 
 ## Rules for language changes
 
@@ -100,9 +100,7 @@ specification.
   been executed. Quote command output, not intentions.
 * Never mark a platform target as working unless it was built and run on that
   platform (or a documented emulator) and the result is reproducible.
-* Do not call PEACOCK self-hosting until the compiler compiles itself and the
-  fixed-point build passes the suite. A tokenizer written in PEACOCK is a
-  self-hosted *component*, not self-hosting.
+* Scope self-hosting claims to the verified execution profile: सङ्कलक reproduces itself on Linux x86-64, while full cross-platform reference-language parity and migration of all support tooling remain open. A tokenizer alone does not establish self-hosting; supply fixed-point and execution evidence for each claimed compiler.
 * Do not claim GitHub Linguist recognition until an upstream PR is merged.
 * Benchmark results must name the implementation (bootstrap Python, native, GPU),
   hardware and methodology. Do not compare against other engines without an

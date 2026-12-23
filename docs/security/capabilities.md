@@ -1,6 +1,6 @@
 # Capability enforcement
 
-A compiled native executable inherits operating system permissions. Use the reference VM for grant checks. Passing an explicit module file limits compiler input selection and provides no runtime isolation.
+A C AOT or direct-PKB standalone executable inherits operating system permissions; passing an explicit module file limits compiler input selection and provides no runtime isolation. The separate [सङ्कलक](../sankalak.md) Linux standalone backend has opt-in runtime grants/root confinement (`--sandbox`, `--grant`, `--root`); compiled programs are unrestricted by default and confinement is best-effort userspace policy, not an OS security boundary. Use the reference VM for its own grant checks.
 
 The C bootstrap uses a separate policy. Its computation grant follows the call chain and expires on return. It rejects arbitrary byte-file paths, including model persistence requests. For the standalone Linux compiler see [सङ्कलक](../sankalak.md).
 

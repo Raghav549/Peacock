@@ -1,6 +1,6 @@
 # PEACOCK Repository Audit — 2026-11-03
 
-Historical snapshot. For the 0.15.0 source inventory use the [generated audit](research/independence-audit.md). The native package check covers 24 top-level examples and records file hashes separately.
+Historical snapshot. For the 0.15.0 source inventory, use the [generated audit](research/independence-audit.md); [current implementation status](STATUS.md) distinguishes all execution profiles. The native package check covers 24 top-level examples and records file hashes separately. The 1,327-command Python catalog and 2,185-symbol registry are not embedded wholesale in native executables. Auditing [सङ्कलक](docs/sankalak.md) requires a separate Linux fixed-point build and parity checks; counting files, generated symbols or native catalog keys alone does not establish full language independence.
 
 ## Scope of the 0.6.0 recheck
 

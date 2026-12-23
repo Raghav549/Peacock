@@ -1,5 +1,7 @@
 # Security & Capabilities
 
+Native executables inherit OS permissions unless separately isolated. सङ्कलक checks source capability declarations and supports opt-in runtime flags `--sandbox`, `--grant` and `--root`; its userspace confinement is not an OS security boundary. The bootstrap VM rejects arbitrary byte-file paths and propagates compute grants to child calls only for the call's duration.
+
 The bootstrap rejects arbitrary byte-file paths. See [backend-specific limits](../security/capabilities.md).
 
 Review the [native code boundary](../../SECURITY.md) before executing compiled programs. Restricting compiler inputs does not restrict OS permissions at runtime.
@@ -11,12 +13,12 @@ Reference: [`docs/security/capabilities.md`](https://github.com/Raghav549/Peacoc
 
 ## Threat model in one paragraph
 
-PEACOCK programs run **without ambient authority**. File access, compute,
+Reference VM programs run **without ambient authority** for protected calls. File access, compute,
 display and network are unreachable unless three independent layers all say yes.
 The sandbox root confines file operations; budgets bound resource exhaustion;
 the verifier rejects malformed `.बीज` before execution.
 
-## Three layers (all required)
+## Reference VM: three layers (all required)
 
 1. **Static** — a function must contain `अधिकार नाम;` in its *own body* to call a
    protected native. Capabilities are **not inherited by callees**.

@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Start by identifying your profile and exact version. A failed old release does not establish a main-branch regression. Check the [current CI evidence](Roadmap-and-Status.md); never bypass Windows protections for unsigned archives. Verify file hashes and run trusted programs only.
+
 An installed OpenCL loader can report zero available platforms. Choose the CPU backend when no supported GPU or accelerator is available.
 
 If native tests skip for missing cc, point PEACOCK_ZIG at zig.exe before launching unittest. For a mismatched seed inspect line endings and compare build/native/one.c with two.c.
@@ -14,11 +16,10 @@ chmod +x bin/peacock     # or run: bash bin/peacock version
 ```
 
 **`Python 3.11 required` / syntax errors on import**
-You're on an older Python. Check `python3 --version`; PEACOCK needs **3.11+** and
-has **zero third-party dependencies** — no pip packages to install.
+You're on an older Python. Check `python3 --version`; the reference CLI needs **3.11+** and has zero third-party runtime dependencies. Native builds/tests and optional assistant training have separate requirements.
 
 **Windows**
-Use `bin/peacock.cmd`; WSL is the best-tested POSIX path.
+Use `bin/peacock.cmd` for the reference CLI. For a published Windows native preview use its matching executable; the separate standalone सङ्कलक compiler requires Linux x86-64.
 
 ## Capability errors
 

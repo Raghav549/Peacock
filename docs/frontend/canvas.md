@@ -2,7 +2,7 @@
 
 The [package tests](../../tools/native_package.py) decode PNG data and validate the dimensions, chunk checksums and scanline layout before comparing source and bytecode output.
 
-The [Aurora render](../assets/screenshots/aurora.png) comes from examples/aurora.सूत्र. For a regression check compare the decoded 960 × 540 pixels, since PNG compression can change without changing the drawing.
+The historical [Aurora render](../assets/screenshots/aurora.png) comes from examples/aurora.सूत्र. For a regression check compare the decoded 960 × 540 pixels, since PNG compression can change without changing the drawing.
 
 `Canvas` is a premultiplied RGBA software framebuffer with linear-light colour.
 

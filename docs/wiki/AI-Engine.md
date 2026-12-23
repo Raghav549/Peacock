@@ -1,14 +1,15 @@
 # AI Engine
 
-Use the [reference run](../assets/screenshots/terminal.png) to check XOR output. The C bootstrap runs XOR training. Use the reference runtime for the complete API.
+Do not interpret toy XOR, spiral or perceptron results as general intelligence. The native VM exercises the example paths; full transformer training remains reference-authoritative.
+
+Use the [historical reference run](../assets/screenshots/terminal.png) to check XOR output. The C bootstrap runs XOR and selected dense training examples. The standalone Linux compiler also implements the documented portable training/evaluation/convolution functions. Use the reference runtime for the complete API.
 
 [Home](Home.md) · [Transformers](Transformers.md) · [Runtime](Runtime.md)
 
 Reference: [`docs/ai-engine/tensors.md`](https://github.com/Raghav549/Peacock/blob/main/docs/ai-engine/tensors.md)
 · [`docs/ai-engine/agents.md`](https://github.com/Raghav549/Peacock/blob/main/docs/ai-engine/agents.md)
 
-`peacock/intelligence/` is an **original CPU implementation** — no NumPy, no
-PyTorch, no third-party dependencies.
+`peacock/intelligence/` is a standard-library CPU implementation of established numerical methods. It does not require NumPy or PyTorch. Training the original optional neural assistant in `assistant/neural.py` uses PyTorch; its prepackaged inference and local adaptation are separate.
 
 ## Tensors
 
