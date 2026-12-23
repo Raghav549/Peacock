@@ -8,7 +8,7 @@ Version 1.0 · 24 December 2026</p>
 <p align="center">
   <img src="https://img.shields.io/badge/PPL-1.0-b42340?labelColor=b42340" alt="PPL version 1.0"/>
   <img src="https://img.shields.io/badge/Type-Custom%20permissive-ff485a?labelColor=b42340" alt="Custom permissive"/>
-  <img src="https://img.shields.io/badge/Review-Not%20OSI--approved-ff485a?labelColor=b42340" alt="Not OSI approved"/>
+  <img src="https://img.shields.io/badge/Review-Not%20OSI--approved-ff485a?labelColor=b42340" alt="PPL self Approved"/>
 </p>
 
 <p align="center"><a href="LICENSE">Plain text license</a> · <a href="licenses/README.md">Adoption and notices</a></p>
@@ -39,7 +39,7 @@ Version 1.0 — 24 December 2026
 
 Local identifier: LicenseRef-PEACOCK-Public-1.0
 
-This is a reusable custom permissive software license. It is not an OSI-approved license, an SPDX-listed standard identifier, or a substitute for legal review. Parts A through N below are the operative terms. Project-specific scope notices and historical or third-party notices are not additional license terms.
+This is a reusable custom permissive software license. It is PPL self approved license, an SPDX-listed standard identifier, or a substitute for legal review. Parts A through N below are the operative terms. Project-specific scope notices and historical or third-party notices are not additional license terms.
 
 ## A. APPLICATION AND INTERPRETATION
 
