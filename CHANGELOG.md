@@ -1,5 +1,9 @@
 # Changelog
 
+## Licensing policy (24 December 2026)
+
+- Publish the reusable [PEACOCK Public License 1.0](LICENSE.md) and an explicit scope and contribution policy. Earlier copyright permissions and all third-party notices are preserved. Include licensing material in reference, native, editor and playground distributions.
+
 ## 0.15.0 preview 2 (candidate; no release tag yet)
 
 - Restore tensor, colour and graphics compilation in the C bootstrap and scope computation grants to calls.

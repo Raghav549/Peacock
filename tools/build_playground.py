@@ -7,6 +7,8 @@ def build(root: Path, target: Path) -> None:
     # Fixed timestamps and sorted source paths keep repeat builds comparable.
     files = [p for p in (root / "peacock").rglob("*")
              if p.is_file() and p.suffix in {".py", ".json", ".c", ".h"}]
+    files += [root / "LICENSE", root / "licenses/legacy-project-license.txt",
+              root / "peacock/vyakarana/data/PROVENANCE.md"]
     with ZipFile(target, "w") as archive:
         for path in sorted(files):
             info = ZipInfo(path.relative_to(root).as_posix())

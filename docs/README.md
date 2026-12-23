@@ -2,6 +2,8 @@
 
 <p align="center"><img src="../assets/peacock-coral.png" width="96" alt="PEACOCK coral-pink pixel-tail logo"/></p>
 
+[PEACOCK Public License 1.0](../LICENSE.md) · [Scope and preserved notices](../licenses/README.md)
+
 Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
 
 > **Start here:** [Quick start](../README.md#-quick-start) ·

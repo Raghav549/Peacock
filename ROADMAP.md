@@ -33,7 +33,7 @@ Legend: **done**, **partial**, **planned**, **blocked** (external prerequisite).
 
 ## Phase 0 — Foundations — **done**
 
-Deliverables: repository structure, MIT licence, README with honest status,
+Deliverables: repository structure, [project license](LICENSE.md), README with honest status,
 specification skeleton, architecture, contributing/security policies, CLI entry
 point, test harness.
 
