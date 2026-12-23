@@ -25,7 +25,7 @@ Source: [`ashtadhyayi-com/data`](https://github.com/ashtadhyayi-com/data) commit
 | `व्याकरण.नियमप्रयोग(प्रवेश, नियमाः)` | ordered derivation trace with conflict log |
 | `व्याकरण.अधिकारविस्तार(पद)` | all sūtras under an adhikāra |
 
-In compiled PEACOCK programs, every function in this table except `व्याकरण.नियमप्रयोग` runs as native PEACOCK code in `bootstrap/portable/व्याकरण.सूत्र` (see [the सङ्कलक guide](../sankalak.md)); `नियमप्रयोग` is still available only through the Python implementation. `व्याकरण.अन्वेषय` and `व्याकरण.धातुरूपावली` also accept one argument, and `व्याकरण.अन्वेषय(अन्वेषण: …, अवधि: …)` accepts named arguments in the Python and सङ्कलक paths.
+In compiled PEACOCK programs, every function in this table runs as native PEACOCK code in `bootstrap/portable/व्याकरण.सूत्र` (see [the सङ्कलक guide](../sankalak.md)). `व्याकरण.नियमप्रयोग` ports `sutra_engine.apply_rules`: sapāda and tripādī rules apply in numeric order, executable rules record their transformation, non-executable rules add notes, and duplicate or unknown rules produce the same conflict strings as the Python reference. `व्याकरण.अन्वेषय` and `व्याकरण.धातुरूपावली` also accept one argument, and `व्याकरण.अन्वेषय(अन्वेषण: …, अवधि: …)` accepts named arguments in the Python and सङ्कलक paths.
 
 ## Paribhāṣā & ordered rule application
 

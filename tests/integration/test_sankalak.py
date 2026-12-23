@@ -800,6 +800,183 @@ class SankalakTests(unittest.TestCase):
         named = named.replace("प्रकरण परीक्षा\n", "प्रकरण परीक्षा\nउपयोग व्याकरण\n")
         self.assert_matches_reference(named, "vyakarana_named")
 
+    def test_extended_colour_natives_match_the_reference(self):
+        source = """प्रकरण परीक्षा
+उपयोग रङ्ग
+कार्य मुख्य() -> एकक {
+    स्थापय अ = रङ्ग.एसआरजीबी(०.८, ०.२, ०.४);
+    स्थापय ब = रङ्ग.ओकलैब(०.६, ०.१, -०.०५);
+    मुद्रय("srgb " + रङ्ग.शैलीपाठ्य(अ));
+    मुद्रय("oklab " + रङ्ग.शैलीपाठ्य(ब));
+    मुद्रय("mix " + रङ्ग.शैलीपाठ्य(रङ्ग.मिश्रय(अ, ब, ०.२५)));
+    मुद्रय("lighten " + रङ्ग.शैलीपाठ्य(रङ्ग.दीप्तय(अ, ०.१)));
+    मुद्रय("darken " + रङ्ग.शैलीपाठ्य(रङ्ग.मन्दय(अ, ०.१)));
+    मुद्रय("rotate " + रङ्ग.शैलीपाठ्य(रङ्ग.वर्णभ्रमय(अ, ९०.०)));
+    मुद्रय("complement " + रङ्ग.शैलीपाठ्य(रङ्ग.पूरकवर्ण(अ)));
+    मुद्रय("lum " + पाठ्यीकरण(रङ्ग.द्युति(अ)));
+    मुद्रय("contrast " + पाठ्यीकरण(रङ्ग.विरोधद्युति(अ, ब)));
+    प्रति व मध्ये रङ्ग.वर्णावली(४, २) { मुद्रय("pal " + रङ्ग.शैलीपाठ्य(व)); }
+    मुद्रय("adapt " + रङ्ग.शैलीपाठ्य(रङ्ग.सामञ्जस्य(अ, "D50")));
+    मुद्रय("aces " + रङ्ग.शैलीपाठ्य(रङ्ग.प्रकाशमापन(अ, "aces")));
+    मुद्रय("reinhard " + रङ्ग.शैलीपाठ्य(रङ्ग.प्रकाशमापन(अ, "reinhard")));
+}
+"""
+        self.assert_matches_reference(source, "colour_natives")
+
+    def test_extended_ui_natives_match_the_reference(self):
+        source = """प्रकरण परीक्षा
+उपयोग रङ्ग
+उपयोग दृश्य
+कार्य मुख्य() -> एकक {
+    अधिकार दृश्य;
+    स्थापय द = दृश्य.सृज("परीक्षा", ३२०, २४०, रङ्ग.षोडशात्("#ffffff"));
+    स्थापय पटल = दृश्य.पटल(द, ०, ०.०, ०.०, ३००.०, २००.०, रङ्ग.षोडशात्("#ffffff"));
+    स्थापय बटन = दृश्य.नोदक(द, पटल, "क्लिक", ०.०, ०.०, १००.०, ५०.०, रङ्ग.षोडशात्("#ffffff"), रङ्ग.षोडशात्("#000000"));
+    स्थापय सम् = दृश्य.सम्पर्क(द, पटल, "गच्छ", "https://example.com", १००.०, ०.०, १००.०, ५०.०, रङ्ग.षोडशात्("#000000"), १८.०);
+    दृश्य.जालक(द, पटल, २, १०.०, ५.०);
+    मुद्रय("bounds " + पाठ्यीकरण(दृश्य.परिसीमा(द, बटन)));
+    मुद्रय("bounds2 " + पाठ्यीकरण(दृश्य.परिसीमा(द, सम्)));
+    दृश्य.बन्धन(द, बटन, "स्पर्श", "वृद्धि");
+    स्थापय परिचय = दृश्य.घटनाप्रेषय(द, "स्पर्श", बटन);
+    मुद्रय("event " + पाठ्यीकरण(परिचय) + " pending " + पाठ्यीकरण(दृश्य.घटनासंख्या(द)));
+    स्थापय घटना = दृश्य.अग्रघटना(द, ०);
+    मुद्रय("trace " + पाठ्यीकरण(घटना));
+    स्थापय परिचय२ = दृश्य.घटनाप्रेषय(द, "स्पर्श", बटन, १.०, २.०, "", "");
+    स्थापय द्वितीयघटना = दृश्य.अग्रघटना(द);
+    मुद्रय("event2 " + पाठ्यीकरण(परिचय२) + " " + पाठ्यीकरण(द्वितीयघटना[८]));
+    दृश्य.सक्रियतास्थापय(द, पटल, असत्य);
+    दृश्य.घटनाप्रेषय(द, "स्पर्श", बटन);
+    स्थापय घटना२ = दृश्य.अग्रघटना(द);
+    मुद्रय("disabled " + पाठ्यीकरण(घटना२[८]));
+    दृश्य.सक्रियतास्थापय(द, पटल, सत्य);
+    दृश्य.अवधान(द, बटन);
+    दृश्य.घटनाप्रेषय(द, "कुञ्जिका", -१, ०.०, ०.०, "Enter", "");
+    स्थापय घटना३ = दृश्य.अग्रघटना(द);
+    मुद्रय("focus " + पाठ्यीकरण(घटना३[२]));
+    मुद्रय("html " + पाठ्यीकरण(दृश्य.एचटीएमएलपाठ्य(द).अन्तर्भूत("https://example.com")));
+}
+"""
+        self.assert_matches_reference(source, "ui_natives")
+
+    def test_extended_graphics_natives_match_the_python_canvas(self):
+        source = """प्रकरण परीक्षा
+उपयोग रङ्ग
+उपयोग चित्र
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय र = रङ्ग.एसआरजीबी(०.८, ०.२, ०.४);
+    स्थापय फ = चित्र.चित्रपट्ट(४, ४);
+    चित्र.शुद्धय(फ, रङ्ग.एसआरजीबी(०.०, ०.०, ०.०));
+    चित्र.रेखा(फ, ०.०, ०.०, ३.०, ३.०, २.०, र);
+    चित्र.प्रभा(फ, २.०, २.०, ३.०, र);
+    मुद्रय(पाठ्यीकरण(फ.वर्णाः));
+    स्थापय अ = चित्र.चित्रपट्ट(३, ३);
+    चित्र.शुद्धय(अ, रङ्ग.एसआरजीबी(१.०, १.०, १.०));
+    चित्र.रेखा(अ, ०.०, १.५, ३.०, १.५, १.०, र);
+    चित्र.शुद्धय(अ, रङ्ग.एसआरजीबी(०.२, ०.४, ०.६));
+    चित्र.प्रभा(अ, १.५, १.५, २.०, र);
+    मुद्रय(पाठ्यीकरण(अ.वर्णाः));
+}
+"""
+        import ast
+        from peacock.frontend.canvas import Canvas
+        from peacock.frontend.colour import Color
+
+        def encode(pixel):
+            def channel(value):
+                value = max(0.0, min(1.0, value))
+                if value <= 0.0031308:
+                    return int(12.92 * value * 255.0 + 0.5)
+                return int((1.055 * (value ** (1.0 / 2.4)) - 0.055) * 255.0 + 0.5)
+            return channel(pixel[0]) * 65536 + channel(pixel[1]) * 256 + channel(pixel[2])
+
+        def channels(value):
+            return ((value >> 16) & 255, (value >> 8) & 255, value & 255)
+
+        result = self.run_binary(self.build(source, "graphics_natives"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.decode("utf-8").splitlines()
+        self.assertEqual(len(lines), 2)
+        first, second = ([int(v) for v in ast.literal_eval(line)] for line in lines)
+        red = Color.from_srgb(0.8, 0.2, 0.4)
+        first_canvas = Canvas(4, 4)
+        first_canvas.clear(Color.from_srgb(0.0, 0.0, 0.0))
+        first_canvas.line(0.0, 0.0, 3.0, 3.0, 2.0, red)
+        first_canvas.glow(2.0, 2.0, 3.0, red)
+        second_canvas = Canvas(3, 3)
+        second_canvas.clear(Color.from_srgb(1.0, 1.0, 1.0))
+        second_canvas.line(0.0, 1.5, 3.0, 1.5, 1.0, red)
+        second_canvas.clear(Color.from_srgb(0.2, 0.4, 0.6))
+        second_canvas.glow(1.5, 1.5, 2.0, red)
+        for canvas, produced in ((first_canvas, first), (second_canvas, second)):
+            expected = [encode(canvas.pixel(x, y)) for y in range(canvas.height) for x in range(canvas.width)]
+            self.assertEqual(len(produced), len(expected))
+            for got, want in zip(produced, expected):
+                # Canvas stores 8-bit sRGB in compiled programs, so a later pass sees rounded linear values.
+                for got_channel, want_channel in zip(channels(got), channels(want)):
+                    self.assertLessEqual(abs(got_channel - want_channel), 2, (got, want))
+
+    def test_extended_compute_and_agent_natives(self):
+        source = """प्रकरण परीक्षा
+उपयोग गणनयन्त्र
+उपयोग तन्त्रजाल
+उपयोग अभिकर्तृ
+कार्य मुख्य() -> एकक {
+    अधिकार गणना;
+    मुद्रय(पाठ्यीकरण(गणनयन्त्र.पश्चात्तन्त्राणि()));
+    स्थापय म१ = [[२.०, १.०], [१.०, ३.०]];
+    स्थापय म२ = [[५.०, ६.०], [७.०, ८.०]];
+    स्थापय स्तम्भः = [[५.०], [६.०]];
+    मुद्रय("mul " + पाठ्यीकरण(गणनयन्त्र.गुणय("क्रमक", म१, म२)));
+    मुद्रय("relu " + पाठ्यीकरण(गणनयन्त्र.धनाङ्क("क्रमक", [[-१.०, २.०], [०.०, -३.०]])));
+    स्थापय ल = आयामीकरण([[१.०, २.०], [०.५, -१.०]]);
+    स्थापय लक्ष्य = आयामीकरण([[०.०, १.०], [१.०, ०.०]]);
+    मुद्रय("ce " + पाठ्यीकरण(तन्त्रजाल.अन्तरएन्ट्रॉपी(ल, लक्ष्य).अवयव()));
+    स्थापय उत्तर = तन्त्रजाल.समाधाय(आयामीकरण(म१), आयामीकरण(स्तम्भः));
+    मुद्रय("solve " + पाठ्यीकरण(उत्तर.मानानि));
+    स्थापय यन्त्र = अभिकर्तृ.सृज("मान", "लक्ष्य", १०);
+    मुद्रय("facts0 " + पाठ्यीकरण(अभिकर्तृ.तथ्यावली(यन्त्र)));
+    अभिकर्तृ.तथ्य(यन्त्र, "मान", "सिद्ध");
+    मुद्रय("facts1 " + पाठ्यीकरण(अभिकर्तृ.तथ्यावली(यन्त्र)));
+}
+"""
+        self.assert_runs(source,
+                         '["क्रमक"]\n'
+                         'mul [[10.0, 6.0], [7.0, 24.0]]\n'
+                         'relu [[0.0, 2.0], [0.0, 0.0]]\n'
+                         'ce 0.25733748275048773\n'
+                         'solve [[1.8], [1.4]]\n'
+                         'facts0 []\n'
+                         'facts1 ["मान=सिद्ध"]\n',
+                         name="compute_agent_natives")
+
+    def test_agent_facts_match_the_reference(self):
+        source = """प्रकरण परीक्षा
+उपयोग अभिकर्तृ
+कार्य मुख्य() -> एकक {
+    स्थापय यन्त्र = अभिकर्तृ.सृज("मान", "लक्ष्य", १०);
+    मुद्रय("facts0 " + पाठ्यीकरण(अभिकर्तृ.तथ्यावली(यन्त्र)));
+    अभिकर्तृ.तथ्य(यन्त्र, "मान", "सिद्ध");
+    मुद्रय("facts1 " + पाठ्यीकरण(अभिकर्तृ.तथ्यावली(यन्त्र)));
+}
+"""
+        self.assert_matches_reference(source, "agent_facts")
+
+    def test_vyakarana_rule_apply_matches_the_reference(self):
+        source = """प्रकरण परीक्षा
+उपयोग व्याकरण
+कार्य दर्श(नाम: अक्षरमाला, मूल्यम्: अक्षरमाला) -> एकक { मुद्रय(नाम + ": " + मूल्यम्); }
+कार्य मुख्य() -> एकक {
+    दर्श("sandhi", व्याकरण.नियमप्रयोग("राम+इन्द्रः", "6.1.87,6.1.101"));
+    दर्श("order", व्याकरण.नियमप्रयोग("राम+इन्द्रः", "6.1.101,6.1.87"));
+    दर्श("paribhasha", व्याकरण.नियमप्रयोग("राम", "1.1.1,1.4.2,2.1.1"));
+    दर्श("unknown", व्याकरण.नियमप्रयोग("राम", "8.4.68,1.1.3,99.9.9"));
+    दर्श("duplicate", व्याकरण.नियमप्रयोग("राम", "6.1.87,6.1.87"));
+    दर्श("none", व्याकरण.नियमप्रयोग("राम", ""));
+}
+"""
+        self.assert_matches_reference(source, "vyakarana_rule_apply")
+
     def test_generated_unicode_tables_are_current(self):
         subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "generate_native_unicode.py"), "--check"],
                        check=True, capture_output=True, timeout=60)
