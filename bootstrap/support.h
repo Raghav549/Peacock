@@ -82,6 +82,8 @@ static inline PValue kernel_method(const char *name, int count, PValue *args) {
  * Its final contents go to stdout only on normal completion. */
 static PValue replacement;
 
+/* Grants are inherited on entry and never copied back to the caller. */
+static int compute_scope[P_MAX_CALL_DEPTH+1];
 static inline PValue kernel_native(const char *name, int count, PValue *args) {
     if (count==1 && !strcmp(name,"text.bytes")) return p_int(p_require_string(args[0],"text")->length);
 #ifdef PEACOCK_FILE_MODE
@@ -99,6 +101,30 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
         return p_list(2,point);
     }
 #endif
+    if (!strcmp(name,"compute.grant") && !count) {
+        compute_scope[p_call_depth]=1;
+        return p_unit();
+    }
+    if (!strcmp(name,"compute.check") && count==1) {
+        PString *cap=p_require_string(args[0],"expected capability");
+        if (!compute_scope[p_call_depth] || cap->length!=sizeof("गणना")-1 ||
+            memcmp(cap->data,"गणना",cap->length)) p_fail("PE4002","missing computation permission");
+        return p_unit();
+    }
+    if (!strcmp(name,"fs.read_bytes") || !strcmp(name,"fs.write_bytes"))
+        p_fail("PE4002","arbitrary byte file paths unavailable in bootstrap");
+    if (count==1 && !strcmp(name,"text.chr")) {
+        int64_t x=p_require_int(args[0],"expected integer");
+        if (x<0 || x>0x10ffff || (x>=0xd800 && x<=0xdfff)) p_fail("PE4002","invalid scalar");
+        unsigned char bytes[4];
+        int n=x<128 ? 1 : x<2048 ? 2 : x<65536 ? 3 : 4;
+        for (int i=n-1;i>0;i--) { bytes[i]=128|(x&63); x>>=6; }
+        bytes[0]=x|(n==1 ? 0 : n==2 ? 192 : n==3 ? 224 : 240);
+        return p_string((char *)bytes,n);
+    }
+    if (count==2 && !strcmp(name,"math.atan2"))
+        return p_float(atan2(p_require_float(args[0],"expected decimal"),
+                             p_require_float(args[1],"expected decimal")));
     if (count == 1 && !strcmp(name,"integer")) {
         double x=p_require_float(args[0],"expected decimal");
         if (!(x >= -0x1p63 && x < 0x1p63)) p_fail("PE4002","integer out of range");
@@ -108,6 +134,11 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
         return p_float((double)p_require_int(args[0],"expected integer"));
     if (count == 1 && !strncmp(name,"math.",5)) {
         double x=p_require_float(args[0],"expected decimal");
+        if (!strcmp(name,"math.floor") || !strcmp(name,"math.ceil")) {
+            double y=!strcmp(name,"math.floor") ? floor(x) : ceil(x);
+            if (!(y>=-0x1p63 && y<0x1p63)) p_fail("PE4002","integer out of range");
+            return p_int((int64_t)y);
+        }
         if (!strcmp(name,"math.sqrt") && x>=0) return p_float(sqrt(x));
         if (!strcmp(name,"math.log") && x>0) return p_float(log(x));
         if (!strcmp(name,"math.sin")) return p_float(sin(x));

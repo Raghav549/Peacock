@@ -30,7 +30,7 @@ static inline int short_circuit(int desired) {
 }
 
 #define K_DECLARE(n) static void fn##n(void) __attribute__((unused));
-#define K_BEGIN(n) static void fn##n(void) { p_enter(); p_tick(); const int entry_handlers = handler_count;
+#define K_BEGIN(n) static void fn##n(void) { p_enter(); compute_scope[p_call_depth] = compute_scope[p_call_depth-1]; p_tick(); const int entry_handlers = handler_count;
 #define K_CALL(n) fn##n();
 #define K_RETURN() handler_count = entry_handlers; p_leave(); return;
 #define K_LOCAL(n) volatile PValue v##n __attribute__((unused)) = p_pop(&operands);

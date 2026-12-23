@@ -42,7 +42,7 @@
       "lines": 2577
     }
   },
-  "bytes_total": 24505686,
+  "bytes_total": 25137047,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -63,19 +63,19 @@
   ],
   "extensions": {
     "(none)": {
-      "bytes": 5787,
+      "bytes": 5703,
       "files": 7
     },
     ".bib": {
-      "bytes": 81644,
+      "bytes": 79579,
       "files": 1
     },
     ".c/.h": {
-      "bytes": 273676,
+      "bytes": 267713,
       "files": 20
     },
     ".cmd": {
-      "bytes": 91,
+      "bytes": 87,
       "files": 1
     },
     ".gif": {
@@ -83,7 +83,7 @@
       "files": 1
     },
     ".gradle": {
-      "bytes": 820,
+      "bytes": 791,
       "files": 3
     },
     ".gz": {
@@ -91,35 +91,35 @@
       "files": 1
     },
     ".html": {
-      "bytes": 17259,
+      "bytes": 16894,
       "files": 1
     },
     ".inc": {
-      "bytes": 6119756,
+      "bytes": 6885701,
       "files": 8
     },
     ".java": {
-      "bytes": 1693,
+      "bytes": 1644,
       "files": 1
     },
     ".js": {
-      "bytes": 6440,
+      "bytes": 6317,
       "files": 2
     },
     ".json": {
-      "bytes": 3855045,
+      "bytes": 3790148,
       "files": 13
     },
     ".m": {
-      "bytes": 1873,
+      "bytes": 1825,
       "files": 1
     },
     ".md": {
-      "bytes": 988093,
+      "bytes": 976417,
       "files": 77
     },
     ".plist": {
-      "bytes": 1000,
+      "bytes": 985,
       "files": 1
     },
     ".png": {
@@ -127,39 +127,39 @@
       "files": 33
     },
     ".ps1": {
-      "bytes": 7394,
+      "bytes": 7235,
       "files": 2
     },
     ".py": {
-      "bytes": 2124518,
+      "bytes": 2079123,
       "files": 194
     },
     ".sh": {
-      "bytes": 15202,
+      "bytes": 15044,
       "files": 7
     },
     ".svg": {
-      "bytes": 11963,
+      "bytes": 11749,
       "files": 3
     },
     ".swift": {
-      "bytes": 1425,
+      "bytes": 1383,
       "files": 1
     },
     ".toml": {
-      "bytes": 1708,
+      "bytes": 1673,
       "files": 1
     },
     ".txt": {
-      "bytes": 589,
+      "bytes": 577,
       "files": 1
     },
     ".xml": {
-      "bytes": 556,
+      "bytes": 545,
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 9270,
+      "bytes": 9028,
       "files": 7
     },
     ".zip": {
@@ -167,7 +167,7 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 1780924,
+      "bytes": 1777926,
       "files": 107
     }
   },

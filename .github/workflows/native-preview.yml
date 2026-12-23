@@ -3,7 +3,8 @@ on:
   pull_request:
     branches: [main]
   push:
-    tags: ['v0.14.0-preview.1']
+    branches: [main]
+    tags: ['v0.15.0-preview.2']
 permissions:
   contents: read
 jobs:
@@ -20,11 +21,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Build and exercise compiler, assistant and MCP
@@ -53,7 +54,7 @@ jobs:
           node tools/test_native_editor.cjs native
           bash tools/direct.sh "native/peacockvm$EXT" direct-build
           cp direct-build/{direct,linux,windows}.pkb native/
-          python -X utf8 tools/native_package.py native Peacock-0.14.0-${{ matrix.label }}.zip
+          python -X utf8 tools/native_package.py native Peacock-0.15.0-${{ matrix.label }}.zip
           mkdir extracted
           python -X utf8 -m zipfile -e Peacock-*.zip extracted
           cd extracted
@@ -65,18 +66,18 @@ jobs:
           cmp linux.out ../direct-build/sum.elf
           PATH="" "./peacockvm$EXT" --run direct.out > replay.txt
           cmp replay.txt ../direct-build/sum.expected
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.label }}
           path: Peacock-*.zip
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.14.0-preview.1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.15.0-preview.2'
     needs: test
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
       - name: Publish tested native previews
@@ -84,4 +85,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum Peacock-*.zip > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.14.0 native preview" --notes "Unsigned preview with 23 VM example paths. Includes direct.pkb and experimental windows.pkb and linux.pkb for standalone x86-64 functions, integer lists and a perceptron example. See docs/direct.md for limits. Read assistant/README.md for output flags, headless rendering, the offline lookup agent, loopback HTTP and extended step budgets. The VM still includes a C backend. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.15.0 native preview" --notes "Unsigned preview with 23 VM example paths. Includes direct.pkb and experimental windows.pkb and linux.pkb for standalone x86-64 functions, integer lists and a perceptron example. See docs/direct.md for limits. Read assistant/README.md for output flags, headless rendering, the offline lookup agent, loopback HTTP and extended step budgets. The VM still includes a C backend. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
