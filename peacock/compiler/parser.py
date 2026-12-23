@@ -32,6 +32,7 @@ from .ast_nodes import (
     LayerDecl,
     LetStmt,
     ListLit,
+    FunctionTypeExpr,
     ListTypeExpr,
     ModelDecl,
     Module,
@@ -369,6 +370,17 @@ class Parser:
     # -- types -------------------------------------------------------------
     def parse_type(self) -> TypeExpr:
         start = self.current.span
+        if self.match(TokenKind.FN):
+            self.expect(TokenKind.LPAREN, "after 'कार्य' in a function type")
+            params: list[TypeExpr] = []
+            if not self.at(TokenKind.RPAREN):
+                params.append(self.parse_type())
+                while self.match(TokenKind.COMMA):
+                    params.append(self.parse_type())
+            self.expect(TokenKind.RPAREN, "to close the parameter types")
+            self.expect(TokenKind.ARROW, "before the result type")
+            result = self.parse_type()
+            return FunctionTypeExpr(start.merge(self.tokens[self.index - 1].span), params, result)
         if self.at(TokenKind.IDENT):
             name_tok = self.advance()
             name = str(name_tok.value)

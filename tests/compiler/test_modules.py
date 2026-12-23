@@ -91,5 +91,48 @@ class ModuleImportTests(unittest.TestCase):
         self.assertFalse(result2.ok)
 
 
+class SharedImportTests(unittest.TestCase):
+    """PCK-0013 and PCK-0014: one module used from several places, and its own built-in imports."""
+
+    def compile(self, **files):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                (Path(tmp) / f"{name}.सूत्र").write_text(text, encoding="utf-8")
+            return compile_source(files["मुख्यः"], str(Path(tmp) / "मुख्यः.सूत्र"))
+
+    def errors(self, **files):
+        return [d.code for d in self.compile(**files).diagnostics.errors()]
+
+    MIDDLE = "उपयोग मूलम्\nकार्य {0}(क: पूर्णाङ्क) -> पूर्णाङ्क {{ प्रत्यानय एकाधिकम्(क); }}\n"
+    BASE = "संघटन राशिः { क: पूर्णाङ्क }\nकार्य एकाधिकम्(क: पूर्णाङ्क) -> पूर्णाङ्क { प्रत्यानय क + १; }\n"
+    MAIN = "कार्य मुख्य() -> एकक {{ मुद्रय(पाठ्यीकरण({0})); }}\n"
+
+    def test_diamond_import(self):
+        self.assertEqual(self.errors(
+            मुख्यः="उपयोग वामम्\nउपयोग दक्षिणम्\nउपयोग मूलम्\n" + self.MAIN.format("वामकार्यम्(१) + दक्षिणकार्यम्(२) + मूलम्.एकाधिकम्(३)"),
+            वामम्=self.MIDDLE.format("वामकार्यम्"), दक्षिणम्=self.MIDDLE.format("दक्षिणकार्यम्"), मूलम्=self.BASE), [])
+
+    def test_cycles_are_still_rejected(self):
+        self.assertIn("PE3001", self.errors(
+            मुख्यः="उपयोग वामम्\n" + self.MAIN.format("१"), वामम्="उपयोग दक्षिणम्\n", दक्षिणम्="उपयोग वामम्\n"))
+        self.assertIn("PE3001", self.errors(मुख्यः="उपयोग वामम्\n" + self.MAIN.format("१"), वामम्="उपयोग मुख्यः\n"))
+
+    def test_two_different_functions_of_one_name_are_still_rejected(self):
+        self.assertIn("PE3001", self.errors(
+            मुख्यः="उपयोग वामम्\nउपयोग दक्षिणम्\n" + self.MAIN.format("समानम्(१)"),
+            वामम्="उपयोग मूलम्\nकार्य समानम्(क: पूर्णाङ्क) -> पूर्णाङ्क { प्रत्यानय क; }\n",
+            दक्षिणम्="कार्य समानम्(क: पूर्णाङ्क) -> पूर्णाङ्क { प्रत्यानय क; }\n", मूलम्=self.BASE))
+
+    def test_built_in_modules_of_imported_files(self):
+        root = "उपयोग गणित\nकार्य {0}() -> दशमलव {{ प्रत्यानय गणित.वर्गमूल(४.०); }}\n"
+        files = dict(वामम्=root.format("वामकार्यम्"), दक्षिणम्=root.format("दक्षिणकार्यम्"))
+        for own in ("", "उपयोग गणित\n"):
+            self.assertEqual(self.errors(मुख्यः=own + "उपयोग वामम्\nउपयोग दक्षिणम्\n" + self.MAIN.format("वामकार्यम्() + दक्षिणकार्यम्()"), **files), [])
+
+    def test_library_is_found_without_a_source_directory(self):
+        result = compile_source("उपयोग महासङ्ख्या\n" + self.MAIN.format("महासङ्ख्या.नव(५)"))
+        self.assertTrue(result.ok, [str(d) for d in result.diagnostics.errors()])
+
+
 if __name__ == "__main__":
     unittest.main()

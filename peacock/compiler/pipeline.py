@@ -6,6 +6,7 @@ either a program image or structured diagnostics. Tooling and tests share it.
 
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -144,9 +145,10 @@ def _find_import_file(base_path: str, import_path: list[str]) -> Path | None:
     Handles both internal (e.g. 'math') and surface (e.g. 'गणित') names
     for Devanagari file names, and supports dotted paths.
     """
-    if base_path == "<source>" or not base_path:
-        return None
     from peacock.sanskrit import surface as sans_surface
+
+    if base_path == "<source>" or not base_path:
+        return _library_file(import_path)
 
     base_dir = Path(base_path).parent
     # Build both internal and surface variants for robustness
@@ -169,6 +171,17 @@ def _find_import_file(base_path: str, import_path: list[str]) -> Path | None:
             continue
         if cand.is_file():
             return cand
+    return _library_file(import_path)
+
+
+def _library_file(import_path: list[str]) -> Path | None:
+    """The PEACOCK-source library shared with the native toolchain (source tree or installed data)."""
+    if len(import_path) != 1:
+        return None
+    for root in (Path(__file__).resolve().parents[2], Path(sys.prefix) / "share" / "peacock"):
+        path = root / "bootstrap" / "portable" / (import_path[0] + SOURCE_EXTENSION)
+        if path.is_file():
+            return path
     return None
 
 
@@ -181,11 +194,13 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
     declarations. File imports are kept as valid uses for qualified
     `सहायक.वर्ग` calls, and also merged flat for unqualified calls.
     If the file cannot be found we keep the use so the existing diagnostic is
-    preserved. Circular imports are detected via a visited set.
+    preserved. A file that is still being resolved when it is imported again is a
+    cycle; a finished file may be imported from several places and is parsed once.
     """
     from . import builtins as B
 
-    visited: set[str] = set()
+    resolving: list[str] = [str(Path(base_path).resolve())] if base_path and base_path != "<source>" else []
+    finished: dict[str, Any] = {}
     # file_modules maps effective import name (alias or short name) -> imported Module
     if not hasattr(module, "file_modules"):
         module.file_modules = {}
@@ -194,29 +209,33 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
 
     def _merge_import(imported_path: Path, parent_module, import_name: str) -> None:
         key = str(imported_path.resolve())
-        if key in visited:
+        if key in resolving:
             result.diagnostics.error(
                 "PE3001",
                 f"circular import of '{imported_path}'",
                 parent_module.span if hasattr(parent_module, "span") else None,
             )
             return
-        visited.add(key)
-        try:
-            src = imported_path.read_text(encoding="utf-8")
-        except OSError as exc:
-            result.diagnostics.error("PE3006", f"cannot read import '{imported_path}': {exc}", parent_module.span if hasattr(parent_module, "span") else None)
-            return
-        toks, lex_diag = lex(src, str(imported_path), strict=strict_source)
-        result.diagnostics.extend(lex_diag)
-        if lex_diag.has_errors:
-            return
-        imported_mod, parse_diag = parse(toks, src, str(imported_path))
-        result.diagnostics.extend(parse_diag)
-        if parse_diag.has_errors:
-            return
-        # Recurse for nested imports first
-        _resolve_file_imports_inner(imported_mod, str(imported_path), result, visited)
+        imported_mod = finished.get(key)
+        if imported_mod is None:
+            try:
+                src = imported_path.read_text(encoding="utf-8")
+            except OSError as exc:
+                result.diagnostics.error("PE3006", f"cannot read import '{imported_path}': {exc}", parent_module.span if hasattr(parent_module, "span") else None)
+                return
+            toks, lex_diag = lex(src, str(imported_path), strict=strict_source)
+            result.diagnostics.extend(lex_diag)
+            if lex_diag.has_errors:
+                return
+            imported_mod, parse_diag = parse(toks, src, str(imported_path))
+            result.diagnostics.extend(parse_diag)
+            if parse_diag.has_errors:
+                return
+            # Recurse for nested imports first
+            resolving.append(key)
+            _resolve_file_imports_inner(imported_mod, str(imported_path), result)
+            resolving.pop()
+            finished[key] = imported_mod
         # Record for qualified access (by short name, e.g. last component of dotted import)
         parent_module.file_modules[import_name] = imported_mod
         # Also propagate its file_modules for transitive qualified? (e.g. a imports b, b imports c)
@@ -225,36 +244,48 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
                 if k not in parent_module.file_modules:
                     parent_module.file_modules[k] = v
         # Merge declarations flat for unqualified access, checking for collisions
+        # (the same declaration may arrive through more than one import path)
+        merged = {id(d) for kind in ("functions", "structs", "models", "trainings") for d in getattr(parent_module, kind)}
         existing_funcs = {f.name for f in parent_module.functions}
         existing_structs = {s.name for s in parent_module.structs}
         existing_models = {m.name for m in parent_module.models}
         existing_trainings = {t.name for t in parent_module.trainings}
         for fn in imported_mod.functions:
+            if id(fn) in merged:
+                continue
             if fn.name in existing_funcs:
                 result.diagnostics.error("PE3001", f"duplicate function '{fn.name}' from import '{imported_path}'", fn.name_span)
                 continue
             parent_module.functions.append(fn)
             existing_funcs.add(fn.name)
         for st in imported_mod.structs:
+            if id(st) in merged:
+                continue
             if st.name in existing_structs:
                 result.diagnostics.error("PE3001", f"duplicate struct '{st.name}' from import '{imported_path}'", st.name_span)
                 continue
             parent_module.structs.append(st)
             existing_structs.add(st.name)
         for m in imported_mod.models:
+            if id(m) in merged:
+                continue
             if m.name in existing_models:
                 result.diagnostics.error("PE3001", f"duplicate model '{m.name}' from import '{imported_path}'", m.name_span)
                 continue
             parent_module.models.append(m)
         for tr in imported_mod.trainings:
+            if id(tr) in merged:
+                continue
             if tr.name in existing_trainings:
                 result.diagnostics.error("PE3001", f"duplicate training '{tr.name}' from import '{imported_path}'", tr.name_span)
                 continue
             parent_module.trainings.append(tr)
         # Merge builtin uses and alias maps from imported module
+        used = {internalise(u.path[0]) for u in parent_module.uses if len(u.path) == 1 and not u.alias}
         for u in imported_mod.uses:
-            if u.path and len(u.path) == 1 and internalise(u.path[0]) in B.NAMESPACES and u not in parent_module.uses:
+            if len(u.path) == 1 and not u.alias and internalise(u.path[0]) in B.NAMESPACES and internalise(u.path[0]) not in used:
                 parent_module.uses.append(u)
+                used.add(internalise(u.path[0]))
         if hasattr(imported_mod, "native_aliases"):
             if not hasattr(parent_module, "native_aliases"):
                 parent_module.native_aliases = {}
@@ -262,14 +293,15 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
                 if k not in parent_module.native_aliases:
                     parent_module.native_aliases[k] = v
 
-    def _resolve_file_imports_inner(mod, mod_path: str, res: CompileResult, seen: set[str]) -> None:
+    def _resolve_file_imports_inner(mod, mod_path: str, res: CompileResult) -> None:
         if not hasattr(mod, "file_modules"):
             mod.file_modules = {}
         if not hasattr(mod, "native_aliases"):
             mod.native_aliases = {}
         # Work on a snapshot so we can mutate mod.uses
         remaining = []
-        for use in list(mod.uses):
+        own_uses = list(mod.uses)
+        for use in own_uses:
             if not use.path:
                 remaining.append(use)
                 continue
@@ -292,9 +324,10 @@ def _resolve_file_imports(module, base_path: str, result: CompileResult, *, stri
             _merge_import(found, mod, effective)
             # Record successful file import for stats
             res.stats["modules_loaded"] = res.stats.get("modules_loaded", 0) + 1
-        mod.uses = remaining
+        # _merge_import appended the built-in modules that the imported files need.
+        mod.uses = remaining + mod.uses[len(own_uses):]
 
-    _resolve_file_imports_inner(module, base_path, result, visited)
+    _resolve_file_imports_inner(module, base_path, result)
 
 
 def parse_source(source: str, path: str = "<source>") -> tuple[Any, DiagnosticBag, list]:

@@ -50,7 +50,7 @@ from .native import (
     method_capability,
     native_capability,
 )
-from .values import UNIT, RangeValue, StructInstance, format_value, is_int, type_name
+from .values import UNIT, FunctionValue, RangeValue, StructInstance, format_value, is_int, type_name
 
 INT_MIN = -(2**63)
 INT_MAX = 2**63 - 1
@@ -270,6 +270,16 @@ class VM:
         elif op == "CALL":
             args = self._pop_args(stack, instr[2])
             stack.append(self._call_function(instr[1], args))
+        elif op == "PUSH_FUNCTION":
+            stack.append(FunctionValue(instr[1]))
+        elif op == "CALL_VALUE":
+            args = self._pop_args(stack, instr[1] + 1)
+            callee = args[0]
+            if not isinstance(callee, FunctionValue):
+                raise VMFault("call of a value that is not a function", "PE4999")
+            if len(args) - 1 != self.image["functions"][callee.name]["arity"]:
+                raise VMFault("function value called with a wrong argument count", "PE4999")
+            stack.append(self._call_function(callee.name, args[1:]))
         elif op == "CALL_NATIVE":
             name = instr[1]
             cap = native_capability(name)

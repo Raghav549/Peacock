@@ -108,7 +108,7 @@ class IRModule:
 
 
 #: Operations whose output is a pure function of their inputs, used by DCE.
-PURE_OPS = {
+PURE_OPS = {"function", 
     "const",
     "move",
     "make_range",
@@ -434,6 +434,8 @@ class IRBuilder:
             r = self.new_reg()
             if expr.resolution == "local":
                 self.emit("slot_get", r, (expr.symbol.slot,), dest_type=expr.ty, span=expr.span)
+            elif expr.resolution == "function":
+                self.emit("function", r, (link_name(expr.symbol.name),), dest_type=expr.ty, span=expr.span)
             else:
                 raise AssertionError(f"non-local name reached codegen: {expr.ident} ({expr.resolution})")
             return r
@@ -554,6 +556,12 @@ class IRBuilder:
             ordered = [provided[i] for i in expr.arg_order if i >= 0]
             r = self.new_reg()
             self.emit("call", r, (link_name(expr.target.name), tuple(ordered)), dest_type=expr.ty, span=expr.span)
+            return r
+        if kind == "value":
+            callee = self.expr(expr.callee)
+            args = [self.expr(arg) for arg in expr.args]
+            r = self.new_reg()
+            self.emit("call_value", r, (callee, tuple(args)), dest_type=expr.ty, span=expr.span)
             return r
         if kind == "struct":
             provided = [self.expr(arg) for arg in expr.args]
@@ -793,6 +801,12 @@ class IRVerifier:
                 for target in (t, f):
                     if target not in labels:
                         self.fail(fn, index, f"branch target '{target}' does not exist")
+            elif op == "function":
+                if instr.args[0] not in self.module.functions:
+                    self.fail(fn, index, f"reference to unknown function '{instr.args[0]}'")
+            elif op == "call_value":
+                for reg in (instr.args[0], *instr.args[1]):
+                    self._check_reg(fn, index, reg, reg_types)
             elif op == "call":
                 name, arg_regs = instr.args
                 if name not in self.module.functions:

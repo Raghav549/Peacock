@@ -43,6 +43,7 @@ from .ast_nodes import (
     LayerDecl,
     LetStmt,
     ListLit,
+    FunctionTypeExpr,
     ListTypeExpr,
     Name,
     NamedTypeExpr,
@@ -216,7 +217,7 @@ class SemanticAnalyzer:
     def _pop_scope(self) -> None:
         scope = self.scopes.pop()
         for symbol in scope.values():
-            if not symbol.used and symbol.name != "_":
+            if not symbol.used and not symbol.name.startswith("_"):
                 self.diag.warning(
                     "PE3100",
                     f"unused variable '{symbol.name}'",
@@ -430,6 +431,8 @@ class SemanticAnalyzer:
             if elem == T.UnitType:
                 self._error("PE3003", "सूची<एकक> is not a valid type", te.span)
             return T.ListType(elem)
+        if isinstance(te, FunctionTypeExpr):
+            return T.FunctionType(tuple(self.resolve_type(p) for p in te.params), self.resolve_type(te.result))
         if isinstance(te, NamedTypeExpr):
             name = te.name
             if te.args:
@@ -1584,12 +1587,7 @@ class SemanticAnalyzer:
             symbol.used = True
             return symbol.ty
         if kind == "function":
-            return self._error(
-                "PE3012",
-                f"function '{expr.ident}' is not a first-class value in 0.3",
-                expr.span,
-                hint="call it directly instead of storing it",
-            )
+            return T.FunctionType(tuple(symbol.param_types), symbol.return_type)
         if kind == "struct":
             return self._error(
                 "PE3012",
@@ -1690,6 +1688,15 @@ class SemanticAnalyzer:
         )
 
     def _check_method_call(self, base_ty: T.Type, field: Field, call: Call) -> T.Type:
+        # A function named ``प्रकारः_विधिः`` is the method ``विधिः`` of that record.
+        if isinstance(base_ty, T.StructType):
+            method_fn = self.functions.get(f"{base_ty.name}_{field.name}")
+            if method_fn is not None:
+                # The call becomes an ordinary one; the receiver is already checked.
+                call.args = [field.base, *call.args]
+                call.arg_names = [None, *call.arg_names]
+                call.callee = Name(field.span, method_fn.name)
+                return self._check_user_call(call, method_fn, receiver=base_ty)
         if any(name is not None for name in call.arg_names):
             self._error(
                 "PE3004",
@@ -1864,6 +1871,10 @@ class SemanticAnalyzer:
             callee.resolution = kind
             callee.symbol = symbol
             if kind == "local":
+                if isinstance(symbol.ty, T.FunctionType):
+                    symbol.used = True
+                    callee.ty = symbol.ty
+                    return self._check_value_call(call, symbol.ty, callee.ident)
                 for arg in call.args:
                     self._check_expr(arg)
                 return self._error(
@@ -1903,7 +1914,7 @@ class SemanticAnalyzer:
             self._check_expr(arg)
         return self._error("PE3012", "expression is not callable", call.span)
 
-    def _check_user_call(self, call: Call, fn: FunctionSymbol) -> T.Type:
+    def _check_user_call(self, call: Call, fn: FunctionSymbol, receiver: T.Type | None = None) -> T.Type:
         if any(name is not None for name in call.arg_names):
             # Named arguments are supported for user functions too.
             pass
@@ -1922,7 +1933,7 @@ class SemanticAnalyzer:
             expected = (
                 fn.param_types[param_index] if param_index >= 0 else None
             )
-            arg_types.append(self._check_expr(arg, expected))
+            arg_types.append(receiver if receiver is not None and i == 0 else self._check_expr(arg, expected))
         for param_index, source_index in enumerate(slots):
             if source_index < 0:
                 continue
@@ -1939,6 +1950,26 @@ class SemanticAnalyzer:
         call.arg_order = slots
         call.arg_types = arg_types
         return fn.return_type
+
+    def _check_value_call(self, call: Call, ty: T.FunctionType, name: str) -> T.Type:
+        if any(label is not None for label in call.arg_names):
+            self._error("PE3004", f"'{name}' is a function value; its arguments have no names", call.span)
+        if len(call.args) != len(ty.params):
+            for arg in call.args:
+                self._check_expr(arg)
+            return self._error(
+                "PE3004", f"'{name}' expects {len(ty.params)} argument(s), found {len(call.args)}", call.span
+            )
+        for position, (arg, want) in enumerate(zip(call.args, ty.params), 1):
+            got = self._check_expr(arg, want)
+            if not T.is_assignable(got, want):
+                self._error(
+                    "PE3003",
+                    f"argument {position} of '{name}' expects {want.display()}, found {got.display()}",
+                    arg.span,
+                )
+        call.call_kind = "value"
+        return ty.result
 
     def _check_struct_constructor(self, call: Call, struct: StructSymbol) -> T.Type:
         callee = call.callee
@@ -2212,6 +2243,9 @@ class SemanticAnalyzer:
         base = field.base
         if isinstance(base, Name):
             kind, symbol = self._resolve_entity(base)
+            if kind in ("struct", "function") and base.ident in self.file_modules:
+                # A module may declare a record of its own name; before a dot it is the module.
+                kind, symbol = "file_module", base.ident
             base.resolution = kind
             base.symbol = symbol
             if kind == "namespace":
@@ -2245,8 +2279,12 @@ class SemanticAnalyzer:
                         self._check_expr(arg)
                     return self._error("PE3002", f"unknown file module '{mod_name}'", base.span)
                 # Check for function in file module
+                # ``क.ख(…)`` also names the prefixed function ``क_ख``.
+                prefixed = f"{imported_mod.name or mod_name}_{field.name}"
+                names = [fn.name for fn in imported_mod.functions]
+                wanted = field.name if field.name in names else prefixed
                 for fn_decl in imported_mod.functions:
-                    if fn_decl.name == field.name:
+                    if fn_decl.name == wanted:
                         # Find the FunctionSymbol for this decl (merged flat, so it exists in self.functions)
                         fn_sym = self.functions.get(fn_decl.name)
                         if fn_sym is None:

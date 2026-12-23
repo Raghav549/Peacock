@@ -48,8 +48,10 @@ fi
 
 if [ -n "$from" ]; then
     echo "== stage1 (built by a native binary, no C)"
-    # Two rounds, so that an older compiler also reaches the fixed point.
-    (cd "$src" && "$from" आदेशः.सूत्र -o "$out/stage0" && "$out/stage0" आदेशः.सूत्र -o "$out/stage1")
+    # Two rounds, so that an older compiler also reaches the fixed point. The older
+    # compiler links its own embedded runtime into stage0; stage1 must take the
+    # runtime from this source tree, or runtime edits would be silently ignored.
+    (cd "$src" && "$from" आदेशः.सूत्र -o "$out/stage0" && "$out/stage0" --runtime ./ आदेशः.सूत्र -o "$out/stage1")
 else
     echo "== C seed compiler"
     $cc "${flags[@]}" "$root/bootstrap/seed.c" "$runtime" -lm -o "$out/seed"

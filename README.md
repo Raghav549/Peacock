@@ -36,7 +36,7 @@
 
 ## सङ्कलक: self-hosted native compiler (unreleased)
 
-[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux x86-64 executables and rebuilds itself byte for byte. All 23 top-level examples compile with it. It needs a C compiler only for the first build and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux x86-64 executables and rebuilds itself byte for byte. All 24 top-level examples compile with it. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
 
 ```sh
 tools/native-compiler.sh build/sankalak
@@ -367,7 +367,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 - See the [0.7.0 verification notes](docs/release-notes/v0.7.0.md) for current regression counts and platform skips.
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
-- All **23 examples** pass `./bin/peacock check`
+- All **24 examples** pass `./bin/peacock check`
 
 ---
 
@@ -405,7 +405,7 @@ changing the language.
 
 ## ⚠️ Known limitations (v0.8.0)
 
-- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 67 of 174 natives; the reference toolchain still uses Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language and 50 of 174 natives; the reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).

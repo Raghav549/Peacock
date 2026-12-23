@@ -28,7 +28,7 @@ def _label_targets(image: dict) -> dict[tuple[str, int], str]:
 def _source_argument(opcode: str, index: int, arg, kind: str | None = None):
     """Translate standard names only; user symbols are stored as written."""
 
-    if index == 1 and opcode == "CALL":
+    if index == 1 and opcode in {"CALL", "PUSH_FUNCTION"}:
         return source_name(arg)
     if index == 1 and opcode in {"CALL_NATIVE", "METHOD"}:
         return surface(arg)

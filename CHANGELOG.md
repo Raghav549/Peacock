@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added a mathematics library written in PEACOCK: `महासङ्ख्या` (unlimited integers) and `प्राचीनगणितम्` (historical algorithms, each with its source in [research/algorithms.json](research/algorithms.json)). See [the guide](docs/mathematics.md).
+- Functions are values in the reference implementation and सङ्कलक: `कार्य(दशमलव) -> दशमलव` is a type, and a function can be stored, passed, returned and called through a variable. There are no closures. The C VM and the C AOT backend reject them.
+- `र.विधिः(…)` calls the function `प्रकारः_विधिः` with the record as first argument.
+- Records and fields print with the names in the source: `ब(क्ष=1)`, not `b(x=1)`.
+- सङ्कलक builds from a native seed without C or Python; the C seed gives the same bytes.
+- Fixed the module loader: a file used from two places was reported as a circular import, and built-in modules imported by an imported file were lost.
+- Fixed the compiler build from a native compiler, which kept the old runtime modules.
+- All repaired defects are listed in [docs/bugs/registry.json](docs/bugs/registry.json).
 - Added सङ्कलक, a self-hosted compiler and runtime in PEACOCK that emits static Linux x86-64 executables and reproduces itself. See [the guide](docs/sankalak.md) for coverage and gaps.
 - The C seed's input, output, stack, call-depth and step limits can be overridden at build time; defaults are unchanged.
 - सङ्कलक supports `अन्ते`, and `गृह्ण` now catches runtime faults with the Python runtime's messages.

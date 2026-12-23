@@ -122,6 +122,23 @@ class SankalakTests(unittest.TestCase):
                            check=True, capture_output=True, timeout=600)
             self.assertEqual((Path(tmp) / "sankalak").read_bytes(), sankalak().read_bytes())
 
+    def test_runtime_directory_replaces_the_embedded_runtime(self):
+        """PCK-0012: a compiler built by an older one must take the runtime of its own source tree."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in SOURCES.glob("*.सूत्र"):
+                shutil.copy(path, tmp)
+            changed = Path(tmp) / "आधाररूपम्.सूत्र"
+            text = changed.read_text(encoding="utf-8")
+            self.assertIn('"असत्य"', text)
+            changed.write_text(text.replace('"असत्य"', '"नैव"'), encoding="utf-8")
+            entry = Path(tmp) / "प.सूत्र"
+            entry.write_text(program("मुद्रय(पाठ्यीकरण([१ > २]));"), encoding="utf-8")
+            for options, expected in (((), "[असत्य]\n"), (("--runtime", tmp + "/"), "[नैव]\n")):
+                subprocess.run([str(sankalak()), *options, str(entry), "-o", tmp + "/p"], check=True, timeout=60)
+                self.assertEqual(subprocess.run([tmp + "/p"], capture_output=True, timeout=60).stdout.decode(), expected)
+        script = (REPO_ROOT / "tools" / "native-compiler.sh").read_text(encoding="utf-8")
+        self.assertIn('"$out/stage0" --runtime ./', script)
+
     def test_build_needs_neither_c_nor_python(self):
         tools = ("bash", "dirname", "basename", "mkdir", "cmp", "cp", "stat", "gzip", "chmod")
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,7 +162,7 @@ class SankalakTests(unittest.TestCase):
 
     def test_repository_programs_match_the_vm(self):
         for relative in ("examples/hello.सूत्र", "examples/native.सूत्र", "examples/tour.सूत्र",
-                         "examples/viparyaya.सूत्र", "bootstrap/direct/वर्गयोग.सूत्र",
+                         "examples/viparyaya.सूत्र", "examples/historical_math.सूत्र", "bootstrap/direct/वर्गयोग.सूत्र",
                          "bootstrap/portable/render.सूत्र", "bootstrap/portable/attention.सूत्र",
                          "bootstrap/portable/depth.सूत्र", "bootstrap/portable/train.सूत्र",
                          "selfhost/bytecode.सूत्र", "selfhost/ir.सूत्र", "selfhost/native.सूत्र",

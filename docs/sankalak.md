@@ -11,14 +11,18 @@ tools/native-compiler.sh build/sankalak
 build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
 ```
 
-The first build needs a C compiler and coreutils to compile the checked-in seed, and takes about 20 s on two cores. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3. After that the compiler needs nothing else:
+The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only bash, gzip and coreutils. No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3.
+
+To rebuild by hand:
 
 ```sh
 cd सङ्कलक
-../build/sankalak/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o sankalak-next
+../build/sankalak/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc --runtime ./ आदेशः.सूत्र -o sankalak-next
 ```
 
-Usage: `sankalak [--check] [--library BUNDLE.inc]... ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
+The compiler carries its own runtime modules (`आधार*.सूत्र`). `--runtime DIR/` reads them from a directory instead. Use it when you change them, otherwise the old text is linked.
+
+Usage: `sankalak [--check] [--library BUNDLE.inc]... [--runtime DIR/] ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
 
 Only functions reachable from `मुख्य` are emitted, with their string data. On a 2-core x86-64 machine the compiler compiles itself in about 0.4 s using 125 MiB, and `hello.सूत्र` compiles in about 50 ms to a 10 KB binary.
 
@@ -44,7 +48,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 | `;` between fields, `१_०००`, `\'` | yes | yes | no |
 | Trailing commas, `;` after `प्रकरण`, empty `;` (not in the specification grammar) | error | allowed | error |
 | `प्रति` over the characters of a string | yes | error | yes |
-| `पाठ्यीकरण` of a record whose names match library words (`ब`, `क्ष`) | `ब(क्ष=1)` | `b(x=1)` | `ब(क्ष=1)` |
+| Function values (`कार्य(पूर्णाङ्क) -> पूर्णाङ्क`) | yes | yes | no |
 | Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
 | Reserved words used as names | error | error | allowed |
 
@@ -69,4 +73,4 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Verification
 
-`python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 23 top-level examples compile. With their output files, 22 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.
+`python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 24 top-level examples compile. With their output files, 23 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.

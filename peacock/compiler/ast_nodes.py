@@ -44,7 +44,7 @@ class TensorTypeExpr(TypeExpr):
 
 @dataclass
 class FunctionTypeExpr(TypeExpr):
-    """Reserved for future first-class functions; parsed only inside errors."""
+    """The type of a function value: ``कार्य(पूर्णाङ्क) -> सत्यता``."""
 
     params: list[TypeExpr]
     result: TypeExpr
@@ -61,6 +61,9 @@ def type_source(annotation: TypeExpr) -> str:
     if isinstance(annotation, NamedTypeExpr):
         args = ", ".join(type_source(arg) for arg in annotation.args)
         return f"{annotation.name}<{args}>" if args else annotation.name
+    if isinstance(annotation, FunctionTypeExpr):
+        params = ", ".join(type_source(param) for param in annotation.params)
+        return f"कार्य({params}) -> {type_source(annotation.result)}"
     raise TypeError(f"unsupported type annotation {type(annotation).__name__}")
 
 
