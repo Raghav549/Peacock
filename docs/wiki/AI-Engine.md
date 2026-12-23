@@ -1,6 +1,6 @@
 # AI Engine
 
-Use the [reference run](../assets/screenshots/terminal.png) to check XOR output. The native subset does not implement model training.
+Use the [reference run](../assets/screenshots/terminal.png) to check XOR output. The C bootstrap runs XOR training. Use the reference runtime for the complete API.
 
 [Home](Home.md) · [Transformers](Transformers.md) · [Runtime](Runtime.md)
 

@@ -1,5 +1,7 @@
 # CLI reference
 
+`python -m peacock version` reports the reference package and language separately. `python tools/preview.py` prints the candidate tag from `pyproject.toml`. The latter command requires a source checkout.
+
 For a Python-free build on Windows run `./bootstrap/build.ps1 -Rebuild -Source examples/tour.सूत्र` from the repository root. The resulting peacockc reads source from stdin and writes C to stdout. The subcommands below belong to the Python CLI.
 
 Entry point: `./bin/peacock` (POSIX) or `bin/peacock.cmd` (Windows). The Python

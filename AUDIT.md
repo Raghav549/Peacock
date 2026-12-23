@@ -1,5 +1,7 @@
 # PEACOCK Repository Audit — 2026-11-03
 
+Historical snapshot. For the 0.15.0 source inventory use the [generated audit](research/independence-audit.md). The native package check covers 24 top-level examples and records file hashes separately.
+
 ## Scope of the 0.6.0 recheck
 
 The Python inventory below describes the reference path. To audit the independent build, inspect bootstrap/seed.c, compiler.सूत्र, the host headers and peacock/native/runtime.c. Compare two generations and run the kernel tests. Matching generated C alone cannot establish source correctness or binary provenance.

@@ -34,7 +34,7 @@ for f in examples/*.सूत्र; do
     cmp "$out/reference.pkb" "$out/$name.pkb"
     count=$((count+1))
 done
-test "$count" -ge 23
+test "$count" -ge 24
 echo "PKB fixed point and $count example images verified"
 if printf 'कार्य मुख्य() { मुद्रय(१); }' | run --output "$out/error.pkb" --run "$cc"; then exit 1; fi
 test ! -e "$out/error.pkb"

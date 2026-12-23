@@ -1,5 +1,7 @@
 # PEACOCK Architecture
 
+The [bootstrap compiler](bootstrap/compiler.सूत्र) lowers computation grants to native calls. The [C stack ABI](bootstrap/bootstrap.h) inherits scope on entry and the [VM](bootstrap/vm.c) stores the same state per guest frame. The [standalone compiler](docs/sankalak.md) has its own runtime.
+
 The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
 ## Native compilation path

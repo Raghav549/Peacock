@@ -1,5 +1,7 @@
 # Graphics
 
+[Native spectral output](../gallery.md) shows the C bootstrap rendering 640 × 240 pixels without a display.
+
 The [render gallery](../gallery.md) includes the Aurora canvas, two 3D scenes, spectral bands and a presentation frame. These run on the reference frontend.
 
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)

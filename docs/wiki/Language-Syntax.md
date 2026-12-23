@@ -89,6 +89,7 @@ Layers in `क्रम`: `सघन` (dense), `एकाग्रता` (atten
 ## Capabilities in source
 
 ```text
+उपयोग सञ्चय
 कार्य मुख्य() -> एकक {
     अधिकार सञ्चय;            // static declaration, required
     सञ्चय.पाठ्यलेखन("out.txt", "सिद्धम्");

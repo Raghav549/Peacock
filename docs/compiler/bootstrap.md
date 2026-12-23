@@ -1,5 +1,7 @@
 # The Python bootstrap and the path to self-hosting
 
+For the current compiler seed, run `make -f bootstrap/Makefile verify`. This compares successive generated C programs and the controller. The [standalone compiler](../sankalak.md) uses a separate Linux seed.
+
 ## Two independent checks
 
 The seven-kernel VM pipeline checks agreement with reference artifacts. The [native build](../../bootstrap/README.md) instead compiles compiler.सूत्र with its own previous generation and compares the resulting C bytes. Run both when changing shared syntax. Only the latter exercises self-compilation.

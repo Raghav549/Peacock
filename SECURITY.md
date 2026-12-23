@@ -1,5 +1,7 @@
 # Security policy and threat model
 
+The bootstrap VM inherits computation permission along a call chain. A child grant expires on return. The VM denies arbitrary byte-file paths. The [standalone Linux backend](docs/sankalak.md) requires explicit sandbox activation. Treat native code and unsigned preview archives as trusted inputs only after reviewing their provenance.
+
 ## Native code boundary
 
 Treat the seed, compiler, supplied modules and linked native programs as trusted build inputs. Run unfamiliar code in an isolated environment. Native executables run with the caller’s OS permissions. VM grants and instruction budgets do not constrain them. Review regenerated seed changes together with their PEACOCK source.

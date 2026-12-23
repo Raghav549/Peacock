@@ -1,5 +1,7 @@
 # Sound ranges and lexical boundaries
 
+For a reproducible native run, [direct.sh](../tools/direct.sh) emits `ranges.txt` from the compiled range fixture. Inspect the rows as well as the aggregate counts when changing marker selection.
+
 ## प्रत्याहारः
 
 आदिवर्णात् आरभ्य निर्दिष्टम् इत्संज्ञकं वर्णं यावत् सामान्यवर्णाः सङ्गृह्यन्ते । इत्संज्ञकाः वर्णाः फले न सन्ति । यथा इक् इत्यस्य इ उ ऋ ऌ इति फलम् ।

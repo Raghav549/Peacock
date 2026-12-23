@@ -1,11 +1,11 @@
 # PEACOCK documentation index
 
-Start with the [0.7.0 verification notes](release-notes/v0.7.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
+Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
 
 > **Start here:** [Quick start](../README.md#-quick-start) ·
 > **[Wiki](https://github.com/Raghav549/Peacock/wiki)** (tutorials → reference → troubleshooting) ·
 > **[Playground](https://raghav549.github.io/Peacock/playground/)** ·
-> **[Release v0.4.0](https://github.com/Raghav549/Peacock/releases/tag/v0.4.0)** ·
+> **[Release history](https://github.com/Raghav549/Peacock/releases)** ·
 > [CLI](cli.md) · [Changelog](../CHANGELOG.md)
 
 | Document | What it covers |

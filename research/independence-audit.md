@@ -8,27 +8,27 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **496** (24,505,686 bytes)
-- Python files: **194**
+- Files scanned: **501** (25,641,550 bytes)
+- Python files: **196**
 - PEACOCK `.सूत्र` files: **107**
 - C/C++ header/source files: **20**
-- Markdown files: **77**
-- JSON data files: **13**
+- Markdown files: **78**
+- JSON data files: **14**
 
 ### Source areas
 
 | Area | Files | Lines |
 |---|---:|---:|
-| `reference_python_compiler_runtime_frontend` | 95 | 30,086 |
-| `tests_python` | 85 | 13,668 |
-| `tools_python` | 11 | 2,577 |
-| `peacock_sources_total` | 107 | 21,694 |
-| `peacock_sources_portable` | 20 | 5,332 |
-| `peacock_sources_selfhost` | 18 | 5,841 |
+| `reference_python_compiler_runtime_frontend` | 95 | 30,090 |
+| `tests_python` | 86 | 13,736 |
+| `tools_python` | 12 | 2,630 |
+| `peacock_sources_total` | 107 | 21,712 |
+| `peacock_sources_portable` | 20 | 5,339 |
+| `peacock_sources_selfhost` | 18 | 5,843 |
 | `peacock_sources_sankalak` | 20 | 7,195 |
 | `peacock_sources_examples` | 27 | 738 |
-| `peacock_sources_website` | 2 | 656 |
-| `c_and_h_sources` | 20 | 11,550 |
+| `peacock_sources_website` | 2 | 658 |
+| `c_and_h_sources` | 20 | 11,688 |
 
 ## Native command catalog
 
@@ -100,7 +100,7 @@ repository, and `--check` in CI to detect drift.
 - `bootstrap/portable` modules: **20**
 - Modules embedded by `tools/embed_native.py`: **16**
 - Portable modules not embedded: **4** `attention`, `depth`, `render`, `train`
-- `bootstrap/library.inc` size: **449,669 bytes**
+- `bootstrap/library.inc` size: **449,939 bytes**
 
 ## External dependency inventory
 
@@ -113,7 +113,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Test inventory (static)
 
-- Test files: **85**; test methods: **1005**
+- Test files: **86**; test methods: **1008**
 - Static `skipIf`/`skipUnless` gates: **27**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=12, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.

@@ -49,7 +49,11 @@ The Python reference toolchain now carries an **executable math symbol registry*
 
 **Boundary:** the 2,185-symbol registry and 1,153 expanded commands are Python-reference components. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler and its portable library remain at the original 174 catalogued natives; all 174 now have portable PEACOCK implementations, and compiled binaries add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
-## 0.14.0 native preview
+## Native downloads and source builds
+
+The [0.15.0 preview 1 release](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) is source-only. See the [next candidate](docs/preview.md) for packaging changes and the [bootstrap guide](bootstrap/README.md) for local builds.
+
+### Earlier 0.14.0 native preview
 
 [Train an integer perceptron](docs/direct.md#शिक्षणप्रयोगः) · [Windows execution report](docs/gallery.md) · [Sanskrit role analysis](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
 
@@ -57,7 +61,7 @@ The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEA
 
 [Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
 
-All [23 original examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-23-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
+All [23 original examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-24-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
 
 ```sh
 ./peacockvm examples/modules/main.सूत्र
@@ -370,7 +374,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- See the [0.7.0 verification notes](docs/release-notes/v0.7.0.md) for current regression counts and platform skips.
+- Use [Actions](https://github.com/Raghav549/Peacock/actions) for per-commit verification and `python -m pytest -ra` for local skip reasons.
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
 - All **24 examples** pass `./bin/peacock check`

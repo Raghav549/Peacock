@@ -1,5 +1,7 @@
 # Motion, layout and physics
 
+For a headless comparison, the [package harness](../../tools/native_package.py) runs `present` with an isolated frame prefix and compares the files produced by source and bytecode execution.
+
 The [presentation capture](../assets/screenshots/present.png) is the final frame of the four-frame present example. Check the frame manifest for ordering. A single image cannot verify animation timing.
 
 * **Easing:** named curves plus a CSS-style cubic Bézier solver with Newton

@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Bootstrap permission lifetime
+
+The bootstrap stores permission state per call frame so a callee can inherit a computation grant without changing its caller. The [regression test](../tests/integration/test_bootstrap_compiler.py) covers both inheritance and restoration.
+
 ## Seed distribution
 
 Keeping generated C under version control removes Python from the rebuild path at the cost of a trusted source artifact. Review compiler and seed diffs together and regenerate independently when auditing a release.

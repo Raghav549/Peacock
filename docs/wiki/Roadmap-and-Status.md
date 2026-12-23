@@ -1,5 +1,7 @@
 # Roadmap & Status
 
+The [candidate notes](../preview.md) describe the next packaging changes. Check [published releases](https://github.com/Raghav549/Peacock/releases) for available binaries.
+
 [Home](Home.md) · [Contributing](Contributing.md) · [Troubleshooting](Troubleshooting.md)
 
 Authoritative, living documents:
@@ -77,7 +79,7 @@ Authoritative, living documents:
 ## Release history
 
 See [CHANGELOG.md](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md) and
-[Releases](https://github.com/Raghav549/Peacock/releases). Current:
+[Releases](https://github.com/Raghav549/Peacock/releases). The [0.15.0 preview 1](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) is source-only. Earlier releases include
 **[v0.5.0 "Fledgling"](https://github.com/Raghav549/Peacock/releases/tag/v0.5.0)** ·
 [**v0.4.0 "Fledgling"**](https://github.com/Raghav549/Peacock/releases/tag/v0.4.0).
 

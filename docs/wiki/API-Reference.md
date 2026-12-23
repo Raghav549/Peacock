@@ -1,5 +1,7 @@
 # API Reference
 
+The reference command inventory and signatures are checked by `python tools/verify_command_catalog.py`. See the [generated registry](../../research/commands.md).
+
 For an installed wheel, locate shipped PEACOCK sources through peacock.sources. Native library callers must copy error strings before unloading the DLL.
 
 [Home](Home.md) · [CLI Reference](CLI-Reference.md) · [AI Engine](AI-Engine.md)

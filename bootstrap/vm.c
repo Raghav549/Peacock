@@ -228,7 +228,7 @@ _Static_assert(OP_BEGIN==0 && OP_ENTRY==41 && OP_CALL==1 && OP_RETURN==2 && OP_F
     OP_CONTINUE==39 && OP_END==40 && MAX_NEST==256 && P_MAX_CALL_DEPTH==128,
     "PKB control ABI changed");
 
-typedef struct { PValue locals[MAX_LOCAL]; } Frame;
+typedef struct { PValue locals[MAX_LOCAL]; int compute; } Frame;
 typedef struct { PValue sequence; int64_t index, limit; } Iterator;
 static Frame frames[P_MAX_CALL_DEPTH];
 static Iterator iterators[MAX_NEST];
@@ -324,7 +324,11 @@ static int run_block(PValue *reg) {
         case OP_SET: K_SET(i->text) continue;
         case OP_BINARY: K_BINARY(i->text) continue;
         case OP_UNARY: K_UNARY(i->text) continue;
-        case OP_NATIVE: K_NATIVE(i->text, i->n) continue;
+        case OP_NATIVE:
+            compute_scope[p_call_depth]=frame->compute;
+            K_NATIVE(i->text, i->n)
+            frame->compute=compute_scope[p_call_depth];
+            continue;
         case OP_METHOD: K_METHOD(i->text, i->n) continue;
         case OP_MESSAGE: K_MESSAGE() continue;
         case OP_ASSERT: K_ASSERT() continue;
@@ -345,6 +349,7 @@ static void commit_frame(PValue *reg,int op) {
     Frame *frame=&frames[depth];
     if (op==OP_CALL) {
         memset(frame,0,sizeof *frame);
+        if (depth) frame->compute=frames[depth-1].compute;
     } else if (op==OP_NEXT) {
         int nl=(int)reg[1].as.integer;
         if (!pc || code[pc-1].op!=OP_FOR || nl<1 || nl>MAX_NEST) invalid();
@@ -360,6 +365,7 @@ static void commit_frame(PValue *reg,int op) {
 }
 
 static void execute(void) {
+    frames[0].compute=0;
     PValue registers=zeros(7);
     registers.as.list->items[4]=p_int(functions[entry]);
     operands.length=control_stack.length=0;

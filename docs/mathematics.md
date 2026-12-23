@@ -1,5 +1,7 @@
 # Mathematics library
 
+The [native package test](../tools/native_package.py) runs [historical_math](../examples/historical_math.सूत्र) from source and bytecode. Its चक्रवालम् output satisfies 1766319049² − 61 × 226153980² = 1. This numerical check is separate from the [historical evidence](../research/primary-texts.md).
+
 Two modules written in PEACOCK. They run on the reference VM, the C VM and as native programs, and give the same text on all three.
 
 ```

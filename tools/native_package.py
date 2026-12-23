@@ -117,7 +117,10 @@ def exercise(name, path, bytecode):
 
 
 originals = sorted(p.stem for p in Path("examples").glob("*.सूत्र"))
-assert len(originals) == 23
+expected = set("""agents aurora autonomous_agent colour_lab colour_spectral gpu hello
+historical_math http_server layernorm_demo motion native present scene3d spectral_scene
+spiral tensors tour transformer_demo ui_builder ui_events viparyaya vyakarana xor""".split())
+assert set(originals) == expected, set(originals) ^ expected
 sources.update({name: ["examples/" + name] for name in originals})
 for name, files in sources.items():
     source = b"\n".join(Path(f+".सूत्र").read_bytes() for f in files)
@@ -132,6 +135,9 @@ for name, files in sources.items():
         else:
             replay = run(vm, "--run", data=blob)
             assert replay == run(vm, data=source)
+        if name == "historical_math":
+            assert "चक्रवालम्: 1766319049, 226153980" in replay.decode()
+            assert 1766319049**2 - 61 * 226153980**2 == 1
         if name == "spiral":
             assert b"epochs: 250" in replay and b"accuracy: 1.0" in replay
         if name == "transformer_demo":
@@ -175,8 +181,11 @@ with zipfile.ZipFile(args.archive, "w", zipfile.ZIP_DEFLATED) as z:
         info.create_system = 3
         info.external_attr = (0o100755 if file.name.startswith("peacock") else 0o100644) << 16
         z.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
-    for p in [Path("docs/direct.md"), *Path("bootstrap/direct").glob("*.सूत्र"), Path("bootstrap/compiler.सूत्र"), Path("tools/direct.sh"), Path("tools/test-standalone.sh"), *Path("examples/modules").glob("*.सूत्र"), *(Path("examples") / (n + ".सूत्र") for n in originals), Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), Path("peacock/vyakarana/data/PROVENANCE.md"), *Path("bootstrap/portable").glob("*.सूत्र"),
-              *Path("editors/vscode").rglob("*")]:
+    for p in [Path("docs/direct.md"), *sorted(Path("bootstrap/direct").glob("*.सूत्र")), Path("bootstrap/compiler.सूत्र"), Path("tools/direct.sh"), Path("tools/test-standalone.sh"), *sorted(Path("examples/modules").glob("*.सूत्र")), *(Path("examples") / (n + ".सूत्र") for n in originals), Path("LICENSE"), Path("assistant/json/LICENSE"), Path("assistant/README.md"), Path("peacock/vyakarana/data/PROVENANCE.md"), *sorted(Path("bootstrap/portable").glob("*.सूत्र")),
+              *sorted(Path("editors/vscode").rglob("*"))]:
         if p.is_file() and "node_modules" not in p.parts:
-            z.write(p)
+            info = zipfile.ZipInfo(p.as_posix())
+            info.create_system = 3
+            info.external_attr = (0o100755 if p.suffix == ".sh" else 0o100644) << 16
+            z.writestr(info, p.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 print("Packaged", args.archive)

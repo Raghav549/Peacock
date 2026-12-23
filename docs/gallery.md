@@ -1,5 +1,11 @@
 # PEACOCK output gallery
 
+## Bootstrap VM output at 0b8d8d6
+
+![Visible spectrum and temperature bands rendered by PEACOCK](assets/screenshots/bootstrap-spectral.png)
+
+After `make -f bootstrap/Makefile verify`, run `build/native/peacockvm --steps 1000000000 --output bands.png examples/colour_spectral.सूत्र` from the repository root with a fresh output path. The Linux capture measures 640 × 240 pixels and has SHA-256 `1ca1ead864ec224296eceba3a07cd9ebb6802b7d64895832efb112c09f12ee6e`.
+
 ## Standalone integer training on Windows x64
 
 The [PEACOCK source](../bootstrap/direct/शिक्षणप्रयोग.सूत्र) trains from zero twice and checks predictions after reversing the labels. This Edge capture shows a source excerpt, actual stdout and process exit codes. The [reproduction guide](direct.md) describes the training set and limits.

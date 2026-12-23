@@ -33,3 +33,6 @@ include = ["peacock*"]
 "share/peacock/examples/modules" = ["examples/modules/*.सूत्र"]
 "share/peacock/examples/math" = ["examples/math/*.सूत्र"]
 "share/peacock/examples" = ["examples/*.सूत्र"]
+
+[tool.peacock]
+preview = 2

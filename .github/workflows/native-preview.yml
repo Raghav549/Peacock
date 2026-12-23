@@ -3,7 +3,8 @@ on:
   pull_request:
     branches: [main]
   push:
-    tags: ['v0.14.0-preview.1']
+    branches: [main]
+    tags: ['v*-preview.*']
 permissions:
   contents: read
 jobs:
@@ -13,18 +14,18 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "" }
-          - { os: macos-15, label: macos-arm64, cc: clang, flags: "", ext: "" }
+          - { os: macos-26, label: macos-arm64, cc: clang, flags: "", ext: "" }
           - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Build and exercise compiler, assistant and MCP
@@ -33,6 +34,12 @@ jobs:
           FLAGS: ${{ matrix.flags }}
           EXT: ${{ matrix.ext }}
         run: |
+          tag=$(python tools/preview.py)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            test "$(uname -m)" = arm64
+            export MACOSX_DEPLOYMENT_TARGET=15.0
+          fi
           mkdir native
           python -X utf8 assistant/train.py
           python -X utf8 tools/embed_native.py
@@ -53,7 +60,9 @@ jobs:
           node tools/test_native_editor.cjs native
           bash tools/direct.sh "native/peacockvm$EXT" direct-build
           cp direct-build/{direct,linux,windows}.pkb native/
-          python -X utf8 tools/native_package.py native Peacock-0.14.0-${{ matrix.label }}.zip
+          archive="Peacock-$tag-${{ matrix.label }}.zip"
+          python -X utf8 tools/native_package.py native "$archive"
+          python -X utf8 tools/preview.py --archive "$archive" --compiler "$CC"
           mkdir extracted
           python -X utf8 -m zipfile -e Peacock-*.zip extracted
           cd extracted
@@ -65,23 +74,41 @@ jobs:
           cmp linux.out ../direct-build/sum.elf
           PATH="" "./peacockvm$EXT" --run direct.out > replay.txt
           cmp replay.txt ../direct-build/sum.expected
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.label }}
-          path: Peacock-*.zip
+          if-no-files-found: error
+          path: |
+            Peacock-*.zip
+            Peacock-*.json
+  tagged-python:
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/python-package.yml
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.14.0-preview.1'
-    needs: test
+    if: github.ref_type == 'tag'
+    needs: [test, tagged-python]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
       - name: Publish tested native previews
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum Peacock-*.zip > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PEACOCK 0.14.0 native preview" --notes "Unsigned preview with 23 VM example paths. Includes direct.pkb and experimental windows.pkb and linux.pkb for standalone x86-64 functions, integer lists and a perceptron example. See docs/direct.md for limits. Read assistant/README.md for output flags, headless rendering, the offline lookup agent, loopback HTTP and extended step budgets. The VM still includes a C backend. Use only trusted programs. Includes offline transformer, standalone MCP server and editor extension. Full language and reference bytecode still require Python." Peacock-*.zip SHA256SUMS
+          test "$GITHUB_REF_NAME" = "$(python3 tools/preview.py)"
+          for platform in linux-x64 windows-x64 macos-arm64; do
+            base="Peacock-$GITHUB_REF_NAME-$platform"
+            test "$(jq -r .commit "$base.json")" = "$(git rev-parse HEAD)"
+            echo "$(jq -r .sha256 "$base.json")  $base.zip" | sha256sum -c -
+          done
+          cp research/independence-audit.json dependencies.json
+          sha256sum Peacock-*.zip Peacock-*.json dependencies.json > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "PEACOCK $GITHUB_REF_NAME native preview" --notes-file docs/preview.md \
+            Peacock-*.zip Peacock-*.json dependencies.json SHA256SUMS

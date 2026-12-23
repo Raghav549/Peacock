@@ -14,13 +14,14 @@ self-hosting the compiler.
 ```text
 प्रकरण मुख्य
 उपयोग सहायक        // file import: सहायक.सूत्र in same directory
-उपयोग pkg.गणित     // dotted: pkg/गणित.सूत्र
 उपयोग तन्त्रजाल     // builtin: kept as capability namespace
 
 कार्य मुख्य() -> एकक {
     वर्ग(५); // from सहायक.सूत्र
 }
 ```
+
+Save the snippets beside [सहायक.सूत्र](../../examples/modules/सहायक.सूत्र). A dotted import such as `उपयोग pkg.गणित` also needs `pkg/गणित.सूत्र`.
 
 ## Resolution
 

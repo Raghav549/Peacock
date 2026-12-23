@@ -1,3 +1,4 @@
+* text=auto eol=lf
 # Canonical PEACOCK source files. These attributes request Peacock classification
 # once Linguist knows the language; they do not register it upstream by themselves.
 *.सूत्र text eol=lf linguist-language=Peacock linguist-detectable=true

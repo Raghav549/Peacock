@@ -1198,6 +1198,8 @@ and a Sanskrit source example.  Signature type codes in the JSON manifest are
 
 ## Automated checks
 
+The [symbol registry](symbols.md) counts mathematical symbols separately from callable commands.
+
 ```sh
 python tools/generate_command_catalog.py --check
 python tools/verify_command_catalog.py

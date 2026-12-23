@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-23T17:50:10+00:00",
+  "environment": {
+    "python": "3.12.14",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 3,
+    "total_ram_bytes": 10452434944,
+    "gpu": "none detected (no nvidia-smi; CPU-only reference engine)",
+    "c_compiler": "cc (Debian 14.2.0-19) 14.2.0",
+    "git_commit": "0b8d8d6",
+    "git_dirty": false
+  },
+  "program": {
+    "path": "benchmarks/differential_kernel.सूत्र",
+    "source_lines": 20,
+    "source_bytes": 998,
+    "max_steps": 100000000,
+    "stdout": "checksum: 40354591",
+    "stdout_sha256": "9d8a3213a932af23764d2f73269266e4ee8d0c1051c8c119d86bd9fd659e76a1"
+  },
+  "results": [
+    {
+      "category": "differential",
+      "name": "kernel_checksum",
+      "unit": "s",
+      "input": "10000 outer x 10 inner integer mixing iterations",
+      "vm": {
+        "seconds": 7.41730537400008,
+        "samples": [
+          7.289679554000031,
+          7.5913528149999365,
+          7.41730537400008
+        ],
+        "compile_seconds": 0.003076436000014837
+      },
+      "native": {
+        "seconds": 0.2512578109999595,
+        "samples": [
+          0.2512578109999595,
+          0.23057189299993297,
+          0.2748975019999307,
+          0.23336585700008072,
+          0.28151961200001097,
+          0.22548248700002205,
+          0.27843278100010593
+        ],
+        "build_seconds": 1.8045965909999495,
+        "compiler": "cc",
+        "flags": [
+          "-std=c11",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror"
+        ]
+      },
+      "speedup_vm_over_native": 29.520695673024374,
+      "stdout_identical": true
+    }
+  ],
+  "reproduction": [
+    "python3 benchmarks/differential.py",
+    "python3 -m peacock.cli run benchmarks/differential_kernel.सूत्र --max-steps 100000000",
+    "python3 -m peacock.cli native benchmarks/differential_kernel.सूत्र -o /tmp/kernel --max-steps 100000000 && time /tmp/kernel"
+  ]
+}

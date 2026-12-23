@@ -564,6 +564,8 @@ def render_doc(payload: dict) -> str:
         "",
         "## Verification",
         "",
+        "For callable operations and their Sanskrit examples see the [command catalog](commands.md).",
+        "",
         "```sh",
         "python tools/generate_symbol_registry.py --check",
         "python tools/verify_symbol_registry.py",

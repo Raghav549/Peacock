@@ -1,5 +1,9 @@
 # Research log — architectural evolution pass
 
+## Bootstrap compatibility at 0b8d8d6
+
+Expanding portable modules exposed missing bootstrap operations even in examples that never call the new functions. The compiler checks complete imported modules. Package verification now checks all 24 top-level names and runs the historical mathematics demo.
+
 ## 0.6.0 implementation evidence
 
 The [native bootstrap](../bootstrap/README.md) reached a C fixed point for its own source. The result covers a subset. The literature entries below retain their original dates and claims.

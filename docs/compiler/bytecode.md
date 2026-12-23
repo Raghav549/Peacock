@@ -1,5 +1,7 @@
 # PIR and the PEACOCK bytecode
 
+The reference image uses `.बीज`. The bootstrap VM consumes a different PKB format. For PKB fixed-point checks and standalone executable generation see [direct compilation](../direct.md).
+
 The [native VM](../../bootstrap/README.md) emits and runs PKB bytecode for the native subset. Its instruction encoding differs from .बीज files. Use the reference build and verifier when distributing the bytecode described here.
 
 This page documents the compiler's intermediate representation and the stack
