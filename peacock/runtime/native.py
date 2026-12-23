@@ -236,15 +236,21 @@ def _tensor(ctx, args):
     return tensor
 
 
+def _whole(value: float, convert) -> int:
+    """Convert a Float to Int with ``convert``, keeping the 64-bit range."""
+    if math.isnan(value):
+        _fail("cannot convert NaN to पूर्णाङ्क", "PE4004")
+    if math.isinf(value) or not (-(2**63) <= (result := convert(value)) < 2**63):
+        _fail("पूर्णाङ्क conversion overflow", "PE4004")
+    return result
+
+
 def _int(ctx, args):
     value = args[0]
     if is_int(value):
         return value
     if isinstance(value, float):
-        truncated = int(value)
-        if not (-(2**63) <= truncated < 2**63):
-            _fail("पूर्णाङ्क conversion overflow", "PE4004")
-        return truncated
+        return _whole(value, int)
     _fail("पूर्णीकरण() expects पूर्णाङ्क or दशमलव")
 
 
@@ -291,7 +297,11 @@ def _math_unary(fn, domain=None, name="function"):
 
 
 def _round_half_away(x: float) -> int:
-    return int(math.floor(x + 0.5)) if x >= 0 else int(math.ceil(x - 0.5))
+    # x - trunc(x) is exact, unlike x + 0.5.
+    whole = math.trunc(x)
+    if abs(x - whole) >= 0.5:
+        whole += 1 if x > 0 else -1
+    return whole
 
 
 def _math_impls() -> dict[str, Any]:
@@ -303,9 +313,11 @@ def _math_impls() -> dict[str, Any]:
         "math.sin": _math_unary(math.sin, None, "sin"),
         "math.cos": _math_unary(math.cos, None, "cos"),
         "math.tan": _math_unary(math.tan, None, "tan"),
-        "math.floor": lambda ctx, args: int(math.floor(_need_float(args[0], "math.floor"))),
-        "math.ceil": lambda ctx, args: int(math.ceil(_need_float(args[0], "math.ceil"))),
-        "math.round": lambda ctx, args: _round_half_away(_need_float(args[0], "math.round")),
+        "math.floor": lambda ctx, args: _whole(_need_float(args[0], "math.floor"), math.floor),
+        "math.ceil": lambda ctx, args: _whole(_need_float(args[0], "math.ceil"), math.ceil),
+        "math.round": lambda ctx, args: _whole(
+            _need_float(args[0], "math.round"), _round_half_away
+        ),
         "math.atan2": lambda ctx, args: math.atan2(
             _need_float(args[0], "atan2 y"), _need_float(args[1], "atan2 x")
         ),

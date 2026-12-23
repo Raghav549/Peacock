@@ -343,6 +343,14 @@ class VM:
                         "PE4002",
                     )
                 stack.append(base[index])
+            elif isinstance(base, RangeValue):
+                # प्रति over a stored range reads it like a sequence.
+                if not (0 <= index < len(base)):
+                    raise VMFault(
+                        f"index {index} out of bounds for {type_name(base)} of length {len(base)}",
+                        "PE4002",
+                    )
+                stack.append(base.start + index)
             else:
                 raise VMFault(f"cannot index {type_name(base)}", "PE4002")
         elif op == "INDEX_SET":
