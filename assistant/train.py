@@ -26,6 +26,8 @@ def fit(paths):
 if __name__ == "__main__":
     paths = subprocess.check_output(["git", "ls-files", "-z", "*.सूत्र"], cwd=ROOT)
     files = [ROOT / p for p in paths.decode().split("\0") if p and "/invalid/" not in p]
+    # Generated sources (marked "do not edit") hold data tables, not code worth suggesting.
+    files = [f for f in files if "मा सम्पादयत" not in f.read_text(encoding="utf8").partition("\n")[0]]
     model = fit(files)
     def quote(s):
         return json.dumps(s, ensure_ascii=False).replace("?", "\\?")

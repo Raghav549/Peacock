@@ -1,0 +1,72 @@
+# सङ्कलक: self-hosted native compiler
+
+`सङ्कलक/` compiles `.सूत्र` programs straight to static x86-64 Linux executables. The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
+
+This is a third native path. The [direct PKB backend](direct.md) covers a smaller language profile and its compiler runs on the C VM. The [C AOT backend](native.md) emits C.
+
+## Build
+
+```sh
+tools/native-compiler.sh build/sankalak
+build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
+```
+
+The first build needs a C compiler and coreutils to compile the checked-in seed, and takes about 20 s on two cores. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3. After that the compiler needs nothing else:
+
+```sh
+cd सङ्कलक
+../build/sankalak/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o sankalak-next
+```
+
+Usage: `sankalak [--check] [--library BUNDLE.inc]... ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
+
+Only functions reachable from `मुख्य` are emitted, with their string data. On a 2-core x86-64 machine the compiler compiles itself in about 0.4 s using 125 MiB, and `hello.सूत्र` compiles in about 50 ms to a 10 KB binary.
+
+## Runtime behaviour
+
+- Memory is managed by a conservative mark-sweep collector. The heap is capped at half of physical memory (at least 256 MiB); running out fails with `PE4003`.
+- Calls use a 64 MiB stack, about two million frames of a small recursive function; the Python VM allows 128 by default. Overflow fails with `PE4003`. There is no step limit.
+- `गृह्ण` catches the same faults as the Python runtime (overflow, division by zero, bad index, math domain, failed assertion, I/O errors and `क्षिप`), with the same message text. Resource limits (`PE4003`) cannot be caught. `अन्ते` runs on every way out of its block.
+- An uncaught fault prints `PE####: message` to stderr and exits with status 3. There is no stack trace.
+- On random inputs, the `गणित` functions and float `**` were within 0.81 ulp of the exact value, except `द्विस्पर्शज्या` (`atan2`, 1.35 ulp). Results can differ from glibc in the last digit. Domain and range faults have the same codes and messages as the Python runtime.
+- `विह्वल` cannot be caught and does not run `अन्ते`; like a failed native call it prints `PE4011: message` and exits with status 3.
+- **There is no sandbox.** `अधिकार` is checked at compile time only. A compiled program can read and write anything its user can: there are no run-time grants and no filesystem root. The server binds to 127.0.0.1 only and needs `--listen`.
+
+## Differences from the other implementations
+
+| Behaviour | सङ्कलक | Python | C VM |
+|---|---|---|---|
+| Nested block redeclares an outer name | error | allowed | error |
+| `यत्न` catches runtime faults (bad index, `% ०`) | yes | yes | no |
+| `अन्ते` | yes | yes | no |
+| `मुद्रय` of a non-text value | error | allowed | error |
+| ASCII digits or Latin names in source (`12`, `add`) | error | allowed unless `--strict-source` | error |
+| `;` between fields, `१_०००`, `\'` | yes | yes | no |
+| Trailing commas, `;` after `प्रकरण`, empty `;` (not in the specification grammar) | error | allowed | error |
+| `प्रति` over the characters of a string | yes | error | yes |
+| `पाठ्यीकरण` of a record whose names match library words (`ब`, `क्ष`) | `ब(क्ष=1)` | `b(x=1)` | `ब(क्ष=1)` |
+| Named arguments, `*=` `/=` `%=`, `**`, bare `{ }`, `अधिकार क, ख;` | yes | yes | no |
+| Reserved words used as names | error | error | allowed |
+
+## Not supported yet
+
+- 50 of the 174 native functions in the Python catalog, listed by their English identifiers:
+  - global: `tensor`
+  - colour: `srgb`, `oklab`, `mix`, `lighten`, `darken`, `rotate_hue`, `complement`, `luminance`, `contrast`, `palette`, `adapt`, `tone_map`
+  - graphics: `clear`, `line`, `glow`; agent: `facts`; gpu: `backends`, `multiply`, `relu`
+  - nn: `cross_entropy`, `dataset`, `train`, `accuracy`, `loss`, `predict`, `conv2d`, `solve`, `save`, `load`
+  - vyakarana: `search`, `adhikara_info`, `literature`, `conjugation_table`, `samasa_type`, `karaka_info`, `karaka_list`, `prakriti_vibhaga`, `validation_sentence`, `rule_apply`, `viccheda`, `sandhi_validate`
+  - ui: `link`, `grid`, `bounds`, `to_html`, `post_event`, `pending_events`, `set_enabled`, `focus`
+- Some signatures differ, following the C backend: `colour.oklch`, `graphics.save`, `server.respond`, `nn.parameter`, `nn.max_abs_diff`, `scene3d.rotate` and `scene3d.material` take different arguments, and `ui.next_event` needs `अधिकार दृश्य`.
+- Some natives require arguments that are optional in Python.
+- `उपयोग` with a dotted path or a `रूपेण` alias.
+- The `\0` and `\u{…}` string escapes. Exponents and `0x`/`0b`/`0o` literals are also rejected, as in `--strict-source`.
+- `आयाम<…>` type annotations outside `प्रतिमान`, and arithmetic operators on tensors (`अ + अ`, `अ * २.०`).
+- `प्रतिमान` and `अभ्यास` must follow the layout of the examples: the same sections and options in the same order, without `,` or `;` between them.
+- `अन्तर्भूत` and `सूचकाङ्क` on a list of lists or records fail at run time with `PE4006`; Python compares them by value.
+- `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
+- Linux x86-64 only, without debug information.
+
+## Verification
+
+`python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 23 top-level examples compile. With their output files, 22 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.

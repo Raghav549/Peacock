@@ -263,6 +263,21 @@ class CollectionTests(unittest.TestCase):
             vm.run()
 
 
+    def test_iterating_a_stored_range(self):
+        out, _, _ = run_source(
+            """
+            कार्य दर्शय(र: सीमा) -> एकक { प्रति क मध्ये र { मुद्रय(पाठ्यीकरण(क)); } }
+            कार्य मुख्य() -> एकक {
+                स्थापय र = 2..4;
+                दर्शय(र);
+                दर्शय(परिसर(7, 8));
+                दर्शय(परिसर(5, 5));
+            }
+            """
+        )
+        self.assertEqual(out.splitlines(), ["2", "3", "7"])
+
+
 class StructTests(unittest.TestCase):
     def test_struct_construction_and_mutation(self):
         out, _, _ = run_source(
@@ -490,6 +505,32 @@ class NativeBridgeTests(unittest.TestCase):
             """
         )
         self.assertEqual(out.splitlines(), ["3.0", "3", "1.0", "1.0"])
+
+    def test_float_to_int_conversions_stay_in_range(self):
+        out, _, _ = run_source(
+            """
+            उपयोग गणित
+            कार्य मुख्य() -> एकक {
+                स्थापय परिवर्तनीय बृहत् = 10000000000.0;
+                प्रति _क मध्ये 0..6 { बृहत् = बृहत् * बृहत्; }
+                यत्न { मुद्रय(पाठ्यीकरण(गणित.अधोमूल्य(बृहत्))); } गृह्ण (त्रु) { मुद्रय(त्रु); }
+                यत्न { मुद्रय(पाठ्यीकरण(गणित.ऊर्ध्वमूल्य(बृहत् - बृहत्))); } गृह्ण (त्रु) { मुद्रय(त्रु); }
+                यत्न { मुद्रय(पाठ्यीकरण(गणित.पूर्णीत(10000000000000000000.0))); } गृह्ण (त्रु) { मुद्रय(त्रु); }
+                मुद्रय(पाठ्यीकरण(गणित.पूर्णीत(0.49999999999999994)));
+                मुद्रय(पाठ्यीकरण(गणित.पूर्णीत(-2.5)));
+            }
+            """
+        )
+        self.assertEqual(
+            out.splitlines(),
+            [
+                "पूर्णाङ्क conversion overflow",
+                "cannot convert NaN to पूर्णाङ्क",
+                "पूर्णाङ्क conversion overflow",
+                "0",
+                "-3",
+            ],
+        )
 
     def test_math_domain_error(self):
         vm, _ = make_vm('उपयोग गणित\nकार्य मुख्य() -> एकक { स्थापय क्ष = गणित.वर्गमूल(-1.0); }')

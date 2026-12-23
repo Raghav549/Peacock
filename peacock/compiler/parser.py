@@ -148,10 +148,13 @@ class Parser:
         trainings: list[TrainingDecl] = []
 
         if self.at(TokenKind.MODULE):
-            mod_tok = self.advance()
-            name_tok = self.expect(TokenKind.IDENT, "after 'module'")
-            name = str(name_tok.value)
-            self.match(TokenKind.SEMICOLON)
+            self.advance()
+            try:
+                name_tok = self.expect(TokenKind.IDENT, "after 'module'")
+                name = str(name_tok.value)
+                self.match(TokenKind.SEMICOLON)
+            except ParseError:
+                self._synchronise_item()
 
         while not self.at(TokenKind.EOF):
             fut = _FUTURE_MESSAGES.get(self.current.kind)

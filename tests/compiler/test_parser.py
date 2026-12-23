@@ -159,6 +159,11 @@ class ParserDiagnosticTests(unittest.TestCase):
                 f"{keyword} should produce PE2001, got {[e.code for e in errors]}",
             )
 
+    def test_keyword_module_name_is_a_diagnostic_not_a_crash(self):
+        module, errors = parse_errors('प्रकरण न\nकार्य मुख्य() -> एकक { }')
+        self.assertEqual([e.code for e in errors], ["PE2002"])
+        self.assertEqual(len(module.functions), 1)
+
     def test_chained_comparison(self):
         _, errors = parse_errors('कार्य मुख्य() -> एकक { स्थापय क्ष = 1 < 2 < 3; }')
         self.assertTrue(any(e.code == "PE2031" for e in errors))

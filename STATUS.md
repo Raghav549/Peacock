@@ -1,5 +1,11 @@
 # PEACOCK Status
 
+## Unreleased: सङ्कलक native compiler
+
+[Guide, coverage and gaps](docs/sankalak.md)
+
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical. All 23 top-level examples compile; with their output files 22 match the C VM byte for byte and spiral differs in the 14th digit of its final loss. The first build uses the C seed. `अन्ते`, runtime-fault catching, 67 natives and other platforms are missing. Compiled programs have no run-time sandbox.
+
 ## 0.14.0 experimental runtime
 
 [Standalone profile](docs/direct.md) · [Training results](docs/gallery.md) · [Grammar evidence](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
