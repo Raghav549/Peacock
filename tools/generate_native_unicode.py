@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Generate सङ्कलक/आधारवर्गः.सूत्र from bootstrap/unicode.inc.
+
+The native runtime classifies characters exactly like the C runtime, so both
+use the same Unicode tables. Each range is encoded as three numbers (gap from
+the previous range end, length, flags) in a compact base-32 form.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "bootstrap" / "unicode.inc"
+TARGET = ROOT / "सङ्कलक" / "आधारवर्गः.सूत्र"
+
+# 0..31 terminate a number, 32..63 continue it.
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+
+def devanagari(number: int) -> str:
+    return str(number).translate(str.maketrans("0123456789", "०१२३४५६७८९"))
+
+
+def encode(number: int) -> str:
+    digits = [number % 32]
+    number //= 32
+    while number:
+        digits.append(number % 32)
+        number //= 32
+    digits.reverse()
+    return "".join(ALPHABET[32 + d] for d in digits[:-1]) + ALPHABET[digits[-1]]
+
+
+def ranges() -> list[tuple[int, int, int]]:
+    found = []
+    for line in SOURCE.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*\{(\d+),\s*(\d+),\s*(\d+)\},", line)
+        if match:
+            found.append(tuple(int(g) for g in match.groups()))
+    if not found:
+        raise SystemExit(f"no ranges found in {SOURCE}")
+    return found
+
+
+def render() -> str:
+    table = []
+    previous = 0
+    for low, high, flags in ranges():
+        table.append(encode(low - previous) + encode(high - low) + encode(flags))
+        previous = high
+    encoded = "".join(table)
+    chunks = [encoded[i : i + 96] for i in range(0, len(encoded), 96)]
+    body = "\n".join(f'    भागाः.योजय("{chunk}");' for chunk in chunks)
+    count = len(table)
+    return f"""// आधारवर्गः — tools/generate_native_unicode.py इत्यनेन निर्मितम्; मा सम्पादयत।
+// मूलम्: bootstrap/unicode.inc ({count} सीमाः)। ध्वजाः: १ वर्णः, २ अङ्कः, ४ चिह्नमात्रा, ८ रिक्तिः।
+// सार्वत्रिकम् १३६: विकूटितसारणी।
+प्रकरण आधारवर्गः
+
+कार्य आधार_वर्गसङ्केतः() -> अक्षरमाला {{
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+{body}
+    प्रत्यानय भागाः.संयोजय("");
+}}
+
+कार्य आधार_वर्णाङ्कमानम्(म: पूर्णाङ्क) -> पूर्णाङ्क {{
+    यदि म >= {devanagari(ord('a'))} तथा म <= {devanagari(ord('z'))} {{ प्रत्यानय म - {devanagari(ord('a'))} + {devanagari(26)}; }}
+    यदि म >= {devanagari(ord('A'))} तथा म <= {devanagari(ord('Z'))} {{ प्रत्यानय म - {devanagari(ord('A'))}; }}
+    यदि म >= {devanagari(ord('0'))} तथा म <= {devanagari(ord('9'))} {{ प्रत्यानय म - {devanagari(ord('0'))} + {devanagari(52)}; }}
+    यदि म == {devanagari(ord('+'))} {{ प्रत्यानय {devanagari(62)}; }}
+    प्रत्यानय {devanagari(63)};
+}}
+
+// [आरम्भः, अन्तः, ध्वजाः]* क्रमेण विकूटयति।
+कार्य आधार_वर्गसारणी() -> सूची<पूर्णाङ्क> {{
+    स्थापय वै = स्मृति.सार्वत्रिकम्();
+    यदि स्मृति.पठ(वै + १३६) != ० {{ प्रत्यानय स्मृति.पूर्णाङ्कसूची(स्मृति.पठ(वै + १३६)); }}
+    स्थापय सङ्केतः = आधार_वर्गसङ्केतः();
+    स्थापय सारणी: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय सञ्चितम् = ०;
+    स्थापय परिवर्तनीय पूर्वान्तः = ०;
+    स्थापय परिवर्तनीय पदम् = ०;
+    प्रति क्र मध्ये ०..पाठ्य.अष्टकसंख्या(सङ्केतः) {{
+        स्थापय म = आधार_वर्णाङ्कमानम्(स्मृति.पठाष्टकम्(स्मृति.पतिः(सङ्केतः) + ४० + क्र));
+        यदि म >= {devanagari(32)} {{
+            सञ्चितम् = सञ्चितम् * {devanagari(32)} + म - {devanagari(32)};
+            अनुवर्तय;
+        }}
+        स्थापय सङ्ख्या = सञ्चितम् * {devanagari(32)} + म;
+        सञ्चितम् = ०;
+        यदि पदम् == ० {{
+            सारणी.योजय(पूर्वान्तः + सङ्ख्या);
+        }} अन्यथा यदि पदम् == १ {{
+            पूर्वान्तः = सारणी[दैर्घ्य(सारणी) - १] + सङ्ख्या;
+            सारणी.योजय(पूर्वान्तः);
+        }} अन्यथा {{
+            सारणी.योजय(सङ्ख्या);
+        }}
+        पदम् = (पदम् + १) % ३;
+    }}
+    स्मृति.लिख(वै + १३६, स्मृति.पतिः(सारणी));
+    प्रत्यानय सारणी;
+}}
+
+कार्य आधार_वर्गमानम्(म: पूर्णाङ्क) -> पूर्णाङ्क {{
+    यदि म < {devanagari(128)} {{
+        यदि (म >= {devanagari(ord('a'))} तथा म <= {devanagari(ord('z'))}) वा (म >= {devanagari(ord('A'))} तथा म <= {devanagari(ord('Z'))}) {{ प्रत्यानय १; }}
+        यदि म >= {devanagari(ord('0'))} तथा म <= {devanagari(ord('9'))} {{ प्रत्यानय २; }}
+        यदि म == {devanagari(32)} वा (म >= {devanagari(9)} तथा म <= {devanagari(13)}) वा (म >= {devanagari(28)} तथा म <= {devanagari(31)}) {{ प्रत्यानय ८; }}
+        प्रत्यानय ०;
+    }}
+    स्थापय सारणी = आधार_वर्गसारणी();
+    स्थापय परिवर्तनीय निम्नम् = ०;
+    स्थापय परिवर्तनीय उच्चम् = दैर्घ्य(सारणी) / ३;
+    यावत् निम्नम् < उच्चम् {{
+        स्थापय मध्यम् = निम्नम् + (उच्चम् - निम्नम्) / २;
+        यदि म < सारणी[३ * मध्यम्] {{ उच्चम् = मध्यम्; }}
+        अन्यथा यदि म > सारणी[३ * मध्यम् + १] {{ निम्नम् = मध्यम् + १; }}
+        अन्यथा {{ प्रत्यानय सारणी[३ * मध्यम् + २]; }}
+    }}
+    प्रत्यानय ०;
+}}
+
+कार्य आधार_वर्गः(प: पूर्णाङ्क) -> पूर्णाङ्क {{
+    प्रत्यानय आधार_वर्गमानम्(आधार_अक्षराङ्कः(प));
+}}
+"""
+
+
+def main() -> int:
+    text = render()
+    if "--check" in sys.argv[1:]:
+        if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
+            print(f"{TARGET.relative_to(ROOT)} is stale; run {Path(__file__).name}", file=sys.stderr)
+            return 1
+        return 0
+    TARGET.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

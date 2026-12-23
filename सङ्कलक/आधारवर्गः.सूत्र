@@ -1,0 +1,108 @@
+// आधारवर्गः — tools/generate_native_unicode.py इत्यनेन निर्मितम्; मा सम्पादयत।
+// मूलम्: bootstrap/unicode.inc (1079 सीमाः)। ध्वजाः: १ वर्णः, २ अङ्कः, ४ चिह्नमात्रा, ८ रिक्तिः।
+// सार्वत्रिकम् १३६: विकूटितसारणी।
+प्रकरण आधारवर्गः
+
+कार्य आधार_वर्गसङ्केतः() -> अक्षरमाला {
+    स्थापय भागाः: सूची<अक्षरमाला> = [];
+    भागाः.योजय("JEIPEIQJCIZBHZBLAIbAIKABLABFABGWBCeBCuJBFLBPEBIABCABSjPEBEBCBBDDBCABHABCCBCABCTBCiSBCkKBCGEBlFBC");
+    भागाः.योजय("hFBDABHhIBJhMECAECBECBECAEJaBFDBeKEGhKBBUEBJCFBBBAEBjCBCABBGEDFEBBBBBECDEBBBBJCBCBDABRABBAEBdBBa");
+    भागाः.योजय("EDiYBBKEBABPJCBhABBIEBBBFABDAEDVBBDEBABBIEBABBCEBABBEETYBBCEFKBGXBCFBJIEBhJBBXEChAEBhVBBCEBABBRE");
+    भागाः.योजय("BABBGEBJBBBEDJCCPBBCECHBDBBDVBCGBCABEDBDAEBABBGEDBEDCEBABJAEFBBCCBBBEDJCBBBLABCAEDCECFBFBBDVBCGB");
+    भागाः.योजय("CBBCBBCBBDAECEEFBEDCEEAEIDBCABIJCBBEBCBBAEMCECIBCCBCVBCGBCBBCEBDAEBABBHECCECCEDABQBBBBEDJCKABBFE");
+    भागाः.योजय("CCECHBDBBDVBCGBCBBCEBDAEBABBGEDBEDCEICEFBBCCBBBEDJCCABRAEBABCFBECBCDBEBBCABCBBEBBECBELBFEEECECDE");
+    भागाः.योजय("DABHAEPJCREEBHBCCBCWBCPBDAEBABBGECCECDEIBECCBDABDBBBBEDJCRABBCECHBCCBCWBCJBCEBDAEBABBGECCECDEIBE");
+    भागाः.योजय("HBBCBBBBEDJCCBBBAENDEBIBCCBChIBBBEBABBGECCECDEBABGCBBAEICBBBEDJCLFBCCECRBEXBCIBCABDGBEAEFFECAECH");
+    भागाः.योजय("EHJCDBEOhPBBAEBBBBGEGGBBHECJChIBBCABCEBCXBCABCJBBAEBBBBIEBABDEBCABCGECJCDDBhBABYBEHJCMAECAECAEFB");
+    भागाः.योजय("EBHBChDBFTECBEBEBBKEChDEKAEhahKBBTEBABBJCHFBBDEBDBBCEBABBCEBBBBGEBCBBDEBMBBLEBABBAEBJCBDEDhFBCAB");
+    भागाः.योजय("GABDhKBCqMBCDBDGBCABCDBDhIBCDBDhABCDBDGBCABCDBDOBChYBCDBDiCBDCEhBPBRiVBDFBEzLBDQBBAIBZBGiKBHHBIR");
+    भागाः.योजय("BBDEKSBBCEMRBBBENMBCCBCBENhTBBfEEABFABBAEDJChCCECAEBJCHiYBIEBBBEBhBBBAEBABGiFBLeBCLEFLELJCBdBDEB");
+    भागाः.योजय("MhLBFZBHJChHWBBEEFhUBBJECcEDAEBJCHJCOABJeEhSEEBhOBBQEBHBEJCSIENCEBdBBMEBBBBJCBhLBBNENhDBBTEJJCEC");
+    भागाः.योजय("BBJCBhDBDKBGhKBDCBRCECUEBDBBAEBFBBAEBBBBCEBABGlfBBhfEBoVBDFBDhFBDFBDHBCABCABCABCeBDhUBCGBCABECBC");
+    भागाः.योजय("GBEDBDFBFMBGCBCGBEKIeBIGAIhQAISABOABRMBhUhAESABFABDJBCABEEBHABCABCABCDBCKBDDBGEBFABhVBBizcnEBHDB");
+    भागाः.योजय("BCEBBBNhFBCABGABDhXBIABQAEBWBKGBCGBCGBCGBCGBCGBCGBCGBCfEhQABuRAIFBBhEFECEBGBBFiVBDBEDCBCiZBCDBGh");
+    भागाः.योजय("KBCidBSfBhRPBwBmtfBiB10MBiEhNBDoMBEPBBJCBBBVhOBBDECJECeBBBEBiFBLBEhGIBDjGBDiCBDBBCABCHBWPBBAEBCB");
+    भागाः.योजय("BAEBDBBAEBWBBEEFAEUhTBNBEBhRBBRELJCHREBFBEABCBBBAEBJCBbBBHEDWBBMENcBEDEBhOBBNEPABBJCHEBBAEBJBBJC");
+    भागाः.योजय("BEBChIBBNEKCBBAEBHBBBEDJCHWBEABBCEBhRBBAEBABBCEBBBBBEBEBBBEBABBAEBABZCBDKBBEEDCBBBELFBDFBDFBKGBC");
+    भागाः.योजय("GBChKBCNBHjSBBHECBEDJCHq9DBNWBFhQBooFrNBDjJBhHGBNEBGABBAEBJBCMBCEBCABCBBCBBCjLBhCrKBThfBDhVBhJLB");
+    भागाः.योजय("FPERPEiBEBCkGBUJCIZBHZBMiYBEFBDFBDFBDCBhELBCZBCSBCBBCOBDNBhDjaBoDAEkDcBEhQBQAEhAfBOTBCHBHhFBBEEG");
+    भागाः.योजय("dBDhDBFHBhRkdBDJCHhDBFhDBFhHBJhTBNKBCOBCGBCBBCKBCOBCGBCBBEhTBNpWBKVBLHBZFBChJBCIBiGFBDABChLBCBBE");
+    भागाः.योजय("ABDWBLWBKeBiCSBCBBLVBLZBiHhXBHBBiBABBCECBEGDEBDBCCBCcBDCEFAEhBcBEcBhEHBCbBBBEahVBLVBLSBORBjPiIBh");
+    भागाः.योजय("YhSBOhSBOhDBBDEJJCHJCBbBEEECWBnbhJBCBEEBBRCBhYDEBcBLABJVBBKEhARBBDEhLUBcWBKCEBhUBBOEhAJCBAEBBBBB");
+    भागाः.योजय("EBABKDEBhMBBKEIAEOYBIJCHCEBhDBBNECJCFABBBEBABJhCBBAEDABKCEBhPBBNEBDBFDECBEBJCBABCABhERBCYBBLEHAE");
+    भागाः.योजय("BBBBAEhfGBCABCDBCOBCJBIhOBBLEGJCHDECHBDBBDVBCGBCBBCEBCBEBABBGEDBEDCEDABHAEGEBBBEDGEEEEMJBCABDABC");
+    भागाः.योजय("hFBCABBIECAEDAECDECEEBABBAEBABOBEehUBBREBDBGJCFAEBCBfhPBBTEBBBCABJJClHhOBBGEDIEYDBBBEhDhPBBQEEAB");
+    भागाः.योजय("MJChHhKBBMEBABIJCHTCdaBDOEFJCHGBlahLBBOEjGhfBBJCWHBDABDHBCBBCXBBFECBEDDEBABBAEBABBBENJCiHHBDhGBB");
+    भागाः.योजय("GEDGEBABCABBAEcABBJEBhHBBGEBABBDEJAEJABBKEBhNBBPEEABTiIBmIhABQJCHIBChEBBHECHEBABQJCZdBDVECNEiKGB");
+    भागाः.योजय("CBBChFBBFEEAECBECGEBABBAEJJCHFBCBBCfBBEECBECEEBABIJCpXSBBDEKBEBABBAEBMBChBBBGEEEEOJCBAEiWABiQ8ZB");
+    भागाः.योजय("nHmDBiyNjABQhhPBRAEBFBBOELj8aBGyGBm1adBBREBJCh2HxYBIeBCJCHiOBCJCHdBDEEMhPBBGEKDBNJCKUBGSBtRhMBEJ");
+    भागाः.योजय("CmHhfBkBiKBFAEBABBhWEIDEBMBiBBBCABBAEMBEPl/XBJhmVBhKJBo3IDBCGBCBBCpCBQABeCBDABPDBJsLBioFjKBGMBEI");
+    भागाः.योजय("BIJBEBEkiSJCwHhNEDWEwfEEEFEJHEDGEfDEkVCEtciUBCiGBCBBDABDBBDDBCLBCABCGBCiABCDBDHBCGBCbBCDBCEBCABE");
+    भागाः.योजय("GBCqTBDYBCYBCeBCYBCeBCYBCeBCYBCeBCYBCHBDhRCwBhWEFhREJAEPAEXEECOEhiReBHFBmWGECQEDGECBECEEGhdBhCAE");
+    भागाः.योजय("jRhMBEGEBGBDJCFABqCdBBAEShLBBDEBJCuXbBBDEBJCmXdBBBEBABBJCvGGBCDBCBBCOBCmEBMGEhKiDBBGEBABFJChlHDB");
+    भागाः.योजय("CaBCBBCABDABCJBCDBCABCABHABFABCABCABCCBCBBCABDABCABCABCABCABCBBCABDDBCGBCDBCDBCABCJBCQBGCBCEBCQB");
+    भागाः.योजय("jpVJChgHhp2fBhBkhZBHmdBDl0BBPnpQBQzNBitDwdBhvDk6KBGkifB13qRnPE");
+    प्रत्यानय भागाः.संयोजय("");
+}
+
+कार्य आधार_वर्णाङ्कमानम्(म: पूर्णाङ्क) -> पूर्णाङ्क {
+    यदि म >= ९७ तथा म <= १२२ { प्रत्यानय म - ९७ + २६; }
+    यदि म >= ६५ तथा म <= ९० { प्रत्यानय म - ६५; }
+    यदि म >= ४८ तथा म <= ५७ { प्रत्यानय म - ४८ + ५२; }
+    यदि म == ४३ { प्रत्यानय ६२; }
+    प्रत्यानय ६३;
+}
+
+// [आरम्भः, अन्तः, ध्वजाः]* क्रमेण विकूटयति।
+कार्य आधार_वर्गसारणी() -> सूची<पूर्णाङ्क> {
+    स्थापय वै = स्मृति.सार्वत्रिकम्();
+    यदि स्मृति.पठ(वै + १३६) != ० { प्रत्यानय स्मृति.पूर्णाङ्कसूची(स्मृति.पठ(वै + १३६)); }
+    स्थापय सङ्केतः = आधार_वर्गसङ्केतः();
+    स्थापय सारणी: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय सञ्चितम् = ०;
+    स्थापय परिवर्तनीय पूर्वान्तः = ०;
+    स्थापय परिवर्तनीय पदम् = ०;
+    प्रति क्र मध्ये ०..पाठ्य.अष्टकसंख्या(सङ्केतः) {
+        स्थापय म = आधार_वर्णाङ्कमानम्(स्मृति.पठाष्टकम्(स्मृति.पतिः(सङ्केतः) + ४० + क्र));
+        यदि म >= ३२ {
+            सञ्चितम् = सञ्चितम् * ३२ + म - ३२;
+            अनुवर्तय;
+        }
+        स्थापय सङ्ख्या = सञ्चितम् * ३२ + म;
+        सञ्चितम् = ०;
+        यदि पदम् == ० {
+            सारणी.योजय(पूर्वान्तः + सङ्ख्या);
+        } अन्यथा यदि पदम् == १ {
+            पूर्वान्तः = सारणी[दैर्घ्य(सारणी) - १] + सङ्ख्या;
+            सारणी.योजय(पूर्वान्तः);
+        } अन्यथा {
+            सारणी.योजय(सङ्ख्या);
+        }
+        पदम् = (पदम् + १) % ३;
+    }
+    स्मृति.लिख(वै + १३६, स्मृति.पतिः(सारणी));
+    प्रत्यानय सारणी;
+}
+
+कार्य आधार_वर्गमानम्(म: पूर्णाङ्क) -> पूर्णाङ्क {
+    यदि म < १२८ {
+        यदि (म >= ९७ तथा म <= १२२) वा (म >= ६५ तथा म <= ९०) { प्रत्यानय १; }
+        यदि म >= ४८ तथा म <= ५७ { प्रत्यानय २; }
+        यदि म == ३२ वा (म >= ९ तथा म <= १३) वा (म >= २८ तथा म <= ३१) { प्रत्यानय ८; }
+        प्रत्यानय ०;
+    }
+    स्थापय सारणी = आधार_वर्गसारणी();
+    स्थापय परिवर्तनीय निम्नम् = ०;
+    स्थापय परिवर्तनीय उच्चम् = दैर्घ्य(सारणी) / ३;
+    यावत् निम्नम् < उच्चम् {
+        स्थापय मध्यम् = निम्नम् + (उच्चम् - निम्नम्) / २;
+        यदि म < सारणी[३ * मध्यम्] { उच्चम् = मध्यम्; }
+        अन्यथा यदि म > सारणी[३ * मध्यम् + १] { निम्नम् = मध्यम् + १; }
+        अन्यथा { प्रत्यानय सारणी[३ * मध्यम् + २]; }
+    }
+    प्रत्यानय ०;
+}
+
+कार्य आधार_वर्गः(प: पूर्णाङ्क) -> पूर्णाङ्क {
+    प्रत्यानय आधार_वर्गमानम्(आधार_अक्षराङ्कः(प));
+}
