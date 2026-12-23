@@ -43,7 +43,7 @@ and grammar registry before submitting.
 | Language definition and `.सूत्र` mapping | prepared |
 | TextMate grammar | prepared |
 | Representative samples | present in `linguist/samples/` (compiled by the real compiler) |
-| Distinctive logo/icon | present in `assets/` |
+| Distinctive logo/icon | [coral-pink pixel-tail mark](../assets/peacock.svg) and [icon](../assets/peacock-256.png) |
 | Upstream pull request | **not opened** |
 | Accepted by GitHub | **no** |
 

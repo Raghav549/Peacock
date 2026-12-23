@@ -1,4 +1,6 @@
-# Welcome to PEACOCK 🦚
+# Welcome to PEACOCK
+
+![PEACOCK coral-pink pixel-tail logo](../../assets/peacock-128.png)
 
 PEACOCK provides three distinct execution paths: the Python reference toolchain, the cross-platform C-backed bootstrap VM, and the standalone Linux x86-64 compiler. The [execution profiles](Runtime.md) distinguish these; support in one does not guarantee support in another.
 

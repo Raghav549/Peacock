@@ -343,15 +343,15 @@ class UIBuilder:
 
     def to_html(self) -> str:
         css = """
-:root{color-scheme:light dark;font-family:system-ui,-apple-system,'Noto Sans Devanagari',sans-serif}
-*{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,36px);background:#10161a;display:grid;place-items:center;min-height:100vh}
-.peacock-ui{position:relative;width:min(100%,var(--ui-width));aspect-ratio:var(--ui-ratio);container-type:inline-size;overflow:hidden;border-radius:16px;box-shadow:0 20px 70px #0008}
+:root{color-scheme:light;font-family:system-ui,-apple-system,'Noto Sans Devanagari',sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,36px);background:#fff5f6;display:grid;place-items:center;min-height:100vh}
+.peacock-ui{position:relative;width:min(100%,var(--ui-width));aspect-ratio:var(--ui-ratio);container-type:inline-size;overflow:hidden;border-radius:16px;box-shadow:0 20px 70px #b4234020}
 .peacock-ui [data-node]{position:absolute;margin:0;overflow-wrap:anywhere}
 .peacock-ui [data-kind=panel]{border-radius:2.2cqw}
 .peacock-ui [data-kind=text],.peacock-ui [data-kind=link]{display:flex;align-items:center;line-height:1.35}
 .peacock-ui [data-kind=button]{border:0;border-radius:1.6cqw;font:inherit;font-weight:650;cursor:pointer}
 .peacock-ui a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.15em}
-.peacock-ui :focus-visible{outline:3px solid #ffbf47;outline-offset:3px}
+.peacock-ui :focus-visible{outline:3px solid #b42340;outline-offset:3px}
 @media(max-width:540px){body{padding:0}.peacock-ui{border-radius:0;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()

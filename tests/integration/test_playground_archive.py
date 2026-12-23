@@ -13,6 +13,17 @@ PLAY = ROOT / "docs/playground"
 
 
 class PlaygroundTests(unittest.TestCase):
+    def test_canonical_public_logo_and_light_coral_palette(self):
+        html = (PLAY / "index.html").read_text(encoding="utf8")
+        self.assertIn('src="../assets/peacock.svg"', html)
+        self.assertIn('href="../assets/peacock.svg"', html)
+        self.assertEqual(
+            (PLAY / "../assets/peacock.svg").read_bytes(),
+            (ROOT / "assets/peacock.svg").read_bytes(),
+        )
+        for token in ("color-scheme: light", "#ff485a", "#fff5f6", "#48202a", "#b42340", ":focus-visible"):
+            self.assertIn(token, html)
+
     def test_archive_and_samples(self):
         html = (PLAY / "index.html").read_text(encoding="utf8")
         samples = dict(re.findall(r"^  (\w+): \x60(.*?)\x60,", html, re.M | re.S))

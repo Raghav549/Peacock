@@ -21,4 +21,9 @@ $SWIFTC -target "$TARGET" -sdk "$SDK" -import-objc-header "$HERE/PeacockBridge.h
     "$HERE/PeacockApp.swift" "$OBJECTS/program.o" "$OBJECTS/runtime.o" "$OBJECTS/runner.o" \
     -o "$OUTPUT/Peacock"
 cp "$HERE/Info.plist" "$OUTPUT/Info.plist"
+# Reuse the canonical project artwork for the visible shell and app icon.
+MARK="$HERE/../../assets/peacock-256.png"
+cp "$MARK" "$OUTPUT/peacock-mark.png"
+sips -z 180 180 "$HERE/../../assets/peacock-app-icon.png" --out "$OUTPUT/PeacockIcon@3x.png" >/dev/null
+sips -z 120 120 "$HERE/../../assets/peacock-app-icon.png" --out "$OUTPUT/PeacockIcon@2x.png" >/dev/null
 printf '%s\n' "$OUTPUT"

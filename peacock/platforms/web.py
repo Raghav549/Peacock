@@ -22,12 +22,12 @@ _HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <style>
-  :root {{ color-scheme: dark; }}
-  body {{ margin: 0; background: #0b1020; color: #e8ecf8;
+  :root {{ color-scheme: light; }}
+  body {{ margin: 0; background: #fff5f6; color: #48202a;
          font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; }}
   main {{ padding: 24px; text-align: center; }}
-  img {{ max-width: 92vw; border-radius: 16px; box-shadow: 0 20px 60px #0009; image-rendering: auto; }}
-  p {{ opacity: 0.7; margin: 12px 0 0; }}
+  img {{ max-width: 92vw; border-radius: 16px; box-shadow: 0 20px 60px #b4234020; border: 1px solid #ffd0d9; image-rendering: auto; }}
+  p {{ color: #8b3c50; margin: 12px 0 0; }}
 </style>
 </head>
 <body>
