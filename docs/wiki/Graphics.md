@@ -1,12 +1,14 @@
 # Graphics
 
+Native examples include PNG output, procedural 3D geometry, spectral display colours, static HTML export and explicit click replay. They do not constitute an interactive GPU graphics editor. Colour algorithms are based on published models; there is no claim of inventing a new physical colour space.
+
 [Native spectral output](../gallery.md) shows the C bootstrap rendering 640 × 240 pixels without a display.
 
 The [render gallery](../gallery.md) includes the Aurora canvas, two 3D scenes, spectral bands and a presentation frame. These run on the reference frontend.
 
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 
-Four sub-systems, all pure CPU Python, all driven from `.सूत्र`.
+The complete reference graphics stack is CPU Python, driven from `.सूत्र`. The C-backed native preview and standalone Linux library implement selected headless paths; their outputs need not match the reference PBR renderer pixel-for-pixel.
 
 ## Colour science — `frontend/colour.py`
 
@@ -48,7 +50,7 @@ Try it: `./bin/peacock colour <value>` and `examples/colour_lab.सूत्र`
 - Demo: `./bin/peacock run examples/colour_spectral.सूत्र --grant सञ्चय --root .`
   writes `docs/assets/screenshots/spectral_colour.png`.
 
-![Spectral colour bands](../assets/screenshots/spectral_colour.png)
+![Current reference spectral colour bands](../assets/screenshots/current/spectral_colour.png)
 
 ## Scene3D & motion
 
@@ -65,9 +67,15 @@ Try it: `./bin/peacock colour <value>` and `examples/colour_lab.सूत्र`
   `examples/present.सूत्र --present out/preview`, which writes frame pipelines
   (see `out/preview/`).
 
-![Spectral sunset terrain](../assets/screenshots/spectral_scene.png)
+![Current reference spectral sunset terrain](../assets/screenshots/current/spectral_scene.png)
 
-Not implemented: UV image textures, image-based lighting, ray tracing,
+![Current orbital studio, 4,236 triangles](../assets/screenshots/current/orbital-studio.png)
+
+![Current burger assembled, 17,392 triangles](../assets/screenshots/current/burger-assembled.png)
+
+![Current burger exploded, 17,392 triangles](../assets/screenshots/current/burger-exploded.png)
+
+Reference renderer limits: no UV image textures, image-based lighting, ray tracing,
 GPU 3-D, skeletal animation, particles. Rendering shades RGB albedos; it is
 not a spectral path tracer.
 

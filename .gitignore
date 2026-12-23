@@ -15,3 +15,7 @@ shells/ios/generated/
 shells/ios/*.objects/
 shells/android/app/src/main/cpp/generated/
 shells/*/build/
+
+# Optional reference showcase outputs
+burger_out/
+demo_out/

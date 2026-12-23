@@ -38,6 +38,9 @@ peacock <command> [options]
 | `scene [file]` | list or run 3D scenes |
 | `colour [value]` | colour parsing and conversion |
 | `keygen KEYFILE` | create a local Ed25519 signing keyfile (mode 0600) |
+| `new <name>` | scaffold a project |
+| `init [dir]` | initialise a project in place |
+| `doc <file.सूत्र>` | generate Markdown API documentation |
 
 ## Sanskrit grammar operations
 

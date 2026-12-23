@@ -1,13 +1,14 @@
 # API Reference
 
+Catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
+
 The reference command inventory and signatures are checked by `python tools/verify_command_catalog.py`. See the [generated registry](../../research/commands.md).
 
 For an installed wheel, locate shipped PEACOCK sources through peacock.sources. Native library callers must copy error strings before unloading the DLL.
 
 [Home](Home.md) · [CLI Reference](CLI-Reference.md) · [AI Engine](AI-Engine.md)
 
-PEACOCK embeds in Python via the `peacock` package (install from GitHub; pure
-stdlib). Below: the stable integration surfaces. For internals, read the
+The Python reference PEACOCK embeds via the `peacock` package (install from GitHub; standard library only). Below: the stable integration surfaces. For internals, read the
 module docstrings — they are part of the evidence trail.
 
 ## Package layout

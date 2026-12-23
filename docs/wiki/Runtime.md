@@ -1,8 +1,10 @@
 # Runtime
 
+These are three distinct profiles, plus the constrained direct x86-64 emitter. The following frame/stack/budget details describe the Python reference runtime; the C-backed bootstrap and सङ्कलक differ in errors, memory and sandbox semantics.
+
 In the C bootstrap, child calls inherit computation grants. Returning restores the parent scope. See [execution profiles](../runtime/execution.md).
 
-The [native runtime](../native.md) links directly into compiled programs. Native executables run outside the bytecode VM and its capability checks.
+The [C AOT runtime](../native.md) links directly into compiled programs. The separate [सङ्कलक runtime](../sankalak.md) is PEACOCK-written, with a mark-sweep collector and optional runtime grants; standalone programs are not subject to the reference VM step budget.
 
 [Home](Home.md) · [Compiler](Compiler.md) · [Security](Security.md)
 
@@ -10,7 +12,7 @@ Reference: [`docs/runtime/execution.md`](https://github.com/Raghav549/Peacock/bl
 
 ## Model
 
-Each VM is a **deterministic, single-threaded stack machine** (explicit HTTP/X11
+The reference VM is a **deterministic, single-threaded stack machine** (explicit HTTP/X11
 hosts may use implementation threads *outside* language execution).
 
 - **Frames** — fixed slot arrays, operand stack, program counter with source

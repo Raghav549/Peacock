@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-23T19:03:08+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "cpu_count": 9,
+    "total_ram_bytes": 10451402752,
+    "gpu": "none detected (no nvidia-smi; CPU-only reference engine)",
+    "git_commit": "9854b50",
+    "git_dirty": true
+  },
+  "results": [
+    {
+      "category": "compiler",
+      "name": "compile_hello",
+      "value": 0.8929720000026009,
+      "unit": "ms",
+      "note": "6 lines -> 6 instructions",
+      "samples": 5
+    },
+    {
+      "category": "compiler",
+      "name": "compile_tour",
+      "value": 9.181234000010363,
+      "unit": "ms",
+      "note": "63 lines -> 477 instructions",
+      "samples": 5
+    },
+    {
+      "category": "compiler",
+      "name": "compile_selfhost-tokenizer",
+      "value": 28.525629999990088,
+      "unit": "ms",
+      "note": "235 lines -> 1934 instructions",
+      "samples": 5
+    },
+    {
+      "category": "compiler",
+      "name": "compile_200_functions",
+      "value": 58.40747899998178,
+      "unit": "ms",
+      "note": "13948 bytes, 206 lines",
+      "samples": 5
+    },
+    {
+      "category": "compiler",
+      "name": "compile_throughput",
+      "value": 217.57670840156572,
+      "unit": "KiB/s",
+      "note": "synthetic 400-function module, full pipeline",
+      "samples": 5
+    },
+    {
+      "category": "compiler",
+      "name": "compile_peak_memory_tokenizer",
+      "value": 0.8602161407470703,
+      "unit": "MiB",
+      "note": "tracemalloc peak during full pipeline",
+      "samples": 1
+    },
+    {
+      "category": "runtime",
+      "name": "vm_loop_execution",
+      "value": 342.87471400000413,
+      "unit": "ms",
+      "note": "640027 bytecode steps",
+      "samples": 1
+    },
+    {
+      "category": "runtime",
+      "name": "vm_steps_per_second",
+      "value": 1866649.752422374,
+      "unit": "steps/s",
+      "note": "tight integer loop",
+      "samples": 1
+    },
+    {
+      "category": "runtime",
+      "name": "startup_hello",
+      "value": 0.21805800000151976,
+      "unit": "ms",
+      "note": "load image + VM + run",
+      "samples": 5
+    },
+    {
+      "category": "intelligence",
+      "name": "matmul_48x48",
+      "value": 13.674154999989696,
+      "unit": "ms",
+      "note": "221184 FLOPs, reference Python kernel",
+      "samples": 5
+    },
+    {
+      "category": "intelligence",
+      "name": "matmul_mflops",
+      "value": 16.17533222346585,
+      "unit": "MFLOP/s",
+      "note": "same run",
+      "samples": 5
+    },
+    {
+      "category": "intelligence",
+      "name": "softmax_128x128",
+      "value": 5.247026000006372,
+      "unit": "ms",
+      "note": "last-axis softmax",
+      "samples": 5
+    },
+    {
+      "category": "intelligence",
+      "name": "mlp_train_step",
+      "value": 4.364592000001721,
+      "unit": "ms",
+      "note": "batch 16, 16->32->4, forward + cross-entropy + backward",
+      "samples": 5
+    },
+    {
+      "category": "intelligence",
+      "name": "train_xor_100_epochs",
+      "value": 46.80661700001565,
+      "unit": "ms",
+      "note": "final loss 0.010279, accuracy 1.0",
+      "samples": 1
+    },
+    {
+      "category": "intelligence",
+      "name": "inference_latency_single",
+      "value": 0.05559349999373353,
+      "unit": "ms",
+      "note": "2->8->2 model, reference engine",
+      "samples": 200
+    },
+    {
+      "category": "frontend",
+      "name": "gradient_320x180",
+      "value": 206.4425699999788,
+      "unit": "ms",
+      "note": "perceptual gradient fill",
+      "samples": 5
+    },
+    {
+      "category": "frontend",
+      "name": "aurora_160x90",
+      "value": 147.1687910000128,
+      "unit": "ms",
+      "note": "procedural fBm aurora, artistic",
+      "samples": 5
+    },
+    {
+      "category": "frontend",
+      "name": "png_encode_320x180",
+      "value": 99.04792999998335,
+      "unit": "ms",
+      "note": "RGBA8, filter 0, zlib level 6",
+      "samples": 5
+    },
+    {
+      "category": "frontend",
+      "name": "ui_frame_512x512",
+      "value": 50.19579400001817,
+      "unit": "ms",
+      "note": "clear + 20 rects + 20 circles (4x4 AA)",
+      "samples": 3
+    },
+    {
+      "category": "motion",
+      "name": "spring_simulation",
+      "value": 380546.812281292,
+      "unit": "steps/s",
+      "note": "10000 substeps",
+      "samples": 1
+    },
+    {
+      "category": "motion",
+      "name": "easing_calls",
+      "value": 1536357.8627306072,
+      "unit": "calls/s",
+      "note": "ease_in_out_cubic",
+      "samples": 1
+    }
+  ],
+  "notes": [
+    "All measurements are in-process wall-clock medians on the machine listed in environment.",
+    "The reference engine is pure Python; arithmetic throughput is not representative of native PEACOCK.",
+    "Rendering measurements are for the software rasteriser with 4x4 coverage anti-aliasing.",
+    "No results here compare PEACOCK to another language; methodology requires fair, reproducible comparisons."
+  ]
+}

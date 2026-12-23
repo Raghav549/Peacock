@@ -100,7 +100,7 @@ The separate frequency index uses `python assistant/train.py`. The original base
 
 ## Editors and agents
 
-For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.14.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
+For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.15.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
 
 For Cursor or Claude Desktop, merge this server entry into the client's MCP settings. Use the full path to peacock-mcp.exe on Windows or peacock-mcp on macOS and Linux. The server includes its own compiler and model. No Node installation or shell is required.
 

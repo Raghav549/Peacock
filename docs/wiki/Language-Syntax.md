@@ -1,6 +1,8 @@
 # Language Syntax
 
-For a portable syntax sample compare examples/tour.सूत्र with its [native output](../assets/screenshots/native.png). Use --strict-source when checking new identifiers.
+Strict mode limits source identifiers and numeric literals to the Devanagari profile; punctuation, operators, comments and quoted multilingual text remain legal. The expanded historical math catalog belongs to the Python reference profile, not a new grammar version.
+
+For a portable syntax sample compare examples/tour.सूत्र with its [historical Windows native output](../assets/screenshots/native.png). Use `--strict-source` with the reference CLI when checking new identifiers and numerals.
 
 [Home](Home.md) · [Sanskrit Grammar](Sanskrit-Grammar.md) · [Tutorials](Tutorials.md)
 
@@ -16,19 +18,19 @@ This page is a friendly map of the **implemented 0.4 subset**.
 ## Program structure
 
 ```text
-प्रकरण my_module          // module declaration (one per file)
+प्रकरण उदाहरणम्          // module declaration (one per file)
 
 उपयोग तन्त्रजाल          // import a standard module
 
-संघटन Point {             // struct
+संघटन बिन्दुः {             // struct
     क्ष: पूर्णाङ्क
     य: पूर्णाङ्क
 }
 
-कार्य distance_squared(अ: Point, ब: Point) -> पूर्णाङ्क {
-    स्थापय dx = अ.क्ष - ब.क्ष;   // immutable-ish binding
-    स्थापय dy = अ.य - ब.य;
-    प्रत्यानय dx * dx + dy * dy; // return
+कार्य दूरत्ववर्गः(अ: बिन्दुः, ब: बिन्दुः) -> पूर्णाङ्क {
+    स्थापय अन्तरम् = अ.क्ष - ब.क्ष;   // immutable-ish binding
+    स्थापय ऊर्ध्वम् = अ.य - ब.य;
+    प्रत्यानय अन्तरम् * अन्तरम् + ऊर्ध्वम् * ऊर्ध्वम्; // return
 }
 ```
 
@@ -41,33 +43,33 @@ This page is a friendly map of the **implemented 0.4 subset**.
 | `तार्किक` | boolean |
 | `पाठ्य` | string |
 | `एकक` | unit |
-| `सूची<T>` | list, needs annotation when empty: `स्थापय xs: सूची<पूर्णाङ्क> = [];` |
+| `सूची<T>` | list, needs annotation when empty: `स्थापय सूचीका: सूची<पूर्णाङ्क> = [];` |
 | `आयाम<dtype, shape>` | tensor type, e.g. `आयाम<दशमलव३२, [२]>` |
 | struct types | declared with `संघटन` |
 
 ## Control flow & errors
 
 ```text
-यदि n < ० { क्षिप "negative"; }            // if / throw
-यावत् i < ३ { … i += १; }                 // while
-प्रति मूल्य मध्ये values { … }              // for-each over list
-प्रति i मध्ये १..६ { … }                   // half-open range
+यदि संख्या < ० { क्षिप "negative"; }            // if / throw
+यावत् क्रमः < ३ { … क्रमः += १; }                 // while
+प्रति मूल्य मध्ये मूल्यानि { … }              // for-each over list
+प्रति क्रमः मध्ये १..६ { … }                   // half-open range
 
 यत्न { … } गृह्ण (सन्देश) { मुद्रय(सन्देश); }  // try / catch
 निश्चिनु(योग == ५५, "message");           // assert
 ```
 
-`अन्तе { … }` is finalisation (cleanup runs inner-to-outer; see
+`अन्ते { … }` is finalisation (cleanup runs inner-to-outer; see
 [Runtime](Runtime.md)).
 
 ## Declarations
 
-- `स्थापय x = …;` binds; `स्थापय परिवर्तनीय x = …;` marks mutable.
+- `स्थापय मानम् = …;` binds; `स्थापय परिवर्तनीय मानम् = …;` marks mutable.
 - Reading an uninitialised local is a fault — no hoisting.
 - Recursion allowed to the host depth limit; **no closures**, no user default
   args, no varargs (native signatures may have defaults).
 
-## AI DSL (implemented)
+## AI DSL (reference profile)
 
 ```text
 प्रतिमान विषमयोगजालम् {              // model declaration

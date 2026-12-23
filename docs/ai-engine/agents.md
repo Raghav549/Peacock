@@ -2,7 +2,7 @@
 
 The [packaging harness](../../tools/native_package.py) compares source and PKB runs of `agents` and `autonomous_agent`. These examples require no remote model credentials. They do not exercise the optional external provider.
 
-Run `python -m peacock check examples/agents.सूत्र --strict-source` before granting a program access to tools. Agent execution uses the reference runtime. A native compiler rebuild does not install agent services.
+Run `python -m peacock check examples/agents.सूत्र --strict-source` before granting a program access to tools. The reference agent interface is described below. The C bootstrap and सङ्कलक portable library also implement bounded offline agent examples; neither a compiler rebuild nor the offline planner installs or configures remote model services.
 
 `peacock/intelligence/agent.py` provides a bounded agent substrate based on an
 inspectable string blackboard and production rules. It is usable from `.सूत्र`

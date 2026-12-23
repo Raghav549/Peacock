@@ -4,7 +4,9 @@ The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEA
 
 ## Implementation profiles in 0.15.0
 
-The language version remains 0.4. The reference implementation defines the broader surface below. The [native profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. Rejecting an unsupported construct there does not remove it from the language.
+The language version remains 0.4; the implementation/package version is 0.15.0. The reference implementation defines the broader surface below. The [C-backed profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. The [direct profile](docs/direct.md) emits a smaller standalone subset for Windows/Linux x86-64. [सङ्कलक](docs/sankalak.md) is a separate strict-Sanskrit, native Linux x86-64 profile; its [documented differences](docs/sankalak.md#differences-from-the-other-implementations) include exception handling, function values, and lexical scoping. Rejecting an unsupported construct in a preview profile does not remove it from the reference language.
+
+The [mathematics guide](docs/mathematics.md) and [command inventory](research/commands.md) describe newer library APIs, not 1,327 new keywords or 2,185 additional grammar productions. The complete expanded registry is currently reference-only.
 
 Status: **implemented subset**. This document describes what the v0.4 toolchain
 actually accepts and executes. It is not a description of every feature PEACOCK

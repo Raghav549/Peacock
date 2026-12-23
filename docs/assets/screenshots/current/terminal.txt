@@ -1,0 +1,19 @@
+$ ./bin/peacock version
+PEACOCK AI 0.15.0 (bootstrap toolchain)
+language version: 0.4
+source extension: .सूत्र
+artifact extension: .बीज
+python: 3.12.16 on Linux-6.18.64-x86_64-with-glibc2.41
+machine: x86_64, cpus: 9
+implementation status: self-hosting native subset, Python reference compiler for full language coverage (see STATUS.md)
+
+$ ./bin/peacock run examples/hello.सूत्र
+Hello from PEACOCK
+
+$ ./bin/peacock run examples/xor.सूत्र --grant गणना
+epochs: 400
+final loss: 0.0013468142908857894
+accuracy: 1.0
+
+$ ./bin/peacock व्याकरण संधि राम इन्द्रः
+रामेन्द्रः — 6.1.87 आद्गुणः

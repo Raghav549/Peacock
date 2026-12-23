@@ -6,13 +6,13 @@ The bootstrap VM inherits computation permission along a call chain. A child gra
 
 Treat the seed, compiler, supplied modules and linked native programs as trusted build inputs. Run unfamiliar code in an isolated environment. Native executables run with the caller’s OS permissions. VM grants and instruction budgets do not constrain them. Review regenerated seed changes together with their PEACOCK source.
 
-PEACOCK executes untrusted `.सूत्र` programs under a capability-based policy. This
-document states what is enforced, what is not, and how to report a problem.
+The reference VM enforces a capability-based policy and explicit budgets. This is a language-level boundary, not a hardened OS sandbox. The C-backed native VM, direct standalone executables, and [सङ्कलक](docs/sankalak.md) have different runtime guarantees. In particular, सङ्कलक's optional `--sandbox`/grant/root mode is best-effort userspace confinement, not mandatory operating-system isolation, and standalone programs are unrestricted by default. Do not execute untrusted native artifacts outside an independently isolated environment.
+
+The detailed model below primarily describes the reference VM. Consult each native profile's documentation for its own limitations.
 
 ## Supported version
 
-Security fixes target the current `0.4.x` reference implementation. There is no
-long-term-support branch yet.
+Security fixes target current main and the 0.15.0 preview series, including reference and native execution profiles; the language specification version remains 0.4. There is no long-term-support branch or production-security certification.
 
 ## Reporting a vulnerability
 

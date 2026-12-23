@@ -26,8 +26,8 @@ From the repository root with Python 3.11+:
 ./bin/peacock build website/site.सूत्र -o /tmp/peacock-website.बीज
 ./bin/peacock run website/site.सूत्र \
   --grant सञ्चय --root . --max-steps 10000000 -- website/dist
-# The playground runner is a separate document with a binary WebAssembly
-# package; site.सूत्र writes text only, so copy the runner as a build step:
+# The playground runner is a separate HTML/JavaScript document loading Pyodide
+# and a ZIP of Python resources; site.सूत्र writes text only, so copy these files:
 mkdir -p website/dist/playground
 cp docs/playground/index.html docs/playground/peacock-pkg.zip website/dist/playground/
 cp assets/peacock-64.png website/dist/assets/
@@ -78,5 +78,5 @@ interactive UI runtime and not the existing `WebBackend` PNG-frame viewer. Its
 component tree, page content, route selection and renderer are PEACOCK code; the
 output is standard browser HTML/CSS. There is no client-side search, live AI demo,
 web UI event loop, or JavaScript. General-purpose UI components, dynamic state,
-input, text shaping and 3D remain future frontend work. Download links, release
+input, text shaping and 3D integration into this static export remain future work; the separate [reference renderer](../docs/frontend/scene3d.md) and [retained UI/event hosts](../docs/frontend/ui-builder.md) already provide bounded 3D and interactive examples. Download links, release
 assets, package-registry claims and community metrics are not invented.

@@ -5,3 +5,7 @@ Language 0.4 remains unchanged. The C bootstrap gains trigonometric and rounding
 These unsigned archives target Linux x64, Windows x64 and macOS ARM64. Use only trusted programs. The bootstrap VM rejects arbitrary byte-file paths. Full reference language coverage, the expanded command catalog and the symbol registry require Python 3.11 or later. The standalone सङ्कलक build is a separate Linux x86-64 target.
 
 Check SHA256SUMS before extracting. Each platform JSON records the commit, compiler and individual file digests. The dependency inventory describes the source tree. It does not certify operating system libraries or provide a signature.
+
+## Verification and documentation
+
+The preview tag is resolved by `python tools/preview.py` from `pyproject.toml`: package 0.15.0, preview suffix 2. The native and Python workflows must succeed for the exact tagged source before release publication. The [gallery](gallery.md#current-reference-renders) includes newly rendered procedural graphics and a raw CLI transcript. The [Wiki source](wiki/Home.md) and [language status](../STATUS.md) distinguish verified functionality from research and limitations.

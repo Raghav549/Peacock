@@ -2,7 +2,7 @@
 
 The [bootstrap VM](../../bootstrap/README.md) runs the XOR and transformer examples. The computation grant is scoped to the call chain. Use the reference runtime for arbitrary model file paths.
 
-To exercise tensor operations in the reference runtime, run `python -m peacock run examples/xor.सूत्र --strict-source --grant गणना`. Compare the training result with the [captured run](../assets/screenshots/terminal.png). Native list operations do not provide autodiff.
+To exercise tensor operations in the reference runtime, run `python -m peacock run examples/xor.सूत्र --strict-source --grant गणना`. Compare the training result with the historical [captured run](../assets/screenshots/terminal.png). Native list operations alone do not provide autodiff; the standalone library has a separate bounded tensor subset described in [सङ्कलक](../sankalak.md).
 
 `peacock/intelligence/` is an original CPU implementation with no NumPy/PyTorch.
 

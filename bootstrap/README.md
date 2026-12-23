@@ -11,7 +11,7 @@ The checked-in seed is the C emitted by the PEACOCK compiler itself. It uses the
 On Windows use PowerShell 7 and Zig 0.14.1. To check a fresh copy, open pwsh and run the following commands in a directory that does not already contain Peacock-native.
 
 ```powershell
-git clone --branch native/portable-runtime https://github.com/Raghav549/Peacock.git Peacock-native
+git clone https://github.com/Raghav549/Peacock.git Peacock-native
 Set-Location Peacock-native
 git log -1 --oneline
 Get-Command zig

@@ -1,11 +1,12 @@
 # Transformers & Attention
 
+Use the [AI Engine](AI-Engine.md) for native vs reference scope. The optional assistant's base-model training is a separate PyTorch-backed experiment, not part of the default runtime.
+
 Use `python -m peacock check examples/transformer_demo.सूत्र --strict-source` to validate the model example. The bootstrap VM also runs this example. The full Python API is described below.
 
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 
-The transformer stack is implemented **twice, cross-checked**: a Python-authoritative
-engine (`peacock/intelligence/`) and a `.सूत्र` DSL that compiles to it. Tests live
+The complete transformer stack is Python-authoritative (`peacock/intelligence/`), while the `.सूत्र` DSL compiles to those implementations. The native example initializes supported layers; native initialization is not evidence of full sequence forward/backward parity. Tests live
 in `tests/ai/` (18 attention tests: causal, cross and decoder variants).
 
 ## Building blocks
@@ -32,7 +33,7 @@ in `tests/ai/` (18 attention tests: causal, cross and decoder variants).
 }
 ```
 
-It trains on a synthetic sequence task with `अभ्यास` (objective
+The reference profile trains on a synthetic sequence task with `अभ्यास` (objective
 `माध्यवर्गदोष`, Adam, 10 epochs).
 
 ## Python API

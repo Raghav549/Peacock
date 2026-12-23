@@ -1,12 +1,14 @@
 # Tutorials
 
+For a native Linux-only executable demonstration use the [standalone compiler guide](../sankalak.md). For the 1,153-command catalog and 2,185-symbol registry, use the Python reference examples; see [Mathematics](Mathematics.md).
+
 Try `python -m peacock run examples/historical_math.सूत्र` to reproduce the [historical algorithm examples](../mathematics.md).
 
-After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the [native transcript](../assets/screenshots/native.png).
+After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the [historical Windows native transcript](../assets/screenshots/native.png).
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Language Syntax](Language-Syntax.md)
 
-Work through these in order; every command is copy-pasteable from the repo root.
+These reference commands run from the repository root. Native equivalents and limits appear in the [packaged native example guide](../../bootstrap/README.md).
 
 ## 1. Hello & the tour (10 min)
 
@@ -85,7 +87,7 @@ Then explore colour: `./bin/peacock run examples/colour_lab.सूत्र`
 ./bin/peacock व्याकरण संधि राम इन्द्रः        # रामेन्द्रः
 ```
 
-3,983-sūtra corpus, 20 executable sandhi rules — see [Sanskrit Grammar](Sanskrit-Grammar.md).
+3,983 indexed sūtra entries and bounded sandhi/morphology coverage — see [Sanskrit Grammar](Sanskrit-Grammar.md).
 
 ## 9. Ship bytecode (5 min)
 

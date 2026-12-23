@@ -83,7 +83,7 @@ python3 -m unittest tests.integration.test_selfhost_parser -v
 | 3. semantic analyser/type checker | **shadow prototype** (`type_model.सूत्र` executes supported typed-AST expression/scope/name/assignment/call/return/condition/iterable probes; Python remains authoritative and kernel-generated diagnostics are not implemented) |
 | 4. IR/optimiser/bytecode emitter | **done** — PIR builder/verifier (`ir.सूत्र` 774L, 16-file parity) + bytecode emitter/verifier (`bytecode.सूत्र` 635L, 9-file parity, 8 checks) + optimiser (`optimizer.सूत्र` 650L, 6 checks, 16-file lenient) |
 | 5. VM in PEACOCK | **partial** — `vm.सूत्र` 845L, 48 fns, 9 checks, 17-file lenient parity; FINALLY/Cleanup, depth/grants, multi-frame; full native/tensor dispatch still Python |
-| 6. fixed point | planned |
+| 6. fixed point | planned for the complete reference/shadow pipeline; the separate [सङ्कलक](../docs/sankalak.md) Linux compiler already has a machine-code fixed point for its documented subset |
 
 See [../docs/compiler/bootstrap.md](../docs/compiler/bootstrap.md) and
 [../research/architecture-decisions.md](../research/architecture-decisions.md)

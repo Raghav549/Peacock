@@ -4,7 +4,9 @@ The Python reference installation has no third-party runtime requirements. An Op
 
 ## Choosing a build
 
-Running the reference CLI requires Python. Rebuilding the native subset from the checked-in seed requires a C compiler with GNU extensions and 128-bit integers. The Windows build uses PowerShell 7 and Zig. The [native guide](bootstrap/README.md) lists the Make targets and separate reference regeneration steps.
+Running the reference CLI requires Python. Rebuilding the C-backed portable native profile requires a C compiler with GNU extensions and 128-bit integers; the Windows build uses PowerShell 7 and Zig. See the [native guide](bootstrap/README.md) for the Make targets and separate reference regeneration steps.
+
+The independent Linux x86-64 [सङ्कलक](docs/sankalak.md) build uses a checked-in compressed native seed and Bash, gzip and coreutils, with no C compiler or Python. Starting from the C seed is optional and must reproduce the same bytes. Windows/macOS do not yet have this standalone compiler profile. The packaged portable preview is a different C-backed executable; installing Python, Node or an external compiler is unnecessary for running its supported examples.
 
 Status audited 2026-12-23 by `tools/independence_audit.py` (results in
 [research/independence-audit.md](research/independence-audit.md)); earlier
@@ -20,7 +22,7 @@ core workflow.
 | Python 3.11+ | Yes, current toolchain | Temporary bootstrap compiler, CLI, VM, standard library natives, tensor/agent engines, grammar library, frontend and tests. This is a genuine language implementation written in Python, not `.सूत्र` source. |
 | Python standard library | Yes | `argparse`, `json`, `hashlib`, `struct`, `zlib`, `http.server`, `unittest`, `math`, `random`, `pathlib`, and related modules. No third-party runtime package is declared. |
 | setuptools >= 61 | Build backend | `pyproject.toml` build-system requirement, used when installing a Python package. Running `./bin/peacock` itself uses Python directly. |
-| pytest | No | Not declared; the test suite uses `unittest`. The audit environment did not have pytest installed. |
+| pytest and flake8 | CI only | Reference runtime has no dependency on either; the Python CI workflow explicitly installs both for tests and lint. |
 
 `pyproject.toml` has `dependencies = []`. No NumPy, PyTorch, TensorFlow, LLVM,
 React, Flutter, downloaded model or external training dataset is required by the

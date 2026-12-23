@@ -21,6 +21,8 @@ The [direct compiler](docs/direct.md) is experimental. The following boundaries 
 
 The [independent subset](bootstrap/README.md) reproduces its C output and builds all ten kernels. For full parity, test recursive module resolution and aliases, Unicode normalization, cleanup on exceptional exits and bytecode emission against the reference compiler. Library coverage must include models and graphics before the Python CLI can be retired.
 
+The phase history below includes earlier reference and bootstrap milestones. Consult the current independence audit above before treating an older partial phase or unreleased increment as the latest status.
+
 This roadmap is ordered by dependency, not by excitement. A phase is complete
 only when its acceptance criteria are backed by tests in this repository. Phase
 statuses are updated in [STATUS.md](STATUS.md); this file defines the plan.
@@ -161,7 +163,7 @@ real `.सूत्र` UI/3-D exports, PNG round-trip/CRC rejection and website
 An actual X11 display was not available, so native-window execution is not yet
 recorded as verified.
 
-Post-v0.5.0 increment (2026-12-20, unreleased): `peacock/frontend/spectral.py`
+Historical post-v0.5.0 increment (2026-12-20): `peacock/frontend/spectral.py`
 adds analytic CIE 1931 colour matching (Wyman, Sloan & Shirley 2013), Planck
 black-body spectra, a discrete `Spectrum` with CAT02-adapted reflectance
 colour, metameric reflectance reconstruction and single-constant Kubelka-Munk

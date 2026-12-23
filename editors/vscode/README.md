@@ -2,7 +2,7 @@
 
 From the repository root run `node --check editors/vscode/extension.js` and `node tools/test_native_editor.cjs build/native` after building `make -f bootstrap/Makefile tools`. The handler tests use local native executables.
 
-Extension 0.14.0 supports .सूत्र files, Sanskrit syntax highlighting and offline suggestions. Set `peacock.nativeDirectory` to the absolute path of the extracted native package. Select PEACOCK as the document formatter to use the bundled PEACOCK formatter.
+Extension 0.15.0 (see `package.json`) supports .सूत्र files, Sanskrit syntax highlighting and offline suggestions. Set `peacock.nativeDirectory` to the absolute path of the extracted native package. Select PEACOCK as the document formatter to use the bundled PEACOCK formatter.
 
 Open a saved file in a trusted workspace and search for PEACOCK in the command palette. **परीक्षस्व** checks the source, **निरीक्षस्व** lists the bytecode and **चालय** runs the saved program. Results appear in the PEACOCK output channel. Run longer training jobs in a terminal since editor commands time out after 30 seconds.
 

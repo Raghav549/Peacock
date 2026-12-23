@@ -46,7 +46,7 @@ is the honest substrate for these questions.
 
 | Area | Sources used as background | Artifact in this repository | Depth |
 |---|---|---|---|
-| Sanskrit grammar and native technical vocabulary | [panini1x1x1], [panini1x3x2], [panini3x1x1], [krishna2015derivative], [dave2020sandhi], [jayanti2026indic] | `sanskrit.py`, Unicode lexer, `vyakarana/`, generated editor grammars | 3,983 texts, generic pratyāhāra and 4 sandhi rules; no full morphology |
+| Sanskrit grammar and native technical vocabulary | [panini1x1x1], [panini1x3x2], [panini3x1x1], [krishna2015derivative], [dave2020sandhi], [jayanti2026indic] | `sanskrit.py`, Unicode lexer, `vyakarana/`, generated editor grammars | 3,983 vendored texts, generic pratyāhāra, 20 registered reference sandhi IDs and 46 overlapping ordered-rule hooks (including annotation/identity hooks); bounded morphology, not a complete derivation engine |
 | Sanskrit mathematics, notation and logic | [aryabhata2020aryabhatiya], [clark1930aryabhatiya], [ctlf2026pratyahara], [shastri1874chandahsutra], [katapayadi2026jnanasangraha], [bhutasamkhya2026jnanasangraha] | `peacock/math/symbols.py`, `peacock/math/catalog.py`, `research/primary-texts.md` | 2,185 executable symbols (528 attested, 43 modern generalizations, 10 conventional, 1,604 PEACOCK-original) and 1,153 conventional commands in the Python reference; primary texts verified at the stated level only |
 | Recursive-descent parsing, diagnostics | [aho2006compilers], [cooper2011engineering] | `lexer.py`, `parser.py`, `diagnostics.py` | textbook subset |
 | Static typing, scopes | [pierce2002types], [milner1978theory], [wright1994syntactic] | `types.py`, `semantic.py` (monomorphic, no inference) | small subset |

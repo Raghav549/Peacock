@@ -11,13 +11,13 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml/badge.svg" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.15.0_preview-7C3AED?logoColor=white" alt="Version 0.15.0 preview" />
+  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-7C3AED?logoColor=white" alt="Version 0.15.0 preview 2 candidate" />
   <img src="https://img.shields.io/badge/language-0.4-059669" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
 
   <a href="https://github.com/Raghav549/Peacock/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-F59E0B" alt="MIT license" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release" alt="Latest release" /></a>
-  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-16_pages-2563EB?logo=github" alt="Wiki" /></a>
+  <a href="https://github.com/Raghav549/Peacock/wiki"><img src="https://img.shields.io/badge/wiki-reference-2563EB?logo=github" alt="Wiki" /></a>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 
 ---
 
-## सङ्कलक: self-hosted native compiler (unreleased)
+## सङ्कलक: self-hosted native compiler (Linux x86-64 subset)
 
 [सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux x86-64 executables and rebuilds itself byte for byte. All 24 top-level examples compile with it. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
 
@@ -43,9 +43,9 @@ tools/native-compiler.sh build/sankalak
 build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
 ```
 
-## 0.15.0 preview — Sanskrit mathematics and command expansion
+## 0.15.0 preview 2 candidate — Sanskrit mathematics and command expansion
 
-The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded native command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
+The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded reference command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
 
 **Boundary:** the 2,185-symbol registry and 1,153 expanded commands are Python-reference components. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler and its portable library remain at the original 174 catalogued natives; all 174 now have portable PEACOCK implementations, and compiled binaries add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
@@ -61,7 +61,7 @@ The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEA
 
 [Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
 
-All [23 original examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-24-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
+All [24 top-level examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-24-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
 
 ```sh
 ./peacockvm examples/modules/main.सूत्र
@@ -97,9 +97,7 @@ On Windows with PowerShell 7 and Zig, run from the checkout root.
 
 The 0.7.0 development build adds a native bytecode VM, transitive imports, neural training and a raster canvas. Run trusted local files with PowerShell 7 after the initial build. The VM uses its own PKB encoding. Reference .बीज files, model declarations and the full graphics stack still need Python.
 
-![Native training and raster output](docs/assets/screenshots/portable.png)
-
-See [tested outputs and website captures](docs/gallery.md) and [current limits](STATUS.md).
+See [tested outputs and historical website captures](docs/gallery.md) and [current limits](STATUS.md).
 
 ---
 
@@ -108,44 +106,40 @@ See [tested outputs and website captures](docs/gallery.md) and [current limits](
 | Capability | What you get |
 |---|---|
 | **Sanskrit-first syntax** | Devanagari keywords and identifiers, Unicode-native lexer, Pāṇini-inspired grammar foundations documented honestly in [SPECIFICATION.md](SPECIFICATION.md) |
-| **AI in the language itself** | `प्रतिमान` model declarations, `एकाग्रता` (attention), `रूपान्तरक` (transformer), `सघन` (dense layers) — trains XOR to 100% accuracy in 400 epochs, pure PEACOCK |
+| **AI in the language itself** | `प्रतिमान` model declarations, `एकाग्रता` (attention), `रूपान्तरक` (transformer), `सघन` (dense layers) — trains XOR to 100% accuracy in 400 epochs with PEACOCK source on the Python reference engine |
 | **Tensor engine + autodiff** | f32 tensors, matmul/broadcasting, reverse-mode autodiff verified against closed-form gradients (max abs difference `0.0`) |
 | **Transformer stack** | scaled dot-product attention, multi-head projection, residual + LayerNorm, feed-forward blocks — causal/cross/decoder variants |
 | **Capability-secure runtime** | no ambient authority: programs must request explicit grants (`गणना`, `सञ्चय`, `दृश्य`, `सञ्जाल`) |
 | **Graphics stack** | OKLab/CIEDE2000 + spectral/Planckian colour science, anti-aliased rasteriser with PNG output, retained UI with HTML export, CPU 3D renderer with Cook-Torrance materials, smooth normals, shadows and supersampling |
 | **Verifiable artifacts** | `.बीज` bytecode images are checked by a verifier; fuzzed for crashes (200 iterations × 4 targets = 0 crashes) |
-| **Zero dependencies** | pure Python 3.11+ standard library; the whole toolchain installs from this repository |
+| **No third-party Python runtime dependencies** | reference runtime uses Python 3.11+ standard library; native build/tooling have separately documented requirements |
 
 ---
 
 ## 📸 Screenshots
 
+Fresh captures from the current reference runtime at commit `9854b50` (0.15.0 / language 0.4). All artwork is generated by the linked PEACOCK source, not by an external image generator. The host for these renders is the Python CPU reference implementation.
+
 <table>
 <tr>
-<td align="center"><b>CLI — real captured output</b><br/><br/>
-<img src="docs/assets/screenshots/terminal.png" alt="PEACOCK CLI running version, hello and XOR examples" width="600"/>
-</td>
-<td align="center"><b>Aurora gradient — rendered by <code>examples/aurora.सूत्र</code></b><br/><br/>
-<img src="docs/assets/screenshots/aurora.png" alt="Aurora gradient image generated by the PEACOCK example" width="600"/>
-</td>
+<td align="center"><b>Exploded-view 3D burger</b><br/>17,392 triangles · 640 × 800 · 2×2 sampling<br/><img src="docs/assets/screenshots/current/burger-exploded.png" alt="Six layered components of a PEACOCK rendered burger" width="320"/></td>
+<td align="center"><b>Assembled burger</b><br/>Same scene geometry at rest<br/><img src="docs/assets/screenshots/current/burger-assembled.png" alt="Assembled PEACOCK burger" width="320"/></td>
 </tr>
 <tr>
-<td align="center"><b>3D scene — <code>examples/scene3d.सूत्र</code> (588 triangles)</b><br/><br/>
-<img src="docs/assets/screenshots/scene3d.png" alt="CPU-rendered 3D scene from the PEACOCK scene3d example" width="360"/>
-</td>
-<td align="center"><b>Presented frames — <code>examples/present.सूत्र</code></b><br/><br/>
-<img src="docs/assets/screenshots/present.png" alt="Presented animation frame from the PEACOCK present example" width="480"/>
-</td>
+<td align="center"><b>Orbital studio</b><br/>4,236 triangles · PEACOCK geometry and materials<br/><img src="docs/assets/screenshots/current/orbital-studio.png" alt="Orbital studio CPU-rendered geometry" width="480"/></td>
+<td align="center"><b>Lunar aurora</b><br/>Procedural canvas<br/><img src="docs/assets/screenshots/current/lunar-aurora.png" alt="Lunar aurora canvas generated by PEACOCK" width="480"/></td>
 </tr>
 <tr>
-<td align="center"><b>Spectral sunset terrain — <code>examples/spectral_scene.सूत्र</code></b><br/>3,164 triangles · GGX materials · shadow maps · 2×2 supersampling · ACES<br/><br/>
-<img src="docs/assets/screenshots/spectral_scene.png" alt="Physically based PEACOCK render of a terrain, metal sphere and tori at sunset" width="480"/>
-</td>
-<td align="center"><b>Spectral colour bands — <code>examples/colour_spectral.सूत्र</code></b><br/>monochromatic 380–780 nm and black bodies 1500–15000 K<br/><br/>
-<img src="docs/assets/screenshots/spectral_colour.png" alt="Spectral colour gradient rendered by the PEACOCK spectral engine" width="480"/>
-</td>
+<td align="center"><b>Spectral sunset</b><br/>3,164 triangles · shadows · ACES<br/><img src="docs/assets/screenshots/current/spectral_scene.png" alt="Current spectral sunset CPU render" width="480"/></td>
+<td align="center"><b>Spectral colour bands</b><br/>380–780 nm · 1500–15000 K<br/><img src="docs/assets/screenshots/current/spectral_colour.png" alt="Current spectral colour bands" width="480"/></td>
+</tr>
+<tr>
+<td align="center"><b>CLI transcript</b><br/>Real version, hello, XOR and sandhi output<br/><img src="docs/assets/screenshots/current/terminal.png" alt="Verified current CLI output" width="600"/></td>
+<td align="center"><b>Procedural aurora</b><br/>960 × 540 actual PNG<br/><img src="docs/assets/screenshots/current/aurora.png" alt="Current procedural aurora" width="480"/></td>
 </tr>
 </table>
+
+[Reproduce the showcase and inspect current evidence](docs/gallery.md#current-reference-renders). Older platform measurements are retained in the historical gallery with their original dates and versions.
 
 <details>
 <summary><b>Animated brand assets</b> (logo, social preview, banner)</summary>
@@ -207,7 +201,7 @@ Run it:
 ./bin/peacock run examples/xor.सूत्र --grant गणना   # train a neural net
 ./bin/peacock run examples/aurora.सूत्र --grant सञ्चय  # render a PNG
 ./bin/peacock check examples/vyakarana.सूत्र     # Sanskrit grammar engine
-./bin/peacock test                             # 668 tests, ~75 s
+python -m pytest                               # current regression suite (requires pytest)
 ```
 
 > **Grants.** PEACOCK is capability-sandboxed. `--grant गणना` (compute),
@@ -298,7 +292,7 @@ See [`examples/transformer_demo.सूत्र`](examples/transformer_demo.स�
 
 ```bash
 ./bin/peacock व्याकरण संधि राम इन्द्रः
-# रामेन्द्रः   (real sandhi, 20 executable rules over a 3983-sūtra corpus)
+# रामेन्द्रः   (dedicated sandhi rule; 20 IDs and 3,983 source texts)
 ```
 
 Details: [docs/language/vyakarana.md](docs/language/vyakarana.md).
@@ -355,7 +349,9 @@ Read the full story in [ARCHITECTURE.md](ARCHITECTURE.md) and the
 
 ## ⚡ Benchmarks
 
-Measured with `./bin/peacock bench --json` on **2026-12-15**, commit `fbdfb0a`,
+Current reference measurement: [preview-015-2.json](benchmarks/preview-015-2.json), Linux x86-64 with CPython 3.12.16, 9 visible CPUs, 9.7 GiB RAM, source `9854b50` with documentation/preview changes in the worktree. Compile hello 0.893 ms, tour 9.181 ms, VM tight loop 1.867M steps/s. These are local in-process medians, not cross-language speed comparisons.
+
+Historical measurements with `./bin/peacock bench --json benchmarks/reference-machine.json` on **2026-12-15**, commit `fbdfb0a`,
 CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 [`benchmarks/reference-machine.json`](benchmarks/reference-machine.json).
 
@@ -401,7 +397,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 ./bin/peacock test     # full suite
 ./bin/peacock bench    # performance report
 ./bin/peacock fuzz     # crash-finding harness
-./bin/peacock check examples/*.सूत्र
+for f in examples/*.सूत्र; do ./bin/peacock check "$f" || exit 1; done
 ```
 
 CI runs flake8 + pytest on every push — see
@@ -413,7 +409,7 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (v0.8.0)
+## ⚠️ Known limitations (0.15.0 preview 2 candidate)
 
 - **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives; the 1,153 expanded Python-reference commands and the 2,185-symbol registry are not embedded in it. The reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
@@ -448,5 +444,5 @@ Licensed under the [MIT License](LICENSE) — Copyright 2026 PEACOCK AI contribu
 <p align="center">
   <img src="assets/peacock-64.png" width="48" alt="PEACOCK mark" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.15.0 preview · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.15.0 preview 2 candidate · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>
