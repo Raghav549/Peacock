@@ -140,9 +140,10 @@ PEACOCK library modules above:
 
 **Honest boundary.** Both components are implemented and tested in the Python
 reference toolchain. The standalone Linux x86-64
-[सङ्कलक](sankalak.md) compiler and its portable library remain at the original
-174 catalogued natives; the 1,153 expanded commands and the 2,185-entry symbol
-registry are not embedded in the सङ्कलक binary. The machine-readable
+[सङ्कलक](sankalak.md) compiler implements the 174 catalogued natives through its
+portable library and resolves all 1,153 expanded commands natively (its
+`क्रमगुणन` returns exact decimal text rather than an arbitrary-precision
+integer); the 2,185-entry symbol registry is not embedded in the सङ्कलक binary. The machine-readable
 independence inventory is
 [research/independence-audit.md](../research/independence-audit.md).
 

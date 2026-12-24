@@ -1,6 +1,6 @@
 # Getting Started
 
-Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) currently targets Linux x86-64 only; it rebuilds from a checked-in native seed, but does not embed the expanded 1,153-command catalog.
+Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) currently targets Linux x86-64 only; it rebuilds from a checked-in native seed and resolves the expanded 1,153-command catalog natively.
 
 Use `python -m peacock version` from the checkout to distinguish the 0.15.0 toolchain from language 0.4.
 

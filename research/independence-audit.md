@@ -8,11 +8,11 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **519** (19,500,204 bytes)
-- Python files: **196**
-- PEACOCK `.सूत्र` files: **111**
+- Files scanned: **522** (19,554,944 bytes)
+- Python files: **197**
+- PEACOCK `.सूत्र` files: **112**
 - C/C++ header/source files: **20**
-- Markdown files: **88**
+- Markdown files: **89**
 - JSON data files: **15**
 
 ### Source areas
@@ -20,13 +20,13 @@ repository, and `--check` in CI to detect drift.
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,090 |
-| `tests_python` | 86 | 13,759 |
-| `tools_python` | 12 | 2,632 |
-| `peacock_sources_total` | 111 | 22,008 |
+| `tests_python` | 87 | 13,983 |
+| `tools_python` | 12 | 2,704 |
+| `peacock_sources_total` | 112 | 22,214 |
 | `peacock_sources_portable` | 20 | 5,339 |
 | `peacock_sources_selfhost` | 18 | 5,843 |
-| `peacock_sources_sankalak` | 20 | 7,195 |
-| `peacock_sources_examples` | 32 | 1,051 |
+| `peacock_sources_sankalak` | 20 | 7,365 |
+| `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
 
@@ -64,6 +64,21 @@ repository, and `--check` in CI to detect drift.
 | `unit-fractions` | 199 |
 | `radicals` | 249 |
 | `truth-functions` | 256 |
+
+### Native (सङ्कलक) coverage of the expanded families
+
+- Expanded commands implemented by the native compiler: **1153** of **1153**
+- All five families wired: **True**
+- Verification: `tests/integration/test_native_catalog.py`; example: `examples/math/अङ्कपरिवार.सूत्र`
+- Factorial result: अक्षरमाला (exact decimal text): the 64-bit native integer cannot hold 21! or larger, so क्रमगुणन returns digits that print identically to the Python reference integer
+
+| Family | Source prefix | Runtime function | Runtime | Emitter | Name check |
+|---|---|---|---|---|---|
+| `primes` | `अङ्क.अभाज्य` | `आधार_अभाज्य` | yes | yes | yes |
+| `factorials` | `अङ्क.क्रमगुणन` | `आधार_क्रमगुणन` | yes | yes | yes |
+| `unit-fractions` | `अङ्क.भिन्नाङ्क` | `आधार_भिन्नाङ्क` | yes | yes | yes |
+| `radicals` | `अङ्क.अङ्कमूल` | `आधार_अङ्कमूल` | yes | yes | yes |
+| `truth-functions` | `तर्क.सत्यत्रिक` | `आधार_सत्यत्रिक` | yes | yes | yes |
 
 ## Math symbol registry
 
@@ -109,13 +124,13 @@ repository, and `--check` in CI to detect drift.
 - Third-party Python imports found by AST scan: **1**
   - `torch` in `assistant/neural.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (85,491 bytes)
-- सङ्कलक source: **20 files, 7,195 lines**
+- सङ्कलक source: **20 files, 7,365 lines**
 
 ## Test inventory (static)
 
-- Test files: **86**; test methods: **1010**
-- Static `skipIf`/`skipUnless` gates: **27**
-- Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=12, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
+- Test files: **87**; test methods: **1019**
+- Static `skipIf`/`skipUnless` gates: **28**
+- Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
 
 ## Verifier status
@@ -131,7 +146,7 @@ repository, and `--check` in CI to detect drift.
 ## Documented boundaries
 
 - The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.
-- The standalone सङ्कलक compiler and its portable library cover the original 174 catalogued natives; the 1,153 expanded commands and the 2,185-entry symbol registry are not embedded in the सङ्कलक binary.
+- The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.
 - C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.
 - assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.
 - Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present.
@@ -139,9 +154,11 @@ repository, and `--check` in CI to detect drift.
 ## Honest reading of this audit
 
 The audit counts what is present; it does not turn the Python reference
-toolchain into a self-hosted implementation. The expanded command catalog
-and symbol registry are real, tested Python-reference components. The
+toolchain into a self-hosted implementation. The symbol registry is a real,
+tested Python-reference component; the expanded command catalog is now native
+in the सङ्कलक compiler as well. The
 standalone सङ्कलक compiler remains a separate, Linux x86-64, fixed-point
-native path covering the original 174 natives. The portable module count and
+native path covering the original 174 natives and — since the native catalog
+increment — the 1,153 expanded commands. The portable module count and
 the third-party import scan are deliberately reported in full so gaps are
 visible rather than hidden.

@@ -24,7 +24,7 @@ cd सङ्कलक
 
 The compiler carries its own runtime modules (`आधार*.सूत्र`). `--runtime DIR/` reads them from a directory instead. Use it when you change them, otherwise the old text is linked.
 
-Usage: `sankalak [--check] [--library BUNDLE.inc]... [--runtime DIR/] ENTRY.सूत्र [-o OUTPUT]`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
+Usage: `sankalak [--check] [--catalog] [--library BUNDLE.inc]... [--runtime DIR/] ENTRY.सूत्र [-o OUTPUT]`. `--catalog` (आदेशसूची) prints the native अङ्क/तर्क families — source prefix, index range and result type — one per line; `tests/integration/test_native_catalog.py` cross-checks that table against `peacock.math.catalog`. Local modules are found beside the entry file, then in `peacock_modules/`. The standard library is built in. As with the C VM, compiled programs accept `--output FILE` (निर्गम), `--frames PREFIX` (चित्रावली), `--click X,Y` (स्पर्श) and `--listen` (श्रवणम्).
 
 Only functions reachable from `मुख्य` are emitted, with their string data. On a 2-core x86-64 machine the compiler compiles itself in about 0.4 s using 125 MiB, and `hello.सूत्र` compiles in about 50 ms to a 10 KB binary.
 
@@ -56,7 +56,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Not supported yet
 
-- All 174 original catalogued native functions in the Python catalog now have native implementations in compiled programs when bundled with `bootstrap/library.inc` and `bootstrap/grammar.inc` (all 9 remaining `tensor`/`nn` gaps are closed below). The 1,153 expanded `अङ्क`/`तर्क` commands and the 2,185-entry math symbol registry added in 0.15.0 are Python-reference components only and are **not** embedded in the सङ्कलक binary or its portable library; see [mathematics](mathematics.md#symbol-registry-and-expanded-commands-0150-python-reference).
+- All 174 original catalogued native functions in the Python catalog now have native implementations in compiled programs when bundled with `bootstrap/library.inc` and `bootstrap/grammar.inc` (all 9 remaining `tensor`/`nn` gaps are closed below). The 1,153 expanded `अङ्क`/`तर्क` commands are **native** (see [the families](#expanded-अङ्कतर्क-families-native)); the 2,185-entry math symbol registry is still a Python-reference component and is not embedded in the सङ्कलक binary; see [mathematics](mathematics.md#symbol-registry-and-expanded-commands-0150-python-reference).
 - Some signatures still differ from Python, following the C backend or portable types: `colour.oklch`, `graphics.save`, `server.respond`, `nn.parameter`, `nn.max_abs_diff`, `scene3d.rotate` and `scene3d.material` take different arguments, and `ui.next_event` needs `अधिकार दृश्य`. `nn.save`/`nn.load` serialize dense sequential models (`.ज्ञान` v1 binary with IEEE-754 float32 payload and pure-PEACOCK SHA-256 integrity check), and `nn.conv2d` operates on 4-D `चतुरायाम` (NCHW/OIHW) tensors without optional bias/autograd.
 - Some natives require arguments that are optional in Python.
 - `उपयोग` with a dotted path or a `रूपेण` alias.
@@ -69,7 +69,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 
 ## Ordinary library coverage
 
-All 174 original catalogued native functions now have PEACOCK implementations in `bootstrap/portable/*.सूत्र`, bundled through `bootstrap/library.inc`. This is the complete सङ्कलक portable catalog; the 1,153 expanded Python-reference commands and the 2,185-entry symbol registry are separate (see above).
+All 174 original catalogued native functions now have PEACOCK implementations in `bootstrap/portable/*.सूत्र`, bundled through `bootstrap/library.inc`. This is the complete सङ्कलक portable catalog; the 1,153 expanded commands are native compiler features rather than library code, and the 2,185-entry symbol registry remains separate (see above).
 
 - Global `आयामीकरण` (`tensor`): `सङ्कलक` now auto-loads `तन्त्रजाल` (from the embedded library) when source tokens call `आयामीकरण` without importing `तन्त्रजाल` or `गणनयन्त्र`, supporting both 2-D `मात्रिका` and 4-D `चतुरायाम` literals.
 - `तन्त्रजाल` (general `nn` natives): `दत्तरचना` (`nn.dataset`), `अभ्यासय` (`nn.train` with `अन्तरएन्ट्रॉपी`/`माध्यवर्गदोष` and `आदम`/`यादृच्छिकअवरोह`, finite loss/grad guards and seeded shuffling), `शुद्धता` (`nn.accuracy`), generalized `दोष` (`nn.loss` with optional objective defaulting to `अन्तरएन्ट्रॉपी`), `पूर्वानुमान` (`nn.predict`), `संवहनद्विक` (`nn.conv2d` over 4-D NCHW/OIHW `चतुरायाम` with optional stride/padding), `रक्ष` (`nn.save`) and `आहारय` (`nn.load`). Model save/load implements the exact `.ज्ञान` v1 binary format (magic `PEACOCKM`, uint16 version, uint32 header len, canonical JSON header, little-endian IEEE-754 float32 payload, and a pure-PEACOCK SHA-256 digest) on top of sandboxed binary byte-list I/O (`सञ्चय.अष्टकपठन`/`सञ्चय.अष्टकलेखन`), verified bi-directionally with Python `peacock.intelligence.serialization`. Earlier additions `अन्तरएन्ट्रॉपी` and `समाधाय` remain.
@@ -81,6 +81,55 @@ All 174 original catalogued native functions now have PEACOCK implementations in
 - `दृश्य`: `सम्पर्क` (`link`), `जालक` (`grid`), `परिसीमा` (`bounds`), `एचटीएमएलपाठ्य` (`to_html`), `घटनाप्रेषय` (`post_event`), `घटनासंख्या` (`pending_events`), `सक्रियतास्थापय` (`set_enabled`) and `अवधान` (`focus`). Events carry the Python `UIEvent` field order; hit testing, bubbling, disabled subtrees and focus resolve as in the Python reference.
 - `व्याकरण`: `नियमप्रयोग` (`rule_apply`) ports `sutra_engine.apply_rules`, including numeric sapāda/tripādī ordering, executable-rule effects, non-executable notes and exact conflict strings. With the earlier eleven functions, all twelve व्याकरण natives documented in [the grammar guide](language/vyakarana.md) now run as native PEACOCK code in `bootstrap/portable/व्याकरण.सूत्र`. They read the existing embedded tables; `अधिकारविवरण` also reads the `अधिकारकोशः` table generated by `tools/embed_grammar.py`. Named arguments to these module functions work in सङ्कलक and the Python VM; the C VM's bootstrap compiler (`bootstrap/compiler.सूत्र`) does not accept named arguments for module functions.
 
+## Expanded अङ्क/तर्क families (native)
+
+The 1,153 expanded commands are resolved by the compiler itself, so compiled
+programs use them without Python, an interpreter or a library bundle. The name
+carries the index in Devanagari digits (`अङ्क.अभाज्य_२५`, `तर्क.सत्यत्रिक_१७०`);
+`अर्थ` parses the suffix, range-checks it and fixes the result type, and
+`उत्पादक` pushes the index as a compile-time constant before calling a PEACOCK
+runtime function in `आधारगणितम्.सूत्र`. `उपयोग अङ्क;` / `उपयोग तर्क;` are
+accepted as built-in namespaces (`सं_अन्तर्निहितम्`), so a portable program keeps
+its import lines.
+
+| Family | Source name | Runtime (PEACOCK) | Range | Result |
+|---|---|---|---|---|
+| primes | `अङ्क.अभाज्य_क` | `आधार_अभाज्य` (trial division) | 1..300 | `पूर्णाङ्क` |
+| factorials | `अङ्क.क्रमगुणन_क` | `आधार_क्रमगुणन` (decimal digit list) | 2..150 | `अक्षरमाला` |
+| unit fractions | `अङ्क.भिन्नाङ्क_क` | `आधार_भिन्नाङ्क` | 2..200 | `दशमलव` |
+| radicals | `अङ्क.अङ्कमूल_क` | `आधार_अङ्कमूल` | 2..250 | `दशमलव` |
+| ternary truth functions | `तर्क.सत्यत्रिक_स` | `आधार_सत्यत्रिक` | 0..255 | `सत्यता` |
+
+Diagnostics are compile-time (`PE4020`): an out-of-range index reports the
+family limit (`अङ्क.अभाज्य सीमा १..३००`), a member without a `_सङ्ख्या` suffix
+reports `उपसर्ग_सङ्ख्या अपेक्षिता`, an unknown member reports
+`अज्ञातविधिः`, a wrong argument count reports `तर्कसङ्ख्या न मिलति`, and a
+non-`सत्यता` truth argument reports `अपेक्षितः सत्यता`.
+
+The compiler publishes the same table itself: `sankalak --catalog` prints
+`अङ्क.अभाज्य १ ३०० पूर्णाङ्क`, `अङ्क.क्रमगुणन २ १५० अक्षरमाला`,
+`अङ्क.भिन्नाङ्क २ २०० दशमलव`, `अङ्क.अङ्कमूल २ २५० दशमलव` and
+`तर्क.सत्यत्रिक ० २५५ सत्यता`, and the test suite checks that table against the
+Python registry's own family bounds and result types.
+
+**Signature difference.** `अङ्क.क्रमगुणन_क` returns the exact decimal digits as
+`अक्षरमाला`, not an arbitrary-precision integer: the native value
+representation is 64-bit, and 21! already overflows it. Printed output is
+identical to the Python reference (`मुद्रय(अङ्क.क्रमगुणन_२५())` prints
+`15511210043330985984000000`), but arithmetic on the result needs the
+`महासङ्ख्या` text functions. Every other member of the five families returns a
+value bit-identical to the Python reference.
+
 ## Verification
 
 `python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 24 top-level examples compile. With their output files, 23 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.
+
+`python3 -m unittest tests.integration.test_native_catalog` covers the expanded
+families: one generated program calls all 1,153 commands and every printed value
+is compared with `peacock.math.catalog.expected_value`; range, name, arity and
+type diagnostics are checked per family; `examples/math/अङ्कपरिवार.सूत्र` is
+compiled natively and its output must equal the Python reference output
+byte for byte. On the machine used for this increment the full sweep compiles in
+about 0.1 s and runs in a few milliseconds, and the compiler's own fixed point is
+2,681,448 bytes (stage2 == stage3). The reproducible evidence for this
+increment is recorded in [the 2026-12-24 development report](reports/2026-12-24-native-catalog.md).

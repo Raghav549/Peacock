@@ -6,8 +6,8 @@
       "lines": 11688
     },
     "peacock_sources_examples": {
-      "files": 32,
-      "lines": 1051
+      "files": 33,
+      "lines": 1087
     },
     "peacock_sources_portable": {
       "files": 20,
@@ -15,15 +15,15 @@
     },
     "peacock_sources_sankalak": {
       "files": 20,
-      "lines": 7195
+      "lines": 7365
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 5843
     },
     "peacock_sources_total": {
-      "files": 111,
-      "lines": 22008
+      "files": 112,
+      "lines": 22214
     },
     "peacock_sources_website": {
       "files": 2,
@@ -34,15 +34,15 @@
       "lines": 30090
     },
     "tests_python": {
-      "files": 86,
-      "lines": 13759
+      "files": 87,
+      "lines": 13983
     },
     "tools_python": {
       "files": 12,
-      "lines": 2632
+      "lines": 2704
     }
   },
-  "bytes_total": 19500204,
+  "bytes_total": 19554944,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -52,11 +52,11 @@
     "sankalak_native_seed_bytes": 85491,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 20,
-    "sankalak_source_lines": 7195
+    "sankalak_source_lines": 7365
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-    "The standalone सङ्कलक compiler and its portable library cover the original 174 catalogued natives; the 1,153 expanded commands and the 2,185-entry symbol registry are not embedded in the सङ्कलक binary.",
+    "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.",
     "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
     "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
     "Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present."
@@ -107,7 +107,7 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3797277,
+      "bytes": 3797528,
       "files": 15
     },
     ".m": {
@@ -115,8 +115,8 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1053060,
-      "files": 88
+      "bytes": 1072345,
+      "files": 89
     },
     ".plist": {
       "bytes": 1283,
@@ -131,8 +131,8 @@
       "files": 2
     },
     ".py": {
-      "bytes": 2086707,
-      "files": 196
+      "bytes": 2104265,
+      "files": 197
     },
     ".sh": {
       "bytes": 15406,
@@ -167,11 +167,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 1808343,
-      "files": 111
+      "bytes": 1825989,
+      "files": 112
     }
   },
-  "files_total": 519,
+  "files_total": 522,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -265,7 +265,58 @@
         "assistant/neural.py"
       ]
     },
-    "total_import_statements": 1271
+    "total_import_statements": 1283
+  },
+  "sankalak_native_catalog": {
+    "all_expanded_families_wired": true,
+    "example": "examples/math/अङ्कपरिवार.सूत्र",
+    "expanded_commands_implemented_natively": 1153,
+    "factorial_result_type": "अक्षरमाला (exact decimal text): the 64-bit native integer cannot hold 21! or larger, so क्रमगुणन returns digits that print identically to the Python reference integer",
+    "families": {
+      "factorials": {
+        "call_emitted": true,
+        "name_checked": true,
+        "runtime_defined": true,
+        "runtime_function": "आधार_क्रमगुणन",
+        "source_prefix": "अङ्क.क्रमगुणन"
+      },
+      "primes": {
+        "call_emitted": true,
+        "name_checked": true,
+        "runtime_defined": true,
+        "runtime_function": "आधार_अभाज्य",
+        "source_prefix": "अङ्क.अभाज्य"
+      },
+      "radicals": {
+        "call_emitted": true,
+        "name_checked": true,
+        "runtime_defined": true,
+        "runtime_function": "आधार_अङ्कमूल",
+        "source_prefix": "अङ्क.अङ्कमूल"
+      },
+      "truth-functions": {
+        "call_emitted": true,
+        "name_checked": true,
+        "runtime_defined": true,
+        "runtime_function": "आधार_सत्यत्रिक",
+        "source_prefix": "तर्क.सत्यत्रिक"
+      },
+      "unit-fractions": {
+        "call_emitted": true,
+        "name_checked": true,
+        "runtime_defined": true,
+        "runtime_function": "आधार_भिन्नाङ्क",
+        "source_prefix": "अङ्क.भिन्नाङ्क"
+      }
+    },
+    "families_wired": [
+      "primes",
+      "factorials",
+      "unit-fractions",
+      "radicals",
+      "truth-functions"
+    ],
+    "verification_tests": "tests/integration/test_native_catalog.py"
   },
   "schema": 1,
   "symbol_registry": {
@@ -303,15 +354,15 @@
     "skip_gate_markers": {
       "CC": 7,
       "DISPLAY": 2,
-      "LINUX_X86_64": 12,
+      "LINUX_X86_64": 13,
       "cc": 2,
       "opencl": 2,
       "pwsh": 1,
       "win32": 1
     },
-    "static_skip_decorators": 27,
-    "test_files": 86,
-    "test_methods": 1010
+    "static_skip_decorators": 28,
+    "test_files": 87,
+    "test_methods": 1019
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

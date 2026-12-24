@@ -11,7 +11,7 @@ dispatched by `peacock/runtime/native.py`.
 
 ## Honest boundary
 
-The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler's portable library still implements the original 174 natives only; see docs/sankalak.md.
+The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler now resolves every expanded command natively (the Devanagari index is passed as a compile-time constant to a PEACOCK runtime function), with one documented signature difference: क्रमगुणन returns exact decimal text instead of an arbitrary-precision integer. See docs/sankalak.md and tests/integration/test_native_catalog.py.
 
 The original 174 entries include aliases and overloads counted as separate
 catalog keys; the expanded families below are pairwise distinct in name,
@@ -1211,5 +1211,6 @@ Sanskrit source round-trip, documentation, an executable success value computed
 independently, a rejected wrong-arity call, a rejected wrong-type call where
 applicable, compile-time acceptance of every example, and pairwise-distinct
 semantics within each family.  Representative end-to-end execution tests are in
-`tests/unit/test_command_catalog.py` and `examples/math/`. The standalone सङ्कलक compiler remains at 174 portable natives and is tested
-separately.
+`tests/unit/test_command_catalog.py` and `examples/math/`.  The standalone सङ्कलक compiler implements all five families natively
+(1,153 commands, verified command by command in
+`tests/integration/test_native_catalog.py`).

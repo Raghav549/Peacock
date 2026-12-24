@@ -1,6 +1,6 @@
 # Tutorials
 
-For a native Linux-only executable demonstration use the [standalone compiler guide](../sankalak.md). For the 1,153-command catalog and 2,185-symbol registry, use the Python reference examples; see [Mathematics](Mathematics.md).
+For a native Linux-only executable demonstration use the [standalone compiler guide](../sankalak.md). The 1,153-command catalog also runs natively in सङ्कलक; for the 2,185-symbol registry use the Python reference examples; see [Mathematics](Mathematics.md).
 
 Try `python -m peacock run examples/historical_math.सूत्र` to reproduce the [historical algorithm examples](../mathematics.md).
 

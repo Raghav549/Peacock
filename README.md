@@ -47,7 +47,7 @@ build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
 
 The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded reference command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
 
-**Boundary:** the 2,185-symbol registry and 1,153 expanded commands are Python-reference components. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler and its portable library remain at the original 174 catalogued natives; all 174 now have portable PEACOCK implementations, and compiled binaries add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
+**Boundary:** the 2,185-symbol registry remains a Python-reference component. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
 ## Native downloads and source builds
 
@@ -417,7 +417,7 @@ changing the language.
 
 ## ⚠️ Known limitations (0.15.0 preview 2 candidate)
 
-- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives; the 1,153 expanded Python-reference commands and the 2,185-symbol registry are not embedded in it. The reference toolchain still uses Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives and it resolves the 1,153 expanded `अङ्क`/`तर्क` commands natively; the 2,185-symbol registry is not embedded in it. The reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).

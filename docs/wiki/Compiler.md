@@ -84,6 +84,6 @@ friends. This is part of the **self-hosting migration**, not yet the default pat
 The reference compiler is written in Python (`peacock/`), without third-party runtime dependencies, and is a
 **bootstrap** implementation (ADR-0001): PEACOCK-written kernels in `selfhost/`
 (tokenizer, parser, type model, bytecode…) achieve pipeline-digest parity for
-stages they cover; Python remains authoritative for the complete reference semantics. The 2,185-symbol registry and expanded 1,153 commands have not been embedded in the native toolchains.
+stages they cover; Python remains authoritative for the complete reference semantics. सङ्कलक resolves the 1,153 expanded commands natively; the 2,185-symbol registry has not been embedded in the native toolchains.
 
 **Next:** [Runtime](Runtime.md) · [CLI Reference](CLI-Reference.md)

@@ -36,9 +36,9 @@ by the core package.
 
 The expanded 1,153-command catalog and 2,185-symbol registry are implemented in
 the Python reference toolchain (`peacock/math/`, `peacock/compiler/builtins.py`,
-`peacock/runtime/native.py`). The standalone सङ्कलक compiler's portable library
-still implements only the original 174 catalogued natives; the expanded catalog
-and symbol registry are not embedded in the सङ्कलक binary or the C VM.
+`peacock/runtime/native.py`). The standalone सङ्कलक compiler resolves the 1,153
+expanded commands natively; its portable library implements the original 174
+catalogued natives. The symbol registry is not embedded in the सङ्कलक binary or the C VM.
 
 ## Current migration state
 

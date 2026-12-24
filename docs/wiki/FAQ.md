@@ -12,7 +12,7 @@ Toolchain 0.15.0 implements language specification 0.4. Preview numbers distingu
 
 ## Are all 1,327 command entries native?
 
-No. The Python reference registers 174 original keys and 1,153 expanded operations. Some keys represent aliases or overloads. The expanded catalog and 2,185-symbol registry are not embedded in either native runtime. See [Standard Library](Standard-Library.md).
+No. The Python reference registers 174 original keys and 1,153 expanded operations; some keys represent aliases or overloads. The standalone [सङ्कलक](../sankalak.md) compiler resolves all 1,153 expanded commands natively, but the 2,185-symbol registry is not embedded in any native runtime. See [Standard Library](Standard-Library.md).
 
 ## Is PEACOCK a complete implementation of classical Sanskrit grammar?
 

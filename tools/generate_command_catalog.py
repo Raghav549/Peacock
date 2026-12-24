@@ -46,7 +46,7 @@ def build_payload() -> dict:
         "root_native_count_before_expansion": 174,
         "total_native_count": 174 + len(entries),
         "family_counts": counts,
-        "boundary": "The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler's portable library still implements the original 174 natives only; see docs/sankalak.md.",
+        "boundary": "The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler now resolves every expanded command natively (the Devanagari index is passed as a compile-time constant to a PEACOCK runtime function), with one documented signature difference: क्रमगुणन returns exact decimal text instead of an arbitrary-precision integer. See docs/sankalak.md and tests/integration/test_native_catalog.py.",
         "provenance_note": "All entries are labeled conventional: the operations are standard modern mathematics (primality, factorials, unit fractions, radicals, truth-functional Boolean logic) and the Sanskrit technical names/catalog are assigned by PEACOCK, not attributed to a historical text.",
         "commands": entries,
     }
@@ -134,8 +134,9 @@ def render_doc(payload: dict) -> str:
         "applicable, compile-time acceptance of every example, and pairwise-distinct",
         "semantics within each family.  Representative end-to-end execution tests are in",
         "`tests/unit/test_command_catalog.py` and `examples/math/`. "
-        "The standalone सङ्कलक compiler remains at 174 portable natives and is tested",
-        "separately.",
+        " The standalone सङ्कलक compiler implements all five families natively",
+        "(1,153 commands, verified command by command in",
+        "`tests/integration/test_native_catalog.py`).",
         "",
     ]
     return "\n".join(lines)
