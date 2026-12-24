@@ -44,7 +44,7 @@ cd Peacock
 ./bin/peacock run examples/aurora.सूत्र --grant सञ्चय
 ```
 
-Running the basic reference CLI requires no installation/build step. The test suite itself does not need network access; installing CI tooling and platform toolchains may. Native integration tests require their corresponding toolchain. Use a fresh output directory for the Linux [सङ्कलक](docs/sankalak.md) fixed-point build and follow the explicit candidate release gates in [docs/preview.md](docs/preview.md).
+Running the basic reference CLI requires no installation/build step. The test suite itself does not need network access; installing CI tooling and platform toolchains may. Native integration tests require their corresponding toolchain. Use a fresh output directory for the Linux [सङ्कलक](docs/sankalak.md) fixed-point build and follow the explicit release gates in [docs/preview.md](docs/preview.md).
 
 ## Rules for language changes
 

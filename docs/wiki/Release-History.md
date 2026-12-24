@@ -2,7 +2,7 @@
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Roadmap & Status](Roadmap-and-Status.md)
 
-PEACOCK's toolchain version is 0.15.0 and the language version is 0.4. The current [preview 2 candidate](../preview.md) adds bootstrap compatibility fixes, 24-example verification and package manifests. A candidate is not a published release.
+PEACOCK's toolchain version is 0.15.0 and the language version is 0.4. The current [preview 2](../preview.md) adds bootstrap compatibility fixes, 24-example verification, package manifests and the completed सङ्कलक `linux-aarch64` target (all 24 examples verified under Qiling with output identical to x86-64).
 
 - [v0.15.0-preview.1](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1): source preview; Sanskrit math registry and expanded reference command catalog.
 - [v0.14.0-preview.1](https://github.com/Raghav549/Peacock/releases/tag/v0.14.0-preview.1): limited standalone x86-64 profile and integer perceptron.

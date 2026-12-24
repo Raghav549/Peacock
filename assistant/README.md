@@ -1,4 +1,4 @@
-# PEACOCK 0.15.0 native preview candidate
+# PEACOCK 0.15.0 preview 2 native package
 
 The [experimental direct compiler](../docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 

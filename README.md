@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/python-package.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.15.0 preview 2 candidate" />
+  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.15.0 preview 2" />
   <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
 
@@ -34,24 +34,26 @@
 
 ---
 
-## सङ्कलक: self-hosted native compiler (Linux x86-64 subset)
+## सङ्कलक: self-hosted native compiler (Linux x86-64 and AArch64)
 
-[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux x86-64 executables and rebuilds itself byte for byte. All 24 top-level examples compile with it. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux executables (x86-64 by default, AArch64 via `--target linux-aarch64`) and rebuilds itself byte for byte. All 24 top-level examples compile with it, and both verified targets produce identical program output. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
 
 ```sh
 tools/native-compiler.sh build/sankalak
 build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
 ```
 
-## 0.15.0 preview 2 candidate — Sanskrit mathematics and command expansion
+## 0.15.0 preview 2 — Sanskrit mathematics and command expansion
 
 The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded reference command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
 
-**Boundary:** the 2,185-symbol registry remains a Python-reference component. The standalone Linux x86-64 [सङ्कलक](docs/sankalak.md) compiler covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
+**Boundary:** the 2,185-symbol registry remains a Python-reference component. The standalone Linux [सङ्कलक](docs/sankalak.md) compiler (x86-64 and AArch64) covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
+
+**AArch64 target complete:** with `--target linux-aarch64` the compiler emits native ELF64 AArch64 binaries for which all **24 top-level examples** were verified under the Qiling 1.4.6 user-mode emulator — exit status and stdout match the x86-64 reference byte for byte. The x86-64 gate remains byte-identical to the previous build (24/24) and the emitted AArch64 code contains no ARMv8.0 LSE atomic instructions.
 
 ## Native downloads and source builds
 
-The [0.15.0 preview 1 release](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) is source-only. See the [next candidate](docs/preview.md) for packaging changes and the [bootstrap guide](bootstrap/README.md) for local builds.
+The [0.15.0 preview 1 release](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) is source-only. See [0.15.0 preview 2](docs/preview.md) for packaging changes and verification notes, and the [bootstrap guide](bootstrap/README.md) for local builds.
 
 ### Earlier 0.14.0 native preview
 
@@ -415,7 +417,7 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (0.15.0 preview 2 candidate)
+## ⚠️ Known limitations (0.15.0 preview 2)
 
 - **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives and it resolves the 1,153 expanded `अङ्क`/`तर्क` commands natively; the 2,185-symbol registry is not embedded in it. The reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
@@ -450,5 +452,5 @@ changing the language.
 <p align="center">
   <img src="assets/peacock-coral.png" width="48" alt="PEACOCK coral-pink pixel-tail logo" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.15.0 preview 2 candidate · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.15.0 preview 2 · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

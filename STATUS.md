@@ -2,14 +2,14 @@
 
 ## Current release and implementation profiles
 
-The published [0.15.0-preview.1](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) and current source are separate evidence targets. The [preview 2 candidate](docs/preview.md) adds repaired bootstrap operations, all 24 native-example checks and release verification; no unreleased archive is implied by these source changes.
+The published [0.15.0-preview.1](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) and current source are separate evidence targets. The [0.15.0 preview 2](docs/preview.md) release adds repaired bootstrap operations, all 24 native-example checks, the completed `linux-aarch64` target (all 24 examples verified under Qiling with output identical to x86-64) and release verification; no unreleased archive is implied by these source changes.
 
 | Profile | Current boundary |
 | --- | --- |
 | Python reference | Full reference-language implementation, expanded mathematical symbols and commands, richer graphics, static-site export and test/build tooling. |
 | C-backed native preview | PEACOCK guest compiler and VM control loop with C value operations and host I/O; packaged execution on Linux x64, Windows x64 and macOS ARM64; headless graphics. |
 | Direct PKB compiler | Reproducible experimental PKB compiler and bounded standalone integer/list/text executables for Windows and Linux x64; compiler runs on the C-backed VM. |
-| सङ्कलक | Self-reproducing static Linux x86-64 compiler and portable runtime in PEACOCK. Not yet a full cross-platform or reference-language replacement. |
+| सङ्कलक | Self-reproducing static Linux compiler (x86-64 default, AArch64 via `--target linux-aarch64`) and portable runtime in PEACOCK. Not yet a full cross-platform or reference-language replacement. |
 
 See [dependency boundaries](DEPENDENCIES.md), [security profiles](SECURITY.md) and the [independence audit](research/independence-audit.md). The older milestones below are historical evidence rather than current release guarantees.
 

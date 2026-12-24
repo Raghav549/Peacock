@@ -4,7 +4,13 @@
 
 - Publish the reusable [PEACOCK Public License 1.0](LICENSE.md) and an explicit scope and contribution policy. Earlier copyright permissions and all third-party notices are preserved. Include licensing material in reference, native, editor and playground distributions.
 
-## 0.15.0 preview 2 (candidate; no release tag yet)
+## 0.15.0 preview 2
+
+### सङ्कलक: the linux-aarch64 target is complete
+
+- The standalone सङ्कलक compiler now emits working **Linux AArch64** executables with `--target linux-aarch64` (alias `linux-arm64`): an ELF64/AArch64 backend covering the encoder, runtime hooks, the x86→a64 syscall table and deferred absolute-address patching in the ELF layout.
+- All fixes are arch-guarded, so x86-64 output stays byte-identical: chained-comparison flag setup, list-element addressing, 64-bit address materialisation, the per-loop indirect increment, try/catch handler `adrp+add` patching in VA space (header size 240), double unary minus as a sign-bit flip (`eor`, not `orr`) and integer-multiply overflow detection via `smulh`+`cmp` (AArch64 `mul` sets no flags, so the branch is NE on a64 and `jo` on x86).
+- **Verification:** all **24 top-level examples** run under the Qiling 1.4.6 user-mode emulator with exit code 0 and stdout matching the x86-64 reference; the x86-64 gate is byte-identical (24/24) against the baseline build; `tools/independence_audit.py` and `tools/native-compiler.sh` pass; no ARMv8.0 LSE atomic instructions are emitted.
 
 ### सङ्कलक: the expanded command catalog is now native
 
