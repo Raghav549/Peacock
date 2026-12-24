@@ -37,9 +37,11 @@ assert catalog.invoke("anka.abhaajya_1", []) == 2
 assert catalog.invoke("tarka.satyatrika_6", [False, False, True]) is True
 ```
 
-The 2,185-symbol registry and 1,153 expanded `अङ्क`/`तर्क` commands are
-implemented by the Python reference compiler/VM. The standalone सङ्कलक
-compiler's portable library remains at the original 174 catalogued natives.
+The 2,185-symbol registry is implemented by the Python reference compiler/VM.
+The 1,153 expanded `अङ्क`/`तर्क` commands are implemented by both the Python
+reference and the standalone सङ्कलक compiler (natively, with `क्रमगुणन`
+returning exact decimal text); सङ्कलक's portable library covers the original 174
+catalogued natives.
 
 ## Compile & run (embedding)
 

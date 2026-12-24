@@ -6,6 +6,17 @@
 
 ## 0.15.0 preview 2 (candidate; no release tag yet)
 
+### सङ्कलक: the expanded command catalog is now native
+
+- The standalone सङ्कलक compiler now resolves all **1,153 expanded `अङ्क`/`तर्क` commands itself**, so compiled static Linux x86-64 executables use them without Python, an interpreter or a library bundle. `अर्थ` parses the Devanagari index in the member name (`अभाज्य_२५`), range-checks it and fixes the result type; `उत्पादक` pushes the index as a compile-time constant and calls a PEACOCK runtime function in `आधारगणितम्.सूत्र` (`आधार_अभाज्य`, `आधार_क्रमगुणन`, `आधार_भिन्नाङ्क`, `आधार_अङ्कमूल`, `आधार_सत्यत्रिक`). `उपयोग अङ्क;` and `उपयोग तर्क;` are accepted as built-in namespaces, so portable programs keep their import lines.
+- New verification `tests/integration/test_native_catalog.py`: one generated program calls every catalogued command and each printed value is compared with `peacock.math.catalog.expected_value` (1,153/1,153 identical); range, missing-index, unknown-member, arity and type diagnostics are checked per family; `examples/math/अङ्कपरिवार.सूत्र` compiles natively and its output must equal the Python reference byte for byte. `examples/math/अङ्ककोश.सूत्र` was made portable (`पाठ्यीकरण`) so it runs on every profile.
+- Documented signature difference: `अङ्क.क्रमगुणन_क` returns exact decimal text instead of an arbitrary-precision integer, because the native value representation is 64-bit and 21! already overflows; printing is identical to the Python reference.
+- `sankalak --catalog` (आदेशसूची) prints the native family table (prefix, Devanagari index range, result type) and the test suite cross-checks it against `peacock.math.catalog`'s own bounds and types.
+- Rebuilt fixed point: 2,681,448 bytes, `stage2 == stage3`; the compiler still rebuilds itself from the checked-in native seed without C or Python. `tools/independence_audit.py` now derives the native family coverage from the सङ्कलक sources (`research/independence-audit.md`).
+- Documentation synchronised: [docs/sankalak.md](docs/sankalak.md), [research/commands.md](research/commands.md), [ROADMAP.md](ROADMAP.md), [STATUS.md](STATUS.md), [DEPENDENCIES.md](DEPENDENCIES.md), [docs/mathematics.md](docs/mathematics.md), README and the Wiki sources now state that the expanded catalog is native in सङ्कलक and that only the 2,185-symbol registry remains a Python-reference component.
+
+### Bootstrap and verification
+
 - Restore tensor, colour and graphics compilation in the C bootstrap and scope computation grants to calls.
 - Make link validation portable, distinguish empty OpenCL installations from driver errors and regenerate assistant suggestions.
 - Check the 24 native examples by name and include per-platform archive manifests. Release publication requires the tagged Python and native jobs.

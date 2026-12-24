@@ -2,7 +2,7 @@
 
 Language 0.4 remains unchanged. The C bootstrap gains trigonometric and rounding operations, Unicode scalar conversion and call-scoped computation grants. The native package verifier checks all 24 top-level examples, including the historical mathematics demo. The assistant model is regenerated from the source corpus.
 
-These unsigned archives target Linux x64, Windows x64 and macOS ARM64. Use only trusted programs. The bootstrap VM rejects arbitrary byte-file paths. Full reference language coverage, the expanded command catalog and the symbol registry require Python 3.11 or later. The standalone सङ्कलक build is a separate Linux x86-64 target.
+These unsigned archives target Linux x64, Windows x64 and macOS ARM64. Use only trusted programs. The bootstrap VM rejects arbitrary byte-file paths. Full reference language coverage and the 2,185-symbol registry require Python 3.11 or later; the 1,153 expanded `अङ्क`/`तर्क` commands are native in the standalone सङ्कलक build as well (Linux x86-64).
 
 Check SHA256SUMS before extracting. Each platform JSON records the commit, compiler and individual file digests. The dependency inventory describes the source tree. It does not certify operating system libraries or provide a signature.
 

@@ -10,7 +10,7 @@ The [PEACOCK compiler](bootstrap/README.md) consumes UTF-8, checks declarations 
 
 The language specification version remains 0.4, while the package version is 0.15.0. The detailed reference-pipeline descriptions below originate in the v0.4 implementation. They should be read alongside the [current status](STATUS.md) and the distinct native profiles:
 
-- Reference: Python frontend and VM, `.बीज` artifacts and the expanded mathematics catalog.
+- Reference: Python frontend and VM, `.बीज` artifacts and the expanded mathematics catalog; the same 1,153 expanded commands are also resolved natively by [सङ्कलक](docs/sankalak.md).
 - Portable native preview: `bootstrap/compiler.सूत्र` plus a C-backed VM, PKB images and documented subset semantics.
 - Direct compiler: PEACOCK PKB emission and limited standalone x86-64 Windows/Linux output.
 - Standalone सङ्कलक: native Linux x86-64 seed → self-compiled PEACOCK compiler/runtime → static executable, with a byte-identical fixed point and a separate portable standard library. Its larger language subset does not yet cover every reference feature.

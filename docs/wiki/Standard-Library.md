@@ -9,7 +9,7 @@ The Python reference compiler registers 1,327 keys: the 174 original catalog ent
 - [Native/portable library profiles](../sankalak.md) and [bootstrap guide](../../bootstrap/README.md).
 - [Imports and local modules](../language/modules.md).
 
-The 1,153-command expansion is not embedded in the native compiler or C VM. The standalone portable library covers the original 174 catalogued natives. To verify generated data and examples in a reference checkout:
+The 1,153-command expansion is native in the standalone सङ्कलक compiler (not in the C VM); its portable library covers the original 174 catalogued natives. To verify generated data and examples in a reference checkout:
 
 ```sh
 python tools/generate_command_catalog.py --check

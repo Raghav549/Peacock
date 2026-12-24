@@ -215,6 +215,52 @@ def collect_symbols() -> dict:
     }
 
 
+#: Expanded command families that the standalone सङ्कलक compiler implements
+#: natively: source name prefix, runtime function and (for the audit) the
+#: compiler-side name check.
+SANKALAK_FAMILIES: dict[str, tuple[str, str]] = {
+    "primes": ("अङ्क.अभाज्य", "आधार_अभाज्य"),
+    "factorials": ("अङ्क.क्रमगुणन", "आधार_क्रमगुणन"),
+    "unit-fractions": ("अङ्क.भिन्नाङ्क", "आधार_भिन्नाङ्क"),
+    "radicals": ("अङ्क.अङ्कमूल", "आधार_अङ्कमूल"),
+    "truth-functions": ("तर्क.सत्यत्रिक", "आधार_सत्यत्रिक"),
+}
+
+
+def collect_sankalak_catalog() -> dict:
+    """Which expanded commands the native PEACOCK compiler resolves itself."""
+    root = ROOT / "सङ्कलक"
+    runtime = (root / "आधारगणितम्.सूत्र").read_text(encoding="utf-8")
+    emitter = (root / "उत्पादक.सूत्र").read_text(encoding="utf-8")
+    checker = (root / "अर्थ.सूत्र").read_text(encoding="utf-8")
+    families: dict[str, dict] = {}
+    for family, (source_name, runtime_name) in SANKALAK_FAMILIES.items():
+        families[family] = {
+            "source_prefix": source_name,
+            "runtime_function": runtime_name,
+            "runtime_defined": f"कार्य {runtime_name}(" in runtime,
+            "call_emitted": f'लक्ष्यम् == "{source_name}"' in emitter,
+            "name_checked": f'अर्थ_निर्धारणम्(व, "{source_name}"' in checker,
+        }
+    wired = [name for name, entry in families.items() if all(
+        entry[key] for key in ("runtime_defined", "call_emitted", "name_checked"))]
+    counts = C.family_counts()
+    covered = sum(counts[name] for name in wired if name in counts)
+    return {
+        "families": families,
+        "families_wired": wired,
+        "all_expanded_families_wired": len(wired) == len(SANKALAK_FAMILIES),
+        "expanded_commands_implemented_natively": covered,
+        "factorial_result_type": (
+            "अक्षरमाला (exact decimal text): the 64-bit native integer cannot hold "
+            "21! or larger, so क्रमगुणन returns digits that print identically to the "
+            "Python reference integer"
+        ),
+        "verification_tests": "tests/integration/test_native_catalog.py",
+        "example": "examples/math/अङ्कपरिवार.सूत्र",
+    }
+
+
 def collect_portable() -> dict:
     portable_dir = ROOT / "bootstrap" / "portable"
     portable_files = sorted(portable_dir.glob(f"*{SOURCE_SUFFIX}"))
@@ -286,6 +332,7 @@ def collect_audit() -> dict:
         "python_imports": collect_python_imports(files),
         "native_catalog": collect_native_inventory(),
         "symbol_registry": collect_symbols(),
+        "sankalak_native_catalog": collect_sankalak_catalog(),
         "portable_library": collect_portable(),
         "tests_static": collect_tests(files),
         "core_artifacts": collect_core_artifacts(),
@@ -298,7 +345,7 @@ def collect_audit() -> dict:
         },
         "documented_boundaries": [
             "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-            "The standalone सङ्कलक compiler and its portable library cover the original 174 catalogued natives; the 1,153 expanded commands and the 2,185-entry symbol registry are not embedded in the सङ्कलक binary.",
+            "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.",
             "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
             "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
             "Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present.",
@@ -361,6 +408,28 @@ def render_markdown(audit: dict) -> str:
     ]
     for family, count in native["expanded_families"].items():
         lines.append(f"| `{family}` | {count} |")
+    sankalak = audit["sankalak_native_catalog"]
+    lines += [
+        "",
+        "### Native (सङ्कलक) coverage of the expanded families",
+        "",
+        f"- Expanded commands implemented by the native compiler: "
+        f"**{sankalak['expanded_commands_implemented_natively']}** of "
+        f"**{native['expanded_catalog_commands']}**",
+        f"- All five families wired: **{sankalak['all_expanded_families_wired']}**",
+        f"- Verification: `{sankalak['verification_tests']}`; example: "
+        f"`{sankalak['example']}`",
+        f"- Factorial result: {sankalak['factorial_result_type']}",
+        "",
+        "| Family | Source prefix | Runtime function | Runtime | Emitter | Name check |",
+        "|---|---|---|---|---|---|",
+    ]
+    for family, entry in sankalak["families"].items():
+        def mark(key):
+            return "yes" if entry[key] else "no"
+        lines.append(
+            f"| `{family}` | `{entry['source_prefix']}` | `{entry['runtime_function']}` | "
+            f"{mark('runtime_defined')} | {mark('call_emitted')} | {mark('name_checked')} |")
     lines += [
         "",
         "## Math symbol registry",
@@ -434,10 +503,12 @@ def render_markdown(audit: dict) -> str:
         "## Honest reading of this audit",
         "",
         "The audit counts what is present; it does not turn the Python reference",
-        "toolchain into a self-hosted implementation. The expanded command catalog",
-        "and symbol registry are real, tested Python-reference components. The",
+        "toolchain into a self-hosted implementation. The symbol registry is a real,",
+        "tested Python-reference component; the expanded command catalog is now native",
+        "in the सङ्कलक compiler as well. The",
         "standalone सङ्कलक compiler remains a separate, Linux x86-64, fixed-point",
-        "native path covering the original 174 natives. The portable module count and",
+        "native path covering the original 174 natives and — since the native catalog",
+        "increment — the 1,153 expanded commands. The portable module count and",
         "the third-party import scan are deliberately reported in full so gaps are",
         "visible rather than hidden.",
         "",
