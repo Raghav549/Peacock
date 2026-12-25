@@ -8,7 +8,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **534** (23,107,509 bytes)
+- Files scanned: **534** (23,109,277 bytes)
 - Python files: **196**
 - PEACOCK `.सूत्र` files: **118**
 - C/C++ header/source files: **20**
@@ -22,10 +22,10 @@ repository, and `--check` in CI to detect drift.
 | `reference_python_compiler_runtime_frontend` | 95 | 30,090 |
 | `tests_python` | 87 | 13,983 |
 | `tools_python` | 11 | 2,681 |
-| `peacock_sources_total` | 118 | 27,633 |
+| `peacock_sources_total` | 118 | 27,655 |
 | `peacock_sources_portable` | 21 | 7,973 |
 | `peacock_sources_selfhost` | 18 | 5,843 |
-| `peacock_sources_sankalak` | 20 | 9,983 |
+| `peacock_sources_sankalak` | 20 | 10,005 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
@@ -124,7 +124,7 @@ repository, and `--check` in CI to detect drift.
 - Third-party Python imports found by AST scan: **1**
   - `torch` in `assistant/neural.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (85,491 bytes)
-- सङ्कलक source: **20 files, 9,983 lines**
+- सङ्कलक source: **20 files, 10,005 lines**
 
 ## Test inventory (static)
 
