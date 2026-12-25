@@ -124,7 +124,7 @@ $paths = @(
 )
 foreach ($item in $paths) {
     try {
-        $output = & ($item.Path) 2>&1
+        $output = & ($item.Path)
         $code = $LASTEXITCODE
         $text = ($output -join ' | ')
         Write-Output "PROBE $($item.Name) exit=$code output=$text"
