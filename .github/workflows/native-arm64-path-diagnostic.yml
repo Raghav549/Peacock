@@ -82,5 +82,6 @@ jobs:
             diagnostic=$(tail -n 12 "$log" | tr '\r\n' '  ' | cut -c1-1600)
             echo "::error::DIAG-$label rc=$rc $diagnostic"
           }
+          run_prog file-ascii "$root/build/diagnostic/file.exe" LICENSE
           run_prog file-absolute-ascii "$root/build/diagnostic/file.exe" "$root/LICENSE"
           exit 0
