@@ -7,6 +7,7 @@
 # every native command-line argument, including empty strings, untouched.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+[Console]::Error.WriteLine("native launcher host: process=$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture); os=$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture); path=$([Environment]::ProcessPath); cwd=$($PWD.Path)")
 
 function Convert-MSYSPath([string]$Value) {
     if ([string]::IsNullOrEmpty($Value)) { return $Value }
