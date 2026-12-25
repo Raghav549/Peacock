@@ -42,7 +42,7 @@
       "lines": 2681
     }
   },
-  "bytes_total": 23102919,
+  "bytes_total": 23105991,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -127,16 +127,16 @@
       "files": 33
     },
     ".ps1": {
-      "bytes": 7235,
-      "files": 2
+      "bytes": 9117,
+      "files": 3
     },
     ".py": {
       "bytes": 2102800,
       "files": 196
     },
     ".sh": {
-      "bytes": 25699,
-      "files": 11
+      "bytes": 26889,
+      "files": 12
     },
     ".svg": {
       "bytes": 6870,
@@ -171,7 +171,7 @@
       "files": 118
     }
   },
-  "files_total": 532,
+  "files_total": 534,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,

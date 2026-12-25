@@ -4,6 +4,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/tools/native-exec.sh"
 if [ $# -ne 4 ]; then
     echo "usage: tools/native-target.sh TARGET COMPILER OUT-DIR COMMIT" >&2
     exit 2
@@ -34,6 +35,12 @@ case "$host_os:$host_arch:$target" in
     Darwin:x86_64:macos-x86_64|Darwin:arm64:macos-arm64) ;;
     *) echo "host $host_os:$host_arch (shell $shell_arch) does not match $target" >&2; exit 1 ;;
 esac
+if [ "$host_os:$host_arch" = Windows:arm64 ]; then
+    export PEACOCK_NATIVE_PWSH=1
+    export PEACOCK_NATIVE_PWSH_SCRIPT="$root/tools/native-exec.ps1"
+else
+    export PEACOCK_NATIVE_PWSH=0
+fi
 test -f "$compiler"
 chmod +x "$compiler"
 compiler=$(cd "$(dirname "$compiler")" && pwd)/$(basename "$compiler")
@@ -54,9 +61,9 @@ stage2=$out/stage2$ext
 stage3=$out/stage3$ext
 (
     cd "$root/सङ्कलक"
-    "$compiler" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage1"
-    "$stage1" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage2"
-    "$stage2" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage3"
+    native_exec "$compiler" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage1"
+    native_exec "$stage1" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage2"
+    native_exec "$stage2" --runtime ./ --target "$target" आदेशः.सूत्र -o "$stage3"
 )
 cmp "$compiler" "$stage1"
 cmp "$stage1" "$stage2"
@@ -68,11 +75,11 @@ bash "$root/tests/native/run.sh" "$compiler" "$out/tests" "$target"
 echo "== native hello execution: $target"
 (
     cd "$root"
-    "$compiler" --target "$target" examples/hello.सूत्र -o "$out/hello$ext"
+    native_exec "$compiler" --target "$target" examples/hello.सूत्र -o "$out/hello$ext"
 )
 (
     cd "$out"
-    "./hello$ext" > hello.out
+    native_exec "./hello$ext" > hello.out
 )
 printf 'Hello from PEACOCK\n' > "$out/hello.expected"
 cmp "$out/hello.expected" "$out/hello.out"
