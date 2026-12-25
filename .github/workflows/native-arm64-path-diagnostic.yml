@@ -88,4 +88,11 @@ jobs:
           run_prog file-unicode "$root/build/diagnostic/file.exe"
           run_prog file-ascii "$root/build/diagnostic/file.exe" LICENSE
           run_prog file-explicit "$root/build/diagnostic/file.exe" examples/hello.सूत्र
+          run_prog file-devanagari "$root/build/diagnostic/file.exe" सङ्कलक/आदेशः.सूत्र
+          run_prog file-absolute-ascii "$root/build/diagnostic/file.exe" "$root/LICENSE"
+          run_prog file-absolute-unicode "$root/build/diagnostic/file.exe" "$root/examples/hello.सूत्र"
+          (
+            cd "$root/सङ्कलक"
+            run_prog file-cwd "$root/build/diagnostic/file.exe" आदेशः.सूत्र
+          )
           exit 0
