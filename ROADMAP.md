@@ -1,6 +1,6 @@
 # PEACOCK Roadmap
 
-The next native preview requires Python verification, native packaging and extracted replay on all three target hosts. Track release blockers separately from longer-term language work in the [candidate notes](docs/preview.md).
+The next native preview requires Python verification, native packaging and extracted replay on all three target hosts. Track release blockers separately from longer-term language work in the [preview 2 notes](docs/preview.md).
 
 ## Independence audit
 

@@ -11,7 +11,7 @@ command that produces the evidence.
 
 - Source basis: `main` at `3db3e600bd742812cff8947461a90c5cf` (`3db3e60`), branch
   `arena/4124b6cd-peacock`.
-- Package version 0.15.0, language 0.4, preview 2 candidate (no release tag).
+- Package version 0.15.0, language 0.4, preview 2 (tag `v0.15.0-preview.2`).
 - Test baseline before any change: `python3 -m unittest discover -s tests -t .`
   → **1,010 tests, OK (3 skipped)**, 272 s.
 - सङ्कलक built from the checked-in native seed and reached a byte-identical

@@ -2,7 +2,9 @@
 
 The [integration suite](../tests/integration/test_sankalak.py) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
 
-`सङ्कलक/` compiles `.सूत्र` programs straight to static x86-64 Linux executables. The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
+`सङ्कलक/` compiles `.सूत्र` programs straight to static Linux executables (x86-64 by default; AArch64 with `--target linux-aarch64`, alias `linux-arm64`). The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
+
+The default target `linux-x86_64` is the verified self-hosting target (byte-for-byte compiler reproduction). For `linux-aarch64` the compiler emits native ELF64 AArch64 binaries: all 24 top-level examples were verified under the Qiling 1.4.6 user-mode emulator with exit status and stdout matching x86-64, and the emitted code contains no ARMv8.0 LSE atomic instructions. Other `--target` names are accepted but are not part of this preview's verified set.
 
 This is a third native path. The [direct PKB backend](direct.md) covers a smaller language profile and its compiler runs on the C VM. The [C AOT backend](native.md) emits C.
 
@@ -65,7 +67,7 @@ Only functions reachable from `मुख्य` are emitted, with their string d
 - `प्रतिमान` and `अभ्यास` must follow the layout of the examples: the same sections and options in the same order, without `,` or `;` between them.
 - `अन्तर्भूत` and `सूचकाङ्क` on a list of lists or records fail at run time with `PE4006`; Python compares them by value.
 - `प्रक्रिया.खण्डम्` and `प्रक्रिया.स्थापनम्` are VM internals, so `bootstrap/control.सूत्र` does not compile.
-- Linux x86-64 only, without debug information.
+- Without debug information. The verified targets are Linux x86-64 (default) and Linux AArch64 (`--target linux-aarch64`); other `--target` names are accepted but unverified.
 
 ## Ordinary library coverage
 

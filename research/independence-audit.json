@@ -15,7 +15,7 @@
     },
     "peacock_sources_sankalak": {
       "files": 20,
-      "lines": 7365
+      "lines": 8160
     },
     "peacock_sources_selfhost": {
       "files": 18,
@@ -23,7 +23,7 @@
     },
     "peacock_sources_total": {
       "files": 112,
-      "lines": 22214
+      "lines": 23009
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,7 +42,7 @@
       "lines": 2704
     }
   },
-  "bytes_total": 19595099,
+  "bytes_total": 19660135,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -52,7 +52,7 @@
     "sankalak_native_seed_bytes": 85491,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 20,
-    "sankalak_source_lines": 7365
+    "sankalak_source_lines": 8160
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -167,7 +167,7 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 1825989,
+      "bytes": 1891025,
       "files": 112
     }
   },
