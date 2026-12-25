@@ -27,6 +27,8 @@ jobs:
             tests/native/arguments.सूत्र -o build/diagnostic/arguments.exe
           build/native-cross/linux-x86_64/sankalak --target windows-arm64 \
             tests/native/arm64_runtime_diagnostic.सूत्र -o build/diagnostic/runtime.exe
+          build/native-cross/linux-x86_64/sankalak --target windows-arm64 \
+            tests/native/arm64_file_diagnostic.सूत्र -o build/diagnostic/file.exe
       - uses: actions/upload-artifact@v6
         with:
           name: arm64-runtime-diagnostic
@@ -61,14 +63,16 @@ jobs:
           fi
           run_prog() {
             label=$1
-            shift
+            executable=$2
+            shift 2
             log="$root/build/diagnostic-$label.log"
             timeout --kill-after=5s 20s bash -c '
               root=$1
-              shift
+              executable=$2
+              shift 2
               . "$root/tools/native-exec.sh"
-              native_exec "$@"
-            ' _ "$root" "$root/build/diagnostic/$label.exe" "$@" >"$log" 2>&1
+              native_exec "$executable" "$@"
+            ' _ "$root" "$executable" "$@" >"$log" 2>&1
             rc=$?
             cat "$log"
             echo "DIAG-$label rc=$rc bytes=$(wc -c < "$log")"
@@ -80,7 +84,10 @@ jobs:
               echo "::error::DIAG-$label rc=$rc $diagnostic"
             fi
           }
-          run_prog hello
-          run_prog arguments one "two words" ""
-          run_prog runtime one "two words" ""
+          run_prog hello "$root/build/diagnostic/hello.exe"
+          run_prog arguments "$root/build/diagnostic/arguments.exe" one "two words" ""
+          run_prog runtime "$root/build/diagnostic/runtime.exe" one "two words" ""
+          run_prog file-unicode "$root/build/diagnostic/file.exe"
+          run_prog file-ascii "$root/build/diagnostic/file.exe" LICENSE
+          run_prog file-explicit "$root/build/diagnostic/file.exe" examples/hello.सूत्र
           exit 0
