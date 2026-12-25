@@ -177,6 +177,25 @@ class SankalakTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assert_matches_vm(REPO_ROOT / relative)
 
+    def test_native_symbol_registry_json_matches_python(self):
+        """The target emits the registry without a host-language JSON runtime."""
+        exe = self.dir / "symbol-registry-json"
+        built = subprocess.run(
+            [str(self.compiler), "--library", str(BOOTSTRAP / "library.inc"),
+             "symbol_registry.सूत्र", "-o", str(exe)],
+            cwd=REPO_ROOT / "tools", capture_output=True, timeout=60,
+        )
+        self.assertEqual(built.returncode, 0, built.stderr.decode("utf-8", "replace"))
+        verified = self.run_binary(exe, args=("verify",))
+        self.assertEqual(verified.returncode, 0, verified.stderr.decode("utf-8", "replace"))
+        dumped = self.run_binary(exe, args=("dump-json",))
+        self.assertEqual(dumped.returncode, 0, dumped.stderr.decode("utf-8", "replace"))
+        self.assertEqual(dumped.stderr, b"")
+        self.assertEqual(
+            dumped.stdout,
+            (REPO_ROOT / "peacock" / "math" / "data" / "symbols.json").read_bytes(),
+        )
+
     def test_graphics_and_ui_files_match_the_vm(self):
         for name, options in (("colour_spectral", ()), ("present", ()), ("ui_builder", ()),
                               ("ui_events", ("--click", "100,130"))):

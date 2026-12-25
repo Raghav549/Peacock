@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/python-package.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: regression workflow" /></a>
-  <img src="https://img.shields.io/badge/version-0.15.0_preview.2-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.15.0 preview 2" />
+  <img src="https://img.shields.io/badge/version-0.16.0-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.16.0" />
   <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
 
@@ -43,25 +43,25 @@ tools/native-compiler.sh build/sankalak
 build/sankalak/sankalak examples/tour.सूत्र -o tour && ./tour
 ```
 
-## 0.15.0 preview 2 — Sanskrit mathematics and command expansion
+## 0.16.0 — Sanskrit mathematics and command expansion
 
 The Python reference toolchain now carries an **executable math symbol registry** of **2,185 unique symbols** (10 Devanagari digits, 297 Āryabhaṭa syllables, 33 Kaṭapayādi consonants, 14 Māheśvara sūtras, 43 row-local pratyāhāras, 8 Piṅgala gaṇas, 10 Āryabhaṭa place names, 166 Bhūtasaṃkhyā words, 256 ternary truth functions and counted conventional families) and an **expanded reference command catalog** of **1,327 commands**: the 174 original entries are preserved and 1,153 distinct commands were added under `अङ्क` (`anka`: indexed primes, factorials, unit fractions, radicals) and `तर्क` (`tarka`: all 256 ternary Boolean truth functions). Every command has a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding. Provenance is explicit: 528 symbols attested in primary texts, 43 labelled modern generalizations, 10 conventional and 1,604 PEACOCK-original; the added commands are labelled conventional. See [mathematics](docs/mathematics.md), [symbols](research/symbols.md), [commands](research/commands.md), the [primary-text ledger](research/primary-texts.md) and the [independence audit](research/independence-audit.md).
 
-**Boundary:** the 2,185-symbol registry remains a Python-reference component. The standalone Linux [सङ्कलक](docs/sankalak.md) compiler (x86-64 and AArch64) covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
+**Boundary:** the 2,185-symbol registry remains Python-authoritative, with native PEACOCK `dump-json` output checked byte-for-byte against the Python artifact. The standalone Linux [सङ्कलक](docs/sankalak.md) compiler (x86-64 and AArch64) covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
 **AArch64 target complete:** with `--target linux-aarch64` the compiler emits native ELF64 AArch64 binaries for which all **24 top-level examples** were verified under the Qiling 1.4.6 user-mode emulator — exit status and stdout match the x86-64 reference byte for byte. The x86-64 gate remains byte-identical to the previous build (24/24) and the emitted AArch64 code contains no ARMv8.0 LSE atomic instructions.
 
 ## Native downloads and source builds
 
-The [0.15.0 preview 1 release](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) is source-only. See [0.15.0 preview 2](docs/preview.md) for packaging changes and verification notes, and the [bootstrap guide](bootstrap/README.md) for local builds.
+The [0.16.0 release](https://github.com/Raghav549/Peacock/releases/tag/v0.16.0) provides the source and tested platform packages. See [0.16.0](docs/preview.md) for packaging changes and verification notes, and the [bootstrap guide](bootstrap/README.md) for local builds.
 
-### Earlier 0.14.0 native preview
+### Earlier native preview
 
 [Train an integer perceptron](docs/direct.md#शिक्षणप्रयोगः) · [Windows execution report](docs/gallery.md) · [Sanskrit role analysis](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
 
 The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
-[Download native previews](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
+[Download native releases](https://github.com/Raghav549/Peacock/releases) · [Offline code suggestions, Cursor, Claude and Codex setup](assistant/README.md)
 
 All [24 top-level examples](STATUS.md) have native source and bytecode paths without installing Python, PyTorch or Node. Graphics use headless outputs, the agent uses offline sūtra lookup, and the HTTP server requires an explicit loopback flag. See [example commands and limits](bootstrap/README.md#running-the-24-examples) for the required flags. Use the [Sanskrit command guide](bootstrap/README.md) for direct file execution, module discovery and formatting.
 
@@ -97,7 +97,7 @@ On Windows with PowerShell 7 and Zig, run from the checkout root.
 ./bootstrap/run.ps1 bootstrap/portable/render.सूत्र | Set-Content -Encoding ascii feather.ppm
 ```
 
-The 0.7.0 development build adds a native bytecode VM, transitive imports, neural training and a raster canvas. Run trusted local files with PowerShell 7 after the initial build. The VM uses its own PKB encoding. Reference .बीज files, model declarations and the full graphics stack still need Python.
+An earlier development build adds a native bytecode VM, transitive imports, neural training and a raster canvas. Run trusted local files with PowerShell 7 after the initial build. The VM uses its own PKB encoding. Reference .बीज files, model declarations and the full graphics stack still need Python.
 
 See [tested outputs and historical website captures](docs/gallery.md) and [current limits](STATUS.md).
 
@@ -120,7 +120,7 @@ See [tested outputs and historical website captures](docs/gallery.md) and [curre
 
 ## 📸 Screenshots
 
-Fresh captures from the current reference runtime at commit `9854b50` (0.15.0 / language 0.4). All artwork is generated by the linked PEACOCK source, not by an external image generator. The host for these renders is the Python CPU reference implementation.
+Historical captures from commit `9854b50`; the current package is 0.16.0 (language 0.4). All artwork is generated by the linked PEACOCK source, not by an external image generator. The host for these renders is the Python CPU reference implementation.
 
 <table>
 <tr>
@@ -141,7 +141,7 @@ Fresh captures from the current reference runtime at commit `9854b50` (0.15.0 / 
 </tr>
 </table>
 
-[Reproduce the showcase and inspect current evidence](docs/gallery.md#current-reference-renders). Older platform measurements are retained in the historical gallery with their original dates and versions.
+[Reproduce the showcase and inspect reference evidence](docs/gallery.md#reference-renders-and-historical-captures). Older platform measurements are retained in the historical gallery with their original dates and versions.
 
 <details>
 <summary><b>PEACOCK brand assets</b> (coral-pink logo, social preview, banner)</summary>
@@ -357,7 +357,7 @@ Read the full story in [ARCHITECTURE.md](ARCHITECTURE.md) and the
 
 ## ⚡ Benchmarks
 
-Current reference measurement: [preview-015-2.json](benchmarks/preview-015-2.json), Linux x86-64 with CPython 3.12.16, 9 visible CPUs, 9.7 GiB RAM, source `9854b50` with documentation/preview changes in the worktree. Compile hello 0.893 ms, tour 9.181 ms, VM tight loop 1.867M steps/s. These are local in-process medians, not cross-language speed comparisons.
+Historical reference measurement: [release-016.json](benchmarks/release-016.json), Linux x86-64 with CPython 3.12.16, 9 visible CPUs, 9.7 GiB RAM, source `9854b50` with documentation/preview changes in the worktree. The current package is 0.16.0. Compile hello 0.893 ms, tour 9.181 ms, VM tight loop 1.867M steps/s. These are local in-process medians, not cross-language speed comparisons.
 
 Historical measurements with `./bin/peacock bench --json benchmarks/reference-machine.json` on **2026-12-15**, commit `fbdfb0a`,
 CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
@@ -394,7 +394,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 | **[SPECIFICATION.md](SPECIFICATION.md)** | Normative language description |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System design and phase map |
 | **[STATUS.md](STATUS.md)** · **[ROADMAP.md](ROADMAP.md)** | Honest current state and plans |
-| **[0.7.0 development notes](docs/release-notes/v0.7.0.md)** · **[0.6.0 development notes](docs/release-notes/v0.6.0.md)** · **[docs/release-notes/v0.5.0.md](docs/release-notes/v0.5.0.md)** · **[docs/release-notes/v0.4.0.md](docs/release-notes/v0.4.0.md)** · **[CHANGELOG.md](CHANGELOG.md)** | Release history |
+| **[Current release notes](docs/release-notes/v0.16.0.md)** · **[Changelog](CHANGELOG.md)** | Release history |
 | **[🎮 Playground](https://raghav549.github.io/Peacock/playground/)** | Run PEACOCK in your browser (WebAssembly Python) |
 
 ---
@@ -417,9 +417,9 @@ changing the language.
 
 ---
 
-## ⚠️ Known limitations (0.15.0 preview 2)
+## ⚠️ Known limitations (0.16.0)
 
-- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives and it resolves the 1,153 expanded `अङ्क`/`तर्क` commands natively; the 2,185-symbol registry is not embedded in it. The reference toolchain still uses Python.
+- **Full-language self-hosting remains open.** [सङ्कलक](docs/sankalak.md) compiles itself natively and runs the examples, but misses parts of the language. Its portable library covers the original 174 catalogued natives and it resolves the 1,153 expanded `अङ्क`/`तर्क` commands natively; the 2,185-symbol registry is not embedded wholesale; native `dump-json` parity is covered, and the reference toolchain still uses Python.
 - Phases 5–9 and 11 of the roadmap are **partial**; some planned features are stubs.
 - OpenCL device-parity and X11 tests are **skipped** in headless CI environments.
 - No PyPI package yet — install from GitHub (see Quick start).
@@ -435,7 +435,7 @@ changing the language.
 3. **Editor tooling** — VS Code grammar exists ([editors/vscode/](editors/vscode/));
    more editors next.
 4. **Native shells & packaging polish** — verified-subset C AOT ([docs/native.md](docs/native.md)).
-5. **v0.5 language surface** — per specification gap analysis in [AUDIT.md](AUDIT.md).
+5. **Language-surface gaps** — per specification gap analysis in [AUDIT.md](AUDIT.md).
 
 ---
 
@@ -452,5 +452,5 @@ changing the language.
 <p align="center">
   <img src="assets/peacock-coral.png" width="48" alt="PEACOCK coral-pink pixel-tail logo" />
   <br/>
-  <sub><b>PEACOCK</b> · v0.15.0 preview 2 · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
+  <sub><b>PEACOCK</b> · v0.16.0 · <a href="https://github.com/Raghav549/Peacock">github.com/Raghav549/Peacock</a></sub>
 </p>

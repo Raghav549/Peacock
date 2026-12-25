@@ -1,8 +1,8 @@
 # Platform hosts and native shells
 
-The native preview matrix builds Linux x64 with GCC, macOS ARM64 with Clang on macOS 26 targeting 15.0 and Windows x64 with GCC. The [workflow](../../.github/workflows/native-preview.yml) tests extracted PKB files. The separate [सङ्कलक](../sankalak.md) fixed point targets Linux x86-64.
+The native release matrix builds Linux x64 with GCC, macOS ARM64 with Clang on macOS 26 targeting 15.0 and Windows x64 with GCC. The [workflow](../../.github/workflows/native-preview.yml) tests extracted PKB files. The separate [सङ्कलक](../sankalak.md) fixed point targets Linux x86-64.
 
-The 0.6.0 native build was exercised on Windows x64 using PowerShell 7 and Zig 0.14.1. The current [Make targets](../../bootstrap/README.md) are exercised in Linux integration tests; historical Windows PowerShell evidence is not evidence of every POSIX toolchain. Display backends and language compiler support are independent.
+The historical native build was exercised on Windows x64 using PowerShell 7 and Zig 0.14.1. The current [Make targets](../../bootstrap/README.md) are exercised in Linux integration tests; historical Windows PowerShell evidence is not evidence of every POSIX toolchain. Display backends and language compiler support are independent.
 
 PEACOCK separates the language runtime from presentation and packaging. The
 following statuses distinguish executed evidence from source-only platform

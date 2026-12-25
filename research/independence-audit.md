@@ -8,11 +8,11 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **534** (23,109,277 bytes)
+- Files scanned: **535** (23,135,908 bytes)
 - Python files: **196**
 - PEACOCK `.सूत्र` files: **118**
 - C/C++ header/source files: **20**
-- Markdown files: **89**
+- Markdown files: **90**
 - JSON data files: **15**
 
 ### Source areas
@@ -20,9 +20,9 @@ repository, and `--check` in CI to detect drift.
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,090 |
-| `tests_python` | 87 | 13,983 |
-| `tools_python` | 11 | 2,681 |
-| `peacock_sources_total` | 118 | 27,655 |
+| `tests_python` | 87 | 14,015 |
+| `tools_python` | 11 | 2,704 |
+| `peacock_sources_total` | 118 | 27,841 |
 | `peacock_sources_portable` | 21 | 7,973 |
 | `peacock_sources_selfhost` | 18 | 5,843 |
 | `peacock_sources_sankalak` | 20 | 10,005 |
@@ -112,9 +112,11 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` modules: **21**
+- `bootstrap/portable` files: **21**
 - Modules embedded by `tools/embed_native.sh`: **17**
-- Portable modules not embedded: **4** `attention`, `depth`, `render`, `train`
+- Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
+- Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
+- Importable portable modules not embedded: **0** none
 - `bootstrap/library.inc` size: **2,118,130 bytes**
 
 ## External dependency inventory
@@ -128,7 +130,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Test inventory (static)
 
-- Test files: **87**; test methods: **1019**
+- Test files: **87**; test methods: **1020**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
@@ -146,16 +148,17 @@ repository, and `--check` in CI to detect drift.
 ## Documented boundaries
 
 - The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.
-- The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.
+- The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.
 - C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.
 - assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.
-- Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present.
+- Local 0.16.0 fixed-point verification is Linux x86-64; Linux AArch64 target execution is recorded as historical hosted evidence, while Windows/macOS target execution remains subject to hosted workflows. Cross-builds alone are not target-execution evidence.
 
 ## Honest reading of this audit
 
 The audit counts what is present; it does not turn the Python reference
 toolchain into a self-hosted implementation. The symbol registry is a real,
-tested Python-reference component; the expanded command catalog is now native
+tested Python-reference component with native PEACOCK JSON serialization and
+byte-parity regression coverage; the expanded command catalog is now native
 in the सङ्कलक compiler as well. The
 standalone सङ्कलक compiler remains a separate, Linux x86-64, fixed-point
 native path covering the original 174 natives and — since the native catalog

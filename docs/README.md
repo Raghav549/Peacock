@@ -4,7 +4,7 @@
 
 [PEACOCK Public License 1.0](../LICENSE.md) · [Scope and preserved notices](../licenses/README.md)
 
-Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
+Start with the [0.16.0 release scope](release-notes/v0.16.0.md), [native build](../bootstrap/README.md) or [gallery](gallery.md). For the complete reference language, follow the CLI and VM guides below.
 
 > **Start here:** [Quick start](../README.md#-quick-start) ·
 > **[Wiki](https://github.com/Raghav549/Peacock/wiki)** (tutorials → reference → troubleshooting) ·
@@ -20,7 +20,7 @@ Start with the [0.15.0 release scope](release-notes/v0.15.0.md), [native build](
 | [direct.md](direct.md) | Direct PKB and bounded Linux/Windows machine-code compiler |
 | [sankalak.md](sankalak.md) | सङ्कलक, the self-hosted x86-64 native compiler: build, coverage, differences and gaps |
 | [mathematics.md](mathematics.md) | Unlimited integers, historical algorithms, the 2,185-symbol registry and expanded command catalog, with sources, limits and tests |
-| [release-notes/v0.15.0.md](release-notes/v0.15.0.md) | 0.15.0 preview scope, verification and honest boundaries |
+| [release-notes/v0.16.0.md](release-notes/v0.16.0.md) | 0.16.0 release scope, verification and honest boundaries |
 | [language/sanskrit.md](language/sanskrit.md) | Sanskrit vocabulary, Pāṇinian foundations, Unicode rules, and research boundaries |
 | [language/vyakarana.md](language/vyakarana.md) | complete sūtra text corpus, executable pratyāhāra/sandhi, CLI and literature scope |
 | [language/modules.md](language/modules.md) | Reference and native module resolution, qualifiers and aliases |

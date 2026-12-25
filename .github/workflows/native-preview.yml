@@ -1,10 +1,10 @@
-name: Native preview
+name: Native release
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
-    tags: ['v*-preview.*']
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -97,11 +97,22 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
-      - name: Publish tested native previews
+      - name: Publish tested native releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF_NAME" = "$(python3 tools/preview.py)"
+          tag=$(python3 tools/preview.py)
+          test "$GITHUB_REF_NAME" = "$tag"
+          release_title="PEACOCK $tag"
+          release_notes="docs/preview.md"
+          release_args=()
+          if [[ "$tag" == *-preview.* ]]; then
+            release_title="PEACOCK $tag native preview"
+            release_args+=(--prerelease)
+          else
+            release_notes="docs/release-notes/v${tag#v}.md"
+          fi
+          test -f "$release_notes"
           for platform in linux-x64 windows-x64 macos-arm64; do
             base="Peacock-$GITHUB_REF_NAME-$platform"
             test "$(jq -r .commit "$base.json")" = "$(git rev-parse HEAD)"
@@ -109,6 +120,7 @@ jobs:
           done
           cp research/independence-audit.json dependencies.json
           sha256sum Peacock-*.zip Peacock-*.json dependencies.json > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
-            --title "PEACOCK $GITHUB_REF_NAME native preview" --notes-file docs/preview.md \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$release_title" --notes-file "$release_notes" \
+            "${release_args[@]}" \
             Peacock-*.zip Peacock-*.json dependencies.json SHA256SUMS

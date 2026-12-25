@@ -199,7 +199,7 @@ The compiler translates control.सूत्र to control.inc. The build checks
 
 Regenerate the linguistic tables with `python tools/embed_grammar.py`. The generated grammar.inc embeds corpus and morphology data for offline use. A native build uses the committed translations and tables.
 
-Bundled PEACOCK sources come from the immutable virtual files in library.inc. Regenerate them with `bash tools/embed_native.sh` after editing the corresponding portable modules. The compiler loads these modules on import. The dense declaration parser accepts the two-input, two-output examples with linear or ReLU hidden layers, cross-entropy and Adam. Mini-batch training uses a seeded shuffle in 0.11. See [example coverage](../STATUS.md).
+Bundled PEACOCK sources come from the immutable virtual files in library.inc. Regenerate them with `bash tools/embed_native.sh` after editing the corresponding portable modules. The compiler loads these modules on import. The dense declaration parser accepts the two-input, two-output examples with linear or ReLU hidden layers, cross-entropy and Adam. Mini-batch training uses a seeded shuffle. See [example coverage](../STATUS.md).
 
 ```sh
 build/native/peacockvm < examples/xor.सूत्र

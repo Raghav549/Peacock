@@ -34,7 +34,7 @@ diagnostics, documentation and status report agree.
 
 ## Development setup
 
-Requirements for the reference runtime: Python 3.11+ and a POSIX shell, with no third-party runtime packages. For the reference CI workflow install pytest and flake8; native preview builds have additional toolchain requirements listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+Requirements for the reference runtime: Python 3.11+ and a POSIX shell, with no third-party runtime packages. For the reference CI workflow install pytest and flake8; native release builds have additional toolchain requirements listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
 ```bash
 git clone <repository>

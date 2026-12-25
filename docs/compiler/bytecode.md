@@ -34,14 +34,14 @@ labels, terminators and binop operand types.
 
 ## Bytecode image
 
-This is an illustrative reference image header for package version 0.15.0 and language 0.4, not the literal current output of the hello example. Use `peacock disasm` for actual instructions.
+This is an illustrative reference image header for package version 0.16.0 and language 0.4, not the literal current output of the hello example. Use `peacock disasm` for actual instructions.
 
 ```json
 {
   "format": "peacock-bytecode",
   "format_version": 1,
   "language_version": "0.4",
-  "compiler_version": "0.15.0",
+  "compiler_version": "0.16.0",
   "module": "hello",
   "uses": ["nn"],
   "source_path": "examples/hello.सूत्र",

@@ -2,7 +2,7 @@
 
 This historical inspection predates the [standalone Linux compiler](sankalak.md). Its findings below describe the pinned baseline, not the current release: [user-file modules](language/modules.md) now exist in the reference and native paths (with different resolution rules), and the standalone Linux compiler has its own conservative collector. The [dependency inventory](../research/independence-audit.md) separates reference imports, build prerequisites and seed files.
 
-For 0.6.0 count the native rebuild separately. The checked-in C seed and PEACOCK compiler bypass CPython. Recreating the seed with the reference compiler, running unittest and executing the full CLI still use CPython.
+For the current 0.16.0 source, count the native rebuild separately. The checked-in C seed and PEACOCK compiler bypass CPython. Recreating the seed with the reference compiler, running unittest and executing the full CLI still use CPython.
 
 ## Source and method
 

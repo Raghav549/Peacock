@@ -1,4 +1,4 @@
-# PEACOCK 0.15.0 preview 2 native package
+# PEACOCK native packages
 
 The [experimental direct compiler](../docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
@@ -94,13 +94,13 @@ export LC_ALL
 ./fit bootstrap/compiler.सूत्र bootstrap/portable/*.सूत्र -- bootstrap/control.सूत्र > candidate.inc
 ```
 
-The separate frequency index uses `python assistant/train.py`. The original base training script in 0.9 used CPU PyTorch 2.16.0. Retraining the base on the current corpus changes the vocabulary and requires regenerating the projection. The distributed model includes its weights. To rebuild without Python, use `make -f bootstrap/Makefile tools` or PowerShell 7 and `./bootstrap/build.ps1 -Rebuild`.
+The separate frequency index uses `python assistant/train.py`. The original base training script used CPU PyTorch 2.16.0. Retraining the base on the current corpus changes the vocabulary and requires regenerating the projection. The distributed model includes its weights. To rebuild without Python, use `make -f bootstrap/Makefile tools` or PowerShell 7 and `./bootstrap/build.ps1 -Rebuild`.
 
 `peacock-assist fix` reads a source document and prints a proposed edit for simple missing statement semicolons. This is a rule-based preview. The CLI does not change files. The editor command and MCP bridge pass the edit through the subset compiler before offering it. Review changes for multiline expressions.
 
 ## Editors and agents
 
-For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.15.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
+For VS Code, Cursor or another compatible extension host, copy the included editors/vscode directory to the host's extensions directory as peacock-language.peacock-language-0.16.0, then restart it. Set peacock.nativeDirectory in user settings to the absolute extracted directory containing both executables. Open a trusted .सूत्र document, request completions, or run PEACOCK Repair missing semicolons from the command palette. Edits remain unsaved and undoable.
 
 For Cursor or Claude Desktop, merge this server entry into the client's MCP settings. Use the full path to peacock-mcp.exe on Windows or peacock-mcp on macOS and Linux. The server includes its own compiler and model. No Node installation or shell is required.
 

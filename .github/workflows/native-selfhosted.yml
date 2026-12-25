@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "arena/**"]
-    tags: ['v*-preview.*']
+    tags: ['v*']
   pull_request:
     branches: [main]
 

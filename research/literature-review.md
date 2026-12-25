@@ -2,7 +2,7 @@
 
 Use the [primary-text ledger](primary-texts.md) for edition-level qualifications. The [symbol registry](symbols.md) groups entries by provenance so modern constructions can be identified separately.
 
-For the project’s subsequent implementation see [native compiler verification](../docs/release-notes/v0.6.0.md). A fixed point demonstrates repeatability for one source and leaves compiler trust as a separate question.
+For the project’s subsequent implementation see [current compiler verification](../docs/release-notes/v0.16.0.md). A fixed point demonstrates repeatability for one source and leaves compiler trust as a separate question.
 
 Scope: the mechanisms PEACOCK uses or plans to use. This is a design-oriented
 review, not an exhaustive survey. Citation keys refer to

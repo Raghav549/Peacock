@@ -33,6 +33,8 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/symbol_registry.सू�
     native_exec "./symbol-registry$ext" verify
     test "$(native_exec "./symbol-registry$ext" count)" = "2185"
     test "$(native_exec "./symbol-registry$ext" family primes)" = "संख्या: 300"
+    native_exec "./symbol-registry$ext" dump-json > symbol-registry.json
+    cmp "$root/peacock/math/data/symbols.json" symbol-registry.json
 )
 
 # The dump is a native executable too: it emits every record for independent

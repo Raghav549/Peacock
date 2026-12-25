@@ -2,48 +2,48 @@
 
 ## Current release and implementation profiles
 
-The published [0.15.0-preview.1](https://github.com/Raghav549/Peacock/releases/tag/v0.15.0-preview.1) and current source are separate evidence targets. The [0.15.0 preview 2](docs/preview.md) release adds repaired bootstrap operations, all 24 native-example checks, the completed `linux-aarch64` target (all 24 examples verified under Qiling with output identical to x86-64) and release verification; no unreleased archive is implied by these source changes.
+The [0.16.0](https://github.com/Raghav549/Peacock/releases/tag/v0.16.0) release and current source are separate evidence targets. The [0.16.0](docs/preview.md) release notes cover native registry JSON parity and stable release-tag support; the historical preview evidence for all 24 native-example checks and the completed `linux-aarch64` target remains separately identified. No archive is treated as published until the exact tagged workflows pass.
 
 | Profile | Current boundary |
 | --- | --- |
 | Python reference | Full reference-language implementation, expanded mathematical symbols and commands, richer graphics, static-site export and test/build tooling. |
-| C-backed native preview | PEACOCK guest compiler and VM control loop with C value operations and host I/O; packaged execution on Linux x64, Windows x64 and macOS ARM64; headless graphics. |
+| C-backed native VM | PEACOCK guest compiler and VM control loop with C value operations and host I/O; packaged execution on Linux x64, Windows x64 and macOS ARM64; headless graphics. |
 | Direct PKB compiler | Reproducible experimental PKB compiler and bounded standalone integer/list/text executables for Windows and Linux x64; compiler runs on the C-backed VM. |
 | सङ्कलक | Self-reproducing static Linux compiler (x86-64 default, AArch64 via `--target linux-aarch64`) and portable runtime in PEACOCK. Not yet a full cross-platform or reference-language replacement. |
 
 See [dependency boundaries](DEPENDENCIES.md), [security profiles](SECURITY.md) and the [independence audit](research/independence-audit.md). The older milestones below are historical evidence rather than current release guarantees.
 
-## 0.15.0 preview: Sanskrit mathematics and command expansion
+## 0.16.0 release: Sanskrit mathematics and command expansion
 
 [Mathematics](docs/mathematics.md) · [Symbols](research/symbols.md) · [Commands](research/commands.md) · [Audit](research/independence-audit.md) · [Primary texts](research/primary-texts.md)
 
 The Python reference toolchain now has an executable **2,185-symbol** Sanskrit mathematical registry (`peacock/math/symbols.py`, unique ids/glyphs/names/definitions, all with executable bindings; 528 `attested`, 43 `modern-generalization`, 10 `conventional`, 1,604 `peacock-original`) and an expanded native catalog of **1,327 commands** (`peacock/math/catalog.py`): the original 174 entries are preserved and 1,153 distinct commands were added under `अङ्क` and `तर्क` (300 primes, 149 factorials, 199 unit fractions, 249 radicals, 256 ternary truth functions), all with Sanskrit names, docs, examples and independent verification. New source ledger [research/primary-texts.md](research/primary-texts.md) records what was verified on 2026-12-23 and separates attested sources from modern generalizations and PEACOCK-original definitions; 23 bibliography entries were added (237 keys). [research/independence-audit.md](research/independence-audit.md) records the current repository inventory and boundaries via `tools/independence_audit.py`.
 
-**Honest boundary:** the symbol registry remains a Python-reference component. The standalone Linux x86-64 सङ्कलक compiler resolves the 1,153 expanded commands natively and its portable library covers the original 174 catalogued natives; the symbol registry is not embedded; the optional `torch` import in `assistant/neural.py` remains the only third-party Python import found by the audit.
+**Honest boundary:** the symbol registry remains Python-authoritative, with native PEACOCK `dump-json` output checked byte-for-byte by native and integration regressions. The standalone Linux x86-64 सङ्कलक compiler resolves the 1,153 expanded commands natively and its portable library covers the original 174 catalogued natives; the optional `torch` import in `assistant/neural.py` remains the only third-party Python import found by the audit.
 
-## Unreleased: सङ्कलक native compiler
+## सङ्कलक native compiler
 
 [Guide, coverage and gaps](docs/sankalak.md)
 
-A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. Stage 2 and stage 3 are byte-identical (2,681,448 bytes). All 24 top-level examples type-check; the 10 compiled smoke examples execute cleanly. It builds from a native seed without C or Python. All 174 original catalogued native functions now have PEACOCK library implementations in compiled programs (including auto-loaded `आयामीकरण`, general `तन्त्रजाल` training/eval/`conv2d`/`.ज्ञान` v1 model save & load with pure-PEACOCK SHA-256, bi-directionally verified against Python), and compiled binaries now support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`, `--grant`/`अनुज्ञा`, `--root`/`मूलपथ` with `PE4001`/`PE4002`/`PE5002` enforcement). The 1,153 expanded `अङ्क`/`तर्क` commands are now native: `अर्थ` range-checks the Devanagari index in the name, `उत्पादक` pushes it as a compile-time constant, and PEACOCK runtime functions in `आधारगणितम्.सूत्र` compute the value; `उपयोग अङ्क`/`उपयोग तर्क` are accepted as built-in namespaces. `tests/integration/test_native_catalog.py` compiles one program calling all 1,153 commands and compares every value with the Python reference, plus per-family range/name/arity/type diagnostics and byte-identical output for `examples/math/अङ्कपरिवार.सूत्र`. `अङ्क.क्रमगुणन_क` returns exact decimal text (the native integer is 64-bit) while printing identically. Other platforms (Windows/macOS x86-64/ARM64) remain unported.
+A compiler and runtime written in PEACOCK emit static Linux x86-64 executables. The current local fixed-point rebuild is **4,375,844 bytes**, with stage comparisons passing; native registry, JSON parity, argument, and neural regressions also pass. It builds from a native seed without C or Python. Historical 24-example and Linux AArch64 evidence is retained separately from the current local run. All 174 original catalogued native functions now have PEACOCK library implementations in compiled programs (including auto-loaded `आयामीकरण`, general `तन्त्रजाल` training/eval/`conv2d`/`.ज्ञान` v1 model save & load with pure-PEACOCK SHA-256, bi-directionally verified against Python), and compiled binaries now support an opt-in run-time capability sandbox (`--sandbox`/`नियन्त्रित`, `--grant`/`अनुज्ञा`, `--root`/`मूलपथ` with `PE4001`/`PE4002`/`PE5002` enforcement). The 1,153 expanded `अङ्क`/`तर्क` commands are now native: `अर्थ` range-checks the Devanagari index in the name, `उत्पादक` pushes it as a compile-time constant, and PEACOCK runtime functions in `आधारगणितम्.सूत्र` compute the value; `उपयोग अङ्क`/`उपयोग तर्क` are accepted as built-in namespaces. `tests/integration/test_native_catalog.py` compiles one program calling all 1,153 commands and compares every value with the Python reference, plus per-family range/name/arity/type diagnostics and byte-identical output for `examples/math/अङ्कपरिवार.सूत्र`. `अङ्क.क्रमगुणन_क` returns exact decimal text (the native integer is 64-bit) while printing identically. Windows/macOS target execution remains gated by the hosted workflows; cross-builds alone are not target-execution evidence.
 
-## 0.14.0 experimental runtime
+## Earlier experimental runtime
 
 [Standalone profile](docs/direct.md) · [Training results](docs/gallery.md) · [Grammar evidence](research/sound-ranges.md#voice-and-case-candidates-in-the-native-vm)
 
 Windows and Linux x86-64 programs can call functions recursively, update shared integer lists and train a small perceptron. Each target has 17 execution cases. The compiler still needs its C-built VM. The standalone allocator has a fixed capacity and no collector.
 
-## 0.13.0 experimental compiler
+## Earlier experimental compiler
 
 [Rebuild and executable checks](docs/direct.md) · [Sound ranges](research/sound-ranges.md) · [Remaining engineering](ROADMAP.md#independence-audit)
 
 The PKB compiler reproduces its image through two direct emissions. The C-built host remains necessary. Only the limited x86-64 profile runs standalone. The previous preview below records the VM example coverage.
 
-## 0.12.0 native preview
+## Earlier native VM checkpoint
 
-[Commands and feature limits](bootstrap/README.md#running-the-24-examples) · [Release](https://github.com/Raghav549/Peacock/releases/tag/v0.12.0-preview.1)
+[Commands and feature limits](bootstrap/README.md#running-the-24-examples) · [Release archive](https://github.com/Raghav549/Peacock/releases)
 
-The native package exercises all 23 top-level examples from unchanged source and bytecode. This includes the 11 examples from 0.11 and the following additions.
+The native package exercises all 23 top-level examples from unchanged source and bytecode. This includes 11 earlier examples and the following additions.
 
 | Examples | Native behaviour |
 | --- | --- |
@@ -59,17 +59,17 @@ The native implementation covers the example paths. Full reference semantics, li
 
 ![PEACOCK software rasterizer output](docs/assets/screenshots/native-spectral-012.png)
 
-## 0.11.0 native preview
+## Earlier native VM checkpoint (continued)
 
 The [native commands](bootstrap/README.md) open .सूत्र files directly. The PEACOCK compiler discovers transitive imports. The native tools include a self-hosted formatter, compilation checks and a PKB disassembler. The VS Code and Cursor extension exposes formatting, checking, inspection and execution.
 
-Eleven of the 23 top-level examples run in the native VM. The nine from 0.10 are joined by **spiral** (use `--steps 1000000000` for 250 training epochs) and **transformer_demo** (initialization of 976 real trainable parameters). Sequence initialization supports attention projections, normalization, transformer blocks and dense layers. The sequence DSL has no full forward pass or training yet. The PEACOCK spiral generator uses a seeded random stream distinct from the reference implementation.
+Eleven of the 23 top-level examples run in the native VM. Nine earlier examples are joined by **spiral** (use `--steps 1000000000` for 250 training epochs) and **transformer_demo** (initialization of 976 real trainable parameters). Sequence initialization supports attention projections, normalization, transformer blocks and dense layers. The sequence DSL has no full forward pass or training yet. The PEACOCK spiral generator uses a seeded random stream distinct from the reference implementation.
 
 The remaining twelve examples are aurora, autonomous_agent, colour_lab, colour_spectral, http_server, present, scene3d, spectral_scene, tensors, ui_builder, ui_events and vyakarana. The VM still has a C host. The full compiler and remaining modules require Python. Rebuilding the original neural assistant from scratch still uses PyTorch. The shipped tools use the included model weights.
 
-## 0.10.0 native preview
+## Earlier native VM checkpoint (initial archive)
 
-[Download the preview](https://github.com/Raghav549/Peacock/releases/tag/v0.10.0-preview.1) for Windows x64, Linux x64 or macOS ARM64. The unsigned archives include source and PKB for nine of the 23 top-level examples. Run trusted code only.
+[Download earlier archives](https://github.com/Raghav549/Peacock/releases) for Windows x64, Linux x64 or macOS ARM64. The unsigned archives include source and PKB for nine of the 23 top-level examples. Run trusted code only.
 
 | Tested examples | Native coverage |
 | --- | --- |
@@ -82,28 +82,27 @@ The remaining 14 examples still require the reference path. They cover colour an
 
 [PEACOCK control flow](bootstrap/control.सूत्र) now manages calls, returns, jumps, loops and exception transfers. The VM dispatch loop, bytecode loader, values, math primitives and host services still use C. Python remains necessary for the full reference toolchain. [Local neural adaptation](assistant/README.md) uses the frozen base model without importing PyTorch.
 
-## 0.9.0 native preview
+## Earlier native VM checkpoint (initial examples)
 
 The standalone MCP server compiles submitted source without executing it. The [local transformer](assistant/README.md) uses checked-in quantized weights. Attention and depth rasterization run as PEACOCK modules. The hosted runtime is still C. Complete reference .बीज compatibility, the model DSL and interactive graphics remain separate work.
 
-## 0.7.0 development build
+## Earlier development build
 
 The [native VM](bootstrap/README.md) executes the self-compiler and all ten kernels. It accepts source or PKB bytecode, with a file launcher for transitive imports. The portable network and canvas examples are tested against the reference runtime. The full .बीज verifier, model DSL, tensor engine, 3D graphics and interactive display remain on the Python path.
 
-See [0.7.0 results and reproducible setup](docs/release-notes/v0.7.0.md).
+The earlier results are historical; see the [current release notes](docs/release-notes/v0.16.0.md) for current verification.
 
-## 0.6.0 checkpoint
+## Earlier compiler checkpoint
 
-The Zig-enabled Windows run passed 829 of 837 tests with eight environment skips and no failures. See [regression results](docs/release-notes/v0.6.0.md) and [output captures](docs/gallery.md). On Windows the seed and two subsequent generations emitted identical C. The native compiler builds itself and all ten standalone kernels. The complete VM, models and graphics still use Python.
+The Zig-enabled Windows run passed 829 of 837 tests with eight environment skips and no failures. See [current release evidence](docs/release-notes/v0.16.0.md) and [output captures](docs/gallery.md). On Windows the seed and two subsequent generations emitted identical C. The native compiler builds itself and all ten standalone kernels. The complete VM, models and graphics still use Python.
 
-## Historical measurements from the 0.5 series
+## Historical measurements from earlier development
 
-Last verified: **2026-12-15** for **v0.5.0** (the v0.5.0 plans — strict-source,
-artifact security, colour, native conv2d/solve, differential benchmark,
-pipeline chaining, playground route — re-verified in §1; earlier baseline
-2026-11-03 for v0.4.0);
-not a released/tagged upstream version). Re-run the commands before relying on
-any number. Canonical source extension: `.सूत्र`. The compiler is **not
+The earlier development series recorded strict-source mode, artifact security,
+colour, native conv2d/solve, differential benchmark, pipeline chaining, and
+playground-route checks. These are historical measurements, not a released or
+tagged upstream version. Re-run the commands before relying on any number.
+Canonical source extension: `.सूत्र`. The compiler is **not
 self-hosting** (`peacock.tools.bootstrap --pipeline` chains all 7
 PEACOCK-written kernel stages on the hello/xor/tour mini-corpus and proves
 byte-identical `.बीज` stdout and artifact bytes against the Python compiler,
@@ -118,14 +117,13 @@ not upstream acceptance.
 ### Complete suite
 
 ```bash
-python -m unittest discover -s tests -q
-# Ran 814 tests in 253.9 s on 2026-12-20 (788 at v0.5.0 + 26 in the
-# graphics/colour increment: 16 spectral + 8 renderer + 2 integration; earlier
-# 668 at v0.4.0 + 120 across the v0.5.0 plans:
-# 23 strict-source + 46 artifact security + 27 colour + 16 conv/linalg
-# + 3 differential benchmark + 5 pipeline parity)
-# OK (skipped=2)
+python3 -m unittest discover -s tests -t . -q
+# Ran 1020 tests
+# OK (skipped=3)
 ```
+
+The native-only runner also passed the 2,185-entry registry, byte-for-byte JSON
+parity, argument, and neural regressions on Linux x86-64.
 
 New in 2026-11-02/03: **Transformer stack — encoder + decoder with causal & cross-attention.**
 * `peacock/intelligence/tensor.py:layer_norm`, `causal_mask(seq_q,seq_k)` and
@@ -165,7 +163,7 @@ git diff --check
 # clean
 ```
 
-Focused development runs also passed:
+Historical focused development runs also passed:
 
 | Area | Observed result |
 |---|---|
@@ -176,8 +174,8 @@ Focused development runs also passed:
 | self-host optimizer differential suite | 1/1: 16-file IR corpus lenient digest parity (Python vs PEACOCK 5-pass: const-fold/branch-fold/unreachable/peephole/DCE), 6 builtin optimizer checks |
 | self-host VM differential suite | 1/1: 17-file lenient VM-digest parity (Python VM vs PEACOCK VM 7-check kernel: checked arithmetic + CALL recursion fact(5)=120 + FINALLY supersession + STRUCT/LIST ops (MAKE_LIST/LEN/INDEX/STRUCT_NEW/FIELD), slot/jump/RET/TRY/FINALLY, call-depth/host-grant budgets + 9 checks + native/pipeline stubs), 10 selfhost kernels, 17 example programs |
 | bootstrap fixed-point | 3/3: Python fixed-point (10 selfhost programs → `.बीज` deterministic, 54,940 instr, artifact round-trip SHA-256), PEACOCK pipeline **strict** digest (via VM, **chunked literals** `CHUNK_SIZE=500` + **hash/len parity** `sha256[:16]+len`), `peacock.tools.bootstrap --write` emits `build/bootstrap/*.बीज` (`pipeline.सूत्र` now 4,460 instr/18 fns, 12 checks via wired `lex/parse/type/ir/bytecode/opt/vm` kernels) |
-| pipeline stage chaining (`--pipeline`, v0.5.0) | 3/3 programs (hello/xor/tour) × 7 kernel stages verified (tokenizer+parser via `selfhost_parser` bridges, type shadow, IR/bytecode strict, optimizer/VM recorded), chain-verified `.बीज` byte-identical to the Python-compiled reference, stdout byte-identical (xor trains to accuracy 1.0), SHA-256 digests in `build/bootstrap/pipeline-parity.json`; `tests/integration/test_pipeline_parity.py` 5/5 |
-| website + playground (v0.5.0) | 13/13 routes HTTP 200 on the local export server incl. `playground.html` (links+embeds the Pyodide runner) and `dist/playground/{index.html,peacock-pkg.zip}`; `test_website.py` 4/4; Vercel `create_deployment` attempted → **Access denied** (no deployment claimed) |
+| pipeline stage chaining (`--pipeline`, earlier development series) | 3/3 programs (hello/xor/tour) × 7 kernel stages verified (tokenizer+parser via `selfhost_parser` bridges, type shadow, IR/bytecode strict, optimizer/VM recorded), chain-verified `.बीज` byte-identical to the Python-compiled reference, stdout byte-identical (xor trains to accuracy 1.0), SHA-256 digests in `build/bootstrap/pipeline-parity.json`; `tests/integration/test_pipeline_parity.py` 5/5 |
+| website + playground (earlier development series) | 13/13 routes HTTP 200 on the local export server incl. `playground.html` (links+embeds the Pyodide runner) and `dist/playground/{index.html,peacock-pkg.zip}`; `test_website.py` 4/4; Vercel `create_deployment` attempted → **Access denied** (no deployment claimed) |
 | spectral colour engine (2026-12-20) | `tests/frontend/test_spectral.py` 16/16: Wyman et al. (2013) CMF fit vs CIE 018:2019 reference values (few-% tolerance), red-tail ratio, Planck Wien peak/ratio, black-body colour ordering, McCamy CCT round-trip, equal-energy white (x,y ≈ 1/3), Planckian-D65 approximation, spectrum algebra/validation, HDR preservation, metameric reflectance reconstruction, Kubelka-Munk mixing |
 | PBR software renderer upgrade (2026-12-20) | `tests/frontend/test_scene3d.py` 14/14: original 6 tests preserved + 8 new: smooth normals, torus/terrain counts, material validation/assignment, sky gradient + determinism, supersampling, shadow-map darkening, roughness/metallic response, exposure; `tests/integration/test_advanced_natives.py` runs `examples/colour_spectral.सूत्र` (640×240 PNG) and `examples/spectral_scene.सूत्र` through the VM |
 | real rendered previews (2026-12-20) | `./bin/peacock run examples/spectral_scene.सूत्र --grant सञ्चय --root .` → `docs/assets/screenshots/spectral_scene.png` (480×300, 3,164 triangles, 2 shadow maps, 2×2 supersampling, ACES); `examples/colour_spectral.सूत्र` → `docs/assets/screenshots/spectral_colour.png` (640×240); both viewed and in README/Wiki/docs |
@@ -190,19 +188,11 @@ proof. Focused results are included in the complete-suite total, not added to it
 
 ### Packaging and native execution
 
-A `peacock_ai-0.4.0` wheel was built without dependencies, installed into an
-empty temporary target and checked for version, all 3,983 sūtra records, four
-executable sandhi IDs and `peacock/native/runtime.{c,h}`. The same recipe
-produced the v0.5.0 wheel — `dist/peacock_ai-0.5.0-py3-none-any.whl`, sha256
-`8854a90b83944a11fa871f80f483377c234e29213b8ada07770f90be63294543` — which
-installs into an empty target reporting version `0.5.0`, codename `Fledgling`,
-language `0.4`, and all 168 natives including `nn.conv2d` and
-`colour.tone_map`. (That wheel is the historical v0.5.0 artifact; the
-2026-12-20 increment adds six natives — `colour.wavelength`,
-`colour.temperature`, `scene3d.torus`, `scene3d.terrain`,
-`scene3d.material`, `scene3d.sky` — for **174 natives** total. No new wheel
-was built in that increment.) The **installed**
-package then compiled `examples/native.सूत्र` with a host C compiler. The resulting
+Historical packaging checks built and installed wheels in empty temporary
+targets and verified package data. Those artifacts are not current 0.16.0
+release candidates; no new wheel is implied by this status page. The installed
+historical package then compiled `examples/native.सूत्र` with a host C compiler.
+The resulting
 standalone executable printed:
 
 ```text

@@ -1,10 +1,10 @@
 # PEACOCK output gallery
 
-## Current reference renders
+## Reference renders and historical captures
 
-Fresh runs on main commit `9854b50`, 2026-12-23 UTC, toolchain 0.15.0 (language 0.4). The reference CLI used Python 3.12 on a Linux x86-64 cloud machine. The pixels below were produced by PEACOCK's own CPU renderer from `.सूत्र` programs; they do not demonstrate GPU acceleration or a Python-free full graphics backend.
+Historical runs on main commit `9854b50`, 2026-12-23 UTC; the current toolchain is 0.16.0 (language 0.4). The reference CLI used Python 3.12 on a Linux x86-64 cloud machine. The pixels below were produced by PEACOCK's own CPU renderer from `.सूत्र` programs; they do not demonstrate GPU acceleration or a Python-free full graphics backend.
 
-| Current result | Reproducible source |
+| Historical result | Reproducible source |
 |---|---|
 | [Burger assembled](assets/screenshots/current/burger-assembled.png) | [Burger-assembled.सूत्र](../examples/showcase/Burger-assembled.सूत्र) |
 | [Burger exploded](assets/screenshots/current/burger-exploded.png) | [Burger-exploded.सूत्र](../examples/showcase/Burger-exploded.सूत्र) |
@@ -21,7 +21,7 @@ Fresh runs on main commit `9854b50`, 2026-12-23 UTC, toolchain 0.15.0 (language 
 
 The burger program uses 17,392 triangles; both 640 × 800 pictures were rendered independently with 2×2 supersampling. The orbital studio uses 4,236 triangles. These are stylized procedural objects. See the [showcase README](../examples/showcase/README.md) for commands. The static website generator also exported all 13 pages on this checkout; a new browser screenshot could not be captured in the local environment, so historical captures are not presented as new.
 
-[Current machine benchmark JSON](../benchmarks/preview-015-2.json) records the environment and measured reference timings. No performance comparison against another language is implied.
+[Historical machine benchmark JSON](../benchmarks/release-016.json) records the environment and measured reference timings from that earlier checkout. No performance comparison against another language is implied.
 
 ## Historical evidence
 
@@ -55,7 +55,7 @@ The [training and rendering programs](../bootstrap/README.md) run through the fi
 
 ![Portable network predictions and feather raster](assets/screenshots/portable.png)
 
-## Windows x64 command output from 0.6.0
+## Historical Windows x64 command output
 
 These are Edge captures of formatted stdout from successful commands. The [native build instructions](../bootstrap/README.md) reproduce the tour and direct module binaries.
 
