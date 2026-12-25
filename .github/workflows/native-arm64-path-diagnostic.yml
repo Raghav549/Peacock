@@ -55,11 +55,20 @@ jobs:
           set -u
           . "$PWD/tools/native-exec.sh"
           root=$PWD
+          if ! command -v timeout >/dev/null 2>&1; then
+            echo '::error::timeout command is required for bounded diagnostics'
+            exit 1
+          fi
           run_prog() {
             label=$1
             shift
             log="$root/build/diagnostic-$label.log"
-            native_exec "$root/build/diagnostic/$label.exe" "$@" >"$log" 2>&1
+            timeout --kill-after=5s 20s bash -c '
+              root=$1
+              shift
+              . "$root/tools/native-exec.sh"
+              native_exec "$@"
+            ' _ "$root" "$root/build/diagnostic/$label.exe" "$@" >"$log" 2>&1
             rc=$?
             cat "$log"
             echo "DIAG-$label rc=$rc bytes=$(wc -c < "$log")"
