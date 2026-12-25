@@ -88,9 +88,19 @@ jobs:
           COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
+          out="$PWD/build/native-result-$TARGET"
+          mkdir -p "$out"
+          rc=0
           bash tools/native-target.sh "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-            "$PWD/build/native-result-$TARGET" "$COMMIT"
+            "$out" "$COMMIT" > "$out/console.log" 2>&1 || rc=$?
+          cat "$out/console.log"
+          if [ "$rc" -ne 0 ]; then
+            diagnostic=$(tail -n 20 "$out/console.log" | tr '\r\n' '  ' | cut -c1-4000 | sed 's/%/%25/g')
+            echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
+            exit "$rc"
+          fi
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: native-result-${{ matrix.target }}
           if-no-files-found: error

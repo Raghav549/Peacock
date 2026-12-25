@@ -20,6 +20,7 @@ host_os=${RUNNER_OS:-$(uname -s)}
 host_arch=$(uname -m)
 case "$host_os" in
     MINGW*|MSYS*|CYGWIN*) host_os=Windows ;;
+    macOS) host_os=Darwin ;;
 esac
 case "$host_os:$host_arch:$target" in
     Linux:x86_64:linux-x86_64|Linux:aarch64:linux-aarch64|\
