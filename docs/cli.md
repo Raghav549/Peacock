@@ -136,6 +136,11 @@ verification. The primitives (ChaCha20-Poly1305, Ed25519, HKDF-SHA256) are
 validated against RFC 8439/8032/5869 vectors but are **experimental and not
 independently reviewed** — see [SECURITY.md](../SECURITY.md).
 
+A native tool, `beej`, reads and writes the same version 1 and 2 artifacts
+without Python and adds a record-based version 3 with passphrase stretching
+and a rollback check. `peacock run` does not read version 3. See
+[security/beej-native.md](security/beej-native.md).
+
 ## Grants and sandbox
 
 Nothing is granted by default. On PE4001 (host has not granted capability) the CLI prints a hint: `hint: add --grant गणना` (or `सञ्चय/दृश्य/सञ्जाल`) with both Sanskrit and internal names.

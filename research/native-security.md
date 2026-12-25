@@ -96,9 +96,11 @@ ladder). Keyfiles and signatures were exchanged in both directions between
 `tools/kunchika.सूत्र` and the Python reference. That differential run is not a
 checked-in test.
 
-Platforms: Linux x86-64 executed natively; Linux AArch64 executed under a
-CPU emulator (all 95 cases passed, keyfile mode 0600). Windows and macOS
-binaries were only cross-compiled, not run.
+Platforms: Linux x86-64 executed natively here. The hosted workflow
+`Native self-hosted` ran the same regressions, including the `kunchika` and
+`beej` sessions, on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64
+and macOS x86-64. macOS ARM64 last ran before the `.बीज` container was added;
+see `STATUS.md` for commits and results.
 
 ### Limits
 
@@ -112,21 +114,25 @@ binaries were only cross-compiled, not run.
 - **Native-only.** The Python reference and the C VM do not implement the
   bitwise words, so they cannot load `गूढलेख`. `रक्षासङ्केत` keeps its own
   arithmetic-only SHA-256 so that it still runs on all three.
-- **Windows.** No random source is wired up, so key generation fails closed
-  there, and `सञ्चय.गुप्तलेखन` applies no owner-only ACL.
-- **Keyfile permissions are not checked on load** by the native tool (the Python
-  loader rejects group- or world-readable keyfiles).
-- **`.बीज` artifact signing and encryption still run in Python**
-  (`peacock/runtime/artifact.py`, `peacock/security/`). This library provides
-  the primitives for moving that container; the container itself has not moved.
+- **Windows permission checks are narrow.** `सञ्चय.गुप्तपठन` accepts only the
+  exact DACL that `सञ्चय.गुप्तलेखन` writes (protected, one owner-rights entry).
+  A file that is private by some other arrangement of ACLs is refused; copy the
+  secret into a file made by `kunchika keygen` or `beej passphrase`.
+- **The check and the read are separate steps on Windows** (query the DACL,
+  then read through the same handle). On POSIX the check uses `fstat` on the
+  open descriptor.
+- **`.बीज` has two implementations.** The native container
+  (`docs/security/beej-native.md`) reads and writes versions 1, 2 and 3.
+  `peacock build` and `peacock run` still use the Python code for versions 1
+  and 2 and do not read version 3.
 - With a random 96-bit nonce, do not seal more than about 2^32 messages under
   one key with `गूढलेख_पेटिकागोपनम्`.
 
 ## Fixed-point and execution evidence
 
-The latest local compiler fixed point is **4,651,716 bytes**. Both commands
+The latest local compiler fixed point is **4,732,156 bytes**. Both commands
 completed their stage comparisons and produced byte-identical `sankalak`
-binaries (SHA-256 `a5fe53e80dde88c69a716f7b667067545197f6a0caa6ecad585ed613580c4e68`):
+binaries (SHA-256 `5e1fbf42fc5e95fa18bd8a504f897b6ecaa8febb915afdabfd4e2f1687bef611`):
 
 ```bash
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
@@ -137,7 +143,7 @@ cmp /tmp/peacock-current-native-fixed/sankalak \
 
 The checked-in bootstrap seed remains the original **85,491-byte** compiler seed.
 The C-seed route is bootstrap evidence, not a C implementation of the new crypto
-module. No new hosted Windows, macOS or AArch64 execution claim is made.
+module.
 
 A second embedding into a temporary directory matched both checked-in includes:
 
@@ -163,7 +169,8 @@ resumable training and checkpoint integrity: ok
 रक्षासङ्केतपरीक्षा: सिद्धम्
 द्वयङ्कपरीक्षा: सिद्धम्
 गूढलेखपरीक्षा: सिद्धम् (95 ज्ञातोत्तराणि)
-native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, and signing-tool regressions: ok
+बीजकोशपरीक्षा: सिद्धम्
+native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, signing-tool, and artifact regressions: ok
 ```
 
 Command:
