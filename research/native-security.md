@@ -98,9 +98,8 @@ checked-in test.
 
 Platforms: Linux x86-64 executed natively here. The hosted workflow
 `Native self-hosted` ran the same regressions, including the `kunchika` and
-`beej` sessions, on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64
-and macOS x86-64. macOS ARM64 last ran before the `.बीज` container was added;
-see `STATUS.md` for commits and results.
+`beej` sessions, on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64,
+macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`).
 
 ### Limits
 

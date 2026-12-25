@@ -8,7 +8,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **567** (26,135,934 bytes)
+- Files scanned: **567** (26,135,699 bytes)
 - Python files: **197**
 - PEACOCK `.सूत्र` files: **133**
 - C/C++ header/source files: **20**

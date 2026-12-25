@@ -63,7 +63,7 @@ the stated gap; **open** — no native implementation.
 
 | Item | Status | Evidence or gap |
 |---|---|---|
-| Hosted execution of the native runner on six targets | partial | workflow `Native self-hosted`; five targets passed at `e4583be`, macOS ARM64 got no runner (see `STATUS.md`) |
+| Hosted execution of the native runner on six targets | done | workflow `Native self-hosted`, run 51835758822 at `ae7d2b1`: all six passed |
 | A check that fails when a native tool or library gains a Python or C dependency | open | `tools/independence_audit.py --check` reports inventory drift only |
 | `Native release` workflow | open | failing before this branch; not investigated |
 
