@@ -176,4 +176,56 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/kunchika.सूत्�
     esac
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, and signing-tool regressions: ok ($target)"
+# बीजकोश: the native `.बीज` container.  Versions 1 and 2 must equal the legacy
+# writer byte for byte (checked-in fixtures); version 3 must equal the
+# independent reference and reject modified, truncated, reordered, spliced
+# and replayed artifacts.  Only the fixtures are read; no other language runs.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/artifact.सूत्र" "${library[@]}" -o "$out/artifact$ext"
+(
+    cd "$out"
+    rm -rf beej-fixtures
+    mkdir beej-fixtures
+    cp "$root"/tests/fixtures/beej/*.beej "$root/tests/fixtures/beej/payload.json" "$root/tests/fixtures/beej/source.txt" beej-fixtures/
+    native_exec "./artifact$ext"
+)
+
+# बीज: the native artifact tool end to end, with a generated passphrase file
+# and key file (both owner-only, both checked by the runtime before use).
+native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "${library[@]}" -o "$out/beej$ext"
+(
+    cd "$out"
+    rm -f beej-test.pass beej-test.key beej-test.beej beej-test.out beej-legacy.beej beej-legacy.out beej-tampered.beej
+    native_exec "./beej$ext" passphrase beej-test.pass > /dev/null
+    native_exec "./kunchika$ext" keygen beej-test.key > /dev/null
+    native_exec "./beej$ext" seal --lines --name source.sutra --sequence 7 --iterations 2000 \
+        --passphrase-file beej-test.pass --key beej-test.key beej-fixtures/source.txt beej-test.beej > /dev/null
+    native_exec "./beej$ext" inspect beej-test.beej > beej-inspect.out
+    grep -q '^version   3$' beej-inspect.out
+    grep -q '^records   4 lines$' beej-inspect.out
+    native_exec "./beej$ext" verify --passphrase-file beej-test.pass --trust beej-test.key \
+        --require-signature --name source.sutra --min-sequence 7 beej-test.beej > /dev/null
+    native_exec "./beej$ext" open --passphrase-file beej-test.pass beej-test.beej beej-test.out > /dev/null
+    cmp beej-fixtures/source.txt beej-test.out
+    # Rollback, missing passphrase, wrong name and a flipped byte are all refused with status 1.
+    for refusal in "--passphrase-file beej-test.pass --min-sequence 8" "--name other.sutra --passphrase-file beej-test.pass" "--require-signature"; do
+        status=0
+        # shellcheck disable=SC2086
+        native_exec "./beej$ext" verify $refusal beej-test.beej > /dev/null || status=$?
+        test "$status" -eq 1
+    done
+    cp beej-test.beej beej-tampered.beej
+    printf 'x' >> beej-tampered.beej
+    status=0
+    native_exec "./beej$ext" verify --passphrase-file beej-test.pass beej-tampered.beej > /dev/null || status=$?
+    test "$status" -eq 1
+    # Recovered plaintext of an encrypted artifact is never written over an existing file.
+    status=0
+    native_exec "./beej$ext" open --passphrase-file beej-test.pass beej-test.beej beej-test.out > /dev/null || status=$?
+    test "$status" -eq 2
+    # The legacy (version 2) writer and reader remain available.
+    native_exec "./beej$ext" seal --legacy --key beej-test.key beej-fixtures/payload.json beej-legacy.beej > /dev/null
+    native_exec "./beej$ext" open --trust beej-test.key beej-legacy.beej beej-legacy.out > /dev/null
+    cmp beej-fixtures/payload.json beej-legacy.out
+)
+
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, signing-tool, and artifact regressions: ok ($target)"

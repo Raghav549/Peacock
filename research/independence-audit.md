@@ -8,24 +8,24 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **551** (25,611,826 bytes)
-- Python files: **196**
-- PEACOCK `.सूत्र` files: **130**
+- Files scanned: **565** (25,824,783 bytes)
+- Python files: **197**
+- PEACOCK `.सूत्र` files: **133**
 - C/C++ header/source files: **20**
 - Markdown files: **94**
-- JSON data files: **15**
+- JSON data files: **16**
 
 ### Source areas
 
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,120 |
-| `tests_python` | 87 | 14,054 |
+| `tests_python` | 88 | 14,171 |
 | `tools_python` | 11 | 2,704 |
-| `peacock_sources_total` | 130 | 32,725 |
-| `peacock_sources_portable` | 25 | 10,821 |
+| `peacock_sources_total` | 133 | 33,802 |
+| `peacock_sources_portable` | 26 | 11,369 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
-| `peacock_sources_sankalak` | 20 | 10,355 |
+| `peacock_sources_sankalak` | 20 | 10,376 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
@@ -112,12 +112,12 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` files: **25**
-- Modules embedded by `tools/embed_native.sh`: **21**
+- `bootstrap/portable` files: **26**
+- Modules embedded by `tools/embed_native.sh`: **22**
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,396,682 bytes**
+- `bootstrap/library.inc` size: **2,463,355 bytes**
 
 ## External dependency inventory
 
@@ -126,11 +126,11 @@ repository, and `--check` in CI to detect drift.
 - Third-party Python imports found by AST scan: **1**
   - `torch` in `assistant/neural.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (85,491 bytes)
-- सङ्कलक source: **20 files, 10,355 lines**
+- सङ्कलक source: **20 files, 10,376 lines**
 
 ## Test inventory (static)
 
-- Test files: **87**; test methods: **1021**
+- Test files: **88**; test methods: **1021**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
