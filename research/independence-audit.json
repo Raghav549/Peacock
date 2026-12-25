@@ -42,7 +42,7 @@
       "lines": 2704
     }
   },
-  "bytes_total": 23135908,
+  "bytes_total": 23766150,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -95,7 +95,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 8600637,
+      "bytes": 9230879,
       "files": 8
     },
     ".java": {
