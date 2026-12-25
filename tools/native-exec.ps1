@@ -47,9 +47,23 @@ try {
         }
     )
 
-    & $nativeExecutable @nativeArguments
-    if ($null -eq $LASTEXITCODE) { exit 126 }
-    exit $LASTEXITCODE
+    # Use ProcessStartInfo rather than PowerShell's native-command splatting:
+    # ArgumentList preserves empty arguments and does not re-quote Unicode or
+    # whitespace-containing paths.  No redirection is enabled, so the child
+    # inherits this process's console and standard streams.
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $nativeExecutable
+    $startInfo.WorkingDirectory = $base
+    $startInfo.UseShellExecute = $false
+    foreach ($argument in $nativeArguments) {
+        $startInfo.ArgumentList.Add([string]$argument)
+    }
+    $process = [System.Diagnostics.Process]::Start($startInfo)
+    if ($null -eq $process) { exit 126 }
+    $process.WaitForExit()
+    $exitCode = $process.ExitCode
+    $process.Dispose()
+    exit $exitCode
 } catch {
     [Console]::Error.WriteLine("native launcher: $($_.Exception.Message)")
     exit 126
