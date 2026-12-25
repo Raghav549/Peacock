@@ -1,5 +1,5 @@
 // पुस्तकालयः — बीजस्य library.inc / grammar.inc (C अक्षरमालारूपम्) इत्यतः
-// नाम-पाठ-युग्मानि निष्कासयति। आधारभूमिः: tools/embed_native.py, tools/embed_grammar.py।
+// नाम-पाठ-युग्मानि निष्कासयति। आधारभूमिः: tools/embed_native.sh, tools/embed_grammar.py।
 प्रकरण पुस्तकालयः
 
 // शीर्षपङ्क्तिः `if (... sizeof(":नाम")-1 ...` ततः `"..."` पङ्क्तयः ततः `);`।

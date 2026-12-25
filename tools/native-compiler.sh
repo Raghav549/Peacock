@@ -41,10 +41,9 @@ core=(पदविभाग विस्तारः विन्यास अ�
 library=(--library "$root/bootstrap/library.inc" --library "$root/bootstrap/grammar.inc")
 runtime_modules=(आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः)
 
-# The generated Unicode tables are checked in; verify them when Python is present.
-if command -v python3 >/dev/null; then
-    python3 "$root/tools/generate_native_unicode.py" --check
-fi
+# The generated Unicode tables are checked in.  The native build deliberately
+# does not invoke a host-language generator or verifier; CI checks the checked-in
+# tables separately when compatibility tooling is available.
 
 if [ -n "$from" ]; then
     echo "== stage1 (built by a native binary, no C)"

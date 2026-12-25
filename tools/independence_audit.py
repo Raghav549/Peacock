@@ -265,8 +265,8 @@ def collect_portable() -> dict:
     portable_dir = ROOT / "bootstrap" / "portable"
     portable_files = sorted(portable_dir.glob(f"*{SOURCE_SUFFIX}"))
     names = [path.stem for path in portable_files]
-    embed_source = (ROOT / "tools" / "embed_native.py").read_text(encoding="utf-8")
-    match = re.search(r"for name in \(([^)]*)\)", embed_source)
+    embed_source = (ROOT / "tools" / "embed_native.sh").read_text(encoding="utf-8")
+    match = re.search(r"modules=\((.*?)\)", embed_source, re.S)
     embedded = re.findall(r'"([^"]+)"', match.group(1)) if match else []
     library_inc = ROOT / "bootstrap" / "library.inc"
     return {
@@ -456,7 +456,7 @@ def render_markdown(audit: dict) -> str:
         "## Portable PEACOCK library audit",
         "",
         f"- `bootstrap/portable` modules: **{portable['portable_module_count']}**",
-        f"- Modules embedded by `tools/embed_native.py`: **{portable['embedded_module_count']}**",
+        f"- Modules embedded by `tools/embed_native.sh`: **{portable['embedded_module_count']}**",
         f"- Portable modules not embedded: **{len(portable['portable_not_embedded'])}** "
         + (", ".join(f"`{name}`" for name in portable["portable_not_embedded"]) if portable["portable_not_embedded"] else "none"),
         f"- `bootstrap/library.inc` size: **{portable['library_inc_bytes']:,} bytes**",
