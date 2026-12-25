@@ -23,6 +23,7 @@ jobs:
       - name: Build diagnostic executable
         run: |
           set -euo pipefail
+          chmod +x build/native-cross/linux-x86_64/sankalak
           build/native-cross/linux-x86_64/sankalak --target windows-arm64 \
             tests/native/arm64_runtime_diagnostic.सूत्र -o build/arm64-runtime-diagnostic.exe
       - uses: actions/upload-artifact@v6
