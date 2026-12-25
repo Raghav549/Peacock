@@ -1,4 +1,4 @@
-name: Temporary ARM64 path diagnostic
+name: Temporary ARM64 runtime diagnostic
 
 on:
   workflow_dispatch:
@@ -9,12 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  diagnostic:
-    name: ARM64 path diagnostic
-    runs-on: windows-11-arm
-    defaults:
-      run:
-        shell: bash
+  cross:
+    name: Cross-build ARM64 runtime diagnostic
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
@@ -23,7 +20,31 @@ jobs:
           path: build/native-cross
           run-id: 51749669653
           github-token: ${{ github.token }}
-      - name: Compare native path forms
+      - name: Build diagnostic executable
+        run: |
+          set -euo pipefail
+          build/native-cross/linux-x86_64/sankalak --target windows-arm64 \
+            tests/native/arm64_runtime_diagnostic.सूत्र -o build/arm64-runtime-diagnostic.exe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: arm64-runtime-diagnostic
+          path: build/arm64-runtime-diagnostic.exe
+          if-no-files-found: error
+
+  diagnostic:
+    name: Run ARM64 runtime diagnostic
+    needs: cross
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: arm64-runtime-diagnostic
+          path: build/diagnostic
+      - name: Execute file and argument checks
         env:
           PEACOCK_NATIVE_PWSH: '1'
           PEACOCK_NATIVE_PWSH_SCRIPT: ${{ github.workspace }}/tools/native-exec.ps1
@@ -32,38 +53,13 @@ jobs:
           set -u
           . "$PWD/tools/native-exec.sh"
           root=$PWD
-          compiler="$root/build/native-cross/windows-arm64/sankalak.exe"
-          run_case() {
-            label=$1
-            shift
-            echo "DIAG-BEGIN $label"
-            log="$root/build/diagnostic-$label.log"
-            "$@" >"$log" 2>&1
-            rc=$?
-            cat "$log"
-            echo "DIAG-END $label rc=$rc"
-            if [ "$rc" -ne 0 ]; then
-              diagnostic=$(tail -n 5 "$log" | tr '\r\n' '  ' | cut -c1-1200)
-              echo "::error::DIAG $label rc=$rc $diagnostic"
-            fi
-          }
-          (
-            cd "$root/सङ्कलक"
-            run_case relative-unicode native_exec "$compiler" --runtime ./ --target windows-arm64 --check आदेशः.सूत्र
-          )
-          (
-            cd "$root"
-            run_case absolute-unicode native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check "$root/सङ्कलक/आदेशः.सूत्र"
-          )
-          (
-            cd "$root"
-            run_case relative-ascii native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check examples/hello.सूत्र
-          )
-          (
-            cd "$root"
-            run_case absolute-ascii native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check "$root/examples/hello.सूत्र"
-          )
-          run_case catalog native_exec "$compiler" --catalog
-          run_case help native_exec "$compiler" --help
-          run_case noargs native_exec "$compiler"
+          log="$root/build/diagnostic-runtime.log"
+          native_exec "$root/build/diagnostic/arm64-runtime-diagnostic.exe" one "two words" "" >"$log" 2>&1
+          rc=$?
+          cat "$log"
+          echo "DIAG-RUNTIME rc=$rc"
+          if [ "$rc" -ne 0 ]; then
+            diagnostic=$(tail -n 8 "$log" | tr '\r\n' '  ' | cut -c1-1600)
+            echo "::error::DIAG-RUNTIME rc=$rc $diagnostic"
+          fi
           exit 0
