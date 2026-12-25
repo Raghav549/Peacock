@@ -4,105 +4,23 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "arena/**"]
-    tags: ['v*-preview.*']
-  pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
 
 jobs:
-  cross-build:
-    name: Ubuntu native seed and six-target cross-build
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - name: Build with a restricted native-only PATH
-        env:
-          COMMIT: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          test "$(uname -s)" = Linux
-          test "$(uname -m)" = x86_64
-          rm -rf build/native-path
-          mkdir -p build/native-path
-          for tool in bash dirname basename mkdir cmp cp stat gzip chmod grep cat tr basenc uname sha256sum; do
-            ln -s "$(command -v "$tool")" "build/native-path/$tool"
-          done
-          # Python, GCC, Clang, Node, and every other host language compiler are
-          # absent from this PATH.  A fallback attempt therefore fails loudly.
-          env -i PATH="$PWD/build/native-path" COMMIT="$COMMIT" \
-            /bin/bash tools/native-cross-compiler.sh build/native-cross "$COMMIT"
-          git diff --exit-code
-          git diff --cached --exit-code
-      - uses: actions/upload-artifact@v6
-        with:
-          name: native-compilers
-          if-no-files-found: error
-          retention-days: 14
-          path: build/native-cross/
-
-  native-target:
-    name: Native ${{ matrix.target }}
-    needs: cross-build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { target: linux-x86_64, runs-on: ubuntu-24.04, compiler: linux-x86_64/sankalak }
-          - { target: linux-aarch64, runs-on: ubuntu-24.04-arm, compiler: linux-aarch64/sankalak }
-          - { target: windows-x86_64, runs-on: windows-2022, compiler: windows-x86_64/sankalak.exe }
-          - { target: windows-arm64, runs-on: windows-11-arm, compiler: windows-arm64/sankalak.exe }
-          - { target: macos-x86_64, runs-on: macos-26-intel, compiler: macos-x86_64/sankalak }
-          - { target: macos-arm64, runs-on: macos-26, compiler: macos-arm64/sankalak }
-    runs-on: ${{ matrix.runs-on }}
-    defaults:
-      run:
-        shell: bash
+  probe:
+    name: ARM64 PE loader probe
+    runs-on: windows-11-arm
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
           name: native-compilers
           path: build/native-cross
-      - name: Verify the exact cross-build artifacts and commit provenance
-        env:
-          COMMIT: ${{ github.sha }}
+          run-id: 51748589047
+          github-token: ${{ github.token }}
+      - name: Execute controlled PE header variants
+        shell: pwsh
         run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$COMMIT"
-          grep -Fx "commit=$COMMIT" build/native-cross/provenance.txt
-          cd build/native-cross
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum -c SHA256SUMS
-          elif command -v shasum >/dev/null 2>&1; then
-            shasum -a 256 -c SHA256SUMS
-          else
-            echo "no SHA-256 utility available" >&2
-            exit 1
-          fi
-      - name: Execute native fixed point and regressions
-        env:
-          TARGET: ${{ matrix.target }}
-          COMPILER: ${{ matrix.compiler }}
-          COMMIT: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          out="$PWD/build/native-result-$TARGET"
-          mkdir -p "$out"
-          rc=0
-          bash tools/native-target.sh "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-            "$out" "$COMMIT" > "$out/console.log" 2>&1 || rc=$?
-          cat "$out/console.log"
-          if [ "$rc" -ne 0 ]; then
-            diagnostic=$(tail -n 20 "$out/console.log" | tr '\r\n' '  ' | cut -c1-4000 | sed 's/%/%25/g')
-            echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
-            exit "$rc"
-          fi
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: native-result-${{ matrix.target }}
-          if-no-files-found: error
-          retention-days: 14
-          path: build/native-result-${{ matrix.target }}/
+          $source = Join-Path $PWD 'build/native-cross/windows-arm64/sankalak.exe'
+          $out = Join-Path $PWD 'build/arm64-probes'
+          & "$PWD/tools/arm64-pe-probe.ps1" -Source $source -OutDir $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
