@@ -28,6 +28,7 @@ jobs:
           PEACOCK_NATIVE_PWSH: '1'
           PEACOCK_NATIVE_PWSH_SCRIPT: ${{ github.workspace }}/tools/native-exec.ps1
         run: |
+          set +e
           set -u
           . "$PWD/tools/native-exec.sh"
           root=$PWD
