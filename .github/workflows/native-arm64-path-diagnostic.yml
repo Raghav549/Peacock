@@ -37,11 +37,14 @@ jobs:
             label=$1
             shift
             echo "DIAG-BEGIN $label"
-            "$@"
+            log="$root/build/diagnostic-$label.log"
+            "$@" >"$log" 2>&1
             rc=$?
+            cat "$log"
             echo "DIAG-END $label rc=$rc"
             if [ "$rc" -ne 0 ]; then
-              echo "::error::DIAG $label rc=$rc"
+              diagnostic=$(tail -n 5 "$log" | tr '\r\n' '  ' | cut -c1-1200)
+              echo "::error::DIAG $label rc=$rc $diagnostic"
             fi
           }
           (
