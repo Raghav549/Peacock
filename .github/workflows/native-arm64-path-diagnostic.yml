@@ -14,12 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v7
-        with:
-          name: native-compilers
-          path: build/native-cross
-          run-id: 51749669653
-          github-token: ${{ github.token }}
+      - name: Build compilers from this commit
+        run: bash tools/native-cross-compiler.sh build/native-cross "$GITHUB_SHA"
       - name: Build diagnostic executables
         run: |
           set -euo pipefail
@@ -68,7 +64,7 @@ jobs:
             cat "$log"
             echo "DIAG-$label rc=$rc bytes=$(wc -c < "$log")"
             while IFS= read -r line || [ -n "$line" ]; do
-              echo "::error::DIAG-$label-LOG $line"
+              echo "::notice::DIAG-$label-LOG $line"
             done < "$log"
             if [ "$rc" -ne 0 ]; then
               diagnostic=$(tail -n 8 "$log" | tr '\r\n' '  ' | cut -c1-1600)

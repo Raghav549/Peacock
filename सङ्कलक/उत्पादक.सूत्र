@@ -352,6 +352,10 @@
     // loader-mapped storage even before the memory manager is initialized.
     उ_सार्वलिख(उ, २४, १३);
     उ_सार्वलिख(उ, ३२, १४);
+    // The GC scans from the current SP to the entry SP.  The mapping
+    // returned by mmap/VirtualAlloc is heap storage, not the native stack.
+    स_चालय(सं, १, ४);
+    उ_सार्वलिख(उ, १६, १);
     स_स्थिरम्(सं, ०, ६७१०८८६४);
     उ_प्र(उ);
     उ_आधार(उ, "आधार_मानचित्रणम्", १);
@@ -359,8 +363,6 @@
     स्थापय विफलः = स_कूर्दशर्तः(सं, ४);
     स_पता(सं, १, ०, ६५५३६);
     उ_सार्वलिख(उ, ८, १);
-    स_पता(सं, ४, ०, ६७१०८८६४);
-    उ_सार्वलिख(उ, १६, ४);
     स_स्थिरम्(सं, ५, ०);
     उ_आधार(उ, "आधार_आरम्भः", ०);
     उ_कार्यसन्दर्भः(उ, मुख्यक्रमः);
@@ -381,11 +383,15 @@
     // AArch64's procedure-entry sp is already 16-byte aligned.
     स्थापय सं = उ.सं;
     यदि स_आर्क(सं) == ० { स_स्थिरगणना(सं, ४, ४, -१६); }
+    स_चालय(सं, १, ४);
+    उ_सार्वलिख(उ, १६, १);
     उ_विन्डोवेसास्टार्टअप(उ);
     स_गणना(सं, १३३, ०, ०);
     स्थापय वेसाविफलः = स_कूर्दशर्तः(सं, ५);
-    // The Windows parser replaces these provisional values after the runtime
-    // allocator is initialized.  Keep a valid empty argv until then.
+    // Keep the native entry SP for the GC root scan; VirtualAlloc returns
+    // a heap mapping and is not an upper bound for native stack addresses.
+    // The Windows parser replaces these provisional argument values after
+    // the runtime allocator is initialized.  Keep a valid empty argv until then.
     स_स्थिरम्(सं, ०, ०);
     उ_सार्वलिख(उ, २४, ०);
     स_स्थिरम्(सं, ०, ०);
@@ -397,8 +403,6 @@
     स्थापय विफलः = स_कूर्दशर्तः(सं, ४);
     स_पता(सं, १, ०, ६५५३६);
     उ_सार्वलिख(उ, ८, १);
-    स_पता(सं, ४, ०, ६७१०८८६४);
-    उ_सार्वलिख(उ, १६, ४);
     स_स्थिरम्(सं, ५, ०);
     उ_आधार(उ, "आधार_आरम्भः", ०);
     उ_आधार(उ, "आधार_विन्डो_तर्कावली", ०);
