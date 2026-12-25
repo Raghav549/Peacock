@@ -71,7 +71,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$COMMIT"
-          grep -Fx "commit=$COMMIT" build/native-cross/SHA256SUMS
           grep -Fx "commit=$COMMIT" build/native-cross/provenance.txt
           cd build/native-cross
           if command -v sha256sum >/dev/null 2>&1; then

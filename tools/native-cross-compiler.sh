@@ -45,9 +45,6 @@ done
 # the platform's standard SHA-256 utility, without Python or a new dependency.
 manifest=$out/SHA256SUMS
 : > "$manifest"
-printf 'commit=%s\n' "$commit" >> "$manifest"
-printf 'build=native-seed-stage0-stage1-stage2-stage3\n' >> "$manifest"
-printf 'execution=ubuntu-cross-build-only\n' >> "$manifest"
 for target in "${targets[@]}"; do
     case "$target" in
         windows-*) name=sankalak.exe ;;

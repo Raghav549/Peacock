@@ -23,7 +23,8 @@ case "$(uname -s):$(uname -m):$target" in
     Darwin:x86_64:macos-x86_64|Darwin:arm64:macos-arm64) ;;
     *) echo "host $(uname -s):$(uname -m) does not match $target" >&2; exit 1 ;;
 esac
-test -x "$compiler"
+test -f "$compiler"
+chmod +x "$compiler"
 compiler=$(cd "$(dirname "$compiler")" && pwd)/$(basename "$compiler")
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -72,7 +73,7 @@ cmp "$out/hello.expected" "$out/hello.out"
     printf 'host=%s:%s\n' "$(uname -s)" "$(uname -m)"
     printf 'commit=%s\n' "$commit"
     printf 'fixed-point=stage1=stage2=stage3=input\n'
-    printf 'hello=Hello from PEACOCK\\n\n'
+    printf 'hello=Hello from PEACOCK\n'
     printf 'regressions=native-registry-arguments-neural\n'
 } > "$out/result.txt"
 if command -v sha256sum >/dev/null 2>&1; then
