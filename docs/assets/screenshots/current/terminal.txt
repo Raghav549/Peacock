@@ -1,10 +1,10 @@
 $ ./bin/peacock version
-PEACOCK AI 0.15.0 (bootstrap toolchain)
+PEACOCK AI 0.16.0 (bootstrap toolchain)
 language version: 0.4
 source extension: .सूत्र
 artifact extension: .बीज
-python: 3.12.16 on Linux-6.18.64-x86_64-with-glibc2.41
-machine: x86_64, cpus: 9
+python: 3.11.2 on Linux-6.1.158+-x86_64-with-glibc2.36
+machine: x86_64, cpus: 2
 implementation status: self-hosting native subset, Python reference compiler for full language coverage (see STATUS.md)
 
 $ ./bin/peacock run examples/hello.सूत्र

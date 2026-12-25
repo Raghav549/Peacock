@@ -1,6 +1,6 @@
 # PEACOCK website
 
-The browser archive embeds reference Python resources. Check every archived source against the checkout with `python -m pytest tests/integration/test_playground_archive.py`. Native preview ZIPs are built separately by [GitHub Actions](../.github/workflows/native-preview.yml).
+The browser archive embeds reference Python resources. Check every archived source against the checkout with `python -m pytest tests/integration/test_playground_archive.py`. Native release ZIPs are built separately by [GitHub Actions](../.github/workflows/native-preview.yml).
 
 After changing the interpreter run `python tools/build_playground.py`. Verify samples and routes with `python -m unittest tests.integration.test_playground_archive tests.integration.test_website`. See the [local export gallery](../docs/gallery.md).
 

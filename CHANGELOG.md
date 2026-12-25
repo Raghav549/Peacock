@@ -4,7 +4,17 @@
 
 - Publish the reusable [PEACOCK Public License 1.0](LICENSE.md) and an explicit scope and contribution policy. Earlier copyright permissions and all third-party notices are preserved. Include licensing material in reference, native, editor and playground distributions.
 
-## 0.15.0 preview 2
+## 0.16.0 — 2026-12-25
+
+- Updated the Python package, VS Code extension, mobile bundle metadata, README, documentation, research documents, status files, and Wiki sources to **0.16.0**. Language specification **0.4** is unchanged.
+- Added native PEACOCK JSON serialization for the 2,185-entry math symbol registry, including JSON escaping, native round-trip float formatting, and byte-for-byte native-versus-Python parity regressions.
+- Added stable release-tag support: `preview = 0` resolves to `v0.16.0`, while positive preview values retain the existing preview-tag convention. The native publisher now distinguishes stable releases from prereleases.
+- Added the dedicated [0.16.0 release notes](docs/release-notes/v0.16.0.md) and refreshed the [release overview](docs/preview.md).
+- Verified the native fixed point (4,375,844 bytes), native registry/neural regressions, 52 `test_sankalak` integration tests, nine registry/audit unit tests, and the Python symbol-registry generator/verifier. The exact tagged source must also pass the hosted release workflows.
+
+> The sections below are historical release records. The current package/release is **0.16.0** (`v0.16.0`); language specification **0.4**.
+
+## Earlier native compiler and bootstrap checkpoint
 
 ### सङ्कलक: the linux-aarch64 target is complete
 
@@ -19,24 +29,24 @@
 - Documented signature difference: `अङ्क.क्रमगुणन_क` returns exact decimal text instead of an arbitrary-precision integer, because the native value representation is 64-bit and 21! already overflows; printing is identical to the Python reference.
 - `sankalak --catalog` (आदेशसूची) prints the native family table (prefix, Devanagari index range, result type) and the test suite cross-checks it against `peacock.math.catalog`'s own bounds and types.
 - Rebuilt fixed point: 2,681,448 bytes, `stage2 == stage3`; the compiler still rebuilds itself from the checked-in native seed without C or Python. `tools/independence_audit.py` now derives the native family coverage from the सङ्कलक sources (`research/independence-audit.md`).
-- Documentation synchronised: [docs/sankalak.md](docs/sankalak.md), [research/commands.md](research/commands.md), [ROADMAP.md](ROADMAP.md), [STATUS.md](STATUS.md), [DEPENDENCIES.md](DEPENDENCIES.md), [docs/mathematics.md](docs/mathematics.md), README and the Wiki sources now state that the expanded catalog is native in सङ्कलक and that only the 2,185-symbol registry remains a Python-reference component.
+- Documentation synchronised: [docs/sankalak.md](docs/sankalak.md), [research/commands.md](research/commands.md), [ROADMAP.md](ROADMAP.md), [STATUS.md](STATUS.md), [DEPENDENCIES.md](DEPENDENCIES.md), [docs/mathematics.md](docs/mathematics.md), README and the Wiki sources stated that the expanded catalog was native in सङ्कलक and that the registry remained a Python-reference component. The current 0.16.0 documentation adds native JSON parity coverage for that registry.
 
 ### Bootstrap and verification
 
 - Restore tensor, colour and graphics compilation in the C bootstrap and scope computation grants to calls.
 - Make link validation portable, distinguish empty OpenCL installations from driver errors and regenerate assistant suggestions.
 - Check the 24 native examples by name and include per-platform archive manifests. Release publication requires the tagged Python and native jobs.
-- Refresh the current documentation and Wiki source; regenerate the gallery from actual 0.15.0 reference runs, with reproducible showcase programs, a captured CLI transcript and machine-specific benchmark report. Preserve historical captures separately.
+- At that checkpoint, refreshed the documentation and Wiki source and regenerated the gallery from actual reference runs from that checkpoint, with reproducible showcase programs, a captured CLI transcript and machine-specific benchmark report. The current 0.16.0 documentation identifies those captures and measurements as historical.
 
-## 0.15.0 preview
+## Earlier mathematics and command-expansion checkpoint
 
 ### Sanskrit mathematics and command expansion (Python reference)
 
 - Added an executable Sanskrit mathematical symbol registry (`peacock/math/symbols.py`, `peacock/math/data/symbols.json`) with **2,185 unique symbols** in 15 families and distinct ids, glyphs, names, definitions and executable bindings. Provenance is explicit: 528 `attested`, 43 `modern-generalization`, 10 `conventional` and 1,604 `peacock-original`. The registry covers Devanagari digits, Āryabhaṭa alphabetical numeration and place names, Kaṭapayādi consonants, Māheśvara sūtras, row-local pratyāhāra expansions, Piṅgala gaṇas, Bhūtasaṃkhyā words, all 256 ternary truth functions, radicals, unit fractions, factorials, primes, Fibonacci values and squares. Generated catalogue: [research/symbols.md](research/symbols.md); source ledger: [research/primary-texts.md](research/primary-texts.md); verifier: `tools/verify_symbol_registry.py` (citation keys, uniqueness, independent recomputation, worked Āryabhaṭīya example and URI bindings).
 - Added 23 primary-text bibliography entries (237 keys total) for Pāṇinian, Nyāya, prosody, Śulbasūtra, Āryabhaṭa, Brahmagupta, Bhāskara, Mahāvīra, Śrīdhara, Nārāyaṇa Paṇḍita, Sūryasiddhānta, Kerala-school, Kaṭapayādi and Bhūtasaṃkhyā sources, with what was actually verified on 2026-12-23 recorded in the ledger.
 - Expanded the Python reference native command catalog with **1,153 distinct commands** (`peacock/math/catalog.py`), preserving the original 174 entries for **1,327 total**. `अङ्क` (`anka`) adds 300 indexed primes, 149 factorials, 199 unit fractions and 249 radicals; `तर्क` (`tarka`) adds all 256 ternary Boolean truth functions. Every command has generated Sanskrit names, a signature, English and Sanskrit documentation, a Sanskrit example and an executable binding; all are labelled `conventional`. Generated catalogue: [research/commands.md](research/commands.md); verifier: `tools/verify_command_catalog.py` (independent recomputation, arity/type rejection, 256 distinct truth tables, compilation of all 1,153 examples). Added the strict Sanskrit example `examples/math/अङ्ककोश.सूत्र` and unit tests `tests/unit/test_symbol_registry.py`, `tests/unit/test_command_catalog.py`.
-- Added `tools/independence_audit.py` and generated [research/independence-audit.md](research/independence-audit.md) / [independence-audit.json](research/independence-audit.json) from repository contents: file/line inventory, Python import scan (only optional `torch` in `assistant/neural.py`), native/portable coverage, static test inventory, verifier status and documented boundaries. The audit states honestly that the expanded commands and symbol registry are Python-reference components; the standalone सङ्कलक portable library remains at the original 174 natives.
-- Package 0.15.0 ships `peacock.math` data files and `examples/math` in `pyproject.toml`; editor package metadata is aligned.
+- Added `tools/independence_audit.py` and generated [research/independence-audit.md](research/independence-audit.md) / [independence-audit.json](research/independence-audit.json) from repository contents: file/line inventory, Python import scan (only optional `torch` in `assistant/neural.py`), native/portable coverage, static test inventory, verifier status and documented boundaries. The historical audit stated that the expanded commands and symbol registry were Python-reference components; the standalone सङ्कलक portable library remained at the original 174 natives. The current 0.16.0 audit records native command coverage and native JSON parity for the registry.
+- The earlier package shipped `peacock.math` data files and `examples/math` in `pyproject.toml`; editor package metadata was aligned. Current package and editor metadata are 0.16.0.
 
 ### सङ्कलक native compiler (Linux x86-64)
 
@@ -59,26 +69,26 @@
 - Fixed in the Python implementation: `गणित` rounding of ∞/NaN could crash or overflow, `round(0.49999999999999994)` gave 1, `प्रति` over a stored range failed, and `प्रकरण न` crashed the CLI.
 - Fixed two `अन्ते`/`गृह्ण` bugs in the Python VM and `selfhost/vm.सूत्र`: a branch to the end of a `यत्न` body dropped its handler (an error could escape a `गृह्ण`, or fail with `PE4999`), and `प्रत्यानय`, `विच्छिन्दु` or `अनुवर्तय` through nested `अन्ते` blocks skipped the outer ones.
 
-## 0.14.0 preview
+## Earlier experimental runtime checkpoint
 
 Added native function linking, recursion limits, short-circuit logic, checked division and remainder, nested loop jumps, integer lists and a standalone perceptron. Native grammar can expose multiple case and role analyses with an explicit voice hint.
 
-## 0.13.0 preview
+## Earlier direct-compiler checkpoint
 
 Added direct PKB emission with two-generation verification, experimental standalone Windows and Linux x86-64 writers and native sound-range expansion. See [the tested profile](docs/direct.md) for prerequisites and limitations.
 
-## 0.7.0 (unreleased)
+## Earlier standalone VM checkpoint
 
 - Added a standalone VM and native PKB bytecode generation, with self-compilation and kernel comparisons.
 - Added transitive import checks and a PowerShell file launcher with automatic dependency discovery.
 - Added a portable two-layer network with backpropagation and a raster canvas with PPM export.
 - See the [native guide](bootstrap/README.md) for setup, format limits and commands.
 
-## 0.6.0 source checkpoint
+## Earlier source checkpoint
 
 - Added a self-compiling native subset with a checked-in seed, typed IR, arithmetic simplification, C output and explicit direct imports.
 - Bundled compiler sources and examples in the wheel. Aligned the VS Code package version.
-- Rebuilt the playground archive and [capture gallery](docs/gallery.md). See the [verification notes](docs/release-notes/v0.6.0.md).
+- Rebuilt the playground archive and [capture gallery](docs/gallery.md). See the [current release notes](docs/release-notes/v0.16.0.md) for current verification.
 
 All notable changes to PEACOCK are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -88,7 +98,7 @@ implemented subset of [SPECIFICATION.md](SPECIFICATION.md).
 
 ## Earlier graphics and colour checkpoint before the version bump (2026-12-20)
 
-At this earlier checkpoint the package version was 0.5.0 and the language subset was 0.4.
+At this earlier checkpoint the language subset was 0.4; the current package version is 0.16.0.
 
 ### Added
 
@@ -131,7 +141,7 @@ At this earlier checkpoint the package version was 0.5.0 and the language subset
 - This checkpoint predated the native self-compiling subset. No GitHub release, Wiki publish or Vercel deployment was
   performed in this increment.
 
-## [0.5.0 "Fledgling"] — 2026-12-15
+## Earlier Fledgling development release — 2026-12-15
 
 Evidence-tracked evolution milestone delivered as seven plans: strict-source
 mode, artifact signing/encryption, colour-engine expansion, native
@@ -215,7 +225,7 @@ The language subset stays `0.4` (spec amendments are additive).
 - Vercel deployment: attempted and denied (token scope) — no deployment
   is claimed; see docs/implementation-matrix.md §11.
 
-## [0.4.0 "Fledgling"] — 2026-12-15
+## Earlier Fledgling baseline — 2026-12-15
 
 First published release. Everything below is verified by the in-repo test
 suite (668 tests) or by checked-in evidence files.
@@ -274,4 +284,4 @@ suite (668 tests) or by checked-in evidence files.
 - OpenCL parity and X11 tests skip in headless environments.
 - No PyPI publication yet — install from GitHub.
 
-[0.4.0 "Fledgling"]: https://github.com/Raghav549/Peacock/releases/tag/v0.4.0
+[Earlier Fledgling baseline]: https://github.com/Raghav549/Peacock/releases

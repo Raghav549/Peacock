@@ -1,5 +1,7 @@
 import unittest
 import json
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -10,7 +12,7 @@ from peacock.compiler import builtins
 
 class VersionTests(unittest.TestCase):
     def test_package_metadata(self):
-        self.assertEqual(peacock.__version__, "0.15.0")
+        self.assertEqual(peacock.__version__, "0.16.0")
         root = Path(__file__).resolve().parents[2]
         package = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
         editor = json.loads((root / "editors/vscode/package.json").read_text(encoding="utf-8"))
@@ -18,6 +20,11 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(editor["version"], peacock.__version__)
         self.assertEqual(peacock.LANGUAGE_VERSION, "0.4")
         self.assertEqual(peacock.__codename__, "Fledgling")
+        self.assertEqual(package["tool"]["peacock"]["preview"], 0)
+        tag = subprocess.check_output(
+            [sys.executable, "tools/preview.py"], cwd=root, text=True
+        ).strip()
+        self.assertEqual(tag, "v0.16.0")
 
     def test_capabilities_are_documented_and_small(self):
         self.assertEqual(set(KNOWN_CAPABILITIES), {"compute", "fs", "ui", "network"})

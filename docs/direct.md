@@ -1,4 +1,4 @@
-# Direct PKB / machine-code compiler (bounded 0.14 profile)
+# Direct PKB / machine-code compiler (bounded native profile)
 
 ## प्रयोगः
 

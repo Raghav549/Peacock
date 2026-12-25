@@ -443,7 +443,7 @@ NATIVES: dict[str, tuple[NativeSignature, ...]] = {
     "motion.ease": (NativeSignature((_p("name", S), _p("t", F)), F),),
 }
 
-# Expanded native catalog (0.15.0): generated conventional families with
+# Expanded native catalog (0.16.0): generated conventional families with
 # Sanskrit technical names.  The original 174 entries above are unchanged.
 _CATALOG_TYPES = {"I": I, "F": F, "B": B}
 for _catalog_name, _catalog_spec in _CATALOG.COMMANDS.items():

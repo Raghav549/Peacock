@@ -84,7 +84,7 @@ CIEDE2000 and gamut mapping through the VM. ICC profiles, full spectral
 rendering, Display-P3 conversion and measured pigment libraries remain future
 work.
 
-## Spectral light and reflectance (0.6 increment)
+## Spectral light and reflectance (historical increment)
 
 `peacock/frontend/spectral.py` adds a spectral layer to the RGB colour engine:
 

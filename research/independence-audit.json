@@ -10,20 +10,20 @@
       "lines": 1087
     },
     "peacock_sources_portable": {
-      "files": 20,
-      "lines": 5339
+      "files": 21,
+      "lines": 7973
     },
     "peacock_sources_sankalak": {
       "files": 20,
-      "lines": 8160
+      "lines": 10005
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 5843
     },
     "peacock_sources_total": {
-      "files": 112,
-      "lines": 23009
+      "files": 118,
+      "lines": 27841
     },
     "peacock_sources_website": {
       "files": 2,
@@ -35,14 +35,14 @@
     },
     "tests_python": {
       "files": 87,
-      "lines": 13983
+      "lines": 14015
     },
     "tools_python": {
-      "files": 12,
+      "files": 11,
       "lines": 2704
     }
   },
-  "bytes_total": 19660135,
+  "bytes_total": 23766150,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -52,14 +52,14 @@
     "sankalak_native_seed_bytes": 85491,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 20,
-    "sankalak_source_lines": 8160
+    "sankalak_source_lines": 10005
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-    "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.",
+    "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.",
     "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
     "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
-    "Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present."
+    "Local 0.16.0 fixed-point verification is Linux x86-64; Linux AArch64 target execution is recorded as historical hosted evidence, while Windows/macOS target execution remains subject to hosted workflows. Cross-builds alone are not target-execution evidence."
   ],
   "extensions": {
     "(none)": {
@@ -83,7 +83,7 @@
       "files": 1
     },
     ".gradle": {
-      "bytes": 1291,
+      "bytes": 1292,
       "files": 3
     },
     ".gz": {
@@ -95,7 +95,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 6932446,
+      "bytes": 9230879,
       "files": 8
     },
     ".java": {
@@ -115,11 +115,11 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1072345,
-      "files": 89
+      "bytes": 1083492,
+      "files": 90
     },
     ".plist": {
-      "bytes": 1283,
+      "bytes": 1284,
       "files": 1
     },
     ".png": {
@@ -127,16 +127,16 @@
       "files": 33
     },
     ".ps1": {
-      "bytes": 7235,
-      "files": 2
+      "bytes": 10374,
+      "files": 3
     },
     ".py": {
-      "bytes": 2104265,
-      "files": 197
+      "bytes": 2106247,
+      "files": 196
     },
     ".sh": {
-      "bytes": 15406,
-      "files": 7
+      "bytes": 27291,
+      "files": 12
     },
     ".svg": {
       "bytes": 6870,
@@ -147,7 +147,7 @@
       "files": 1
     },
     ".toml": {
-      "bytes": 1924,
+      "bytes": 2007,
       "files": 1
     },
     ".txt": {
@@ -159,19 +159,19 @@
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 9718,
-      "files": 7
+      "bytes": 14069,
+      "files": 8
     },
     ".zip": {
-      "bytes": 555940,
+      "bytes": 555949,
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 1891025,
-      "files": 112
+      "bytes": 3666009,
+      "files": 118
     }
   },
-  "files_total": 522,
+  "files_total": 535,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -208,7 +208,7 @@
     "signatures_total": 1330
   },
   "portable_library": {
-    "embedded_module_count": 16,
+    "embedded_module_count": 17,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -225,10 +225,24 @@
       "व्याकरण",
       "सेवक",
       "महासङ्ख्या",
-      "प्राचीनगणितम्"
+      "प्राचीनगणितम्",
+      "सङ्केतसूची"
     ],
-    "library_inc_bytes": 449939,
-    "portable_module_count": 20,
+    "library_inc_bytes": 2118130,
+    "portable_entry_programs": [
+      "attention",
+      "depth",
+      "render",
+      "train"
+    ],
+    "portable_entry_programs_not_embedded": [
+      "attention",
+      "depth",
+      "render",
+      "train"
+    ],
+    "portable_missing_importable_modules": [],
+    "portable_module_count": 21,
     "portable_modules": [
       "attention",
       "depth",
@@ -249,6 +263,7 @@
       "रङ्ग",
       "व्याकरण",
       "शिक्षणम्",
+      "सङ्केतसूची",
       "सेवक"
     ],
     "portable_not_embedded": [
@@ -362,7 +377,7 @@
     },
     "static_skip_decorators": 28,
     "test_files": 87,
-    "test_methods": 1019
+    "test_methods": 1020
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

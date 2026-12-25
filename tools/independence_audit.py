@@ -265,16 +265,30 @@ def collect_portable() -> dict:
     portable_dir = ROOT / "bootstrap" / "portable"
     portable_files = sorted(portable_dir.glob(f"*{SOURCE_SUFFIX}"))
     names = [path.stem for path in portable_files]
-    embed_source = (ROOT / "tools" / "embed_native.py").read_text(encoding="utf-8")
-    match = re.search(r"for name in \(([^)]*)\)", embed_source)
+    # English-named demos are entry programs, not importable library modules.
+    # Detect their main declaration instead of treating every omitted file as a
+    # missing core dependency (or embedding a program unnecessarily).
+    entry_programs = [
+        path.stem for path in portable_files
+        if re.search(r"(?m)^\s*कार्य\s+मुख्य\s*\(", path.read_text(encoding="utf-8"))
+    ]
+    embed_source = (ROOT / "tools" / "embed_native.sh").read_text(encoding="utf-8")
+    match = re.search(r"modules=\((.*?)\)", embed_source, re.S)
     embedded = re.findall(r'"([^"]+)"', match.group(1)) if match else []
+    omitted = sorted(set(names) - set(embedded))
+    missing_importable = sorted(set(omitted) - set(entry_programs))
     library_inc = ROOT / "bootstrap" / "library.inc"
     return {
         "portable_module_count": len(portable_files),
         "portable_modules": names,
+        "portable_entry_programs": entry_programs,
         "embedded_module_count": len(embedded),
         "embedded_modules": embedded,
-        "portable_not_embedded": sorted(set(names) - set(embedded)),
+        # Keep the raw inventory, and separately identify what is actually
+        # missing from the importable portable library.
+        "portable_not_embedded": omitted,
+        "portable_entry_programs_not_embedded": sorted(set(entry_programs) & set(omitted)),
+        "portable_missing_importable_modules": missing_importable,
         "library_inc_bytes": library_inc.stat().st_size if library_inc.exists() else 0,
     }
 
@@ -345,10 +359,10 @@ def collect_audit() -> dict:
         },
         "documented_boundaries": [
             "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-            "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry is still a Python-reference component.",
+            "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.",
             "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
             "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
-            "Linux x86-64 is the only सङ्कलक target built and fixed-point verified in this repository; Windows/macOS/ARM64 native compiler targets are not present.",
+            "Local 0.16.0 fixed-point verification is Linux x86-64; Linux AArch64 target execution is recorded as historical hosted evidence, while Windows/macOS target execution remains subject to hosted workflows. Cross-builds alone are not target-execution evidence.",
         ],
     }
 
@@ -455,10 +469,14 @@ def render_markdown(audit: dict) -> str:
         "",
         "## Portable PEACOCK library audit",
         "",
-        f"- `bootstrap/portable` modules: **{portable['portable_module_count']}**",
-        f"- Modules embedded by `tools/embed_native.py`: **{portable['embedded_module_count']}**",
-        f"- Portable modules not embedded: **{len(portable['portable_not_embedded'])}** "
+        f"- `bootstrap/portable` files: **{portable['portable_module_count']}**",
+        f"- Modules embedded by `tools/embed_native.sh`: **{portable['embedded_module_count']}**",
+        f"- Portable files not embedded: **{len(portable['portable_not_embedded'])}** "
         + (", ".join(f"`{name}`" for name in portable["portable_not_embedded"]) if portable["portable_not_embedded"] else "none"),
+        f"- Standalone entry/demo programs among those files: **{len(portable['portable_entry_programs_not_embedded'])}** "
+        + (", ".join(f"`{name}`" for name in portable["portable_entry_programs_not_embedded"]) if portable["portable_entry_programs_not_embedded"] else "none"),
+        f"- Importable portable modules not embedded: **{len(portable['portable_missing_importable_modules'])}** "
+        + (", ".join(f"`{name}`" for name in portable["portable_missing_importable_modules"]) if portable["portable_missing_importable_modules"] else "none"),
         f"- `bootstrap/library.inc` size: **{portable['library_inc_bytes']:,} bytes**",
         "",
         "## External dependency inventory",
@@ -504,7 +522,8 @@ def render_markdown(audit: dict) -> str:
         "",
         "The audit counts what is present; it does not turn the Python reference",
         "toolchain into a self-hosted implementation. The symbol registry is a real,",
-        "tested Python-reference component; the expanded command catalog is now native",
+        "tested Python-reference component with native PEACOCK JSON serialization and",
+        "byte-parity regression coverage; the expanded command catalog is now native",
         "in the सङ्कलक compiler as well. The",
         "standalone सङ्कलक compiler remains a separate, Linux x86-64, fixed-point",
         "native path covering the original 174 natives and — since the native catalog",

@@ -1,6 +1,6 @@
 # Dependencies and bootstrap boundary
 
-The Python reference installation has no third-party runtime requirements. An OpenCL loader may be present with zero platforms. The CPU backend remains usable in that case. Preview builds need Python, Node and a host compiler. See the [generated inventory](research/independence-audit.md) for optional training imports.
+The Python reference installation has no third-party runtime requirements. An OpenCL loader may be present with zero platforms. The CPU backend remains usable in that case. Native release builds need Python, Node and a host compiler. See the [generated inventory](research/independence-audit.md) for optional training imports.
 
 ## Choosing a build
 
@@ -28,7 +28,7 @@ core workflow.
 React, Flutter, downloaded model or external training dataset is required by the
 current core. The attributed Aṣṭādhyāyī sūtra corpus is vendored package data,
 not a runtime download; its provenance is recorded under `peacock/vyakarana/data/`.
-The 0.15.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
+The 0.16.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
 repository data and is shipped through `pyproject.toml` package data; it adds no
 dependency. The only third-party Python import found by the audit's AST scan is
 `torch` in `assistant/neural.py`, an optional assistant dependency not required
@@ -38,7 +38,7 @@ The expanded 1,153-command catalog and 2,185-symbol registry are implemented in
 the Python reference toolchain (`peacock/math/`, `peacock/compiler/builtins.py`,
 `peacock/runtime/native.py`). The standalone सङ्कलक compiler resolves the 1,153
 expanded commands natively; its portable library implements the original 174
-catalogued natives. The symbol registry is not embedded in the सङ्कलक binary or the C VM.
+catalogued natives. The registry remains Python-authoritative; a separate native PEACOCK CLI emits JSON that is checked byte-for-byte against it, rather than embedding a wholesale registry replacement in the सङ्कलक binary or C VM.
 
 ## Current migration state
 
@@ -114,7 +114,7 @@ presence or a host syntax check is not treated as platform execution:
 Current direct run: Python 3.11+ and `./bin/peacock <command>`. For package
 installation, use `python -m pip install .` in an isolated environment. On
 2026-10-22, `pip wheel . --no-deps --no-build-isolation` produced a
-`peacock_ai-0.4.0` wheel containing the native engines, sūtra corpus, literature/
+An earlier `peacock_ai` wheel containing the native engines, sūtra corpus, literature/
 provenance and `peacock/native/runtime.{c,h}`. A temporary `--target`
 installation outside the checkout passed `version`, 3,983/4 coverage and native
 resource checks. The installed package also compiled `examples/native.सूत्र`
@@ -122,7 +122,7 @@ into a standalone executable whose output matched the VM. This validates the
 local wheel path, not a published release or every platform. No lockfile is applicable
 while runtime dependencies are empty. Platform-specific dependencies must not be
 added to the core requirement set unless the implementation genuinely imports
-them and has tests/build coverage. For 0.15.0, `pyproject.toml` package data
+them and has tests/build coverage. For 0.16.0, `pyproject.toml` package data
 includes `peacock.math` JSON/Markdown and `examples/math`; no wheel was built in
 this environment.
 

@@ -19,7 +19,7 @@ chmod +x bin/peacock     # or run: bash bin/peacock version
 You're on an older Python. Check `python3 --version`; the reference CLI needs **3.11+** and has zero third-party runtime dependencies. Native builds/tests and optional assistant training have separate requirements.
 
 **Windows**
-Use `bin/peacock.cmd` for the reference CLI. For a published Windows native preview use its matching executable; the separate standalone सङ्कलक compiler requires Linux x86-64.
+Use `bin/peacock.cmd` for the reference CLI. For a published Windows native package use its matching executable; the separate standalone सङ्कलक compiler requires Linux x86-64.
 
 ## Capability errors
 

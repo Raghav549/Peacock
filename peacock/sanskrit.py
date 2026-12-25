@@ -443,7 +443,7 @@ _V03_LEXICON: dict[str, str] = {
     "varna_class": "वर्णभेद",
     "viccheda": "संधिविच्छेद",
     "sandhi_validate": "संधिसत्यापन",
-    # Spectral colour and physically based 3-D vocabulary (0.6).
+    # Spectral colour and physically based 3-D vocabulary (historical increment).
     "wavelength": "तरङ्गदैर्घ्य",
     "temperature": "तापक्रम",
     "torus": "वलय",
@@ -459,7 +459,7 @@ _V03_LEXICON: dict[str, str] = {
 }
 _LEXICON.update(_V03_LEXICON)
 
-# Additive 0.15.0 vocabulary: namespaces for the expanded native catalog.
+# Additive 0.16.0 vocabulary: namespaces for the expanded native catalog.
 _V04_LEXICON: dict[str, str] = {
     "anka": "अङ्क",
     "tarka": "तर्क",

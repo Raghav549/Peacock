@@ -8,7 +8,7 @@ Run the reference example from the checkout:
 python -m peacock run examples/historical_math.सूत्र
 ```
 
-It exercises कुट्टक, चक्रवाल and combinatorics. The pair 1766319049 and 226153980 solves x² − 61y² = 1. The example is included in the native preview's 24-example verification, but the reference registry is broader than the native portable library.
+It exercises कुट्टक, चक्रवाल and combinatorics. The pair 1766319049 and 226153980 solves x² − 61y² = 1. The example is included in the native VM’s 24-example verification, but the reference registry is broader than the native portable library.
 
 ## Registry and provenance
 

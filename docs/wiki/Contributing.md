@@ -1,6 +1,6 @@
 # Contributing
 
-Test native changes on all three release platforms. Before tagging, confirm pre-release version in `pyproject.toml`, `python tools/preview.py`, `docs/preview.md` and the evidence statements. Update the generated [independence audit](../../research/independence-audit.md) after inventory changes. See [Release History](Release-History.md) for gated publication.
+Test native changes on all three release platforms. Before tagging, confirm the package/release metadata in `pyproject.toml`, the tag from `python tools/preview.py`, `docs/preview.md`, and the evidence statements. Update the generated [independence audit](../../research/independence-audit.md) after inventory changes. See [Release History](Release-History.md) for gated publication.
 
 Run `python -m pytest tests/integration/test_documentation.py` to exercise complete reference programs in the guides.
 

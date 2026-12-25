@@ -4,7 +4,7 @@ The full reference CLI, C-backed peacockvm and Linux-only सङ्कलक exp
 
 ## Native .सूत्र commands
 
-See [Release History](Release-History.md) for published native archives; the 0.15 preview 2 release is documented in [preview.md](../preview.md). In the extracted directory use `./peacockvm examples/modules/main.सूत्र` or `.\peacockvm.exe examples/modules/main.सूत्र` on Windows. The native subset handles transitive local imports with no PowerShell launcher. The C-backed preview checks 24 top-level examples; it does not provide the full 1,327-key reference command catalog. The [native guide](../../bootstrap/README.md) covers परीक्षस्व, प्रारूपय, निरीक्षस्व, सङ्कलय, विवृणु, निष्पादय and पदसीमा.
+See [Release History](Release-History.md) for published native archives; the 0.16.0 release is documented in [preview.md](../preview.md). In the extracted directory use `./peacockvm examples/modules/main.सूत्र` or `.\peacockvm.exe examples/modules/main.सूत्र` on Windows. The native subset handles transitive local imports with no PowerShell launcher. The C-backed native VM checks 24 top-level examples; it does not provide the full 1,327-key reference command catalog. The [native guide](../../bootstrap/README.md) covers परीक्षस्व, प्रारूपय, निरीक्षस्व, सङ्कलय, विवृणु, निष्पादय and पदसीमा.
 
 ## Reference CLI
 

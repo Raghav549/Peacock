@@ -1,4 +1,4 @@
-"""Resolve the next native preview from project metadata and record build evidence."""
+"""Resolve the native release tag from project metadata and record build evidence."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf8"))
-TAG = f"v{PROJECT['project']['version']}-preview.{PROJECT['tool']['peacock']['preview']}"
+VERSION = PROJECT["project"]["version"]
+PREVIEW = PROJECT["tool"]["peacock"].get("preview", 0)
+# preview = 0 is the stable v<version> tag; positive values retain the
+# established v<version>-preview.<n> convention for candidate releases.
+TAG = f"v{VERSION}" if PREVIEW == 0 else f"v{VERSION}-preview.{PREVIEW}"
 
 
 def main():

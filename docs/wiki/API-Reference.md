@@ -1,6 +1,6 @@
 # API Reference
 
-Catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
+For 0.16.0 (language 0.4), catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
 
 The reference command inventory and signatures are checked by `python tools/verify_command_catalog.py`. See the [generated registry](../../research/commands.md).
 
@@ -25,7 +25,7 @@ peacock/
   tools/            # bench, fuzz, bootstrap, package
 ```
 
-## Mathematics (0.15.0, Python reference)
+## Mathematics (0.16.0, Python reference)
 
 ```python
 from peacock.math import symbols
@@ -37,7 +37,7 @@ assert catalog.invoke("anka.abhaajya_1", []) == 2
 assert catalog.invoke("tarka.satyatrika_6", [False, False, True]) is True
 ```
 
-The 2,185-symbol registry is implemented by the Python reference compiler/VM.
+The 2,185-symbol registry is implemented by the Python reference compiler/VM. A separate native PEACOCK `dump-json` command provides byte-for-byte JSON parity coverage.
 The 1,153 expanded `अङ्क`/`तर्क` commands are implemented by both the Python
 reference and the standalone सङ्कलक compiler (natively, with `क्रमगुणन`
 returning exact decimal text); सङ्कलक's portable library covers the original 174
@@ -101,7 +101,7 @@ offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
 
 ## Versioning contract
 
-- Package version: `peacock.__version__` (currently `0.15.0`).
+- Package version: `peacock.__version__` (currently `0.16.0`).
 - Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
 - Bytecode images carry `compiler_version` + `language_version`; the verifier
   rejects mismatches.

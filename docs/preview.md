@@ -1,11 +1,23 @@
-# PEACOCK 0.15.0 preview 2
+# PEACOCK 0.16.0 release
 
-Language 0.4 remains unchanged. The C bootstrap gains trigonometric and rounding operations, Unicode scalar conversion and call-scoped computation grants. The native package verifier checks all 24 top-level examples, including the historical mathematics demo. The सङ्कलक `linux-aarch64` target is complete: all 24 examples were additionally verified under the Qiling 1.4.6 user-mode emulator with exit status and output identical to x86-64. The assistant model is regenerated from the source corpus.
+PEACOCK **0.16.0** is the current package release. The language specification remains **0.4**. The stable tag is **`v0.16.0`**; `python tools/preview.py` resolves that tag from `pyproject.toml` (`preview = 0`). Positive preview values continue to use the `v<version>-preview.<n>` convention.
 
-These unsigned archives target Linux x64, Windows x64 and macOS ARM64. Use only trusted programs. The bootstrap VM rejects arbitrary byte-file paths. Full reference language coverage and the 2,185-symbol registry require Python 3.11 or later; the 1,153 expanded `अङ्क`/`तर्क` commands are native in the standalone सङ्कलक build as well (Linux x86-64 and Linux AArch64).
+See the [complete 0.16.0 release notes](release-notes/v0.16.0.md) for the native registry JSON parity work, documentation refresh, verification results, and boundaries.
 
-Check SHA256SUMS before extracting. Each platform JSON records the commit, compiler and individual file digests. The dependency inventory describes the source tree. It does not certify operating system libraries or provide a signature.
+## Native packages
+
+The native release workflow builds and tests Linux x64, Windows x64, and macOS ARM64 archives. Each archive is accompanied by a JSON manifest containing the commit, compiler, archive digest, and individual file digests. The publishing job checks those manifests and the commit SHA before creating the GitHub release. Stable tags are published as normal releases; preview tags remain prereleases.
+
+Download only the archive for your platform after the tagged workflows have passed. Check `SHA256SUMS` before extracting. Archives are unsigned and must be used only with trusted programs.
 
 ## Verification and documentation
 
-The preview tag is resolved by `python tools/preview.py` from `pyproject.toml`: package 0.15.0, preview suffix 2. Release verification for this tag: `tools/independence_audit.py` passes, `tools/native-compiler.sh` reproduces the compiler (stage2 == stage3), the x86-64 example gate is byte-identical against the baseline build (24/24), and all 24 examples run correctly on `--target linux-aarch64` under Qiling 1.4.6 (exit code 0, stdout matching x86-64). The native and Python workflows must succeed for the exact tagged source. The [gallery](gallery.md#current-reference-renders) includes newly rendered procedural graphics and a raw CLI transcript. The [Wiki source](wiki/Home.md) and [language status](../STATUS.md) distinguish verified functionality from research and limitations.
+The release gates are:
+
+- `python tools/independence_audit.py --check`
+- `bash tools/native-compiler.sh <output-dir> --from <baseline-compiler>` for fixed-point comparisons
+- `bash tests/native/run.sh <compiler> <test-output-dir> linux-x86_64` for registry, JSON parity, arguments, and neural regressions
+- the Python package tests and lint workflow
+- extracted archive replay on each native target
+
+The [gallery](gallery.md#reference-renders-and-historical-captures) contains reproducible programs and historical captures, with their original commit or measurement context identified. The [Wiki source](wiki/Home.md) and [language status](../STATUS.md) distinguish verified functionality from research and limitations.

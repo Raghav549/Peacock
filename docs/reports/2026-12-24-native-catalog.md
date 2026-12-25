@@ -1,7 +1,8 @@
 # Development report — native अङ्क/तर्क command families (2026-12-24)
 
-Scope of this increment: the 1,153 expanded `अङ्क`/`तर्क` commands of PEACOCK
-0.15.0 were documented as a *Python-reference-only* component. They are now
+> Historical development report. The current package release is **0.16.0** (`v0.16.0`); the measurements and source identifiers below retain their original context.
+
+Scope of this increment: the 1,153 expanded `अङ्क`/`तर्क` commands in the preceding preview line were documented as a *Python-reference-only* component. They are now
 implemented by the self-hosted native compiler सङ्कलक itself, verified command
 by command against the Python reference, and every affected document has been
 resynchronised. Nothing in this report is extrapolated: each claim names the
@@ -11,7 +12,7 @@ command that produces the evidence.
 
 - Source basis: `main` at `3db3e600bd742812cff8947461a90c5cf` (`3db3e60`), branch
   `arena/4124b6cd-peacock`.
-- Package version 0.15.0, language 0.4, preview 2 (tag `v0.15.0-preview.2`).
+- Package version at the time of this report: the preceding preview line; language 0.4. The current release is 0.16.0 (`v0.16.0`).
 - Test baseline before any change: `python3 -m unittest discover -s tests -t .`
   → **1,010 tests, OK (3 skipped)**, 272 s.
 - सङ्कलक built from the checked-in native seed and reached a byte-identical
@@ -118,26 +119,27 @@ Observed:
 
 ## Dependency and platform boundaries that remain
 
-1. **Linux x86-64 only.** सङ्कलक emits one target; Windows PE32+ and macOS
-   Mach-O writers, plus an aarch64 backend, do not exist. No other platform was
-   executed or claimed.
+1. **Historical Linux x86-64 boundary.** At the time of this report, सङ्कलक emitted
+   one target and no other platform was executed or claimed. The current 0.16.0
+   documentation separately identifies the later Linux AArch64 verification.
 2. **The checked-in native seed** (`bootstrap/native/sankalak-linux-x86_64.gz`,
    85 KB) is the historical bootstrap. It is a PEACOCK-generated binary from an
    earlier revision; `tools/native-compiler.sh --c-seed` rebuilds the same fixed
    point from `bootstrap/seed.c` with a C compiler, so the seed can be derived
    from source, but the repository does not yet ship a proof that regenerates
    the seed itself without a C compiler.
-3. **The 2,185-symbol registry is still Python-reference only**, as are the
-   Python compiler, VM, standard library, tests and generators. Only the
-   1,153 expanded commands moved to the native path in this increment.
+3. **Historical registry boundary.** The 2,185-symbol registry was Python-reference
+   only, as were the Python compiler, VM, standard library, tests and generators.
+   Only the 1,153 expanded commands moved to the native path in this increment.
+   Current 0.16.0 adds native PEACOCK JSON emission with byte-for-byte parity.
 4. **The C VM, C AOT backend, X11/OpenCL hosts and mobile shells are unchanged**
    and still need their platform toolchains and hardware; nothing in this
    increment alters those gates.
 5. **`assistant/neural.py` still imports torch** as an optional dependency; the
    native `तन्त्रजाल` path is unaffected.
-6. No release tag or GitHub Release was published in this increment. The version
-   remains the 0.15.0 / preview-2 candidate line; publication is gated on CI for
-   an exact tagged commit and was not attempted here.
+6. No release tag or GitHub Release was published in this historical increment.
+   The 0.16.0 release is published separately from an exact tagged commit
+   after the hosted CI gates pass.
 
 ## Files added, moved and modified
 

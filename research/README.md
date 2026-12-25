@@ -2,7 +2,7 @@
 
 The [sound-range study](sound-ranges.md) documents the native प्रत्याहार algorithm, sources, marker selection and limits.
 
-For reproducible compiler experiments start with the [native seed procedure](../bootstrap/README.md). The [verification notes](../docs/release-notes/v0.6.0.md) separate earlier Windows results from historical measurements.
+For reproducible compiler experiments start with the [native seed procedure](../bootstrap/README.md). The [current verification notes](../docs/release-notes/v0.16.0.md) separate earlier Windows results from historical measurements.
 
 This directory records the research basis, open questions, design decisions and
 measurement methodology behind PEACOCK. It exists so that claims in the

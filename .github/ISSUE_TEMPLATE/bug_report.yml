@@ -29,7 +29,7 @@ body:
     id: version
     attributes:
       label: PEACOCK version
-      placeholder: "e.g. 0.6.0 (Fledgling) — output of ./bin/peacock version"
+      placeholder: "e.g. 0.16.0 (Fledgling) — output of ./bin/peacock version"
     validations:
       required: true
   - type: textarea

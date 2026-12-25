@@ -36,6 +36,12 @@ class IndependenceAuditTests(unittest.TestCase):
         self.assertIn("1,153", boundaries)
         self.assertIn("2,185", boundaries)
         self.assertIn("Linux x86-64", boundaries)
+        portable = payload["portable_library"]
+        self.assertEqual(
+            portable["portable_entry_programs_not_embedded"],
+            ["attention", "depth", "render", "train"],
+        )
+        self.assertEqual(portable["portable_missing_importable_modules"], [])
 
 
 if __name__ == "__main__":

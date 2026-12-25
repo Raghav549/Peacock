@@ -2,11 +2,11 @@
 
 The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
 
-## Implementation profiles in 0.15.0
+## Implementation profiles in 0.16.0
 
-The language version remains 0.4; the implementation/package version is 0.15.0. The reference implementation defines the broader surface below. The [C-backed profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. The [direct profile](docs/direct.md) emits a smaller standalone subset for Windows/Linux x86-64. [सङ्कलक](docs/sankalak.md) is a separate strict-Sanskrit, native Linux profile (x86-64 and AArch64); its [documented differences](docs/sankalak.md#differences-from-the-other-implementations) include exception handling, function values, and lexical scoping. Rejecting an unsupported construct in a preview profile does not remove it from the reference language.
+The language version remains 0.4; the implementation/package version is 0.16.0. The reference implementation defines the broader surface below. The [C-backed profile](bootstrap/README.md) accepts a subset with a transitive module graph and a single combined input stream. The [direct profile](docs/direct.md) emits a smaller standalone subset for Windows/Linux x86-64. [सङ्कलक](docs/sankalak.md) is a separate strict-Sanskrit, native Linux profile (x86-64 and AArch64); its [documented differences](docs/sankalak.md#differences-from-the-other-implementations) include exception handling, function values, and lexical scoping. Rejecting an unsupported construct in a subset profile does not remove it from the reference language.
 
-The [mathematics guide](docs/mathematics.md) and [command inventory](research/commands.md) describe newer library APIs, not 1,327 new keywords or 2,185 additional grammar productions. The 1,153 expanded commands are implemented by the Python reference and natively by [सङ्कलक](docs/sankalak.md); the 2,185-symbol registry is currently reference-only. Neither adds language keywords or grammar productions.
+The [mathematics guide](docs/mathematics.md) and [command inventory](research/commands.md) describe newer library APIs, not 1,327 new keywords or 2,185 additional grammar productions. The 1,153 expanded commands are implemented by the Python reference and natively by [सङ्कलक](docs/sankalak.md); the 2,185-symbol registry remains Python-authoritative, with native PEACOCK JSON emission checked byte-for-byte against it. Neither adds language keywords or grammar productions.
 
 Status: **implemented subset**. This document describes what the v0.4 toolchain
 actually accepts and executes. It is not a description of every feature PEACOCK

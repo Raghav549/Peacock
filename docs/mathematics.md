@@ -93,7 +93,7 @@ Sign and magnitude in blocks of nine digits. Values never change; every function
 - The library states what a text's rule computes. It makes no claim about priority over other traditions.
 - `नष्टम्`, `उद्दिष्टम्` and `वृत्तसङ्ख्या` amount to binary conversion and fast doubling. The texts speak of metres, not of binary numbers.
 
-## Symbol registry and expanded commands (0.15.0, Python reference)
+## Symbol registry and expanded commands (0.16.0, Python reference)
 
 Two Python-reference components extend the mathematics programme beyond the
 PEACOCK library modules above:
@@ -143,7 +143,7 @@ reference toolchain. The standalone Linux x86-64
 [सङ्कलक](sankalak.md) compiler implements the 174 catalogued natives through its
 portable library and resolves all 1,153 expanded commands natively (its
 `क्रमगुणन` returns exact decimal text rather than an arbitrary-precision
-integer); the 2,185-entry symbol registry is not embedded in the सङ्कलक binary. The machine-readable
+integer). The 2,185-entry registry remains Python-authoritative; native PEACOCK `dump-json` output is checked byte-for-byte against it. The machine-readable
 independence inventory is
 [research/independence-audit.md](../research/independence-audit.md).
 

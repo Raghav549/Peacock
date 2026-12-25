@@ -12,7 +12,7 @@ The detailed model below primarily describes the reference VM. Consult each nati
 
 ## Supported version
 
-Security fixes target current main and the 0.15.0 preview series, including reference and native execution profiles; the language specification version remains 0.4. There is no long-term-support branch or production-security certification.
+Security fixes target current main and the 0.16.0 release series, including reference and native execution profiles; the language specification version remains 0.4. There is no long-term-support branch or production-security certification.
 
 ## Reporting a vulnerability
 

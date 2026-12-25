@@ -8,7 +8,7 @@ The [render gallery](../gallery.md) includes the Aurora canvas, two 3D scenes, s
 
 [Home](Home.md) · [AI Engine](AI-Engine.md) · [Tutorials](Tutorials.md)
 
-The complete reference graphics stack is CPU Python, driven from `.सूत्र`. The C-backed native preview and standalone Linux library implement selected headless paths; their outputs need not match the reference PBR renderer pixel-for-pixel.
+The complete reference graphics stack is CPU Python, driven from `.सूत्र`. The C-backed native VM and standalone Linux library implement selected headless paths; their outputs need not match the reference PBR renderer pixel-for-pixel.
 
 ## Colour science — `frontend/colour.py`
 

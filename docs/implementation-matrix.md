@@ -1,8 +1,8 @@
 # PEACOCK implementation & dependency matrix
 
-This page records the historical baseline below. Consult the [current inventory](../research/independence-audit.md), [standalone backend](sankalak.md) and [preview 2 notes](preview.md) for newer platform and command coverage.
+This page records the historical baseline below. Consult the [current inventory](../research/independence-audit.md), [standalone backend](sankalak.md) and [0.16.0 notes](preview.md) for newer platform and command coverage.
 
-For 0.6.0 distinguish native compiler coverage from reference VM parity. [Native build and limits](../bootstrap/README.md) and [regression evidence](release-notes/v0.6.0.md) describe the two checks.
+For the historical compiler checkpoint, distinguish native compiler coverage from reference VM parity. [Native build and limits](../bootstrap/README.md) and [current release evidence](release-notes/v0.16.0.md) describe the two checks.
 
 Date: 2026-12-15 · Branch: `arena/c1075bae-peacock` · Baseline: `4e2db0d`
 
@@ -311,5 +311,5 @@ pipeline chaining parity, website route+playground e2e, native-vs-VM bench.
 
 Every claim above must be reflected in STATUS/ROADMAP/ARCHITECTURE/SPEC/SECURITY
 with the four-way classification (implemented-verified / implemented-unverified /
-experimental / partial / blocked). Release `v0.5.0` ships only what plans A–G
+experimental / partial / blocked). The earlier release shipped only what plans A–G
 actually land, with checksums for artifacts built in this repository.

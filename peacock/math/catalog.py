@@ -1,4 +1,4 @@
-"""Expanded native command catalog for PEACOCK 0.15.0 (reference runtime).
+"""Expanded native command catalog for PEACOCK 0.16.0 (reference runtime).
 
 The original 174 natives remain unchanged.  This module adds four systematic
 families with Sanskrit technical names:
