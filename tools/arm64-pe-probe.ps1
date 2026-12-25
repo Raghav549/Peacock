@@ -124,11 +124,12 @@ $paths = @(
 )
 foreach ($item in $paths) {
     try {
-        $output = & ($item.Path)
+        & ($item.Path)
         $code = $LASTEXITCODE
-        $text = ($output -join ' | ')
-        Write-Output "PROBE $($item.Name) exit=$code output=$text"
+        Write-Output "PROBE $($item.Name) exit=$code"
+        Write-Output "::error::PROBE $($item.Name) exit=$code"
     } catch {
         Write-Output "PROBE $($item.Name) loader-error=$($_.Exception.Message)"
+        Write-Output "::error::PROBE $($item.Name) loader-error=$($_.Exception.Message)"
     }
 }
