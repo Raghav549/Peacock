@@ -16,12 +16,17 @@ case "$target" in
     linux-x86_64|linux-aarch64|windows-x86_64|windows-arm64|macos-x86_64|macos-arm64) ;;
     *) echo "unknown target: $target" >&2; exit 2 ;;
 esac
-case "$(uname -s):$(uname -m):$target" in
+host_os=${RUNNER_OS:-$(uname -s)}
+host_arch=$(uname -m)
+case "$host_os" in
+    MINGW*|MSYS*|CYGWIN*) host_os=Windows ;;
+esac
+case "$host_os:$host_arch:$target" in
     Linux:x86_64:linux-x86_64|Linux:aarch64:linux-aarch64|\
     Windows:x86_64:windows-x86_64|Windows:AMD64:windows-x86_64|\
-    Windows:ARM64:windows-arm64|Windows:arm64:windows-arm64|\
+    Windows:ARM64:windows-arm64|Windows:arm64:windows-arm64|Windows:aarch64:windows-arm64|\
     Darwin:x86_64:macos-x86_64|Darwin:arm64:macos-arm64) ;;
-    *) echo "host $(uname -s):$(uname -m) does not match $target" >&2; exit 1 ;;
+    *) echo "host $host_os:$host_arch does not match $target" >&2; exit 1 ;;
 esac
 test -f "$compiler"
 chmod +x "$compiler"
