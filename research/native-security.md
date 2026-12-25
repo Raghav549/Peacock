@@ -36,11 +36,97 @@ The expected values are verification fixtures; the native program performs the
 hash, MAC and derivation itself. Passing these vectors is not a substitute for
 independent cryptographic review.
 
+## गूढलेख: the native cryptography library
+
+`bootstrap/portable/गूढलेख.सूत्र` is PEACOCK source built on the native compiler's
+bitwise operators (`उभय`, `अन्यतर`, `विषम`, `वामगति`, `दक्षिणगति`, `व्यत्यय`). It
+implements published, publicly reviewed algorithms only. No cipher, hash or
+signature scheme is invented here; the name recalls the Arthaśāstra's term for
+secret writing, not a home-made algorithm.
+
+| Function family | Algorithm | Reference |
+|---|---|---|
+| `गूढलेख_सार२५६`, `गूढलेख_सार५१२` | SHA-256, SHA-512 | FIPS 180-4 |
+| `गूढलेख_प्रमाणसारः` | HMAC-SHA-256 | RFC 2104, RFC 4231 |
+| `गूढलेख_कुञ्चिकानिष्कर्षः`, `गूढलेख_कुञ्चिकाविस्तारः` | HKDF-SHA-256 | RFC 5869 |
+| `गूढलेख_शब्दकुञ्चिका` | PBKDF2-HMAC-SHA-256 | RFC 8018 |
+| `गूढलेख_चाचा_खण्डः`, `गूढलेख_चाचा_धारा` | ChaCha20 | RFC 8439 |
+| `गूढलेख_पोली_मुद्रा` | Poly1305 | RFC 8439 |
+| `गूढलेख_मुद्रितगोपनम्`, `गूढलेख_मुद्रितप्रकाशनम्` | ChaCha20-Poly1305 AEAD | RFC 8439 |
+| `गूढलेख_पेटिकागोपनम्`, `गूढलेख_पेटिकाप्रकाशनम्` | the AEAD with a fresh random 96-bit nonce prepended | RFC 8439 |
+| `गूढलेख_वक्रविनिमयः`, `गूढलेख_वक्रसार्वजनिका` | X25519 | RFC 7748 |
+| `गूढलेख_हस्ताक्षरम्`, `गूढलेख_हस्ताक्षरपरीक्षा` | Ed25519 | RFC 8032 |
+| `गूढलेख_कुञ्चिकाजननम्`, `गूढलेख_कुञ्चिकापठनम्` | `peacock-ed25519-v1` keyfiles | same bytes as `peacock keygen` |
+
+Design decisions that matter for safety:
+
+- **Randomness** comes only from `प्रक्रिया.यादृच्छिकाष्टकाः`, which reads the
+  operating system's source and raises PE5002 on any failure. There is no
+  fallback generator.
+- **Keyfiles** are written with `सञ्चय.गुप्तलेखन`: `O_CREAT|O_EXCL`, mode 0600,
+  never overwritten. Loading checks the type, lengths, key identifier and that
+  the public key matches the private seed.
+- **Authenticated decryption** compares the tag before releasing any plaintext,
+  with a comparison that reads every byte.
+- **Ed25519 verification** is strict: `S` must be below the group order, a
+  non-canonical `y` or a point off the curve is rejected, and the function
+  returns false rather than raising.
+- **X25519** rejects an all-zero shared secret (RFC 7748 §6.1).
+- The field arithmetic follows the TweetNaCl layout (16 limbs of 16 bits) and
+  the Poly1305 code the 26-bit-limb layout; both keep every intermediate inside
+  a signed 64-bit integer, and PEACOCK's overflow fault (PE4004) would trap any
+  violation instead of silently wrapping.
+
+### What was verified
+
+`tests/native/cryptography.सूत्र` (run by `tests/native/run.sh`) checks **95**
+known answers and fault cases: FIPS 180-4 examples and padding boundaries for
+both hashes; RFC 4231 cases 1, 2 and 6; RFC 5869 A.1; RFC 7914 §11 PBKDF2
+vectors, including 4096 iterations; RFC 8439 §2.3.2, §2.4.2, §2.5.2 and §2.8.2;
+RFC 7748 §5.2 and §6.1; RFC 8032 §7.1 tests 1, 2, 3 and SHA(abc); tampered tags,
+ciphertext and associated data; wrong keys and lengths; a malleable `S + L`
+signature; non-canonical and off-curve public keys; a low-order X25519 point;
+malformed hex, UTF-8 and keyfiles; and that an existing keyfile is not
+overwritten and keeps mode 0600.
+
+During development the same build also passed 391 randomly generated cases
+compared against the independent Python reference (`hashlib`,
+`peacock.security.chacha20`, `peacock.security.ed25519` and a separate X25519
+ladder). Keyfiles and signatures were exchanged in both directions between
+`tools/kunchika.सूत्र` and the Python reference. That differential run is not a
+checked-in test.
+
+Platforms: Linux x86-64 executed natively; Linux AArch64 executed under a
+CPU emulator (all 95 cases passed, keyfile mode 0600). Windows and macOS
+binaries were only cross-compiled, not run.
+
+### Limits
+
+- **Not independently reviewed.** Known answers show the functions compute the
+  right values; they do not show the absence of side channels or misuse hazards.
+- **Not constant-time.** List bounds checks, the allocator and garbage
+  collection all depend on data. Scalar multiplication uses a fixed ladder and
+  branch-free selection, but that is not a timing guarantee on this runtime.
+- **Secret erasure is best effort.** `गूढलेख_शून्यीकरणम्` zeroes a list in
+  place; copies made by the runtime may remain in memory.
+- **Native-only.** The Python reference and the C VM do not implement the
+  bitwise words, so they cannot load `गूढलेख`. `रक्षासङ्केत` keeps its own
+  arithmetic-only SHA-256 so that it still runs on all three.
+- **Windows.** No random source is wired up, so key generation fails closed
+  there, and `सञ्चय.गुप्तलेखन` applies no owner-only ACL.
+- **Keyfile permissions are not checked on load** by the native tool (the Python
+  loader rejects group- or world-readable keyfiles).
+- **`.बीज` artifact signing and encryption still run in Python**
+  (`peacock/runtime/artifact.py`, `peacock/security/`). This library provides
+  the primitives for moving that container; the container itself has not moved.
+- With a random 96-bit nonce, do not seal more than about 2^32 messages under
+  one key with `गूढलेख_पेटिकागोपनम्`.
+
 ## Fixed-point and execution evidence
 
-The latest local compiler fixed point is **4,512,756 bytes**. Both commands
+The latest local compiler fixed point is **4,651,716 bytes**. Both commands
 completed their stage comparisons and produced byte-identical `sankalak`
-binaries (SHA-256 `410a8b53dd7894e0671769c0a0a7c3f37823a2a878ba44482cb0bd869a6b7e61`):
+binaries (SHA-256 `a5fe53e80dde88c69a716f7b667067545197f6a0caa6ecad585ed613580c4e68`):
 
 ```bash
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
@@ -75,7 +161,9 @@ resumable training and checkpoint integrity: ok
 भिन्नाङ्कपरीक्षा: सिद्धम्
 सङ्ख्यमात्रिकापरीक्षा: सिद्धम्
 रक्षासङ्केतपरीक्षा: सिद्धम्
-native registry, neural, binary64/resume, exact-rational, tensor, and security regressions: ok
+द्वयङ्कपरीक्षा: सिद्धम्
+गूढलेखपरीक्षा: सिद्धम् (95 ज्ञातोत्तराणि)
+native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, and signing-tool regressions: ok
 ```
 
 Command:

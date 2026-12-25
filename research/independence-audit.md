@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **547** (24,196,737 bytes)
+- Files scanned: **551** (25,540,731 bytes)
 - Python files: **196**
-- PEACOCK `.सूत्र` files: **126**
+- PEACOCK `.सूत्र` files: **130**
 - C/C++ header/source files: **20**
 - Markdown files: **94**
 - JSON data files: **15**
@@ -22,10 +22,10 @@ repository, and `--check` in CI to detect drift.
 | `reference_python_compiler_runtime_frontend` | 95 | 30,120 |
 | `tests_python` | 87 | 14,054 |
 | `tools_python` | 11 | 2,704 |
-| `peacock_sources_total` | 126 | 30,364 |
-| `peacock_sources_portable` | 24 | 9,481 |
+| `peacock_sources_total` | 130 | 32,481 |
+| `peacock_sources_portable` | 25 | 10,813 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
-| `peacock_sources_sankalak` | 20 | 10,005 |
+| `peacock_sources_sankalak` | 20 | 10,119 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
@@ -112,12 +112,12 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` files: **24**
-- Modules embedded by `tools/embed_native.sh`: **20**
+- `bootstrap/portable` files: **25**
+- Modules embedded by `tools/embed_native.sh`: **21**
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,261,498 bytes**
+- `bootstrap/library.inc` size: **2,395,786 bytes**
 
 ## External dependency inventory
 
@@ -126,7 +126,7 @@ repository, and `--check` in CI to detect drift.
 - Third-party Python imports found by AST scan: **1**
   - `torch` in `assistant/neural.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (85,491 bytes)
-- सङ्कलक source: **20 files, 10,005 lines**
+- सङ्कलक source: **20 files, 10,119 lines**
 
 ## Test inventory (static)
 

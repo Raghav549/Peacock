@@ -10,20 +10,20 @@
       "lines": 1087
     },
     "peacock_sources_portable": {
-      "files": 24,
-      "lines": 9481
+      "files": 25,
+      "lines": 10813
     },
     "peacock_sources_sankalak": {
       "files": 20,
-      "lines": 10005
+      "lines": 10119
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 126,
-      "lines": 30364
+      "files": 130,
+      "lines": 32481
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,7 +42,7 @@
       "lines": 2704
     }
   },
-  "bytes_total": 24196737,
+  "bytes_total": 25540731,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -52,7 +52,7 @@
     "sankalak_native_seed_bytes": 85491,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 20,
-    "sankalak_source_lines": 10005
+    "sankalak_source_lines": 10119
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -95,7 +95,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 9374247,
+      "bytes": 10489353,
       "files": 8
     },
     ".java": {
@@ -115,7 +115,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1129093,
+      "bytes": 1141716,
       "files": 94
     },
     ".plist": {
@@ -135,7 +135,7 @@
       "files": 196
     },
     ".sh": {
-      "bytes": 28482,
+      "bytes": 30885,
       "files": 12
     },
     ".svg": {
@@ -167,11 +167,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 3902847,
-      "files": 126
+      "bytes": 4116709,
+      "files": 130
     }
   },
-  "files_total": 547,
+  "files_total": 551,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -208,7 +208,7 @@
     "signatures_total": 1330
   },
   "portable_library": {
-    "embedded_module_count": 20,
+    "embedded_module_count": 21,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -229,9 +229,10 @@
       "प्राचीनगणितम्",
       "सङ्केतसूची",
       "सङ्ख्यमात्रिका",
-      "रक्षासङ्केत"
+      "रक्षासङ्केत",
+      "गूढलेख"
     ],
-    "library_inc_bytes": 2261498,
+    "library_inc_bytes": 2395786,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -245,7 +246,7 @@
       "train"
     ],
     "portable_missing_importable_modules": [],
-    "portable_module_count": 24,
+    "portable_module_count": 25,
     "portable_modules": [
       "attention",
       "depth",
@@ -255,6 +256,7 @@
       "आलेखम्",
       "गणनयन्त्र",
       "गति",
+      "गूढलेख",
       "चित्र",
       "तन्त्रजाल",
       "त्रिअयाम",

@@ -91,4 +91,50 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/security.सू�
     native_exec "./security$ext"
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, and security regressions: ok ($target)"
+# Bitwise operators, the operating-system random source and the owner-only
+# file writer that the cryptography library is built on.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/bitwise.सूत्र" "${library[@]}" -o "$out/bitwise$ext"
+(
+    cd "$out"
+    rm -f द्वयङ्क-गुप्तम्.दत्त
+    native_exec "./bitwise$ext"
+    case "$target" in
+        ""|linux-*|macos-*) test "$(ls -l द्वयङ्क-गुप्तम्.दत्त | cut -c1-10)" = "-rw-------" ;;
+    esac
+)
+
+# गूढलेख: SHA-2, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, X25519 and Ed25519
+# against published known answers, plus the owner-only keyfile writer.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/cryptography.सूत्र" "${library[@]}" -o "$out/cryptography$ext"
+(
+    cd "$out"
+    rm -f गूढलेख-परीक्षा.कुञ्चिका
+    native_exec "./cryptography$ext"
+    case "$target" in
+        ""|linux-*|macos-*) test "$(ls -l गूढलेख-परीक्षा.कुञ्चिका | cut -c1-10)" = "-rw-------" ;;
+    esac
+)
+
+# कुञ्चिका: the native signing tool end to end. A tampered file must fail with
+# exit status 1 and an existing keyfile must never be overwritten.
+native_exec "$compiler" "${target_args[@]}" "$root/tools/kunchika.सूत्र" "${library[@]}" -o "$out/kunchika$ext"
+(
+    cd "$out"
+    rm -f kunchika-test.key kunchika-test.txt
+    native_exec "./kunchika$ext" keygen kunchika-test.key > /dev/null
+    printf 'सत्यमेव जयते\n' > kunchika-test.txt
+    signature=$(native_exec "./kunchika$ext" sign kunchika-test.key kunchika-test.txt)
+    test "${#signature}" -eq 128
+    native_exec "./kunchika$ext" verify kunchika-test.key kunchika-test.txt "$signature" > /dev/null
+    public=$(native_exec "./kunchika$ext" public kunchika-test.key | sed -n 's/^public  //p')
+    native_exec "./kunchika$ext" verify "$public" kunchika-test.txt "$signature" > /dev/null
+    printf 'x' >> kunchika-test.txt
+    status=0
+    native_exec "./kunchika$ext" verify kunchika-test.key kunchika-test.txt "$signature" > /dev/null || status=$?
+    test "$status" -eq 1
+    status=0
+    native_exec "./kunchika$ext" keygen kunchika-test.key > /dev/null || status=$?
+    test "$status" -eq 2
+)
+
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, and signing-tool regressions: ok ($target)"

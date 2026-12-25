@@ -75,6 +75,7 @@ All 174 original catalogued native functions now have PEACOCK implementations in
 
 - `भिन्नाङ्क`: exact arbitrary-precision rational construction, parsing, arithmetic, comparison, powers, and greedy unit-fraction expansion. Its native regression is `tests/native/fractions.सूत्र` and also runs on the reference and C VMs.
 - `सङ्ख्यमात्रिका`: experimental flat N-dimensional tensors with right-aligned broadcasting for supported elementwise binary operations, rank-two matrix multiplication, stable softmax/cross-entropy, MSE, unary operations, and reverse-mode gradients for those operations. It is PEACOCK source in `bootstrap/portable/सङ्ख्यमात्रिका.सूत्र`; its native regression is `tests/native/tensor.सूत्र`. General dtypes, batched/general matrix operations, layer/model parity, optimizer checkpoints, and full Python tensor parity remain open; see [the implementation ledger](../research/native-tensor.md).
+- `गूढलेख`: PEACOCK-source cryptography on the native bitwise operators — SHA-256, SHA-512, HMAC-SHA-256, HKDF, PBKDF2-HMAC-SHA-256, ChaCha20, Poly1305, ChaCha20-Poly1305 AEAD, X25519, Ed25519, hex/UTF-8 helpers and `peacock-ed25519-v1` keyfiles. Native-only (it uses the bitwise words below). `tests/native/cryptography.सूत्र` holds 95 known answers and fault cases; `tools/kunchika.सूत्र` is the signing tool built on it. Known-answer verification only: no independent review and no constant-time claim; see [the security ledger](../research/native-security.md).
 - `रक्षासङ्केत`: PEACOCK-source SHA-256, HMAC-SHA256, HKDF-Extract, and HKDF-Expand over checked byte lists, embedded in `bootstrap/library.inc`. `tests/native/security.सूत्र` covers FIPS multi-block SHA-256, RFC 4231 HMAC cases 1 and 6, all RFC 5869 HKDF vectors, and invalid byte/length/key inputs. This is known-answer/fault verification, not independent cryptographic review, constant-time implementation evidence, or a side-channel claim; see [the security ledger](../research/native-security.md). Python files under `peacock/security/` remain reference tooling, not native runtime dependencies of this module.
 - Global `आयामीकरण` (`tensor`): `सङ्कलक` now auto-loads `तन्त्रजाल` (from the embedded library) when source tokens call `आयामीकरण` without importing `तन्त्रजाल` or `गणनयन्त्र`, supporting both 2-D `मात्रिका` and 4-D `चतुरायाम` literals.
 - `तन्त्रजाल` (general `nn` natives): `दत्तरचना` (`nn.dataset`), `अभ्यासय` (`nn.train` with `अन्तरएन्ट्रॉपी`/`माध्यवर्गदोष` and `आदम`/`यादृच्छिकअवरोह`, finite loss/grad guards and seeded shuffling), `शुद्धता` (`nn.accuracy`), generalized `दोष` (`nn.loss` with optional objective defaulting to `अन्तरएन्ट्रॉपी`), `पूर्वानुमान` (`nn.predict`), `संवहनद्विक` (`nn.conv2d` over 4-D NCHW/OIHW `चतुरायाम` with optional stride/padding), `रक्ष` (`nn.save`) and `आहारय` (`nn.load`). Model save/load implements the exact `.ज्ञान` v1 binary format (magic `PEACOCKM`, uint16 version, uint32 header len, canonical JSON header, little-endian IEEE-754 float32 payload, and a pure-PEACOCK SHA-256 digest) on top of sandboxed binary byte-list I/O (`सञ्चय.अष्टकपठन`/`सञ्चय.अष्टकलेखन`), verified bi-directionally with Python `peacock.intelligence.serialization`. Earlier additions `अन्तरएन्ट्रॉपी` and `समाधाय` remain.
@@ -128,7 +129,7 @@ value bit-identical to the Python reference.
 
 ## Historical verification and current fixed point
 
-The current source increment's local fixed-point rebuild is **4,512,756 bytes**; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers (SHA-256 `410a8b53dd7894e0671769c0a0a7c3f37823a2a878ba44482cb0bd869a6b7e61`); the checked-in 85,491-byte seed is unchanged. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, but only Linux x86-64 was executed locally in this increment. The earlier development measurements below are retained as historical evidence.
+The current source increment's local fixed-point rebuild is **4,651,716 bytes**; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers (SHA-256 `a5fe53e80dde88c69a716f7b667067545197f6a0caa6ecad585ed613580c4e68`); the checked-in 85,491-byte seed is unchanged. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, but only Linux x86-64 was executed locally in this increment. The earlier development measurements below are retained as historical evidence.
 
 `python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 24 top-level examples compile. With their output files, 23 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.
 
@@ -141,3 +142,31 @@ byte for byte. On the machine used for this increment the full sweep compiles in
 about 0.1 s and runs in a few milliseconds, and the compiler's own fixed point is
 2,681,448 bytes (stage2 == stage3). The reproducible evidence for this
 increment is recorded in [the 2026-12-24 development report](reports/2026-12-24-native-catalog.md).
+
+## Bitwise operators, random bytes and secret files (native compiler only)
+
+These exist in `सङ्कलक` and not yet in the Python reference or the C VM.
+
+| Word | Meaning | Notes |
+|---|---|---|
+| `अ उभय ब` | bitwise and | |
+| `अ अन्यतर ब` | bitwise or | |
+| `अ विषम ब` | bitwise exclusive or | |
+| `अ वामगति न` | shift left | bits shifted out are lost; no overflow fault |
+| `अ दक्षिणगति न` | shift right | arithmetic: the sign bit is copied in |
+| `व्यत्यय अ` | bitwise not | unary |
+
+Both operands must be `पूर्णाङ्क` (64-bit two's complement). A shift count outside 0..63 raises PE4002, which `यत्न`/`गृह्ण` can catch. The six words are reserved and cannot be used as names.
+
+Precedence, lowest to highest: `वा`, `तथा`, comparisons, `..`, `अन्यतर`, `विषम`, `उभय`, shifts, `+ -`, `* / %`, unary (`-`, `न`, `व्यत्यय`), `**`. Unlike C, a comparison binds looser than a bitwise operator, so `क उभय ३ == २` means `(क उभय ३) == २`.
+
+`प्रक्रिया.यादृच्छिकाष्टकाः(n)` returns `n` bytes (0..65536) from `/dev/urandom` as `सूची<पूर्णाङ्क>`. There is no fallback: if the source cannot be read the call raises PE5002. Windows has no implementation yet, so it always raises there.
+
+`सञ्चय.गुप्तलेखन(पथः, अष्टकाः)` needs `अधिकार सञ्चय`. It creates the file with `O_CREAT|O_EXCL` and mode 0600 and raises PE5002 if the file exists. On Windows the file is created with `CREATE_NEW` but no owner-only ACL is applied.
+
+```sh
+build/sankalak/sankalak tools/kunchika.सूत्र -o kunchika
+./kunchika keygen my.key              # owner-only keyfile, never overwritten
+./kunchika sign my.key release.zip    # prints a 128-digit hex signature
+./kunchika verify my.key release.zip SIGNATURE   # exit 0 valid, 1 invalid, 2 error
+```
