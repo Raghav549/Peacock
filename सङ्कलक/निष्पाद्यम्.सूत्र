@@ -412,25 +412,34 @@
     प्रत्यानय फलम्;
 }
 
-// Stable import indices shared with उत्पादक's Win32 lowering.  The first
-// fifteen imports are KERNEL32; the remaining eleven are WS2_32.
-कार्य ढ_ड्ल्लसंख्या() -> पूर्णाङ्क { प्रत्यानय २; }
+// Stable import indices shared with उत्पादक's Win32 lowering.  Imports 0-14
+// are KERNEL32, 15-25 WS2_32, 26 bcrypt (system random source) and 27-29
+// ADVAPI32 (security descriptors for owner-only key files).
+कार्य ढ_ड्ल्लसंख्या() -> पूर्णाङ्क { प्रत्यानय ४; }
 कार्य ढ_ड्ल्लआयातसंख्या(ड: पूर्णाङ्क) -> पूर्णाङ्क {
     यदि ड == ० { प्रत्यानय १५; }
-    प्रत्यानय ११;
+    यदि ड == १ { प्रत्यानय ११; }
+    यदि ड == २ { प्रत्यानय १; }
+    प्रत्यानय ३;
 }
 कार्य ढ_ड्ल्लप्रथम(ड: पूर्णाङ्क) -> पूर्णाङ्क {
     यदि ड == ० { प्रत्यानय ०; }
-    प्रत्यानय १५;
+    यदि ड == १ { प्रत्यानय १५; }
+    यदि ड == २ { प्रत्यानय २६; }
+    प्रत्यानय २७;
 }
 कार्य ढ_आयातड्ल्ल(क्रमः: पूर्णाङ्क) -> पूर्णाङ्क {
     यदि क्रमः < १५ { प्रत्यानय ०; }
-    प्रत्यानय १;
+    यदि क्रमः < २६ { प्रत्यानय १; }
+    यदि क्रमः < २७ { प्रत्यानय २; }
+    प्रत्यानय ३;
 }
-कार्य ढ_आयातसंख्या() -> पूर्णाङ्क { प्रत्यानय २६; }
+कार्य ढ_आयातसंख्या() -> पूर्णाङ्क { प्रत्यानय ३०; }
 कार्य ढ_ड्ल्लनाम(ड: पूर्णाङ्क) -> अक्षरमाला {
     यदि ड == ० { प्रत्यानय "KERNEL32.dll"; }
-    प्रत्यानय "WS2_32.dll";
+    यदि ड == १ { प्रत्यानय "WS2_32.dll"; }
+    यदि ड == २ { प्रत्यानय "bcrypt.dll"; }
+    प्रत्यानय "ADVAPI32.dll";
 }
 कार्य ढ_आयातनाम(क्रमः: पूर्णाङ्क) -> अक्षरमाला {
     यदि क्रमः == ० { प्रत्यानय "ExitProcess"; }
@@ -459,6 +468,10 @@
     यदि क्रमः == २३ { प्रत्यानय "getsockname"; }
     यदि क्रमः == २४ { प्रत्यानय "closesocket"; }
     यदि क्रमः == २५ { प्रत्यानय "select"; }
+    यदि क्रमः == २६ { प्रत्यानय "BCryptGenRandom"; }
+    यदि क्रमः == २७ { प्रत्यानय "ConvertStringSecurityDescriptorToSecurityDescriptorW"; }
+    यदि क्रमः == २८ { प्रत्यानय "GetKernelObjectSecurity"; }
+    यदि क्रमः == २९ { प्रत्यानय "ConvertSecurityDescriptorToStringSecurityDescriptorW"; }
     क्षिप "उत्पादनदोषः: अज्ञातः आयातः";
 }
 
@@ -510,7 +523,7 @@
     }
 }
 
-// Two import descriptors and their lookup/IAT/name blobs.  Every address in
+// One import descriptor per library and their lookup/IAT/name blobs.  Every address in
 // this blob is an RVA relative to the .idata section.
 कार्य ढ_आयातसूची(आइडेटा_आरम्भः: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
     स्थापय कुल = ढ_ड्ल्लविस्थापन(ढ_ड्ल्लसंख्या());

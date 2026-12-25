@@ -135,6 +135,45 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/kunchika.सूत्�
     status=0
     native_exec "./kunchika$ext" keygen kunchika-test.key > /dev/null || status=$?
     test "$status" -eq 2
+
+    # A private key is read only from a protected file.  The check is made by
+    # the native runtime on the opened file; this harness only changes the
+    # protection with the platform's own tool and observes the exit status.
+    case "$target" in
+        windows-*)
+            MSYS2_ARG_CONV_EXCL='*' icacls kunchika-test.key | tee kunchika-acl.txt
+            grep -q 'OWNER RIGHTS:(F)' kunchika-acl.txt
+            test "$(grep -c ':(' kunchika-acl.txt)" -eq 1
+            MSYS2_ARG_CONV_EXCL='*' icacls kunchika-test.key /grant 'Everyone:(R)' > /dev/null
+            status=0
+            native_exec "./kunchika$ext" sign kunchika-test.key kunchika-test.txt > kunchika-insecure.out || status=$?
+            test "$status" -eq 2
+            grep -q 'DACL' kunchika-insecure.out
+            ;;
+        *)
+            chmod 644 kunchika-test.key
+            status=0
+            native_exec "./kunchika$ext" sign kunchika-test.key kunchika-test.txt > kunchika-insecure.out || status=$?
+            test "$status" -eq 2
+            grep -q 'रीतिः ०६०० अपेक्षिता' kunchika-insecure.out
+            chmod 600 kunchika-test.key
+            native_exec "./kunchika$ext" sign kunchika-test.key kunchika-test.txt > /dev/null
+            rm -f kunchika-link.key
+            ln -s kunchika-test.key kunchika-link.key
+            status=0
+            native_exec "./kunchika$ext" sign kunchika-link.key kunchika-test.txt > kunchika-link.out || status=$?
+            test "$status" -eq 2
+            grep -q 'सङ्केतबन्धः' kunchika-link.out
+            # The owner-only writer must not create a file through a dangling link.
+            rm -f kunchika-dangling.key kunchika-target.key
+            ln -s kunchika-target.key kunchika-dangling.key
+            status=0
+            native_exec "./kunchika$ext" keygen kunchika-dangling.key > /dev/null || status=$?
+            test "$status" -eq 2
+            test ! -e kunchika-target.key
+            rm -f kunchika-link.key kunchika-dangling.key
+            ;;
+    esac
 )
 
 echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, and signing-tool regressions: ok ($target)"
