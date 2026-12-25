@@ -1,0 +1,62 @@
+name: Temporary ARM64 path diagnostic
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/**]
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    name: ARM64 path diagnostic
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-compilers
+          path: build/native-cross
+          run-id: 51749669653
+          github-token: ${{ github.token }}
+      - name: Compare native path forms
+        env:
+          PEACOCK_NATIVE_PWSH: '1'
+          PEACOCK_NATIVE_PWSH_SCRIPT: ${{ github.workspace }}/tools/native-exec.ps1
+        run: |
+          set -u
+          . "$PWD/tools/native-exec.sh"
+          root=$PWD
+          compiler="$root/build/native-cross/windows-arm64/sankalak.exe"
+          run_case() {
+            label=$1
+            shift
+            echo "DIAG-BEGIN $label"
+            "$@"
+            rc=$?
+            echo "DIAG-END $label rc=$rc"
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::DIAG $label rc=$rc"
+            fi
+          }
+          (
+            cd "$root/सङ्कलक"
+            run_case relative-unicode native_exec "$compiler" --runtime ./ --target windows-arm64 --check आदेशः.सूत्र
+          )
+          (
+            cd "$root"
+            run_case absolute-unicode native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check "$root/सङ्कलक/आदेशः.सूत्र"
+          )
+          (
+            cd "$root"
+            run_case relative-ascii native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check examples/hello.सूत्र
+          )
+          (
+            cd "$root"
+            run_case absolute-ascii native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check "$root/examples/hello.सूत्र"
+          )
+          exit 0
