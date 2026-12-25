@@ -22,5 +22,10 @@ jobs:
         run: |
           $source = Join-Path $PWD 'build/native-cross/windows-arm64/sankalak.exe'
           $out = Join-Path $PWD 'build/arm64-probes'
-          & "$PWD/tools/arm64-pe-probe.ps1" -Source $source -OutDir $out
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $probeOutput = & "$PWD/tools/arm64-pe-probe.ps1" -Source $source -OutDir $out 2>&1
+          $probeCode = $LASTEXITCODE
+          foreach ($line in $probeOutput) {
+            Write-Output "PROBE-OUTPUT $line"
+            Write-Output "::error::PROBE-OUTPUT $line"
+          }
+          Write-Output "::error::PROBE-SCRIPT-EXIT $probeCode"

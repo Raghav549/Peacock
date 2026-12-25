@@ -24,10 +24,10 @@ function Put64([byte[]]$b, [int]$o, [uint64]$v) {
     [System.Array]::Copy($x, 0, $b, $o, $x.Length)
 }
 function Section([byte[]]$b, [string]$wanted) {
-    $pe = [int]U32 $b 0x3c
+    $pe = [int](U32 $b 0x3c)
     $opt = $pe + 24
-    $count = [int]U16 $b ($pe + 6)
-    $optionalSize = [int]U16 $b ($pe + 20)
+    $count = [int](U16 $b ($pe + 6))
+    $optionalSize = [int](U16 $b ($pe + 20))
     $table = $opt + $optionalSize
     for ($i = 0; $i -lt $count; $i++) {
         $h = $table + 40 * $i
@@ -35,10 +35,10 @@ function Section([byte[]]$b, [string]$wanted) {
         if ($name -eq $wanted) {
             return [pscustomobject]@{
                 Header = $h
-                VirtualSize = [int]U32 $b ($h + 8)
-                Rva = [int]U32 $b ($h + 12)
-                RawSize = [int]U32 $b ($h + 16)
-                Raw = [int]U32 $b ($h + 20)
+                VirtualSize = [int](U32 $b ($h + 8))
+                Rva = [int](U32 $b ($h + 12))
+                RawSize = [int](U32 $b ($h + 16))
+                Raw = [int](U32 $b ($h + 20))
             }
         }
     }
@@ -51,7 +51,7 @@ function Clone-Bytes([byte[]]$b) {
 }
 
 function Add-Relocation([byte[]]$b) {
-    $pe = [int]U32 $b 0x3c
+    $pe = [int](U32 $b 0x3c)
     $dd = $pe + 24 + 112
     $data = Section $b '.data'
     $reloc = Section $b '.reloc'
@@ -72,7 +72,7 @@ function Add-Relocation([byte[]]$b) {
 }
 
 function Add-ExceptionTable([byte[]]$b) {
-    $pe = [int]U32 $b 0x3c
+    $pe = [int](U32 $b 0x3c)
     $opt = $pe + 24
     $dd = $opt + 112
     $reloc = Section $b '.reloc'
@@ -111,7 +111,7 @@ Add-ExceptionTable $both
 $bothPath = Save-Variant 'both' $both
 
 $entryZero = Clone-Bytes $sourceBytes
-$pe = [int]U32 $entryZero 0x3c
+$pe = [int](U32 $entryZero 0x3c)
 Put32 $entryZero ($pe + 24 + 16) 0
 $entryZeroPath = Save-Variant 'entry-point-zero' $entryZero
 
@@ -124,7 +124,7 @@ $paths = @(
 )
 foreach ($item in $paths) {
     try {
-        $output = & $item.Path 2>&1
+        $output = & ($item.Path) 2>&1
         $code = $LASTEXITCODE
         $text = ($output -join ' | ')
         Write-Output "PROBE $($item.Name) exit=$code output=$text"
