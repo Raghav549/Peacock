@@ -40,6 +40,9 @@
 // same fixed image base for its absolute data-pointer fixups.
 कार्य स_आधारपता(स: सङ्केतः) -> पूर्णाङ्क {
     यदि स_मैक(स) { प्रत्यानय ४२९४९६७२९६; }
+    // Windows on ARM64 rejects images whose preferred base is below 4 GiB.
+    // Keep the historical low base for the other targets.
+    यदि स_ओएस(स) == १ तथा स_आर्क(स) == १ { प्रत्यानय ५३६८७०९१२०; } // 0x140000000
     प्रत्यानय ४१९४३०४;
 }
 
