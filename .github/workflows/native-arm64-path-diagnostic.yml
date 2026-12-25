@@ -63,4 +63,7 @@ jobs:
             cd "$root"
             run_case absolute-ascii native_exec "$compiler" --runtime "$root/सङ्कलक/" --target windows-arm64 --check "$root/examples/hello.सूत्र"
           )
+          run_case catalog native_exec "$compiler" --catalog
+          run_case help native_exec "$compiler" --help
+          run_case noargs native_exec "$compiler"
           exit 0
