@@ -58,7 +58,10 @@ jobs:
           native_exec "$root/build/diagnostic/arm64-runtime-diagnostic.exe" one "two words" "" >"$log" 2>&1
           rc=$?
           cat "$log"
-          echo "DIAG-RUNTIME rc=$rc"
+          echo "DIAG-RUNTIME rc=$rc bytes=$(wc -c < "$log")"
+          while IFS= read -r line || [ -n "$line" ]; do
+            echo "::error::DIAG-LOG $line"
+          done < "$log"
           if [ "$rc" -ne 0 ]; then
             diagnostic=$(tail -n 8 "$log" | tr '\r\n' '  ' | cut -c1-1600)
             echo "::error::DIAG-RUNTIME rc=$rc $diagnostic"
