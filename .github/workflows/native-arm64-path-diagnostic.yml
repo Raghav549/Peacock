@@ -79,10 +79,8 @@ jobs:
             while IFS= read -r line || [ -n "$line" ]; do
               echo "::notice::DIAG-$label-LOG $line"
             done < "$log"
-            if [ "$rc" -ne 0 ]; then
-              diagnostic=$(tail -n 8 "$log" | tr '\r\n' '  ' | cut -c1-1600)
-              echo "::error::DIAG-$label rc=$rc $diagnostic"
-            fi
+            diagnostic=$(tail -n 12 "$log" | tr '\r\n' '  ' | cut -c1-1600)
+            echo "::error::DIAG-$label rc=$rc $diagnostic"
           }
           run_prog hello "$root/build/diagnostic/hello.exe"
           run_prog arguments "$root/build/diagnostic/arguments.exe" one "two words" ""
