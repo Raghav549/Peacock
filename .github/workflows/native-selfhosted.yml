@@ -53,8 +53,8 @@ jobs:
           - { target: linux-aarch64, runs-on: ubuntu-24.04-arm, compiler: linux-aarch64/sankalak }
           - { target: windows-x86_64, runs-on: windows-2022, compiler: windows-x86_64/sankalak.exe }
           - { target: windows-arm64, runs-on: windows-11-arm, compiler: windows-arm64/sankalak.exe }
-          - { target: macos-x86_64, runs-on: macos-15, compiler: macos-x86_64/sankalak }
-          - { target: macos-arm64, runs-on: macos-15-arm64, compiler: macos-arm64/sankalak }
+          - { target: macos-x86_64, runs-on: macos-26-intel, compiler: macos-x86_64/sankalak }
+          - { target: macos-arm64, runs-on: macos-26, compiler: macos-arm64/sankalak }
     runs-on: ${{ matrix.runs-on }}
     defaults:
       run:
