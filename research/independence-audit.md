@@ -8,23 +8,23 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **535** (23,766,150 bytes)
+- Files scanned: **547** (24,196,737 bytes)
 - Python files: **196**
-- PEACOCK `.सूत्र` files: **118**
+- PEACOCK `.सूत्र` files: **126**
 - C/C++ header/source files: **20**
-- Markdown files: **90**
+- Markdown files: **94**
 - JSON data files: **15**
 
 ### Source areas
 
 | Area | Files | Lines |
 |---|---:|---:|
-| `reference_python_compiler_runtime_frontend` | 95 | 30,090 |
-| `tests_python` | 87 | 14,015 |
+| `reference_python_compiler_runtime_frontend` | 95 | 30,120 |
+| `tests_python` | 87 | 14,054 |
 | `tools_python` | 11 | 2,704 |
-| `peacock_sources_total` | 118 | 27,841 |
-| `peacock_sources_portable` | 21 | 7,973 |
-| `peacock_sources_selfhost` | 18 | 5,843 |
+| `peacock_sources_total` | 126 | 30,364 |
+| `peacock_sources_portable` | 24 | 9,481 |
+| `peacock_sources_selfhost` | 18 | 5,967 |
 | `peacock_sources_sankalak` | 20 | 10,005 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
@@ -112,12 +112,12 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` files: **21**
-- Modules embedded by `tools/embed_native.sh`: **17**
+- `bootstrap/portable` files: **24**
+- Modules embedded by `tools/embed_native.sh`: **20**
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,118,130 bytes**
+- `bootstrap/library.inc` size: **2,261,498 bytes**
 
 ## External dependency inventory
 
@@ -130,7 +130,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Test inventory (static)
 
-- Test files: **87**; test methods: **1020**
+- Test files: **87**; test methods: **1021**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
@@ -151,7 +151,7 @@ repository, and `--check` in CI to detect drift.
 - The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.
 - C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.
 - assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.
-- Local 0.16.0 fixed-point verification is Linux x86-64; Linux AArch64 target execution is recorded as historical hosted evidence, while Windows/macOS target execution remains subject to hosted workflows. Cross-builds alone are not target-execution evidence.
+- Current-source local fixed-point and native execution verification is Linux x86-64. Linux AArch64 has cross-build/header evidence and historical emulation results from an earlier source, not current-source execution evidence; Windows/macOS and Linux AArch64 execution remain subject to hosted runners or explicit emulation. Cross-builds and header inspection alone are not target-execution evidence.
 
 ## Honest reading of this audit
 

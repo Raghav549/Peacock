@@ -2,7 +2,7 @@
 
 The [native package test](../tools/native_package.py) runs [historical_math](../examples/historical_math.सूत्र) from source and bytecode. Its चक्रवालम् output satisfies 1766319049² − 61 × 226153980² = 1. This numerical check is separate from the [historical evidence](../research/primary-texts.md).
 
-Two modules written in PEACOCK. They run on the reference VM, the C VM and as native programs, and give the same text on all three.
+The integer and historical modules written in PEACOCK run on the reference VM, the C VM and as native programs, and give the same text on all three. The exact-rational module below is covered by the same three-runtime regression.
 
 ```
 उपयोग महासङ्ख्या
@@ -41,6 +41,32 @@ Sign and magnitude in blocks of nine digits. Values never change; every function
 | `मूलम्`, `महत्तमः`, `क्रमगुणितम्` | integer square root, greatest common divisor, factorial |
 
 `अ.योगः(ब)` is the same as `महासङ्ख्या_योगः(अ, ब)`. Multiplication is schoolbook and division is Knuth's Algorithm D, so very long numbers take quadratic time. This module is not constant-time; do not use it for cryptography.
+
+## Exact rational numbers: भिन्नाङ्क
+
+`भिन्नाङ्क` stores a numerator and denominator as `महासङ्ख्या` values. Every constructor reduces by the greatest common divisor and keeps the denominator positive; arithmetic never passes through a binary floating-point value. Input decimal text is converted exactly, including forms such as `१.२५`, `.५`, and `−१.२५`. The canonical `पाठ्यम्` result follows `महासङ्ख्या_पाठ्यम्` and uses ASCII digits as an interoperability format; input also accepts Devanagari digits.
+
+| Function | Result |
+|---|---|
+| `नव(अंश, हर)`, `एकः()`, `शून्यः()` | canonical construction |
+| `पाठात्(पाठ)`, `पाठ्यम्(अ)` | exact `अंश/हर` or decimal input; canonical text output |
+| `योगः`, `अन्तरम्`, `गुणनम्`, `भागफलम्` | exact arithmetic, with zero-division faults |
+| `विपरीतम्`, `ऋणम्` | reciprocal and additive inverse |
+| `तुलना`, `समम्` | exact cross-multiplied comparison and equality |
+| `घातः`, `घातमहासङ्ख्या` | integer and arbitrary-precision exponents, including negative exponents |
+| `मिस्रकः(अ)` | greedy unit-fraction denominators for a positive proper fraction |
+
+```
+प्रकरण भिन्नाङ्कउदाहरणम्
+उपयोग भिन्नाङ्क
+
+कार्य मुख्य() -> एकक {
+    स्थापय अ = भिन्नाङ्क_पाठात्("१.२५");
+    मुद्रय(भिन्नाङ्क_पाठ्यम्(भिन्नाङ्क_योगः(अ, भिन्नाङ्क_पाठात्("१/४"))));
+}
+```
+
+prints `3/2`. The executable regression is `tests/native/fractions.सूत्र`; it covers large integers, exponents beyond 64 bits, canonicalization, invalid input, and the established `आयुरारोग्यसौख्यम् = 1712210` worked example. Like `महासङ्ख्या`, this module is not intended for cryptographic use.
 
 ## Historical algorithms: प्राचीनगणितम्
 

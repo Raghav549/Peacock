@@ -323,9 +323,11 @@ def pipeline_parity(*, write: bool = False, verbose: bool = False) -> dict:
     3. type model — ``compile_source(semantic_mode="shadow")``,
     4. IR — ``selfhost/ir.सूत्र`` digest parity,
     5. bytecode — ``selfhost/bytecode.सूत्र`` digest parity (strict),
-    6. optimizer — ``selfhost/optimizer.सूत्र`` (verified; digest match
-       recorded as ``py_vs_peacock_match`` during convergence),
-    7. VM — ``selfhost/vm.सूत्र`` (verified; digest match recorded),
+    6. optimizer — ``selfhost/optimizer.सूत्र`` with exact canonical
+       optimized-IR digest equality,
+    7. VM — ``selfhost/vm.सूत्र`` with exact canonical module-summary equality
+       (module uses, function names, and bytecode lengths; not full instruction
+       or native-dispatch parity),
 
     then the chain-verified image is serialized to a ``.बीজ`` artifact,
     executed under the Python VM, and compared byte-for-byte (stdout and
@@ -383,7 +385,28 @@ def pipeline_parity(*, write: bool = False, verbose: bool = False) -> dict:
             row["digest"] = hashlib.sha256(artifact).hexdigest()
             row["digest_python"] = hashlib.sha256(artifact_py).hexdigest()
             row["bytes"] = len(artifact)
-            row["ok"] = bool(row["stdout_equal"] and row["artifacts_equal"])
+            # A stage is verified only when its own check succeeded and any
+            # canonical digest comparison recorded by that stage is equal.
+            # In particular, never let a non-empty/lenient VM or optimizer
+            # result make the overall pipeline pass.
+            row["stages_verified"] = all(
+                isinstance(stage, dict) and stage.get("verified") is True
+                for stage in row["stages"].values()
+            )
+            row["digest_parity"] = all(
+                stage.get("py_vs_peacock_match") is not False
+                for stage in row["stages"].values()
+                if isinstance(stage, dict)
+            ) and all(
+                row["stages"].get(name, {}).get("py_vs_peacock_match") is True
+                for name in ("optimizer", "vm")
+            )
+            row["ok"] = bool(
+                row["stdout_equal"]
+                and row["artifacts_equal"]
+                and row["stages_verified"]
+                and row["digest_parity"]
+            )
             if write:
                 out_path = BUILD_BOOTSTRAP / "pipeline" / (path.stem + ".बीज")
                 out_path.parent.mkdir(parents=True, exist_ok=True)

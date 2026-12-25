@@ -117,8 +117,12 @@ PEACOCK implements a tape-based reverse mode over dense tensors:
 
 This mirrors the design of Autograd [maclaurin2015autograd] and the eager mode of
 PyTorch [paszke2019pytorch] in spirit, but the implementation is original and
-much smaller. It has no forward-mode, no checkpointing, no higher-order
-derivatives, no vmap/jit and no GPU. Gradient checking against central finite
+much smaller. The Python reference tape has no forward-mode, activation/
+gradient checkpointing, higher-order derivatives, vmap/jit, or GPU; model
+serialization is a separate feature. The experimental Sanskrit-native
+`सङ्ख्यमात्रिका` module separately implements first-order forward-mode tangents
+for its supported operations, but it also lacks higher-order derivatives and
+those reference-stack features. Gradient checking against central finite
 differences is numerical evidence for the tested operations, not a proof.
 
 Compiler-oriented systems such as TVM [chen2018tvm], Halide [ragan2013halide],

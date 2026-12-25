@@ -23,6 +23,9 @@ def hkdf_expand(prk: bytes, info: bytes, length: int) -> bytes:
 
     if length < 0 or length > 255 * hashlib.sha256().digest_size:
         raise ValueError("invalid HKDF output length")
+    # RFC 5869 section 2.3 requires a PRK of at least HashLen octets.
+    if len(prk) < hashlib.sha256().digest_size:
+        raise ValueError("HKDF-Expand PRK must be at least 32 bytes")
     if not info:
         info = b""
     okm = b""

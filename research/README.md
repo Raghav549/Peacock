@@ -37,6 +37,10 @@ is the honest substrate for these questions.
 | [symbols.md](symbols.md) | Generated catalogue of 2,185 unique math symbols with provenance, source citations and executable bindings; data in `peacock/math/data/symbols.json` |
 | [commands.md](commands.md) | Generated catalogue of 1,153 expanded native commands (1,327 total with the original 174); data in [commands.json](commands.json) |
 | [independence-audit.md](independence-audit.md) | Reproducible repository inventory, dependency scan, verifier status and documented boundaries; data in [independence-audit.json](independence-audit.json) |
+| [independence-sections.md](independence-sections.md) | Fifteen-section scoped independence audit with evidence, explicit limits, and remaining implementation/platform gaps |
+| [native-tensor.md](native-tensor.md) | Executable Sanskrit-native flat tensors, reverse/forward differentiation, native oracles, fixed-point evidence, and scoped limits |
+| [native-neural.md](native-neural.md) | Native dense construction, Adam/SGD training, exact stateful resume, activation/checkpoint round-trips, malformed-sidecar faults, observed losses/sizes/timings, and held-out/authentication limits |
+| [native-security.md](native-security.md) | Native SHA-256/HMAC/HKDF known-answer and fault evidence, bootstrap parity, and cryptographic review limits |
 | [literature-review.md](literature-review.md) | What the literature establishes, what PEACOCK adopts or rejects, and where the implementation is thinner than the state of the art |
 | [open-questions.md](open-questions.md) | 18 numbered research questions with hypotheses, experiment designs, metrics, decision rules and current status |
 | [architecture-decisions.md](architecture-decisions.md) | ADR-0001 … ADR-0023: context, decision, alternatives, consequences, and what would reverse each decision |
@@ -53,7 +57,7 @@ is the honest substrate for these questions.
 | IR and optimisation | [click1995simple], [muchnick1997advanced], [cytron1991ssa] | linear PIR, folding/DCE, verifier | no SSA, no register allocation |
 | Stack VM and bytecode | [lindholm2014jvm], [ertl2003interpreters], [smith2005virtual] | `bytecode.py`, `vm.py` | interpreter only |
 | Capability security | [dennis1966programming], [saltzer1975protection], [levy1984capability], [miller2006robust], [hardy1988confused] | static + VM + host checks | best-effort confinement, not a kernel sandbox |
-| Automatic differentiation | [baydin2018automatic], [griewank2008evaluating], [rumelhart1986learning] | reverse-mode tape in `tensor.py` | dense ops only |
+| Automatic differentiation | [baydin2018automatic], [griewank2008evaluating], [rumelhart1986learning] | reverse-mode tape in `tensor.py`; scoped native forward/reverse tape in `सङ्ख्यमात्रिका.सूत्र` | dense reference ops only; native supported ops only, no higher-order mode |
 | Optimisers and initialisation | [kingma2015adam], [robbins1951stochastic], [glorot2010understanding], [he2015delving] | SGD/momentum, Adam, Xavier/He | standard algorithms |
 | Numerical behaviour | [goldberg1991what], [higham2002accuracy], [ieee754] | checked ints, Float32 storage, binary64 compute | documented deviations |
 | Colour | [iec61966], [cie2004colorimetry], [fairchild2013color], [ottosson2020oklab], [w3ccsscolor4] | sRGB/XYZ/Lab/Oklab/Oklch, WCAG, CIEDE2000, weighted mixing and gamut mapping | no ICC/spectral; approximate subtractive model |

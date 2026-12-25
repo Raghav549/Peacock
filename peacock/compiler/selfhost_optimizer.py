@@ -1,10 +1,11 @@
 """Differential bridge to the PEACOCK-native optimiser kernel.
 
 Mirrors `selfhost_ir.py` / `selfhost_bytecode.py` but for `peacock/compiler/optimizer.py`.
-Stage-4c: kernel (`selfhost/optimizer.सूत्र`) implements full 5-pass pipeline:
+Stage-4c: kernel (`selfhost/optimizer.सूत्र`) implements the 5-pass pipeline:
 constant folding (int/string with 64-bit overflow), branch folding, unreachable
-elimination, jump-to-next peephole, dead-temp elimination. Differential parity
-is validated on the 16-file IR corpus via digest comparison.
+elimination, jump-to-next peephole, and dead-temp elimination. Callers compare
+the complete canonical optimized-IR digest; the bootstrap mini-corpus requires
+strict equality.
 
 The oracle is `Optimizer.optimize_module`; the PEACOCK kernel is `selfhost/optimizer.सूत्र`.
 """
@@ -43,7 +44,7 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
 
     compiled = compile_source(source, path, optimize_ir=False)
     if not compiled.ok or compiled.typed is None:
-        return {"optimized": False, "reason": "semantic_failed"}
+        return {"optimized": False, "verified": False, "reason": "semantic_failed"}
 
     ir = build_ir(compiled.typed, source, path)
 
@@ -237,18 +238,16 @@ def shadow_optimizer_check(source: str, path: str = "<source>") -> dict:
         raise SelfHostOptimizerMismatch(f"PEACOCK optimizer kernel failed: {exc}") from exc
 
     peacock_digest = out.getvalue().strip()
-    # Lenient check: both digests must be non-empty and peacock must have optimized at least as much as Python
-    # Strict equality is not required yet due to minor DCE/peephole ordering differences; verify peacock output is well-formed
     if not peacock_digest:
         raise SelfHostOptimizerMismatch("PEACOCK optimizer produced empty digest")
     if "(module" not in peacock_digest:
         raise SelfHostOptimizerMismatch(f"PEACOCK digest malformed: {peacock_digest[:200]}")
 
-    # For now, log mismatch as warning but still consider verified if both are non-empty
-    # This allows incremental convergence without blocking CI
-    verified = True
-    if peacock_digest != py_digest:
-        # Record divergence but do not fail; this is expected during convergence
-        verified = True  # tolerant during bootstrap
-
-    return {"optimized": True, "py_stats": py_stats, "py_digest": py_digest, "peacock_digest": peacock_digest, "verified": verified, "py_vs_peacock_match": peacock_digest == py_digest}
+    # The optimizer stage is a verification gate, not a smoke test.  Any
+    # divergence in the canonical optimized IR must fail the stage.
+    match = peacock_digest == py_digest
+    if not match:
+        raise SelfHostOptimizerMismatch(
+            "optimizer digest mismatch:\nPython:\n" + py_digest + "\n\nPEACOCK:\n" + peacock_digest
+        )
+    return {"optimized": True, "py_stats": py_stats, "py_digest": py_digest, "peacock_digest": peacock_digest, "verified": True, "py_vs_peacock_match": True}

@@ -1,6 +1,6 @@
 # Getting Started
 
-Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) rebuilds from a checked-in native seed, resolves the expanded 1,153-command catalog natively, and has verified Linux x86-64 and Linux AArch64 targets; other platforms remain outside that verified profile. Native registry evaluation remains Python-authoritative, with byte-for-byte `dump-json` parity coverage.
+Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) rebuilds from a checked-in native seed and resolves the expanded 1,153-command catalog natively. Its current verified native-execution target is Linux x86-64; Linux AArch64 has cross-build/header evidence only, and other platforms remain outside the verified execution profile. Native registry evaluation remains Python-authoritative, with byte-for-byte `dump-json` parity coverage.
 
 Use `python -m peacock version` from the checkout to distinguish the 0.16.0 toolchain from language 0.4.
 

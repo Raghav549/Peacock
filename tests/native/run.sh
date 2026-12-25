@@ -60,4 +60,35 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/neural_roundtrip
     native_exec "./neural_roundtrip$ext"
 )
 
-echo "native registry and neural regressions: ok ($target)"
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/binary64.सूत्र" "${library[@]}" -o "$out/binary64$ext"
+(
+    cd "$out"
+    native_exec "./binary64$ext"
+)
+
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/resume.सूत्र" "${library[@]}" -o "$out/resume$ext"
+(
+    cd "$out"
+    rm -f resume-adam.ज्ञान resume-adam.ज्ञान.state resume-sgd.ज्ञान resume-sgd.ज्ञान.state
+    native_exec "./resume$ext"
+)
+
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/fractions.सूत्र" "${library[@]}" -o "$out/fractions$ext"
+(
+    cd "$out"
+    native_exec "./fractions$ext"
+)
+
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/tensor.सूत्र" "${library[@]}" -o "$out/tensor$ext"
+(
+    cd "$out"
+    native_exec "./tensor$ext"
+)
+
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/security.सूत्र" "${library[@]}" -o "$out/security$ext"
+(
+    cd "$out"
+    native_exec "./security$ext"
+)
+
+echo "native registry, neural, binary64/resume, exact-rational, tensor, and security regressions: ok ($target)"

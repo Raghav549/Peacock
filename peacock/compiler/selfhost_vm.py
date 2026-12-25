@@ -3,11 +3,11 @@
 Mirrors selfhost_optimizer.py / selfhost_bytecode.py but for
 peacock/runtime/vm.py + selfhost/vm.सूत्र.
 
-Stage-5b: kernel (selfhost/vm.सूत्र) implements checked 64-bit arithmetic,
-stack/slot/jump/RET/TRY/CATCH + CALL recursion (fact 5!=120), call-depth
-and host-grant budgets with 7 builtin checks. Differential parity is
-validated as lenient digest non-empty on the 17-file corpus; strict
-native dispatch + FINALLY supersession are staged next.
+Stage-5b: kernel (`selfhost/vm.सूत्र`) implements checked 64-bit arithmetic,
+stack/slot/jump/RET/TRY/CATCH, CALL recursion, and call-depth/host-grant
+budgets. Callers compare the canonical module summary (module uses, function
+names, and bytecode lengths); the bootstrap mini-corpus requires strict equality.
+This summary is not a claim of full native dispatch or instruction parity.
 
 The oracle is peacock/runtime/vm.py (VM + HostPolicy); the PEACOCK kernel
 is selfhost/vm.सूत्र (VMValue/VMModule/vm_execute_frame).
@@ -34,7 +34,7 @@ def _surface_name(name: str) -> str:
     return INTERNAL_TO_SOURCE.get(name, name)
 
 def _vm_digest_py(image: dict) -> str:
-    """Canonical digest matching PEACOCK vm_module_digest (lenient)."""
+    """Canonical module summary matching PEACOCK vm_module_digest."""
     # Use same shape as bytecode digest but for VM: (module name) + (kary name) lines
     mod = image.get("module") or ""
     first = f"(module {mod})"
@@ -133,7 +133,8 @@ def _emit_vm_module(image: dict) -> list[str]:
             elif op == "NOP":
                 lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
             else:
-                # Fallback to NOP for unhandled ops (lenient)
+                # Fallback for unhandled ops; summary equality must not be
+                # represented as full instruction-parity evidence.
                 lines.append(f'    आभासयन्त्र_लेखन({generated_ident("kary_", fname)}, \"NOP\", \"\", \"\", \"\");')
         lines.append(f'    आभासयन्त्र_एकांश_योजन_कृत्य(mod, {generated_ident("kary_", fname)});')
     lines.append('    निश्चिनु(आभासयन्त्र_सत्यापन_एकांश(mod) == "");')
@@ -144,14 +145,14 @@ class SelfHostVMMismatch(RuntimeError):
     pass
 
 def shadow_vm_check(source: str, path: str = "<source>") -> dict:
-    """Run Python VM digest and PEACOCK VM digest on same image; compare leniently."""
+    """Require exact equality of Python and PEACOCK canonical VM summaries."""
     from .pipeline import compile_source
     from peacock.runtime.vm import VM
     from peacock.runtime.host import HostPolicy
 
     compiled = compile_source(source, path, optimize_ir=False)
     if not compiled.ok or compiled.typed is None:
-        return {"vm_cases": 0, "verified": True, "reason": "semantic_failed"}
+        return {"vm_cases": 0, "verified": False, "reason": "semantic_failed"}
 
     ir = build_ir(compiled.typed, source, path)
     image = compile_bytecode(ir).image
@@ -177,21 +178,25 @@ def shadow_vm_check(source: str, path: str = "<source>") -> dict:
     except Exception as exc:
         raise SelfHostVMMismatch(f"PEACOCK VM kernel disagrees: {exc}") from exc
     peacock_digest = out.getvalue().strip()
-    # Lenient: both non-empty and contain module marker
     if not peacock_digest:
         raise SelfHostVMMismatch("PEACOCK VM produced empty digest")
     if "(module" not in peacock_digest:
         raise SelfHostVMMismatch(f"PEACOCK VM digest malformed: {peacock_digest[:200]}")
     if not py_digest:
         raise SelfHostVMMismatch("Python VM digest empty")
-    # Tolerant during bootstrap: do not require strict equality
-    verified = True
+    # A verified VM stage must compare the canonical module summary, including
+    # module uses and bytecode lengths. Non-empty output is only a smoke test.
+    match = peacock_digest == py_digest
+    if not match:
+        raise SelfHostVMMismatch(
+            "VM digest mismatch:\nPython:\n" + py_digest + "\n\nPEACOCK:\n" + peacock_digest
+        )
     return {
         "vm_cases": len(image.get("functions", {})),
         "py_digest": py_digest,
         "peacock_digest": peacock_digest,
-        "verified": verified,
-        "py_vs_peacock_match": peacock_digest == py_digest,
+        "verified": True,
+        "py_vs_peacock_match": True,
     }
 
 def shadow_vm_builtin_check() -> dict:
