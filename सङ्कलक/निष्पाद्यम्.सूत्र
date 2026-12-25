@@ -440,14 +440,14 @@
     यदि क्रमः == ४ { प्रत्यानय "VirtualAlloc"; }
     यदि क्रमः == ५ { प्रत्यानय "GetConsoleMode"; }
     यदि क्रमः == ६ { प्रत्यानय "CloseHandle"; }
-    यदि क्रमः == ७ { प्रत्यानय "CreateFileA"; }
-    यदि क्रमः == ८ { प्रत्यानय "GetCurrentDirectoryA"; }
-    यदि क्रमः == ९ { प्रत्यानय "CreateDirectoryA"; }
-    यदि क्रमः == १० { प्रत्यानय "DeleteFileA"; }
-    यदि क्रमः == ११ { प्रत्यानय "GetFileAttributesA"; }
-    यदि क्रमः == १२ { प्रत्यानय "SetFileAttributesA"; }
+    यदि क्रमः == ७ { प्रत्यानय "CreateFileW"; }
+    यदि क्रमः == ८ { प्रत्यानय "GetCurrentDirectoryW"; }
+    यदि क्रमः == ९ { प्रत्यानय "CreateDirectoryW"; }
+    यदि क्रमः == १० { प्रत्यानय "DeleteFileW"; }
+    यदि क्रमः == ११ { प्रत्यानय "GetFileAttributesW"; }
+    यदि क्रमः == १२ { प्रत्यानय "SetFileAttributesW"; }
     यदि क्रमः == १३ { प्रत्यानय "GlobalMemoryStatusEx"; }
-    यदि क्रमः == १४ { प्रत्यानय "GetCommandLineA"; }
+    यदि क्रमः == १४ { प्रत्यानय "GetCommandLineW"; }
     यदि क्रमः == १५ { प्रत्यानय "WSAStartup"; }
     यदि क्रमः == १६ { प्रत्यानय "WSACleanup"; }
     यदि क्रमः == १७ { प्रत्यानय "socket"; }

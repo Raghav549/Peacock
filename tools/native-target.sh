@@ -17,17 +17,22 @@ case "$target" in
     *) echo "unknown target: $target" >&2; exit 2 ;;
 esac
 host_os=${RUNNER_OS:-$(uname -s)}
-host_arch=$(uname -m)
+shell_arch=$(uname -m)
+host_arch=${RUNNER_ARCH:-$shell_arch}
 case "$host_os" in
     MINGW*|MSYS*|CYGWIN*) host_os=Windows ;;
     macOS) host_os=Darwin ;;
 esac
+case "$host_arch" in
+    X64|x86_64|AMD64|amd64) host_arch=x86_64 ;;
+    ARM64|arm64|aarch64) host_arch=arm64 ;;
+    X86|x86) host_arch=x86 ;;
+esac
 case "$host_os:$host_arch:$target" in
-    Linux:x86_64:linux-x86_64|Linux:aarch64:linux-aarch64|\
-    Windows:x86_64:windows-x86_64|Windows:AMD64:windows-x86_64|\
-    Windows:ARM64:windows-arm64|Windows:arm64:windows-arm64|Windows:aarch64:windows-arm64|\
+    Linux:x86_64:linux-x86_64|Linux:arm64:linux-aarch64|\
+    Windows:x86_64:windows-x86_64|Windows:arm64:windows-arm64|\
     Darwin:x86_64:macos-x86_64|Darwin:arm64:macos-arm64) ;;
-    *) echo "host $host_os:$host_arch does not match $target" >&2; exit 1 ;;
+    *) echo "host $host_os:$host_arch (shell $shell_arch) does not match $target" >&2; exit 1 ;;
 esac
 test -f "$compiler"
 chmod +x "$compiler"
@@ -77,6 +82,9 @@ cmp "$out/hello.expected" "$out/hello.out"
 {
     printf 'target=%s\n' "$target"
     printf 'host=%s:%s\n' "$(uname -s)" "$(uname -m)"
+    printf 'runner-os=%s\n' "${RUNNER_OS:-$(uname -s)}"
+    printf 'runner-arch=%s\n' "${RUNNER_ARCH:-$shell_arch}"
+    printf 'shell-arch=%s\n' "$shell_arch"
     printf 'commit=%s\n' "$commit"
     printf 'fixed-point=stage1=stage2=stage3=input\n'
     printf 'hello=Hello from PEACOCK\n'

@@ -1493,19 +1493,35 @@
     स_इह(सं, अन्त);
 }
 
-// Linux open(२) flags -> Darwin fcntl.h flags. Unknown bits are retained;
-// the runtime's known flags are all translated explicitly.
+// Linux open(2) flags -> Darwin fcntl.h flags.  Keep an untouched copy of
+// the original in reg2 and a separate translated accumulator in reg3.  The
+// initial AND removes every known Linux source bit; overlapping Darwin bit
+// values therefore cannot clear a translation performed earlier.
+कार्य उ_दार्विनद्वजबिट्(सं: सङ्केतः, स्रोत: पूर्णाङ्क, लक्ष्य: पूर्णाङ्क) -> एकक {
+    स_स्थिरम्(सं, १, स्रोत);
+    स_गणना(सं, १३३, २, १);
+    स्थापय समाप्तिः = स_कूर्दशर्तः(सं, ४);
+    स_स्थिरम्(सं, १, लक्ष्य);
+    स_गणना(सं, ९, ३, १);
+    स_इह(सं, समाप्तिः);
+}
+
 कार्य उ_दार्विनद्वज(सं: सङ्केतः) -> एकक {
     स_चालय(सं, २, ०);
-    उ_ध्वजबिट्(सं, ६४, ५१२);          // O_CREAT
-    उ_ध्वजबिट्(सं, १२८, २०४८);         // O_EXCL
-    उ_ध्वजबिट्(सं, ५१२, १०२४);         // O_TRUNC
-    उ_ध्वजबिट्(सं, १०२४, ८);           // O_APPEND
-    उ_ध्वजबिट्(सं, २०४८, ४);           // O_NONBLOCK
-    उ_ध्वजबिट्(सं, २५६, १३१०७२);       // O_NOCTTY
-    उ_ध्वजबिट्(सं, १३१०७२, २५६);       // O_NOFOLLOW
-    उ_ध्वजबिट्(सं, ६५५३६, १०४८५७६);    // O_DIRECTORY
-    उ_ध्वजबिट्(सं, ५२४२८८, १६७७७२१६); // O_CLOEXEC
+    स_चालय(सं, ३, ०);
+    // Complement of 64|128|512|1024|2048|256|131072|65536|524288.
+    स_स्थिरम्(सं, १, -७२४९२९);
+    स_गणना(सं, ३३, ३, १);
+    उ_दार्विनद्वजबिट्(सं, ६४, ५१२);          // O_CREAT
+    उ_दार्विनद्वजबिट्(सं, १२८, २०४८);         // O_EXCL
+    उ_दार्विनद्वजबिट्(सं, ५१२, १०२४);         // O_TRUNC
+    उ_दार्विनद्वजबिट्(सं, १०२४, ८);           // O_APPEND
+    उ_दार्विनद्वजबिट्(सं, २०४८, ४);           // O_NONBLOCK
+    उ_दार्विनद्वजबिट्(सं, २५६, १३१०७२);       // O_NOCTTY
+    उ_दार्विनद्वजबिट्(सं, १३१०७२, २५६);       // O_NOFOLLOW
+    उ_दार्विनद्वजबिट्(सं, ६५५३६, १०४८५७६);    // O_DIRECTORY
+    उ_दार्विनद्वजबिट्(सं, ५२४२८८, १६७७७२१६); // O_CLOEXEC
+    स_चालय(सं, ०, ३);
 }
 
 // Linux mmap(२) flags -> Darwin mman.h flags.
@@ -1746,6 +1762,7 @@
 // Evaluate all six abstract arguments once, in source order.
 कार्य उ_विन्डोआह्वानम्(उ: उत्पादकः, व: वृक्षः, आयातः: पूर्णाङ्क, आर्ग्स: सूची<पूर्णाङ्क>) -> एकक {
     प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
+    यदि आयातः == ९ वा आयातः == १० वा आयातः == ११ { उ_विन्डोपथरूपान्तरम्(उ); }
     उ_विन्डोआह्वानम्_स्थित(उ, आयातः, आर्ग्स);
 }
 
@@ -1879,11 +1896,22 @@
     }
 }
 
-// CreateFileA argument translation.  The six evaluated source values occupy
+// Convert the saved UTF-8 path in source slot 1 to a rooted wide path.
+// The six source slots remain in place while the runtime helper is called.
+कार्य उ_विन्डोपथरूपान्तरम्(उ: उत्पादकः) -> एकक {
+    स्थापय सं = उ.सं;
+    स_भारय(सं, ०, ४, ८०);
+    उ_प्र(उ);
+    उ_आधार(उ, "आधार_विन्डोपथ", १);
+    स_लिख(सं, ४, ८०, ०);
+}
+
+// CreateFileW argument translation.  The six evaluated source values occupy
 // slots 1..6.  Save flags in slot 6; reuse slots 2..5 for the API parameters.
 कार्य उ_विन्डोओपन्(उ: उत्पादकः, व: वृक्षः) -> एकक {
     स्थापय सं = उ.सं;
     प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
+    उ_विन्डोपथरूपान्तरम्(उ);
     स_भारय(सं, ०, ४, ६४);
     स_लिख(सं, ४, ०, ०);
     उ_विन्डोस्थिरस्तम्भ(उ, ६४, २१४७४८३६४८); // desired access: GENERIC_READ
@@ -2002,6 +2030,46 @@
     उ_विन्डोआह्वानम्_स्थित(उ, २५, [७, -१६५४४०, ७, ७, ३]);
 }
 
+// Windows getcwd: allocate a rooted UTF-16 buffer, call GetCurrentDirectoryW,
+// then convert the counted result into the original UTF-8 destination.  The
+// six source slots remain live until the final stack cleanup.  Global scratch
+// slots 64800..64824 hold only this synchronous operation's raw pointers/counts.
+कार्य उ_विन्डोवर्तमाननिर्देशिका(उ: उत्पादकः, व: वृक्षः) -> एकक {
+    स्थापय सं = उ.सं;
+    प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
+    // Source slot 2 is the destination and slot 3 is its byte capacity.
+    स_भारय(सं, ०, ४, ६४);
+    उ_सार्वलिख(उ, ६४८०८, ०);
+    स_भारय(सं, ०, ४, ४८);
+    उ_सार्वलिख(उ, ६४८१६, ०);
+    // Allocate 2*capacity bytes and root both input and output objects.
+    स_भारय(सं, ०, ४, ६४);
+    स_भारय(सं, १, ४, ४८);
+    उ_प्र(उ);
+    स_चालय(सं, ०, १);
+    उ_प्र(उ);
+    उ_आधार(उ, "आधार_विन्डोनिर्देशिकाबफर", २);
+    उ_सार्वलिख(उ, ६४८००, ०);
+    स_गणना(सं, १३३, ०, ०);
+    स्थापय रिक्तम् = स_कूर्दशर्तः(सं, ४);
+    // GetCurrentDirectoryW(wide_buffer, capacity_in_UTF16_code_units).
+    उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [-१६४८००, -१६४८१६], असत्य);
+    स_निम्न३२(सं, ०);
+    उ_सार्वलिख(उ, ६४८२४, ०);
+    // Convert and copy: (wide, destination, wide_length, byte_capacity).
+    उ_सार्वभारय(उ, ०, ६४८००); उ_प्र(उ);
+    उ_सार्वभारय(उ, ०, ६४८०८); उ_प्र(उ);
+    उ_सार्वभारय(उ, ०, ६४८२४); उ_प्र(उ);
+    उ_सार्वभारय(उ, ०, ६४८१६); उ_प्र(उ);
+    उ_आधार(उ, "आधार_विन्डोपाठप्रतिलिपिः", ४);
+    स्थापय समाप्तिः = स_कूर्दः(सं);
+    स_इह(सं, रिक्तम्);
+    स_स्थिरम्(सं, ०, ०);
+    स_इह(सं, समाप्तिः);
+    // Discard the six original 16-byte source slots; preserve the result.
+    स_स्थिरगणना(सं, ०, ४, ९६);
+}
+
 // Lower the abstract syscall number to a concrete Win32 import and argument
 // order.  Dynamic flags are translated by the generated runtime sequences.
 कार्य उ_विन्डोआदेशः(उ: उत्पादकः, व: वृक्षः) -> एकक {
@@ -2055,11 +2123,7 @@
         प्रत्यानय;
     }
     यदि मूलन्र == २ { उ_विन्डोओपन्(उ, व); प्रत्यानय; }
-    यदि मूलन्र == ७९ {
-        उ_विन्डोआह्वानम्(उ, व, ८, [२, १]);
-        स_निम्न३२(सं, ०);
-        प्रत्यानय;
-    } // GetCurrentDirectoryA
+    यदि मूलन्र == ७९ { उ_विन्डोवर्तमाननिर्देशिका(उ, व); प्रत्यानय; }
     यदि मूलन्र == ८३ {
         उ_विन्डोआह्वानम्(उ, व, ९, [१, ७]);
         उ_विन्डोबूल्(उ);
@@ -2137,6 +2201,9 @@
             // Keep the six-slot source stack shape used by the Win32 lowering.
             प्रति क्र मध्ये १..७ { स_स्थिरम्(सं, ०, ०); उ_प्र(उ); }
             उ_विन्डोआह्वानम्_स्थित(उ, १४, []);
+            उ_प्र(उ);
+            उ_आधार(उ, "आधार_विन्डोपाठअन्तरम्", १);
+            स_स्थिरगणना(सं, ०, ०, ४०);
         } अन्यथा {
             // Non-Windows programs use the loader-provided argv instead.
             स_स्थिरम्(सं, ०, ०);
