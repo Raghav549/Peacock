@@ -115,12 +115,41 @@ $pe = [int](U32 $entryZero 0x3c)
 Put32 $entryZero ($pe + 24 + 16) 0
 $entryZeroPath = Save-Variant 'entry-point-zero' $entryZero
 
+function Set-HighBase([byte[]]$b) {
+    $pe = [int](U32 $b 0x3c)
+    Put64 $b ($pe + 24 + 24) ([uint64]0x140000000)
+}
+
+$highBase = Clone-Bytes $sourceBytes
+Set-HighBase $highBase
+$highBasePath = Save-Variant 'high-base' $highBase
+
+$highReloc = Clone-Bytes $sourceBytes
+Set-HighBase $highReloc
+Add-Relocation $highReloc
+$highRelocPath = Save-Variant 'high-base-relocation' $highReloc
+
+$highException = Clone-Bytes $sourceBytes
+Set-HighBase $highException
+Add-ExceptionTable $highException
+$highExceptionPath = Save-Variant 'high-base-exception-table' $highException
+
+$highBoth = Clone-Bytes $sourceBytes
+Set-HighBase $highBoth
+Add-Relocation $highBoth
+Add-ExceptionTable $highBoth
+$highBothPath = Save-Variant 'high-base-both' $highBoth
+
 $paths = @(
     [pscustomobject]@{ Name = 'original'; Path = $original },
     [pscustomobject]@{ Name = 'relocation'; Path = $relocPath },
     [pscustomobject]@{ Name = 'exception-table'; Path = $exceptionPath },
     [pscustomobject]@{ Name = 'both'; Path = $bothPath },
-    [pscustomobject]@{ Name = 'entry-point-zero'; Path = $entryZeroPath }
+    [pscustomobject]@{ Name = 'entry-point-zero'; Path = $entryZeroPath },
+    [pscustomobject]@{ Name = 'high-base'; Path = $highBasePath },
+    [pscustomobject]@{ Name = 'high-base-relocation'; Path = $highRelocPath },
+    [pscustomobject]@{ Name = 'high-base-exception-table'; Path = $highExceptionPath },
+    [pscustomobject]@{ Name = 'high-base-both'; Path = $highBothPath }
 )
 foreach ($item in $paths) {
     try {
