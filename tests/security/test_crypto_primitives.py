@@ -120,6 +120,11 @@ class HkdfTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             hkdf.hkdf_expand(b"\x00" * 32, b"", 255 * 32 + 1)
 
+    def test_expand_rejects_short_prk(self):
+        for size in (0, 1, 31):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                hkdf.hkdf_expand(b"\x00" * size, b"", 32)
+
 
 class Ed25519Tests(unittest.TestCase):
     def test_rfc8032_section_7_1_vectors(self):

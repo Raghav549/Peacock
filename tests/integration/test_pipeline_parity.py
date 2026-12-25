@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import peacock.compiler.selfhost_optimizer as optimizer_bridge
+import peacock.tools.bootstrap as bootstrap
 from peacock.tools.bootstrap import PIPELINE_PROGRAMS, pipeline_parity
 
 
@@ -29,17 +32,48 @@ class TestPipelineParity(unittest.TestCase):
         self.assertEqual(self.summary["programs"], 3)
         self.assertEqual(len(PIPELINE_PROGRAMS), 3)
 
-    def test_all_seven_stages_verified(self) -> None:
+    def test_all_seven_stages_verified_and_lenient_gate_fails(self) -> None:
         expected = ["tokenizer", "parser", "type", "ir", "bytecode", "optimizer", "vm"]
         self.assertEqual(self.summary["stages"], expected)
         for row in self.summary["results"]:
             self.assertTrue(row["ok"], f"{row['program']}: {row.get('error')}")
             for stage in expected:
                 self.assertIn(stage, row["stages"], f"{row['program']} missing {stage}")
+                stage_result = row["stages"][stage]
                 self.assertTrue(
-                    row["stages"][stage].get("verified"),
+                    stage_result.get("verified"),
                     f"{row['program']} stage {stage} not verified",
                 )
+                if stage in {"optimizer", "vm"}:
+                    self.assertIs(
+                        stage_result.get("py_vs_peacock_match"),
+                        True,
+                        f"{row['program']} stage {stage} lacks strict digest parity",
+                    )
+                elif "py_vs_peacock_match" in stage_result:
+                    self.assertTrue(
+                        stage_result["py_vs_peacock_match"],
+                        f"{row['program']} stage {stage} digest differs",
+                    )
+            self.assertTrue(row["stages_verified"], row["program"])
+            self.assertTrue(row["digest_parity"], row["program"])
+
+        # A non-empty/verified optimizer result without an explicit equality
+        # comparison is not sufficient: the same pipeline must fail closed.
+        with (
+            mock.patch.object(bootstrap, "PIPELINE_PROGRAMS", ("examples/hello.सूत्र",)),
+            mock.patch.object(
+                optimizer_bridge,
+                "shadow_optimizer_check",
+                return_value={"optimized": True, "verified": True},
+            ),
+        ):
+            lenient = pipeline_parity(write=False)
+        row = lenient["results"][0]
+        self.assertTrue(row["stages_verified"])
+        self.assertFalse(row["digest_parity"])
+        self.assertFalse(row["ok"])
+        self.assertFalse(lenient["all_ok"])
 
     def test_stdout_byte_identical(self) -> None:
         for row in self.summary["results"]:

@@ -136,8 +136,10 @@ and verification; IR-digest parity on 16-file corpus (examples + linguist + fixt
 tokenizer + xor/spiral). `selfhost/bytecode.सूत्र` (635L, 83 fns, 4702 instrs, 8 checks)
 emits stack bytecode with label patching and TRY/FINALLY stacks; parity on 9-file core +
 3 linguist files. `selfhost/optimizer.सूत्र` (650L, 28 fns, 8516 instrs, 6 checks) is a
-5-pass pipeline (const-fold, branch-fold, unreachable, peephole/DCE) with 16-file lenient
-IR digest. New attention `is_causal`/`decoder`/`cross_attention` layers are still Python-
+5-pass pipeline (const-fold, branch-fold, unreachable, peephole/DCE). Its broader
+16-file corpus comparison was historically lenient; the hello/xor/tour bootstrap
+gate now requires exact canonical optimized-IR equality. New attention
+`is_causal`/`decoder`/`cross_attention` layers are still Python-
 authoritative pending IR extension.
 
 Acceptance: byte-for-byte equality of `.बीज` images for the corpus, or a
@@ -149,8 +151,10 @@ covered corpus (parser/type_model exceed 256-slot VM limit for the single-`main`
 `selfhost/vm.सूत्र` (845L, 48 fns, 10146 instrs, 9 checks) implements checked
 arithmetic, CALL recursion (fact 5=120), FINALLY supersession, MAKE_LIST/LEN/
 INDEX/STRUCT_NEW/FIELD_GET, slot/jump/RET/TRY/FINALLY, call-depth and host-grant
-budgets. 17-file lenient VM-digest parity (hello/tour/xor/spiral/types/tokenizer
-+ fixtures). Host ABI remains `memory.alloc`/`fs.*` via Python natives; Python is
+budgets. Its broader 17-file VM-summary comparison was historically lenient; the
+hello/xor/tour bootstrap gate now requires exact canonical module-summary equality
+(module uses, function names and bytecode lengths). Host ABI remains
+`memory.alloc`/`fs.*` via Python natives; Python is
 still the process bootstrap.
 
 Acceptance: executes the full integration suite; performance and memory are
@@ -171,8 +175,14 @@ chain on a fixed mini-corpus (`examples/hello.सूत्र`, `examples/xor.�
 | type model | `type_model.सूत्र` | `compile_source(semantic_mode="shadow")` | raises on mismatch |
 | IR | `ir.सूत्र` | `selfhost_ir.shadow_ir_check` | digest equality |
 | bytecode | `bytecode.सूत्र` | `selfhost_bytecode.shadow_bytecode_check` | digest equality (strict) |
-| optimizer | `optimizer.सूत्र` | `selfhost_optimizer.shadow_optimizer_check` | verified; digest match recorded (`py_vs_peacock_match`) during convergence |
-| VM | `vm.सूत्र` | `selfhost_vm.shadow_vm_check` | verified; digest match recorded during convergence |
+| optimizer | `optimizer.सूत्र` | `selfhost_optimizer.shadow_optimizer_check` | exact canonical optimized-IR digest equality |
+| VM | `vm.सूत्र` | `selfhost_vm.shadow_vm_check` | exact canonical module-summary equality (uses, function names, bytecode lengths) |
+
+Every stage must report `verified`; optimizer and VM must also report
+`py_vs_peacock_match: true`. A missing or mismatched comparison fails the pipeline.
+The VM comparison is deliberately narrower than execution parity: it does not prove
+that every bytecode instruction or native dispatch agrees. The separate artifact and
+stdout comparisons do not turn that summary into full VM independence evidence.
 
 The chain-verified image is serialized to `build/bootstrap/pipeline/<name>.बीज`
 and executed under the Python VM; stdout and artifact bytes are compared
@@ -188,8 +198,9 @@ internal names (source `label` and source `नामपट्ट` both store `la
 Unsupported constructs raise `SelfHostParserMismatch` with the node kind so
 the supported subset grows explicitly.
 
-Acceptance (Plan B) met: ≥3 programs compiled by the PEACOCK pipeline,
-byte-identical stdout under the Python VM, digests recorded,
+Acceptance (Plan B) met on the mini-corpus: ≥3 programs compiled by the PEACOCK
+pipeline, all stages verified, strict optimizer/VM canonical-summary equality,
+byte-identical stdout under the Python VM, byte-identical artifacts, and digests recorded,
 `--pipeline` mode in `bootstrap.py`, parity test in
 `tests/integration/test_pipeline_parity.py`.  The tag-chain/hash gate on
 `selfhost/pipeline.सूत्र` remains the digest check for 60K-class sources.

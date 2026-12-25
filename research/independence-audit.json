@@ -10,8 +10,8 @@
       "lines": 1087
     },
     "peacock_sources_portable": {
-      "files": 21,
-      "lines": 7973
+      "files": 24,
+      "lines": 9481
     },
     "peacock_sources_sankalak": {
       "files": 20,
@@ -19,11 +19,11 @@
     },
     "peacock_sources_selfhost": {
       "files": 18,
-      "lines": 5843
+      "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 118,
-      "lines": 27841
+      "files": 126,
+      "lines": 30364
     },
     "peacock_sources_website": {
       "files": 2,
@@ -31,18 +31,18 @@
     },
     "reference_python_compiler_runtime_frontend": {
       "files": 95,
-      "lines": 30090
+      "lines": 30120
     },
     "tests_python": {
       "files": 87,
-      "lines": 14015
+      "lines": 14054
     },
     "tools_python": {
       "files": 11,
       "lines": 2704
     }
   },
-  "bytes_total": 23766150,
+  "bytes_total": 24196737,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -59,7 +59,7 @@
     "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.",
     "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
     "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
-    "Local 0.16.0 fixed-point verification is Linux x86-64; Linux AArch64 target execution is recorded as historical hosted evidence, while Windows/macOS target execution remains subject to hosted workflows. Cross-builds alone are not target-execution evidence."
+    "Current-source local fixed-point and native execution verification is Linux x86-64. Linux AArch64 has cross-build/header evidence and historical emulation results from an earlier source, not current-source execution evidence; Windows/macOS and Linux AArch64 execution remain subject to hosted runners or explicit emulation. Cross-builds and header inspection alone are not target-execution evidence."
   ],
   "extensions": {
     "(none)": {
@@ -95,7 +95,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 9230879,
+      "bytes": 9374247,
       "files": 8
     },
     ".java": {
@@ -115,8 +115,8 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1083492,
-      "files": 90
+      "bytes": 1129093,
+      "files": 94
     },
     ".plist": {
       "bytes": 1284,
@@ -131,11 +131,11 @@
       "files": 3
     },
     ".py": {
-      "bytes": 2106247,
+      "bytes": 2109537,
       "files": 196
     },
     ".sh": {
-      "bytes": 27291,
+      "bytes": 28482,
       "files": 12
     },
     ".svg": {
@@ -163,15 +163,15 @@
       "files": 8
     },
     ".zip": {
-      "bytes": 555949,
+      "bytes": 556248,
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 3666009,
-      "files": 118
+      "bytes": 3902847,
+      "files": 126
     }
   },
-  "files_total": 535,
+  "files_total": 547,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -208,7 +208,7 @@
     "signatures_total": 1330
   },
   "portable_library": {
-    "embedded_module_count": 17,
+    "embedded_module_count": 20,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -225,10 +225,13 @@
       "व्याकरण",
       "सेवक",
       "महासङ्ख्या",
+      "भिन्नाङ्क",
       "प्राचीनगणितम्",
-      "सङ्केतसूची"
+      "सङ्केतसूची",
+      "सङ्ख्यमात्रिका",
+      "रक्षासङ्केत"
     ],
-    "library_inc_bytes": 2118130,
+    "library_inc_bytes": 2261498,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -242,7 +245,7 @@
       "train"
     ],
     "portable_missing_importable_modules": [],
-    "portable_module_count": 21,
+    "portable_module_count": 24,
     "portable_modules": [
       "attention",
       "depth",
@@ -258,12 +261,15 @@
       "दृश्य",
       "ध्यानम्",
       "प्राचीनगणितम्",
+      "भिन्नाङ्क",
       "महासङ्ख्या",
       "मात्रिकाः",
+      "रक्षासङ्केत",
       "रङ्ग",
       "व्याकरण",
       "शिक्षणम्",
       "सङ्केतसूची",
+      "सङ्ख्यमात्रिका",
       "सेवक"
     ],
     "portable_not_embedded": [
@@ -280,7 +286,7 @@
         "assistant/neural.py"
       ]
     },
-    "total_import_statements": 1283
+    "total_import_statements": 1286
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,
@@ -377,7 +383,7 @@
     },
     "static_skip_decorators": 28,
     "test_files": 87,
-    "test_methods": 1020
+    "test_methods": 1021
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

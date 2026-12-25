@@ -36,7 +36,7 @@
 
 ## सङ्कलक: self-hosted native compiler (Linux x86-64 and AArch64)
 
-[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux executables (x86-64 by default, AArch64 via `--target linux-aarch64`) and rebuilds itself byte for byte. All 24 top-level examples compile with it, and both verified targets produce identical program output. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux executables (x86-64 by default, AArch64 via `--target linux-aarch64`) and rebuilds itself byte for byte. The current source passes the native x86-64 runner and hello execution; all 24 top-level examples compile in the integration suite. Historical AArch64 emulation results are not current-source execution evidence. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
 
 ```sh
 tools/native-compiler.sh build/sankalak
@@ -49,7 +49,7 @@ The Python reference toolchain now carries an **executable math symbol registry*
 
 **Boundary:** the 2,185-symbol registry remains Python-authoritative, with native PEACOCK `dump-json` output checked byte-for-byte against the Python artifact. The standalone Linux [सङ्कलक](docs/sankalak.md) compiler (x86-64 and AArch64) covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
-**AArch64 target complete:** with `--target linux-aarch64` the compiler emits native ELF64 AArch64 binaries for which all **24 top-level examples** were verified under the Qiling 1.4.6 user-mode emulator — exit status and stdout match the x86-64 reference byte for byte. The x86-64 gate remains byte-identical to the previous build (24/24) and the emitted AArch64 code contains no ARMv8.0 LSE atomic instructions.
+**Current AArch64 boundary:** `--target linux-aarch64` produces inspected ELF64 AArch64 artifacts. Historical Qiling 1.4.6 runs of an earlier build passed all **24 top-level examples**, but those results predate the current source. A later current-source hello probe did not complete because its approximately 12 GiB anonymous mapping exceeded Unicorn memory support; current AArch64 execution is therefore not verified.
 
 ## Native downloads and source builds
 
