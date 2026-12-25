@@ -2,14 +2,9 @@
 # Used only on windows-11-arm, where Actions' bash is an x64 process.  The
 # child is still the requested native PE executable; this script only preserves
 # its arguments, working directory, output, and exit status.
-param(
-    [Parameter(Mandatory = $true, Position = 0)]
-    [string]$Executable,
-
-    [Parameter(ValueFromRemainingArguments = $true)]
-    [string[]]$Arguments
-)
-
+# Do not declare a param block: PowerShell would otherwise interpret compiler
+# switches such as -o as launcher parameters.  The automatic $args array keeps
+# every native command-line argument, including empty strings, untouched.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
@@ -28,6 +23,13 @@ function Convert-MSYSPath([string]$Value) {
 }
 
 try {
+    $scriptArgs = @($args)
+    if ($scriptArgs.Count -eq 0) {
+        [Console]::Error.WriteLine('native launcher: missing executable')
+        exit 2
+    }
+    $Executable = [string]$scriptArgs[0]
+
     # Git Bash supplies an MSYS cwd and absolute paths.  PowerShell and the
     # native child need their native Windows equivalents, including for
     # relative source files and executables launched from a test directory.
@@ -39,8 +41,8 @@ try {
         $nativeExecutable = [System.IO.Path]::GetFullPath($nativeExecutable, $base)
     }
     $nativeArguments = @(
-        foreach ($argument in $Arguments) {
-            Convert-MSYSPath $argument
+        for ($index = 1; $index -lt $scriptArgs.Count; $index++) {
+            Convert-MSYSPath ([string]$scriptArgs[$index])
         }
     )
 

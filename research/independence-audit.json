@@ -42,7 +42,7 @@
       "lines": 2681
     }
   },
-  "bytes_total": 23105991,
+  "bytes_total": 23106301,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -127,7 +127,7 @@
       "files": 33
     },
     ".ps1": {
-      "bytes": 9117,
+      "bytes": 9427,
       "files": 3
     },
     ".py": {
