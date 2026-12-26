@@ -71,7 +71,13 @@ Design decisions that matter for safety:
   with a comparison that reads every byte.
 - **Ed25519 verification** is strict: `S` must be below the group order, a
   non-canonical `y` or a point off the curve is rejected, and the function
-  returns false rather than raising.
+  returns false rather than raising. A public key or an `R` of small order
+  (order 1, 2, 4 or 8: eight times the point is the identity) is rejected too.
+  Without that check the identity as public key accepts `(R = S·B, S)` for
+  every message. `गूढलेख_हस्ताक्षर_कुञ्चिकावैधता` applies the key checks on their
+  own; keyfiles and `--trust` keys go through it. RFC 8032 permits both the
+  strict and the permissive behaviour, so a signature that a permissive
+  verifier accepts under a small-order key is refused here.
 - **X25519** rejects an all-zero shared secret (RFC 7748 §6.1).
 - The field arithmetic follows the TweetNaCl layout (16 limbs of 16 bits) and
   the Poly1305 code the 26-bit-limb layout; both keep every intermediate inside
@@ -114,7 +120,8 @@ Platforms: Linux x86-64 executed natively here. The hosted workflow
 `Native self-hosted` ran the same regressions, including the `kunchika` and
 `beej` sessions, on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64,
 macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`; again with the integer cases in run
-51895489601, commit `1d2b3f9`).
+51895489601, commit `1d2b3f9`; again with the small-order cases, the `mayura`
+session and the process test in run 51921758072, commit `c62ae96`).
 
 ### Limits
 
@@ -142,9 +149,15 @@ macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`; again with the 
   then read through the same handle). On POSIX the check uses `fstat` on the
   open descriptor.
 - **`.बीज` has two implementations.** The native container
-  (`docs/security/beej-native.md`) reads and writes versions 1, 2 and 3.
-  `peacock build` and `peacock run` still use the Python code for versions 1
-  and 2 and do not read version 3.
+  (`docs/security/beej-native.md`) reads and writes versions 1, 2 and 3, and
+  the native driver `mayura` builds, verifies, compiles and runs sealed
+  source. `peacock build` and `peacock run` still use the Python code for
+  versions 1 and 2 and do not read version 3; `mayura` does not execute the
+  compiled JSON payload that `peacock build` writes.
+- **The trace and residue tables below were measured with an earlier
+  compiler** (SHA-256 `9eaf7c22…`). Since then only Ed25519 verification and
+  key validation changed in `गूढलेख`, both of which handle public data; the
+  measurements were not repeated, and `mayura` was not measured at all.
 - With a random 96-bit nonce, do not seal more than about 2^32 messages under
   one key with `गूढलेख_पेटिकागोपनम्`.
 
@@ -281,9 +294,9 @@ PYTHON=/tmp/venv/bin/python bash tools/evidence/wipe_scan.sh build/sankalak/sank
 
 ## Fixed-point and execution evidence
 
-The latest local compiler fixed point is **4,798,188 bytes**. Both commands
+The latest local compiler fixed point is **4,823,876 bytes**. Both commands
 completed their stage comparisons and produced byte-identical `sankalak`
-binaries (SHA-256 `9eaf7c22dbbd38d608a7af346eec6f19c71f44e7a670f92b9247dceb88285cd5`):
+binaries (SHA-256 `4fec41d2ef2c0d4ee0a33bc757adb8e217712226d2208f13dcc00721a89fc4db`):
 
 ```bash
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
@@ -292,9 +305,11 @@ cmp /tmp/peacock-current-native-fixed/sankalak \
     /tmp/peacock-current-c-fixed/sankalak
 ```
 
-The checked-in seed was regenerated from these sources through the C route
-(`tools/regenerate-seed.sh WORK --c-seed`): 122,278 bytes compressed, 599,484
-bytes, SHA-256 `8eda744a5e9427f72add4c6a8fc2795cd404ffc581724dad0a37b5ad04bb826b`.
+The checked-in seed was regenerated from these sources through the native route
+(`tools/regenerate-seed.sh WORK`; three commits, each one step from the seed of the commit before): 123,865
+bytes compressed, 607,820 bytes, SHA-256
+`947f18b0d642d22def11075f68c9bb172755d6907fd10460681ef0a4bb1f7fa9`. The C route
+(`--c-seed`) produces the same seed bytes.
 It is the bare fixed point of `सङ्कलक/`, and the cross-build in CI fails if it
 stops being so. The C-seed route is bootstrap evidence, not a C implementation
 of the crypto module.
@@ -322,9 +337,9 @@ resumable training and checkpoint integrity: ok
 सङ्ख्यमात्रिकापरीक्षा: सिद्धम्
 रक्षासङ्केतपरीक्षा: सिद्धम्
 द्वयङ्कपरीक्षा: सिद्धम्
-गूढलेखपरीक्षा: सिद्धम् (95 ज्ञातोत्तराणि)
+गूढलेखपरीक्षा: सिद्धम् (111 ज्ञातोत्तराणि)
 बीजकोशपरीक्षा: सिद्धम्
-native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, signing-tool, and artifact regressions: ok
+native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, and protected-source driver regressions: ok
 ```
 
 Command:

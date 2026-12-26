@@ -136,10 +136,48 @@ verification. The primitives (ChaCha20-Poly1305, Ed25519, HKDF-SHA256) are
 validated against RFC 8439/8032/5869 vectors but are **experimental and not
 independently reviewed** — see [SECURITY.md](../SECURITY.md).
 
-A native tool, `beej`, reads and writes the same version 1 and 2 artifacts
-without Python and adds a record-based version 3 with passphrase stretching
-and a rollback check. `peacock run` does not read version 3. See
-[security/beej-native.md](security/beej-native.md).
+### Native build and run (`mayura`)
+
+`peacock build` and `peacock run` above are the Python reference. The native
+driver `mayura` does the same job for protected source without Python or C. It
+is the `सङ्कलक` compiler and the native `.बीज` container in one executable,
+built by `tools/native-compiler.sh` next to `sankalak`:
+
+```bash
+bash tools/native-compiler.sh build/native          # writes build/native/sankalak and build/native/mayura
+beej passphrase pass.txt                            # 256 random bits, owner-only file
+kunchika keygen signing.key                         # owner-only keyfile
+
+mayura build app.सूत्र -o app.बीज --key signing.key --passphrase-file pass.txt --sequence 5
+mayura verify  app.बीज --passphrase-file pass.txt --trust signing.key
+mayura run     app.बीज --passphrase-file pass.txt --trust signing.key -- argument
+mayura compile app.बीज --passphrase-file pass.txt --trust signing.key -o app
+```
+
+`mayura build` checks the program with the compiler, collects the entry file
+and every module that is not in the standard library, and seals them line by
+line as a version 3 artifact. `verify`, `compile` and `run` authenticate the
+artifact, decrypt it in memory and hand the source to the compiler directly;
+the source is not written to disk. `run` compiles to an owner-only temporary
+executable beside the artifact (or in `--work DIR`), starts it with the
+arguments after `--`, returns its exit status and removes the file.
+`--state FILE` remembers the highest sequence accepted for each artifact name
+and refuses an older artifact afterwards; create the file with `beej state FILE`.
+
+Exit status: 0 success, 1 artifact refused, 2 usage, compile or other error;
+`run` returns the program's own status. Limits:
+
+- `mayura run` is not implemented for the Windows targets (the runtime has no
+  process start there and reports PE5016). `build`, `verify` and `compile`
+  work on Windows; run the compiled executable directly.
+- `mayura` executes source. Artifacts written by `peacock build` hold the
+  Python pipeline's compiled JSON and are refused with PE5017; rebuild them
+  from source. `beej migrate` re-seals such an artifact as version 3 but does
+  not make it runnable.
+- `peacock run` does not read version 3.
+
+See [security/beej-native.md](security/beej-native.md) for the format, the
+`beej` tool and the limits of the protection.
 
 ## Grants and sandbox
 

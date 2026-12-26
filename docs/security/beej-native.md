@@ -60,6 +60,96 @@ the passphrase.
 `open` writes the plaintext of an **encrypted** artifact with
 `सञ्चय.गुप्तलेखन`: a new owner-only file, never over an existing one.
 
+## Building and running protected source: `mayura`
+
+`सङ्कलक/मयूरः.सूत्र` is the compiler driver (`सङ्कलक/चालकः.सूत्र`) and this container
+linked into one executable. `tools/native-compiler.sh OUT` writes it as
+`OUT/mayura`.
+
+```
+mayura build   SOURCE.सूत्र -o OUT.बीज [--name NAME] [--sequence N]
+               [--passphrase-file FILE] [--iterations N] [--key KEYFILE]
+mayura compile ARTIFACT -o EXECUTABLE [--target T] [OPEN-OPTIONS]
+mayura run     ARTIFACT [OPEN-OPTIONS] [--work DIR] [-- ARGUMENT...]
+mayura verify  ARTIFACT [OPEN-OPTIONS]
+OPEN-OPTIONS:  [--passphrase-file FILE] [--trust KEYFILE|PUBLIC-HEX] [--require-signature]
+               [--name NAME] [--min-sequence N] [--state FILE]
+```
+
+- **build** runs the compiler's checks on the program, then seals the source
+  line by line (version 3, record type "lines"), so every source line is its
+  own authenticated and, with a passphrase, encrypted record bound to its
+  position, the artifact name, the sequence number and the file identifier.
+  Modules that the entry imports and that are not in the standard library
+  (found beside the entry or under `peacock_modules/`) are sealed into the
+  same artifact. Before sealing, the bundle is compiled once more from memory
+  to prove that it is self-contained.
+- **verify**, **compile** and **run** authenticate the artifact, decrypt it in
+  memory and pass the source to the compiler in the same process. No source
+  file is written, and when compiling from an artifact the compiler does not
+  read any source from the file system: a module that is not in the artifact
+  or the standard library is an error.
+- **run** writes the compiled program with `सञ्चय.गुप्तनिष्पाद्यलेखन` (new file
+  only, no symbolic link followed, mode 0700) under a random name
+  `.mayura-<32 hex digits>.run`, clears free memory, starts the program with
+  `प्रक्रिया.धावनम्`, waits, removes the file and exits with the program's
+  status. The child receives an empty environment.
+
+The bundle inside the artifact is plain text. With a single module it is the
+source file itself, so `beej open` returns the original file. With several
+modules it starts with the line `#!मयूरपोटली १`, followed by one section per
+module: a header line `@ NAME LINE-COUNT` (`*` for the entry) and then that many
+lines.
+
+Exit status: 0 success; 1 artifact refused; 2 usage error, compile error or
+any other failure; `run` returns the status of the program (128 + signal number
+if a signal ended it, 127 if it could not be started).
+
+## Stored replay state
+
+`--min-sequence N` compares against a number supplied by the caller.
+`--state FILE` (in `beej open`, `beej verify` and the three `mayura` commands
+that open an artifact) stores it instead: the file holds, for each artifact
+name, the highest sequence that has been accepted, and an artifact with a lower
+sequence is refused with PE5014. Create the file with `beej state FILE`.
+
+- The artifact must be authenticated: encrypted and opened with its
+  passphrase, or signed and opened with `--trust`. Otherwise anyone could
+  write an arbitrary sequence, and the tool refuses with PE5011.
+- Only version 3 carries a sequence. Versions 1 and 2 are refused when
+  `--state` is given.
+- The state file is read with `सञ्चय.गुप्तपठन` (owner-only, regular file, no
+  symbolic link). A missing file is an error, not an empty state, so deleting
+  it does not silently disable the check.
+- The same sequence is accepted again; the check stops an older artifact, not
+  a second use of the current one.
+
+This is protection against an old artifact being delivered again. It is not
+protection against the local user, who can edit or recreate the state file.
+The update is "remove, then create"; if the process is interrupted between the
+two steps the file is gone and every later open with `--state` fails until the
+file is created again.
+
+## Migrating older artifacts
+
+```
+beej migrate [--passphrase-file FILE] [--trust KEYFILE|PUBLIC-HEX] [--require-signature]
+             [--lines | --block N] [--name NAME] [--sequence N]
+             [--new-passphrase-file FILE] [--iterations N] [--key KEYFILE] INPUT OUTPUT
+```
+
+`migrate` opens a version 1, 2 or 3 artifact with the usual checks and seals its
+payload again as version 3, without writing the payload to disk. The old
+signature is not carried over; sign again with `--key`. An encrypted artifact is
+migrated only when `--new-passphrase-file` is given, so encryption is never
+dropped silently.
+
+Artifacts written by `peacock build` contain the compiled JSON of the Python
+pipeline, not source. `mayura` refuses them with PE5017, before and after
+migration; the way to run such a program natively is `mayura build` from its
+source. A version 1 or 2 artifact that contains source (`beej seal --legacy`)
+is accepted by `mayura`.
+
 ## Formats
 
 Versions 1 and 2 are the formats of `peacock/runtime/artifact.py`. The native
@@ -130,8 +220,9 @@ What this buys compared with version 2:
 
 ## Evidence
 
-`tests/native/run.sh` compiles and runs `tests/native/artifact.सूत्र` and an
-end-to-end `beej` session. The test checks byte equality with the eight
+`tests/native/run.sh` compiles and runs `tests/native/artifact.सूत्र`, an
+end-to-end `beej` session and an end-to-end `mayura` session (build with local
+modules, refusals, compile, run, stored replay state, migration). The test checks byte equality with the eight
 fixtures, round trips with random salts, an empty payload and a 5000-byte
 payload, and sixty rejections. For version 3 these include: a flipped bit in
 a record, a tag, the suite, reserved, flags, sequence, name, salt, file
@@ -153,15 +244,25 @@ Python reference implementation. The test itself reads only the fixture files.
 - **An unsigned, unencrypted version 3 artifact is protected only by its
   digest.** Anyone can change it and recompute the digest. Use
   `--require-signature` with `--trust`, or encryption, when integrity matters.
-- **The rollback check is only as good as the number you pass.**
-  `--min-sequence` compares against a value the caller supplies; the tool keeps
-  no record of the highest sequence it has seen.
+- **The rollback check needs a reference value.** `--min-sequence` compares
+  against a number the caller supplies; `--state FILE` stores the highest
+  accepted sequence, with the limits listed under "Stored replay state".
 - **Record lengths, the record count, the name and the sequence are visible**
   in an encrypted artifact. Only record contents are hidden.
 - **The whole artifact is held in memory**; there is no streaming reader.
 - **The Python reference does not read version 3**, and `peacock build` and
   `peacock run` still use their own Python implementation of versions 1 and 2.
-  The native compiler does not yet produce or execute `.बीज` files itself; the
-  container carries bytes, not a native program format.
+  `mayura` is the native path; it does not execute the compiled JSON payload
+  of those artifacts.
+- **`mayura run` leaves a compiled executable on disk while the program runs**
+  (owner-only, random name). If `mayura` is killed during the run the file
+  stays. The executable contains machine code and the program's string
+  constants, not the source text.
+- **`mayura run` is not implemented for Windows targets** (PE5016).
+- **Memory clearing in `mayura` has not been measured.** It calls
+  `प्रक्रिया.स्मृतिमार्जनम्` before starting the program and before exit; the
+  residue scans in `research/native-security.md` cover `kunchika`, not `mayura`.
+- **Small-order Ed25519 keys are refused** as signers and as trust roots; see
+  `research/native-security.md`.
 - A passphrase chosen by a person is only as strong as that person's choice;
   `beej passphrase` generates one with 256 random bits.

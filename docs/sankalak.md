@@ -17,7 +17,7 @@ build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
 
 The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only bash, gzip and coreutils. No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3.
 
-The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (599,484 bytes; 122,278 compressed). `tools/native-compiler.sh` reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
+The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (607,820 bytes; 123,865 compressed). `tools/native-compiler.sh` reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
 
 ```sh
 tools/regenerate-seed.sh /tmp/seed            # from the current seed
@@ -140,7 +140,7 @@ value bit-identical to the Python reference.
 
 ## Historical verification and current fixed point
 
-The current source increment's local fixed-point rebuild is **4,798,188 bytes**; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers (SHA-256 `9eaf7c22dbbd38d608a7af346eec6f19c71f44e7a670f92b9247dceb88285cd5`); the checked-in seed was regenerated from these sources and is their bare fixed point. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, but only Linux x86-64 was executed locally in this increment. The earlier development measurements below are retained as historical evidence.
+The current source increment's local fixed-point rebuild is **4,823,876 bytes**; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers (SHA-256 `4fec41d2ef2c0d4ee0a33bc757adb8e217712226d2208f13dcc00721a89fc4db`); the checked-in seed was regenerated from these sources and is their bare fixed point. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, but only Linux x86-64 was executed locally in this increment. The earlier development measurements below are retained as historical evidence.
 
 `python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 24 top-level examples compile. With their output files, 23 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.
 
@@ -196,3 +196,13 @@ build/sankalak/sankalak tools/beej.सूत्र -o beej
 ```
 
 The `.बीज` container format, every `beej` option and the limits are in [security/beej-native.md](security/beej-native.md).
+
+## Process start, private executables and the protected-source driver (native compiler only)
+
+`प्रक्रिया.धावनम्(पथः, तर्काः)` starts the executable at `पथः` with the argument list `तर्काः` (the path itself becomes `argv[0]`), waits for it and returns its exit status: 0 to 255 for a normal exit, 128 plus the signal number if a signal ended it, 127 if the file could not be executed. The child gets an empty environment and inherits the standard streams. Buffered output is flushed before the child starts. It is implemented with `fork`/`clone`, `execve` and `wait4` on Linux and macOS, x86-64 and AArch64. It is **not implemented for the Windows targets**, where it raises PE5016, and it is refused inside the sandbox (PE4001).
+
+`सञ्चय.गुप्तनिष्पाद्यलेखन(पथः, अष्टकाः)` is `सञ्चय.गुप्तलेखन` with mode 0700: a new file only, no symbolic link followed, executable by the owner alone. `सञ्चय.लोपः(पथः)` removes a file and raises PE5002 if that fails. Both need `अधिकार सञ्चय`.
+
+The compiler's command line now lives in `सङ्कलक/चालकः.सूत्र` as the function `आदेश_धावनम्`; `आदेशः.सूत्र` is a ten-line entry that calls it. The same function can compile from source held in memory and return the executable's bytes instead of writing them. `सङ्कलक/मयूरः.सूत्र` uses that to build, verify, compile and run sealed source; see [security/beej-native.md](security/beej-native.md). `tools/native-compiler.sh` writes `mayura` next to `sankalak`. `यन्त्र.लक्ष्यम्()` (0 to 5: the target the running executable was compiled for, in the order of the target list above) may be called from any module; `mayura` uses it to compile for its own target by default, whereas `sankalak` without `--target` always produces linux-x86_64. On the two Windows targets the directory of the entry file is found by splitting at `/` or `\`.
+
+Test: `tests/native/process.सूत्र` starts itself as a child 24 times and checks arguments (including an empty one and one with a space), exit statuses, a missing executable, the owner-only copy, the refusal to overwrite, and removal.
