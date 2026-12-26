@@ -11,19 +11,19 @@
     },
     "peacock_sources_portable": {
       "files": 28,
-      "lines": 11952
+      "lines": 12084
     },
     "peacock_sources_sankalak": {
-      "files": 20,
-      "lines": 10507
+      "files": 22,
+      "lines": 11023
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 141,
-      "lines": 38334
+      "files": 148,
+      "lines": 39239
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,17 +42,17 @@
       "lines": 3362
     }
   },
-  "bytes_total": 29578727,
+  "bytes_total": 29883844,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
       "setuptools>=61"
     ],
     "pyproject_runtime_dependencies": [],
-    "sankalak_native_seed_bytes": 122278,
+    "sankalak_native_seed_bytes": 123775,
     "sankalak_native_seed_present": true,
-    "sankalak_source_files": 20,
-    "sankalak_source_lines": 10507
+    "sankalak_source_files": 22,
+    "sankalak_source_lines": 11023
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -91,7 +91,7 @@
       "files": 3
     },
     ".gz": {
-      "bytes": 122278,
+      "bytes": 123775,
       "files": 1
     },
     ".html": {
@@ -99,7 +99,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 13120623,
+      "bytes": 13314694,
       "files": 8
     },
     ".java": {
@@ -139,7 +139,7 @@
       "files": 201
     },
     ".sh": {
-      "bytes": 58361,
+      "bytes": 67477,
       "files": 16
     },
     ".svg": {
@@ -171,11 +171,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 5067522,
-      "files": 141
+      "bytes": 5167955,
+      "files": 148
     }
   },
-  "files_total": 587,
+  "files_total": 594,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -239,7 +239,7 @@
       "सूक्ष्माङ्क",
       "अष्टकक्रम"
     ],
-    "library_inc_bytes": 2522041,
+    "library_inc_bytes": 2539950,
     "portable_entry_programs": [
       "attention",
       "depth",

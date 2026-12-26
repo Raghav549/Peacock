@@ -75,7 +75,7 @@ else
     $cc "${flags[@]}" "$out/stage0.c" "$runtime" -lm -o "$out/stage0"
 
     echo "== stage1 (first native ELF)"
-    for module in आदेशः "${core[@]}" "${runtime_modules[@]}"; do
+    for module in आदेशः चालकः "${core[@]}" "${runtime_modules[@]}"; do
         printf '@@@ %s\n' "$module"
         cat "$src/$module.सूत्र"
     done > "$out/bundle"
@@ -105,4 +105,7 @@ echo "== stage2 and stage3 (self-compiled, with the standard library)"
 
 cmp "$out/stage2" "$out/stage3"
 cp "$out/stage3" "$out/sankalak"
+# मयूरः: the compiler plus the .बीज container (build, verify, compile and run protected source).
+(cd "$src" && "$out/sankalak" "${library[@]}" मयूरः.सूत्र -o "$out/mayura")
 echo "fixed point: $(stat -c %s "$out/sankalak") bytes -> $out/sankalak"
+echo "protected-source driver: $(stat -c %s "$out/mayura") bytes -> $out/mayura"

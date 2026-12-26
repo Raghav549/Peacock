@@ -257,4 +257,166 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "
     cmp beej-fixtures/payload.json beej-legacy.out
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, and artifact regressions: ok ($target)"
+# तन्त्रजाल keeps its own SHA-256 because the Python reference still executes that module and
+# cannot run गूढलेख; until that path is retired, the two digests are held equal here.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/digest_parity.सूत्र" "${library[@]}" -o "$out/digest_parity$ext"
+(
+    cd "$out"
+    native_exec "./digest_parity$ext" > digest-parity.out
+    grep -q "(204 " digest-parity.out
+)
+
+# प्रक्रिया.धावनम् (fork/execve/wait4), सञ्चय.गुप्तनिष्पाद्यलेखन and सञ्चय.लोपः: the test
+# starts itself as a child and checks arguments, exit statuses, a missing executable and the
+# owner-only executable copy.  Process start is not implemented for the Windows targets; there
+# the runtime must refuse with PE5016 instead of pretending.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/process.सूत्र" "${library[@]}" -o "$out/process$ext"
+(
+    cd "$out"
+    native_exec "./process$ext" "./process$ext" > process.out
+    case "$ext" in
+        .exe) grep -q '^process: not implemented on this target (PE5016)$' process.out ;;
+        *) grep -q '^process: ok (26 checks)$' process.out ;;
+    esac
+)
+
+# मयूरः: build, verify, compile and run protected source natively.  The driver is the
+# compiler plus the बीजकोश container in one executable; the source in an artifact is
+# authenticated (and decrypted) in memory and never written to disk.
+native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/मयूरः.सूत्र" "${library[@]}" --library "$root/bootstrap/grammar.inc" -o "$out/mayura$ext"
+(
+    cd "$out"
+    rm -rf mayura-test
+    mkdir mayura-test
+    cp -R "$root/tests/native/mayura" mayura-test/source
+    cd mayura-test
+    mayura=../mayura$ext
+    beej=../beej$ext
+    native_exec "$beej" passphrase pass.txt > /dev/null
+    native_exec "$beej" passphrase wrong.txt > /dev/null
+    native_exec "../kunchika$ext" keygen sign.key > /dev/null
+    native_exec "../kunchika$ext" keygen other.key > /dev/null
+
+    # An unsigned, unencrypted artifact: three source modules travel inside it.
+    native_exec "$mayura" build source/entry.सूत्र -o plain.beej > build.out
+    grep -q '3 source modules' build.out
+    native_exec "$mayura" verify plain.beej > /dev/null
+    # A signed and encrypted artifact with a sequence number.
+    native_exec "$mayura" build source/entry.सूत्र -o sealed.beej --name app --sequence 5 \
+        --iterations 2000 --passphrase-file pass.txt --key sign.key > /dev/null
+    native_exec "$beej" inspect sealed.beej > inspect.out
+    grep -q '^version   3$' inspect.out
+    grep -q '^encrypted yes$' inspect.out
+    grep -q '^signed    yes$' inspect.out
+    # The source directory is moved away before anything is compiled from the artifacts.
+    rm -rf ../mayura-source
+    mv source ../mayura-source
+    native_exec "$mayura" verify sealed.beej --passphrase-file pass.txt --trust sign.key \
+        --require-signature --name app --min-sequence 5 > /dev/null
+
+    # Every refusal is status 1 and leaves no executable behind.
+    refuse() {
+        status=0
+        native_exec "$mayura" "$@" > refuse.out || status=$?
+        test "$status" -eq 1
+        grep -q "^mayura: rejected: " refuse.out
+    }
+    refuse verify sealed.beej
+    refuse verify sealed.beej --passphrase-file wrong.txt
+    refuse verify sealed.beej --passphrase-file pass.txt --trust other.key
+    refuse verify sealed.beej --passphrase-file pass.txt --min-sequence 6
+    refuse verify sealed.beej --passphrase-file pass.txt --name other
+    refuse verify plain.beej --require-signature
+    refuse compile plain.beej --trust sign.key -o refused-program
+    test ! -e refused-program
+    test ! -e refused-program.exe
+    head -c 700 sealed.beej > truncated.beej
+    refuse verify truncated.beej --passphrase-file pass.txt
+    cp sealed.beej appended.beej
+    printf 'x' >> appended.beej
+    refuse verify appended.beej --passphrase-file pass.txt
+    # An artifact of the legacy pipeline holds compiled JSON, not source: explicit refusal.
+    refuse verify ../beej-fixtures/v1.beej
+    grep -q 'PE5017' refuse.out
+    refuse verify ../beej-fixtures/v2-signed.beej
+    grep -q 'PE5017' refuse.out
+
+    # compile: the artifact becomes an ordinary executable for this target.
+    native_exec "$mayura" compile sealed.beej --passphrase-file pass.txt --trust sign.key -o "program$ext" > /dev/null
+    status=0
+    native_exec "./program$ext" one two > program.out || status=$?
+    test "$status" -eq 9
+    grep -q '^मयूरः 42 \[one|two\]$' program.out
+    grep -q '^ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad$' program.out
+
+    # run: compile to an owner-only temporary executable, start it, pass its exit status on,
+    # remove it.  Not implemented for the Windows targets (PE5016, status 2, nothing left).
+    status=0
+    native_exec "$mayura" run sealed.beej --passphrase-file pass.txt --trust sign.key -- alpha > run.out || status=$?
+    case "$ext" in
+        .exe)
+            test "$status" -eq 2
+            grep -q 'not implemented on Windows' run.out
+            ;;
+        *)
+            test "$status" -eq 8
+            grep -q '^मयूरः 42 \[alpha\]$' run.out
+            status=0
+            native_exec "$mayura" run plain.beej > run.out || status=$?
+            test "$status" -eq 7
+            ;;
+    esac
+    test -z "$(find . -name '.mayura-*')"
+
+    # Stored replay state: the highest accepted sequence per artifact name is remembered in an
+    # owner-only file; an older artifact is refused afterwards without any --min-sequence.
+    native_exec "$mayura" build ../mayura-source/entry.सूत्र -o newer.beej --name app --sequence 6 \
+        --iterations 2000 --passphrase-file pass.txt --key sign.key > /dev/null
+    native_exec "$beej" state replay.state > /dev/null
+    native_exec "$mayura" verify sealed.beej --passphrase-file pass.txt --trust sign.key --state replay.state > /dev/null
+    native_exec "$mayura" verify newer.beej --passphrase-file pass.txt --trust sign.key --state replay.state > /dev/null
+    native_exec "$mayura" verify newer.beej --passphrase-file pass.txt --trust sign.key --state replay.state > /dev/null
+    refuse verify sealed.beej --passphrase-file pass.txt --trust sign.key --state replay.state
+    grep -q 'PE5014' refuse.out
+    status=0
+    native_exec "$beej" verify --passphrase-file pass.txt --state replay.state sealed.beej > refuse.out || status=$?
+    test "$status" -eq 1
+    grep -q 'PE5014' refuse.out
+    # Without the state file the older artifact is still valid: the refusal came from the state.
+    native_exec "$mayura" verify sealed.beej --passphrase-file pass.txt --trust sign.key > /dev/null
+    # An unauthenticated artifact cannot move the state, a legacy version has no sequence,
+    # and a missing state file is an error rather than an empty state.
+    refuse verify plain.beej --state replay.state
+    grep -q 'PE5011' refuse.out
+    refuse verify ../beej-fixtures/v2-signed.beej --trust sign.key --state replay.state
+    status=0
+    native_exec "$mayura" verify newer.beej --passphrase-file pass.txt --state absent.state > /dev/null || status=$?
+    test "$status" -ne 0
+    test ! -e absent.state
+
+    # A small-order public key is never a trust root (usage error, status 2), and the forged
+    # signature that the identity key would accept for every message is refused.
+    identity=0100000000000000000000000000000000000000000000000000000000000000
+    for tool in "$mayura" "$beej"; do
+        status=0
+        native_exec "$tool" verify sealed.beej --passphrase-file pass.txt --trust "$identity" > small-order.out || status=$?
+        test "$status" -eq 2
+    done
+    printf 'm' > forged.txt
+    status=0
+    native_exec "../kunchika$ext" verify "$identity" forged.txt \
+        edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df0500000000000000000000000000000000000000000000000000000000000000 > /dev/null || status=$?
+    test "$status" -eq 1
+
+    # `beej migrate` re-seals an authenticated older artifact as version 3 without writing
+    # its payload; an encrypted one is not migrated to plaintext.
+    native_exec "$beej" migrate --key sign.key --sequence 2 ../beej-fixtures/v1.beej migrated.beej > /dev/null
+    native_exec "$beej" open --trust sign.key --require-signature --min-sequence 2 migrated.beej migrated.out > /dev/null
+    cmp ../beej-fixtures/payload.json migrated.out
+    status=0
+    native_exec "$beej" migrate ../beej-fixtures/v2-encrypted.beej refused.beej > /dev/null || status=$?
+    test "$status" -eq 2
+    test ! -e refused.beej
+)
+
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, and protected-source driver regressions: ok ($target)"

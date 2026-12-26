@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **587** (29,578,727 bytes)
+- Files scanned: **594** (29,883,844 bytes)
 - Python files: **201**
-- PEACOCK `.सूत्र` files: **141**
+- PEACOCK `.सूत्र` files: **148**
 - C/C++ header/source files: **20**
 - Markdown files: **98**
 - JSON data files: **16**
@@ -22,10 +22,10 @@ repository, and `--check` in CI to detect drift.
 | `reference_python_compiler_runtime_frontend` | 95 | 30,120 |
 | `tests_python` | 90 | 14,845 |
 | `tools_python` | 13 | 3,362 |
-| `peacock_sources_total` | 141 | 38,334 |
-| `peacock_sources_portable` | 28 | 11,952 |
+| `peacock_sources_total` | 148 | 39,239 |
+| `peacock_sources_portable` | 28 | 12,084 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
-| `peacock_sources_sankalak` | 20 | 10,507 |
+| `peacock_sources_sankalak` | 22 | 11,023 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
@@ -117,7 +117,7 @@ repository, and `--check` in CI to detect drift.
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,522,041 bytes**
+- `bootstrap/library.inc` size: **2,539,950 bytes**
 
 ## External dependency inventory
 
@@ -128,8 +128,8 @@ repository, and `--check` in CI to detect drift.
   - `cryptography` in `tests/fixtures/crypto/generate.py`, `tools/evidence/wipe_patterns.py`
   - `torch` in `assistant/neural.py`
   - `unicorn` in `tools/evidence/elfrun.py`
-- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (122,278 bytes)
-- सङ्कलक source: **20 files, 10,507 lines**
+- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (123,775 bytes)
+- सङ्कलक source: **22 files, 11,023 lines**
 
 ## Test inventory (static)
 
