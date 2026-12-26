@@ -205,6 +205,12 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/differential.स
     grep -q "(452 " differential.out
 )
 
+# प्राचीनगणितम् numeral systems: Sanskrit cardinal words (generator/parser
+# round trip), positional digit scripts, Brahmi/Kharoshthi additive numerals,
+# Roman and bhūta-saṅkhyā words, the Katapayadi inverse and Pandulipi fractions.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/numerals.सूत्र" "${library[@]}" -o "$out/numerals$ext"
+(cd "$out" && native_exec "./numerals$ext")
+
 # बीजकोश: the native `.बीज` container.  Versions 1 and 2 must equal the legacy
 # writer byte for byte (checked-in fixtures); version 3 must equal the
 # independent reference and reject modified, truncated, reordered, spliced
