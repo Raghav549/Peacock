@@ -1211,8 +1211,15 @@ class SankalakTests(unittest.TestCase):
         self.assertIn("PE5002", bad_root.stderr.decode("utf-8"))
 
     def test_generated_unicode_tables_are_current(self):
-        subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "generate_native_unicode.py"), "--check"],
-                       check=True, capture_output=True, timeout=60)
+        # tools/generate_native_unicode.सूत्र repacks bootstrap/unicode.inc
+        # into सङ्कलक/आधारवर्गः.सूत्र; build it with the self-hosted compiler
+        # and verify --check against the tree.
+        with tempfile.TemporaryDirectory() as tmp:
+            generator = Path(tmp) / "generate_native_unicode"
+            subprocess.run([str(sankalak()), "tools/generate_native_unicode.सूत्र", "-o", str(generator)],
+                           cwd=REPO_ROOT, check=True, capture_output=True, text=True)
+            subprocess.run([str(generator), "--check"], cwd=REPO_ROOT,
+                           check=True, capture_output=True, text=True, timeout=60)
 
 
 if __name__ == "__main__":
