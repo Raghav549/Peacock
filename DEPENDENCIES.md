@@ -8,7 +8,7 @@ Running the reference CLI requires Python. Rebuilding the C-backed portable nati
 
 The independent Linux x86-64 [सङ्कलक](docs/sankalak.md) build uses a checked-in compressed native seed and Bash, gzip and coreutils, with no C compiler or Python. Starting from the C seed is optional and must reproduce the same bytes. Windows/macOS do not yet have this standalone compiler profile. The packaged portable preview is a different C-backed executable; installing Python, Node or an external compiler is unnecessary for running its supported examples.
 
-Status audited 2026-12-23 by `tools/independence_audit.py` (results in
+Status audited 2026-12-23 by `tools/independence_audit.सूत्र` (results in
 [research/independence-audit.md](research/independence-audit.md)); earlier
 detailed audit 2026-10-22. This file distinguishes dependencies needed to build
 or run the current implementation from tools required only for optional

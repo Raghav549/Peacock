@@ -14,7 +14,7 @@ Download only the archive for your platform after the tagged workflows have pass
 
 The release gates are:
 
-- `python tools/independence_audit.py --check`
+- `tools/independence_audit.सूत्र --check` (built with the checked-in seed compiler)
 - `bash tools/native-compiler.sh <output-dir> --from <baseline-compiler>` for fixed-point comparisons
 - `bash tests/native/run.sh <compiler> <test-output-dir> linux-x86_64` for registry, JSON parity, arguments, and neural regressions
 - the Python package tests and lint workflow

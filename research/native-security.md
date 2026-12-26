@@ -386,4 +386,4 @@ python3 -m unittest tests.security.test_crypto_primitives -q
 
 The complete-suite command and current result are recorded in
 [STATUS.md](../STATUS.md). The generated repository inventory is refreshed with
-`python3 tools/independence_audit.py --write` and checked with `--check`.
+`tools/independence_audit.सूत्र --write` (seed-built) and checked with `--check`.

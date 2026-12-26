@@ -140,7 +140,6 @@ shells/ios/PeacockBridge.h
 shells/ios/PeacockRunner.h
 tools/evidence/elfrun.py
 tools/evidence/wipe_patterns.py
-tools/independence_audit.py
 FROZEN
 current=$(printf '%s\n' "$tracked" | grep -v '^tests/' || true)
 additions=$(comm -13 <(sort "$root/.legacy-surface.tmp") <(printf '%s\n' "$current" | sort))
