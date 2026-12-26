@@ -4,7 +4,7 @@
 # The seed, bootstrap/native/sankalak-linux-x86_64.gz, is the bare fixed point
 # of सङ्कलक/: the compiler without the standard library, compiled by itself
 # until the output stops changing (stage1 == stage1-self in
-# tools/native-compiler.sh).
+# tools/native-compiler.सूत्र, seed-built below).
 #
 #   1. build with the current seed (or with --c-seed: through bootstrap/seed.c
 #      and a C compiler, which involves no earlier PEACOCK binary);
@@ -32,7 +32,10 @@ mkdir -p "$work"
 work=$(cd "$work" && pwd)
 seed=$root/bootstrap/native/sankalak-linux-x86_64.gz
 
-/bin/bash "$root/tools/native-compiler.sh" "$work/first" "${route[@]}"
+gzip -dc "$root/bootstrap/native/sankalak-linux-x86_64.gz" > "$work/seed-bin"
+chmod +x "$work/seed-bin"
+"$work/seed-bin" "$root/tools/native-compiler.सूत्र" -o "$work/native-compiler"
+"$work/native-compiler" "$work/first" "${route[@]}"
 gzip -9n -c "$work/first/stage1" > "$work/seed.gz"
 if cmp -s "$work/seed.gz" "$seed"; then
     echo "the checked-in seed is already current"
@@ -40,7 +43,7 @@ else
     cp "$work/seed.gz" "$seed"
     echo "wrote $seed"
 fi
-/bin/bash "$root/tools/native-compiler.sh" "$work/second" --require-current-seed
+"$work/native-compiler" "$work/second" --require-current-seed
 cmp "$work/first/sankalak" "$work/second/sankalak"
 echo "seed: $(stat -c %s "$seed") bytes compressed, $(stat -c %s "$work/first/stage1") bytes, sha256 $(sha256sum "$seed" | cut -d' ' -f1)"
 echo "compiler from the new seed is identical: $(stat -c %s "$work/second/sankalak") bytes, sha256 $(sha256sum "$work/second/sankalak" | cut -d' ' -f1)"

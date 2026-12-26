@@ -24,7 +24,10 @@ out=$(cd "$out" && pwd)
 # --require-current-seed: the checked-in seed must be exactly the bare fixed
 # point of the compiler sources at this commit, so the binary seed can never
 # drift from the source it claims to come from.
-/bin/bash "$root/tools/native-compiler.sh" "$out/bootstrap" --require-current-seed
+gzip -dc "$root/bootstrap/native/sankalak-linux-x86_64.gz" > "$out/seed-bin"
+chmod +x "$out/seed-bin"
+"$out/seed-bin" "$root/tools/native-compiler.सूत्र" -o "$out/native-compiler"
+"$out/native-compiler" "$out/bootstrap" --require-current-seed
 compiler=$out/bootstrap/sankalak
 
 # Keep the target compilers free of the optional portable library.  Tests pass

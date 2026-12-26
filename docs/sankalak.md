@@ -11,13 +11,15 @@ This is a third native path. The [direct PKB backend](direct.md) covers a smalle
 ## Build
 
 ```sh
-tools/native-compiler.sh build/sankalak
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/sankalak
 build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
 ```
 
-The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only bash, gzip and coreutils. No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3.
+The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only gzip (to extract the seed) and coreutils (pwd/env/chmod bridges). No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The builder stops unless stage 1 reproduces itself and stage 2 equals stage 3.
 
-The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (624,292 bytes; 127,261 compressed). `tools/native-compiler.sh` reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
+The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (624,292 bytes; 127,261 compressed). `tools/native-compiler.सूत्र` (seed-built) reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
 
 ```sh
 tools/regenerate-seed.sh /tmp/seed            # from the current seed
@@ -203,6 +205,6 @@ The `.बीज` container format, every `beej` option and the limits are in [se
 
 `सञ्चय.गुप्तनिष्पाद्यलेखन(पथः, अष्टकाः)` is `सञ्चय.गुप्तलेखन` with mode 0700: a new file only, no symbolic link followed, executable by the owner alone. `सञ्चय.लोपः(पथः)` removes a file and raises PE5002 if that fails. Both need `अधिकार सञ्चय`.
 
-The compiler's command line now lives in `सङ्कलक/चालकः.सूत्र` as the function `आदेश_धावनम्`; `आदेशः.सूत्र` is a ten-line entry that calls it. The same function can compile from source held in memory and return the executable's bytes instead of writing them. `सङ्कलक/मयूरः.सूत्र` uses that to build, verify, compile and run sealed source; see [security/beej-native.md](security/beej-native.md). `tools/native-compiler.sh` writes `mayura` next to `sankalak`. `यन्त्र.लक्ष्यम्()` (0 to 5: the target the running executable was compiled for, in the order of the target list above) may be called from any module; `mayura` uses it to compile for its own target by default, whereas `sankalak` without `--target` always produces linux-x86_64. On the two Windows targets the directory of the entry file is found by splitting at `/` or `\`.
+The compiler's command line now lives in `सङ्कलक/चालकः.सूत्र` as the function `आदेश_धावनम्`; `आदेशः.सूत्र` is a ten-line entry that calls it. The same function can compile from source held in memory and return the executable's bytes instead of writing them. `सङ्कलक/मयूरः.सूत्र` uses that to build, verify, compile and run sealed source; see [security/beej-native.md](security/beej-native.md). `tools/native-compiler.सूत्र` writes `mayura` next to `sankalak`. `यन्त्र.लक्ष्यम्()` (0 to 5: the target the running executable was compiled for, in the order of the target list above) may be called from any module; `mayura` uses it to compile for its own target by default, whereas `sankalak` without `--target` always produces linux-x86_64. On the two Windows targets the directory of the entry file is found by splitting at `/` or `\`.
 
 Test: `tests/native/process.सूत्र` starts itself as a child 24 times and checks arguments (including an empty one and one with a space), exit statuses, a missing executable, the owner-only copy, the refusal to overwrite, and removal.

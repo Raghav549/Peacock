@@ -141,10 +141,12 @@ independently reviewed** — see [SECURITY.md](../SECURITY.md).
 `peacock build` and `peacock run` above are the Python reference. The native
 driver `mayura` does the same job for protected source without Python or C. It
 is the `सङ्कलक` compiler and the native `.बीज` container in one executable,
-built by `tools/native-compiler.sh` next to `sankalak`:
+built by `tools/native-compiler.सूत्र` (seed-built) next to `sankalak`:
 
 ```bash
-bash tools/native-compiler.sh build/native          # writes build/native/sankalak and build/native/mayura
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/native          # writes build/native/sankalak and build/native/mayura
 beej passphrase pass.txt                            # 256 random bits, owner-only file
 kunchika keygen signing.key                         # owner-only keyfile
 

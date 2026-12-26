@@ -38,7 +38,33 @@ jobs:
             export MACOSX_DEPLOYMENT_TARGET=15.0
           fi
           mkdir native
-          bash tools/native-compiler.sh native-build --c-seed
+          mkdir -p native-bootstrap
+          # Bootstrap (no PEACOCK compiler exists on this host yet): step
+          # the C-seed route by hand to the first sankalak.  The native
+          # builder (tools/native-compiler.सूत्र) cannot be compiled by
+          # peacockc — its dialect has no bitwise word operators — so it
+          # is built with that first sankalak and then performs the
+          # verified full build.
+          BOOTFLAGS="-std=c11 -O1 -Ibootstrap -Ipeacock/native -DINPUT_LIMIT=(4u*1024u*1024u) -DP_MAX_OUTPUT=(16*1024*1024) -DP_MAX_CALL_DEPTH=100000 -DP_MAX_STACK=1048576 -DPEACOCK_STEP_LIMIT=2000000000"
+          "$CC" $BOOTFLAGS bootstrap/seed.c peacock/native/runtime.c -lm -o native-bootstrap/seed
+          ./native-bootstrap/seed < bootstrap/compiler.सूत्र > native-bootstrap/peacockc.c
+          "$CC" $BOOTFLAGS native-bootstrap/peacockc.c peacock/native/runtime.c -lm -o native-bootstrap/peacockc
+          { printf 'प्रकरण बीज\n'; for module in पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः बीज; do grep -v -E '^(प्रकरण|उपयोग) ' "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/stage0.सूत्र
+          ./native-bootstrap/peacockc < native-bootstrap/stage0.सूत्र > native-bootstrap/stage0.c
+          "$CC" $BOOTFLAGS native-bootstrap/stage0.c peacock/native/runtime.c -lm -o native-bootstrap/stage0
+          { for module in आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः; do printf '@@@ %s\n' "$module"; cat "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/bundle
+          ./native-bootstrap/stage0 < native-bootstrap/bundle > native-bootstrap/stage1.hex
+          tr -d '\n' < native-bootstrap/stage1.hex | basenc --base16 -d > native-bootstrap/stage1
+          chmod +x native-bootstrap/stage1
+          (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र -o ../native-bootstrap/stage1-self)
+          cmp native-bootstrap/stage1 native-bootstrap/stage1-self
+          (cd सङ्कलक && ../native-bootstrap/stage1 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o ../native-bootstrap/stage2)
+          (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o ../native-bootstrap/stage3)
+          cmp native-bootstrap/stage2 native-bootstrap/stage3
+          cp native-bootstrap/stage3 native-bootstrap/sankalak
+          (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र -o ../native-bootstrap/mayura)
+          native-bootstrap/sankalak tools/native-compiler.सूत्र -o "native/native-compiler$EXT"
+          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak"
           native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o "native/preview$EXT"
           tag=$("./native/preview$EXT")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
@@ -106,7 +132,10 @@ jobs:
           merge-multiple: true
       - name: Build the native preview tool (resolves the release tag)
         run: |
-          bash tools/native-compiler.sh native-build
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > seed-bin
+          chmod +x seed-bin
+          ./seed-bin tools/native-compiler.सूत्र -o native-compiler-bin
+          ./native-compiler-bin native-build
           native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o native/preview
       - name: Publish tested native releases
         env:

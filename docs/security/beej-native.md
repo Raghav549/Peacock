@@ -11,7 +11,9 @@ of this page are part of the description, not a footnote.
 ## Building the tool
 
 ```sh
-bash tools/native-compiler.sh build/sankalak
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/sankalak
 build/sankalak/sankalak tools/beej.सूत्र -o beej
 build/sankalak/sankalak tools/kunchika.सूत्र -o kunchika
 ```
@@ -63,7 +65,7 @@ the passphrase.
 ## Building and running protected source: `mayura`
 
 `सङ्कलक/मयूरः.सूत्र` is the compiler driver (`सङ्कलक/चालकः.सूत्र`) and this container
-linked into one executable. `tools/native-compiler.sh OUT` writes it as
+linked into one executable. `tools/native-compiler.सूत्र` (seed-built) `OUT` writes it as
 `OUT/mayura`.
 
 ```

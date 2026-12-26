@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import atexit
 import functools
+import gzip
 import platform
 import shutil
 import subprocess
@@ -25,11 +26,24 @@ def _directory() -> Path:
 
 
 @functools.lru_cache(maxsize=1)
+def native_compiler() -> Path:
+    """The native compiler builder (tools/native-compiler.सूत्र), built with the checked-in seed."""
+    tool = _directory() / "native-compiler"
+    seed = _directory() / "seed"
+    seed.write_bytes(gzip.decompress(
+        (REPO_ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+    seed.chmod(0o755)
+    subprocess.run([str(seed), "tools/native-compiler.सूत्र", "-o", str(tool)],
+                   cwd=REPO_ROOT, check=True, capture_output=True, timeout=600)
+    return tool
+
+
+@functools.lru_cache(maxsize=1)
 def sankalak() -> Path:
     """The self-hosted compiler, rebuilt from the native seed with its fixed-point checks."""
     out = _directory() / "build"
-    subprocess.run(["bash", str(REPO_ROOT / "tools" / "native-compiler.sh"), str(out)],
-                   check=True, capture_output=True, timeout=600)
+    subprocess.run([str(native_compiler()), str(out)],
+                   cwd=REPO_ROOT, check=True, capture_output=True, timeout=600)
     return out / "sankalak"
 
 
