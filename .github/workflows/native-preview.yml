@@ -41,7 +41,10 @@ jobs:
             export MACOSX_DEPLOYMENT_TARGET=15.0
           fi
           mkdir native
-          python -X utf8 assistant/train.py
+          bash tools/native-compiler.sh native-build --c-seed
+          native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
+          mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
+          "native/assistant-train$EXT" assistant/model.inc "${sutra_files[@]}"
           bash tools/embed_native.sh
           python -X utf8 tools/embed_grammar.py
           git diff --exit-code -- bootstrap/grammar.inc assistant/model.inc bootstrap/library.inc bootstrap/formatter.inc

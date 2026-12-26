@@ -445,4 +445,15 @@ native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/मयू�
     test ! -e refused.beej
 )
 
+# assistant-train: the native frequency-model trainer must reproduce the
+# checked-in assistant/model.inc from the tracked .सूत्र files byte for byte
+# (this is also what the Native release workflow checks).
+native_exec "$compiler" "${target_args[@]}" "$root/tools/assistant-train.सूत्र" -o "$out/assistant-train$ext"
+(
+    cd "$root"
+    mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
+    native_exec "$out/assistant-train$ext" "$out/model-check.inc" "${sutra_files[@]}" > "$out/assistant-train.out"
+    cmp "$root/assistant/model.inc" "$out/model-check.inc"
+)
+
 echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, and protected-source driver regressions: ok ($target)"

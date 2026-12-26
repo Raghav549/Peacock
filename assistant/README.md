@@ -94,7 +94,7 @@ export LC_ALL
 ./fit bootstrap/compiler.सूत्र bootstrap/portable/*.सूत्र -- bootstrap/control.सूत्र > candidate.inc
 ```
 
-The separate frequency index uses `python assistant/train.py`. The original base training script used CPU PyTorch 2.16.0. Retraining the base on the current corpus changes the vocabulary and requires regenerating the projection. The distributed model includes its weights. To rebuild without Python, use `make -f bootstrap/Makefile tools` or PowerShell 7 and `./bootstrap/build.ps1 -Rebuild`.
+The separate frequency index is fitted by the native trainer `tools/assistant-train.सूत्र` (the former Python `assistant/train.py` was retired once the native trainer reproduced its output byte for byte). The original base training script used CPU PyTorch 2.16.0. Retraining the base on the current corpus changes the vocabulary and requires regenerating the projection. The distributed model includes its weights. To rebuild without Python, use `make -f bootstrap/Makefile tools` or PowerShell 7 and `./bootstrap/build.ps1 -Rebuild`.
 
 `peacock-assist fix` reads a source document and prints a proposed edit for simple missing statement semicolons. This is a rule-based preview. The CLI does not change files. The editor command and MCP bridge pass the edit through the subset compiler before offering it. Review changes for multiline expressions.
 
