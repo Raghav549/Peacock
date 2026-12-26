@@ -54,7 +54,8 @@ reverse gradients are summed back to the broadcast input shape.
 The current source's native-seed fixed-point build and C-seed bootstrap route both
 produced **4,512,756-byte** compilers, byte-identical by `cmp` (SHA-256
 `410a8b53dd7894e0671769c0a0a7c3f37823a2a878ba44482cb0bd869a6b7e61`). The
-checked-in bootstrap seed remains the original **85,491-byte** seed. The C-seed
+checked-in bootstrap seed was then the original **85,491-byte** seed (it was
+regenerated on 2026-12-26; see `docs/sankalak.md`). The C-seed
 route is bootstrap evidence only; it is not a C implementation of the tensor
 feature.
 

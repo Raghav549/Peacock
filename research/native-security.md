@@ -2,14 +2,15 @@
 
 ## Status and boundary
 
-`bootstrap/portable/रक्षासङ्केत.सूत्र` is PEACOCK source implementing SHA-256,
-HMAC-SHA256, HKDF-Extract and HKDF-Expand over lists of integer bytes. It is
-embedded by `tools/embed_native.sh` into `bootstrap/library.inc`; the existing
-SHA-256 implementation in `तन्त्रजाल.सूत्र` is unchanged. The algorithms execute
-as PEACOCK source on the native runtime. There is no Python- or C-language
-implementation of this module in the native path. Python files under
-`peacock/security/` and `tests/security/vectors.py` remain reference tooling and
-fixtures, not native runtime dependencies.
+`bootstrap/portable/गूढलेख.सूत्र` is the one PEACOCK-source implementation of the
+primitives listed below. `bootstrap/portable/रक्षासङ्केत.सूत्र`, which used to
+carry a separate arithmetic-only SHA-256, HMAC-SHA256 and HKDF, now only keeps
+its seven function names as calls into `गूढलेख`. Both are embedded by
+`tools/embed_native.sh` into `bootstrap/library.inc`. `तन्त्रजाल.सूत्र` still has
+its own SHA-256 for model files. The algorithms execute as PEACOCK source on
+the native runtime; no Python or C implementation is in the native path. Python
+files under `peacock/security/` and `tests/security/vectors.py` are reference
+tooling and fixtures.
 
 This increment is **experimental known-answer and fault verification**, not an
 independent cryptographic review. It does not claim constant-time execution,
@@ -89,30 +90,50 @@ signature; non-canonical and off-curve public keys; a low-order X25519 point;
 malformed hex, UTF-8 and keyfiles; and that an existing keyfile is not
 overwritten and keeps mode 0600.
 
-During development the same build also passed 391 randomly generated cases
-compared against the independent Python reference (`hashlib`,
-`peacock.security.chacha20`, `peacock.security.ed25519` and a separate X25519
-ladder). Keyfiles and signatures were exchanged in both directions between
-`tools/kunchika.सूत्र` and the Python reference. That differential run is not a
-checked-in test.
+`tests/native/differential.सूत्र` (also run by `tests/native/run.sh`) checks
+**452** seeded cases from `tests/fixtures/crypto/differential.txt`. The expected
+values were computed by OpenSSL through `hashlib` and the `cryptography`
+package (`tests/fixtures/crypto/generate.py`, seed 20261227); the test itself
+reads only the checked-in file and runs no other language. The cases cover both
+hashes at every padding boundary, HMAC with short, block-sized and long keys,
+HKDF up to the 8,160-byte limit, PBKDF2, ChaCha20-Poly1305 sealing and opening,
+thirty forged ciphertexts (changed text, tag, associated data, nonce or key),
+X25519 including seven small-order points that must be refused, and Ed25519
+key derivation, signing and fifty verification cases (changed message, `R`,
+`S`, `S + L`, wrong key, truncated signature). Changing any expected value, any
+verification verdict, or the number of lines makes the test fail; this was
+checked.
+
+An earlier differential run of 391 cases against the Python reference was not
+kept: neither its generator nor its cases were checked in, so it cannot be
+reproduced. The 452 cases above replace it. Keyfiles and signatures were also
+exchanged in both directions between `tools/kunchika.सूत्र` and the Python
+reference during development.
 
 Platforms: Linux x86-64 executed natively here. The hosted workflow
 `Native self-hosted` ran the same regressions, including the `kunchika` and
 `beej` sessions, on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64,
-macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`).
+macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`; again with the integer cases in run
+51895489601, commit `1d2b3f9`).
 
 ### Limits
 
 - **Not independently reviewed.** Known answers show the functions compute the
   right values; they do not show the absence of side channels or misuse hazards.
-- **Not constant-time.** List bounds checks, the allocator and garbage
-  collection all depend on data. Scalar multiplication uses a fixed ladder and
-  branch-free selection, but that is not a timing guarantee on this runtime.
-- **Secret erasure is best effort.** `गूढलेख_शून्यीकरणम्` zeroes a list in
-  place; copies made by the runtime may remain in memory.
+- **No constant-time guarantee.** The trace measurements below found no
+  secret-dependent branch, memory address or division operand in the runs that
+  were compared. That is evidence about those runs on two instruction sets, not
+  a proof and not a statement about caches, speculation, power or any
+  particular processor. See "Trace evidence" for what is and is not covered.
+- **Secret erasure needs a call.** `गूढलेख_शून्यीकरणम्` zeroes one list in
+  place. Copies that the library and the runtime make while working (hash
+  schedules, padded keys, clamped scalars, strings) stay in freed memory until
+  the program calls `प्रक्रिया.स्मृतिमार्जनम्()`. `kunchika` and `beej` call it
+  before exit; a program that uses `गूढलेख` directly must call it itself. See
+  "Residue after use".
 - **Native-only.** The Python reference and the C VM do not implement the
-  bitwise words, so they cannot load `गूढलेख`. `रक्षासङ्केत` keeps its own
-  arithmetic-only SHA-256 so that it still runs on all three.
+  bitwise words, so they cannot load `गूढलेख`, nor `रक्षासङ्केत`, which now
+  calls it.
 - **Windows permission checks are narrow.** `सञ्चय.गुप्तपठन` accepts only the
   exact DACL that `सञ्चय.गुप्तलेखन` writes (protected, one owner-rights entry).
   A file that is private by some other arrangement of ACLs is refused; copy the
@@ -127,11 +148,142 @@ macOS x86-64 and macOS ARM64 (run 51835758822, commit `ae7d2b1`).
 - With a random 96-bit nonce, do not seal more than about 2^32 messages under
   one key with `गूढलेख_पेटिकागोपनम्`.
 
+## Trace evidence
+
+**Question.** Does the machine code that `सङ्कलक` emits for `गूढलेख` take a
+different path, touch different memory, or divide different numbers when only
+the secret changes?
+
+**Method.** `tools/evidence/ct_probe.सूत्र` runs one operation between two
+markers. `tools/evidence/ct_trace.sh` runs it under a CPU emulator
+(`tools/evidence/elfrun.py`, Unicorn) several times with secrets of equal
+length and compares three hashes taken between the markers: every basic block
+executed, every data address read or written (`--mem`), and the operands of
+every division instruction executed (`--div`; division is the one instruction
+the compiler emits whose duration depends on its operands on common
+processors). Two controls with deliberately leaky code in the probe (an
+early-exit comparison, a division by secret bytes) must come out different, and
+do.
+
+**Result.** Compiler SHA-256 `9eaf7c22…88285cd5`, 4,798,188 bytes.
+
+| Operation | Secrets compared | x86-64 blocks | AArch64 blocks | Memory accesses | Divisions | x86-64 | AArch64 |
+|---|---|---|---|---|---|---|---|
+| constant-time comparison | 4 | 397 | 404 | 956 | 3 | same | same |
+| SHA-256 | 3 | 13,810 | 13,946 | 33,995 | 31 | same | same |
+| SHA-512 | 3 | 99,552 | 99,926 | 151,053 | 91 | same | same |
+| HMAC-SHA-256 | 4 | 52,654 | 53,438 | 133,581 | 104 | same | same |
+| PBKDF2 (few iterations) | 3 | 106,692 | 108,343 | 290,592 | 201 | same | same |
+| AEAD seal | 4 | 32,409 | 33,130 | 86,419 | 71 | same | same |
+| AEAD open, valid tag | 3 | 35,836 | 36,557 | 92,520 | 81 | same | same |
+| AEAD open, wrong tag | 3 | 23,531 | 23,952 | 57,179 | 60 | same | same |
+| X25519 | 4 | 21,097,758 | 21,991,122 | 53,149,250 | 35,777 | same | same |
+| X25519 public key | 3 | 21,099,184 | 21,992,553 | 53,151,767 | 35,782 | same | same |
+| Ed25519 public key | 4 | 37,064,657 | 38,564,469 | 91,965,052 | 64,746 | same | same |
+| Ed25519 sign | 4 | 74,320,622 | 77,323,066 | 184,331,757 | 129,545 | same | same |
+| control: early-exit comparison | 2 | 328 | 344 | 607 | 3 | differs (required) | differs (required) |
+| control: division by secret bytes | 2 | 1,969 | 2,016 | 3,698 | 40 | differs (required) | differs (required) |
+
+Both runs ended with status 0: all twelve operations gave identical block,
+memory-address and division-operand hashes across their secrets on both
+instruction sets, and both controls differed. Memory-access and division counts
+are the same on the two instruction sets; block counts differ because the code
+generators differ. No division had operands the tool could not capture.
+
+**One false alarm, kept here because it shows what the tool sees.** The first
+run reported differences for three operations. The cause was in the probe, not
+in `गूढलेख`: the runtime allocates a one-character string the first time each
+character is indexed, so parsing an all-zero secret left the heap in a
+different state from parsing a secret with sixteen distinct hexadecimal digits,
+and the allocator later refilled a size class at a different moment. The probe
+now touches all sixteen digits before the first marker.
+
+**What this does not show.**
+
+- Three or four secrets per operation were compared, including all-zero and
+  all-one keys. Other secrets were not.
+- The emulator records which instructions ran. It does not model time. Whether
+  multiplication, shifts or loads take constant time is a property of the
+  processor.
+- No garbage collection happened inside a measured window (each operation
+  allocates less than the collector's threshold). The collector scans the stack
+  conservatively, so its path does depend on the values it finds there. A long
+  computation on secrets that triggers a collection is not covered.
+- Operations on public data (verification, hex parsing, key files) are not
+  measured and are not meant to be constant-time.
+- Windows and macOS binaries use the same code generator but were not traced.
+- This is emulator output. It is supplementary evidence, not a hardware
+  measurement, and it is not an independent review.
+
+The tools need Python with `unicorn`, `capstone` and `cryptography`. They are
+not part of the build or of `tests/native/run.sh`.
+
+```bash
+python3 -m venv /tmp/venv && /tmp/venv/bin/pip install unicorn capstone cryptography
+PYTHON=/tmp/venv/bin/python bash tools/evidence/ct_trace.sh build/sankalak/sankalak /tmp/ct --mem --div
+PYTHON=/tmp/venv/bin/python bash tools/evidence/ct_trace.sh build/sankalak/sankalak /tmp/ct-a64 --mem --div --target linux-aarch64
+```
+
+## Residue after use
+
+**Question.** After a program has finished using a key, is the key, or
+something derived from it, still in the process's memory?
+
+**Method.** `tools/evidence/wipe_scan.sh` runs a program under the same
+emulator and, at a chosen point, searches every mapped byte of the process
+(image, heap, both stacks, 44 to 46 MB) and the general registers for the
+secret and for values derived from it, in the forms `गूढलेख` holds them: byte
+lists, the SHA-256 and SHA-512 message schedules, the padded HMAC keys, the
+ChaCha20 key words, the clamped scalars, the Ed25519 expanded key, prefix and
+nonce, and the HKDF and PBKDF2 outputs (`tools/evidence/wipe_patterns.py`).
+
+**Result.**
+
+| Case | Forms searched | Found, x86-64 | Found, AArch64 |
+|---|---|---|---|
+| Probe: the secret operations of `गूढलेख`, no wipe (control) | 61 | 48 | 48 |
+| Probe: the same, then `प्रक्रिया.स्मृतिमार्जनम्()` | 61 | 0 | 0 |
+| `kunchika sign` at process exit (the tool calls the wipe) | 45 | 0 | 0 |
+| `kunchika sign` built without the wipe call, at exit (control) | 45 | 34 | 34 |
+
+Without the wipe, key material was found in most of the listed forms even
+though the library zeroes the lists it names: the copies live in freed memory
+and in dead stack frames. After `प्रक्रिया.स्मृतिमार्जनम्()` none of the listed
+forms was found, on either instruction set. Before the Ed25519 temporaries were
+named and zeroed (see the changelog), the two no-wipe rows read 52 and 39; the
+explicit zeroing removed some copies and the wipe removes the rest.
+
+Raw output of these runs and of the trace runs is not checked in; the commands
+below reproduce it.
+
+**What the wipe does.** It runs a collection, then writes zeros over every free
+heap cell, every free heap page, the unused tail of large objects, and 256 KiB
+of the program stack below the caller.
+
+**What it does not do.**
+
+- It does not touch live objects or the callers' stack frames. A secret that is
+  still referenced stays.
+- It does not clear vector registers, and the scan does not look at them.
+- Only the listed forms are searched. Intermediate curve points are not on the
+  list because they cannot be predicted without reimplementing the ladder.
+- Copies outside the process (the page cache of a keyfile, swap, a core dump
+  taken earlier) are out of reach.
+- The scan is one emulated run per case on Linux. The wipe runs on all six
+  targets (`tests/native/wipe.सूत्र` checks on each that it leaves live data,
+  the free lists and deep call stacks intact), but its effect on memory was
+  observed only under the emulator.
+
+```bash
+PYTHON=/tmp/venv/bin/python bash tools/evidence/wipe_scan.sh build/sankalak/sankalak /tmp/wipe
+PYTHON=/tmp/venv/bin/python bash tools/evidence/wipe_scan.sh build/sankalak/sankalak /tmp/wipe-a64 --target linux-aarch64
+```
+
 ## Fixed-point and execution evidence
 
-The latest local compiler fixed point is **4,732,156 bytes**. Both commands
+The latest local compiler fixed point is **4,798,188 bytes**. Both commands
 completed their stage comparisons and produced byte-identical `sankalak`
-binaries (SHA-256 `5e1fbf42fc5e95fa18bd8a504f897b6ecaa8febb915afdabfd4e2f1687bef611`):
+binaries (SHA-256 `9eaf7c22dbbd38d608a7af346eec6f19c71f44e7a670f92b9247dceb88285cd5`):
 
 ```bash
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
@@ -140,9 +292,12 @@ cmp /tmp/peacock-current-native-fixed/sankalak \
     /tmp/peacock-current-c-fixed/sankalak
 ```
 
-The checked-in bootstrap seed remains the original **85,491-byte** compiler seed.
-The C-seed route is bootstrap evidence, not a C implementation of the new crypto
-module.
+The checked-in seed was regenerated from these sources through the C route
+(`tools/regenerate-seed.sh WORK --c-seed`): 122,278 bytes compressed, 599,484
+bytes, SHA-256 `8eda744a5e9427f72add4c6a8fc2795cd404ffc581724dad0a37b5ad04bb826b`.
+It is the bare fixed point of `सङ्कलक/`, and the cross-build in CI fails if it
+stops being so. The C-seed route is bootstrap evidence, not a C implementation
+of the crypto module.
 
 A second embedding into a temporary directory matched both checked-in includes:
 

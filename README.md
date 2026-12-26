@@ -34,9 +34,9 @@
 
 ---
 
-## सङ्कलक: self-hosted native compiler (Linux x86-64 and AArch64)
+## सङ्कलक: self-hosted native compiler (Linux, Windows and macOS; x86-64 and ARM64)
 
-[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that emits static Linux executables (x86-64 by default, AArch64 via `--target linux-aarch64`) and rebuilds itself byte for byte. The current source passes the native x86-64 runner and hello execution; all 24 top-level examples compile in the integration suite. Historical AArch64 emulation results are not current-source execution evidence. It builds from a native seed without C or Python and does not yet cover the whole language; see [what is missing](docs/sankalak.md#not-supported-yet).
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that rebuilds itself byte for byte on Linux x86-64 and emits executables for six targets: Linux, Windows and macOS, each on x86-64 and ARM64 (`--target`). The native regression runner `tests/native/run.sh` passed on hosted hardware for all six (workflow `Native self-hosted`, run 51904912642, commit `436cfdf`). It builds from a native seed without C or Python. It does not cover the whole language, and most of the toolchain around it is still Python; see [what is missing](docs/sankalak.md#not-supported-yet) and the [migration matrix](research/native-migration-matrix.md).
 
 ```sh
 tools/native-compiler.sh build/sankalak
@@ -49,7 +49,7 @@ The Python reference toolchain now carries an **executable math symbol registry*
 
 **Boundary:** the 2,185-symbol registry remains Python-authoritative, with native PEACOCK `dump-json` output checked byte-for-byte against the Python artifact. The standalone Linux [सङ्कलक](docs/sankalak.md) compiler (x86-64 and AArch64) covers the 174 catalogued natives through its portable PEACOCK library and resolves all 1,153 expanded `अङ्क`/`तर्क` commands natively (only `क्रमगुणन` differs: it returns exact decimal text because the native integer is 64-bit); compiled binaries also add an opt-in run-time capability sandbox (`--sandbox`, `--grant`, `--root`).
 
-**Current AArch64 boundary:** `--target linux-aarch64` produces inspected ELF64 AArch64 artifacts. Historical Qiling 1.4.6 runs of an earlier build passed all **24 top-level examples**, but those results predate the current source. A later current-source hello probe did not complete because its approximately 12 GiB anonymous mapping exceeded Unicorn memory support; current AArch64 execution is therefore not verified.
+**AArch64:** Linux AArch64, Windows ARM64 and macOS ARM64 binaries are executed on hosted ARM64 runners by the `Native self-hosted` workflow (run 51904912642). The earlier Qiling emulation results (24 examples, an older build) are historical and are not the basis of this statement.
 
 ## Native downloads and source builds
 

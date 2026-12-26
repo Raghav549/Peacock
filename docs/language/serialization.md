@@ -4,21 +4,19 @@
 
 **What it is not.** It is not a byte-array type. A byte list is a `सूची<पूर्णाङ्क>` whose elements are 0 to 255, and each element occupies one 64-bit cell. The language has no packed byte storage and no raw memory access.
 
+Inside a function of a program that begins with `उपयोग अष्टकक्रम`:
+
 ```
-उपयोग अष्टकक्रम
+स्थापय ल: सूची<पूर्णाङ्क> = [];
+अष्टकक्रम_लेखनम्(ल, ४६६०, २);            // 0x1234, two bytes, little-endian
+अष्टकक्रम_सचिह्नचरलेखनम्(ल, -३००);       // zigzag, variable length
+अष्टकक्रम_पाठलेखनम्(ल, "मयूरः");          // length, then UTF-8
 
-कार्य मुख्य() -> एकक {
-    स्थापय ल: सूची<पूर्णाङ्क> = [];
-    अष्टकक्रम_लेखनम्(ल, ४६६०, २);            // 0x1234, two bytes, little-endian
-    अष्टकक्रम_सचिह्नचरलेखनम्(ल, -३००);       // zigzag, variable length
-    अष्टकक्रम_पाठलेखनम्(ल, "मयूरः");          // length, then UTF-8
-
-    स्थापय सू = अष्टकक्रम_सूचकः();             // cursor, starts at 0
-    स्थापय अ = अष्टकक्रम_पठनम्(ल, सू, २);
-    स्थापय ब = अष्टकक्रम_सचिह्नचरपठनम्(ल, सू);
-    स्थापय प = अष्टकक्रम_पाठपठनम्(ल, सू);
-    अष्टकक्रम_समाप्तिः(ल, सू);                 // error if bytes remain
-}
+स्थापय सू = अष्टकक्रम_सूचकः();             // cursor, starts at 0
+स्थापय अ = अष्टकक्रम_पठनम्(ल, सू, २);       // ४६६०
+स्थापय ब = अष्टकक्रम_सचिह्नचरपठनम्(ल, सू);  // -३००
+स्थापय प = अष्टकक्रम_पाठपठनम्(ल, सू);       // "मयूरः"
+अष्टकक्रम_समाप्तिः(ल, सू);                 // error if bytes remain
 ```
 
 ## Writing and reading
