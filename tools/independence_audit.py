@@ -14,10 +14,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+import gzip
 import json
+import platform
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -53,6 +56,31 @@ def run_check(args: list[str]) -> bool:
         [sys.executable, *args], cwd=ROOT, text=True, capture_output=True, check=False
     )
     return finished.returncode == 0
+
+
+def linguist_grammar_current() -> bool:
+    # tools/generate_grammar.py was replaced by the native
+    # tools/generate_grammar.सूत्र; seed-build it with the checked-in
+    # compiler (Linux x86-64) and run --check, mirroring
+    # tests/unit/test_documentation.py.  On other platforms the seed
+    # cannot run, so the check is vacuous there.
+    if sys.platform != "linux" or platform.machine() not in ("x86_64", "AMD64"):
+        return True
+    with tempfile.TemporaryDirectory() as tmp:
+        seed = Path(tmp) / "sankalak"
+        seed.write_bytes(gzip.decompress(
+            (ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+        seed.chmod(0o755)
+        generator = Path(tmp) / "generate_grammar"
+        built = subprocess.run(
+            [str(seed), "tools/generate_grammar.सूत्र", "-o", str(generator)],
+            cwd=ROOT, capture_output=True, text=True, check=False)
+        if built.returncode != 0:
+            return False
+        generated = subprocess.run(
+            [str(generator), "--check"], cwd=ROOT,
+            capture_output=True, text=True, check=False)
+        return generated.returncode == 0
 
 
 def iter_files() -> list[Path]:
@@ -355,7 +383,7 @@ def collect_audit() -> dict:
             "command_catalog_verifier": run_check(["tools/verify_command_catalog.py"]),
             "symbol_registry_generator_current": run_check(["tools/generate_symbol_registry.py", "--check"]),
             "command_catalog_generator_current": run_check(["tools/generate_command_catalog.py", "--check"]),
-            "linguist_grammar_current": run_check(["tools/generate_grammar.py", "--check"]),
+            "linguist_grammar_current": linguist_grammar_current(),
         },
         "documented_boundaries": [
             "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",

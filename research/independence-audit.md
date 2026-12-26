@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **595** (31,677,607 bytes)
-- Python files: **194**
-- PEACOCK `.सूत्र` files: **162**
+- Files scanned: **595** (32,031,234 bytes)
+- Python files: **193**
+- PEACOCK `.सूत्र` files: **163**
 - C/C++ header/source files: **14**
 - Markdown files: **98**
 - JSON data files: **16**
@@ -21,8 +21,8 @@ repository, and `--check` in CI to detect drift.
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
 | `tests_python` | 90 | 14,955 |
-| `tools_python` | 8 | 2,620 |
-| `peacock_sources_total` | 162 | 46,663 |
+| `tools_python` | 7 | 2,558 |
+| `peacock_sources_total` | 163 | 48,246 |
 | `peacock_sources_portable` | 29 | 13,334 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
 | `peacock_sources_sankalak` | 23 | 13,077 |
@@ -145,7 +145,7 @@ repository, and `--check` in CI to detect drift.
 | `command_catalog_verifier` | yes |
 | `symbol_registry_generator_current` | yes |
 | `command_catalog_generator_current` | yes |
-| `linguist_grammar_current` | NO |
+| `linguist_grammar_current` | yes |
 
 ## Documented boundaries
 
