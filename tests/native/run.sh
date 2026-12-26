@@ -103,6 +103,12 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/bitwise.सू�
     esac
 )
 
+# Base-16 and base-2 literals, the modular operator words (चक्रयोग, चक्रान्तर,
+# चक्रगुण, शून्यगति, वामावर्त, दक्षिणावर्त) and the सूक्ष्माङ्क machine-word library,
+# against vectors from an independent reference (tests/fixtures/integer).
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/integer.सूत्र" "${library[@]}" -o "$out/integer$ext"
+(cd "$out" && native_exec "./integer$ext")
+
 # गूढलेख: SHA-2, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, X25519 and Ed25519
 # against published known answers, plus the owner-only keyfile writer.
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/cryptography.सूत्र" "${library[@]}" -o "$out/cryptography$ext"
@@ -228,4 +234,4 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "
     cmp beej-fixtures/payload.json beej-legacy.out
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, cryptography, signing-tool, and artifact regressions: ok ($target)"
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, cryptography, signing-tool, and artifact regressions: ok ($target)"

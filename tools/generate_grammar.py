@@ -156,6 +156,12 @@ def build_grammar() -> dict:
             }]},
             "numbers": {"patterns": [
                 {
+                    # Native base literals of सङ्कलक: ०ष… (base 16, digits ०-९ अ आ इ ई उ ऊ)
+                    # and ०द… (base 2).
+                    "name": "constant.numeric.integer.base.peacock",
+                    "match": NOT_WORD_BEFORE + r"०(?:ष[०-९अआइईउऊ](?:_?[०-९अआइईउऊ])*|द[०१](?:_?[०१])*)" + NOT_WORD_AFTER,
+                },
+                {
                     "name": "constant.numeric.float.peacock",
                     "match": NOT_WORD_BEFORE + DIGIT + "[" + DIGIT + r"_]*(?:\." + DIGIT + "[" + DIGIT + r"_]+)?(?:[eE][+-]?" + DIGIT + "[" + DIGIT + r"_]+)" + NOT_WORD_AFTER,
                 },
@@ -176,6 +182,10 @@ def build_grammar() -> dict:
             "operators": {"patterns": [{
                 "name": "keyword.operator.peacock",
                 "match": r"\*\*|==|!=|<=|>=|->|\+=|-=|\*=|/=|%=|\.\.|[-+*/%<>=]",
+            }, {
+                # Operator words of the native compiler (bitwise and modular arithmetic).
+                "name": "keyword.operator.word.peacock",
+                "match": NOT_WORD_BEFORE + "(?:दक्षिणावर्त|दक्षिणगति|चक्रान्तर|वामावर्त|शून्यगति|चक्रयोग|चक्रगुण|व्यत्यय|वामगति|अन्यतर|विषम|उभय)" + NOT_WORD_AFTER,
             }]},
             "punctuation": {"patterns": [
                 {"name": "punctuation.separator.peacock", "match": r"[(),;?]"},
