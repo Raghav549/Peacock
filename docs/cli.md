@@ -167,9 +167,8 @@ and refuses an older artifact afterwards; create the file with `beej state FILE`
 Exit status: 0 success, 1 artifact refused, 2 usage, compile or other error;
 `run` returns the program's own status. Limits:
 
-- `mayura run` is not implemented for the Windows targets (the runtime has no
-  process start there and reports PE5016). `build`, `verify` and `compile`
-  work on Windows; run the compiled executable directly.
+- `mayura run` works on the Windows targets as well (the runtime starts the
+  compiled executable with `CreateProcessW`).
 - `mayura` executes source. Artifacts written by `peacock build` hold the
   Python pipeline's compiled JSON and are refused with PE5017; rebuild them
   from source. `beej migrate` re-seals such an artifact as version 3 but does

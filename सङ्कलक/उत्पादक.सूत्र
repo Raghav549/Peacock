@@ -1691,6 +1691,15 @@
         }
         प्रत्यानय;
     }
+    // Abstract ३१७/३१९/३२०/३२१ (CreateProcessW/WaitForSingleObject/
+    // GetExitCodeProcess/CloseHandle) exist only in the Win32 dispatch; the
+    // runtime issues them solely on Windows targets.  Unix targets lower
+    // them to a plain -१ so the shared runtime source still compiles.
+    यदि मूलन्र == ३१७ वा मूलन्र == ३१९ वा मूलन्र == ३२० वा मूलन्र == ३२१ {
+        प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
+        स_स्थिरम्(उ.सं, ०, -१); उ_प्र(उ);
+        प्रत्यानय;
+    }
     यदि ओएसः == ० तथा आर्कः == ० { उ_तर्कप्रक्षेपः(उ, व); प्रत्यानय; }
     स्थापय परिवर्तनीय नव = -२;
     यदि ओएसः == २ { नव = उ_दार्विनन्र(मूलन्र); }
@@ -2003,6 +2012,16 @@
     उ_विन्डोपथरूपान्तरम्(उ, ८०);
     उ_विन्डोपथरूपान्तरम्(उ, ६४);
     उ_विन्डोआह्वानम्_स्थित(उ, ३०, [१, २, १६]);
+    उ_विन्डोबूल्(उ);
+}
+
+// CreateProcessW(ऐप्, कमान्द, NULL, NULL, FALSE, 0, NULL, NULL, सि, पि):
+// runtime slots 1..4 hold the application name, the command line, the
+// PROCESS_INFORMATION buffer and the STARTUPINFOW buffer (cb preset by the
+// runtime).  The BOOL becomes the runtime's 0/-1.
+कार्य उ_विन्डोप्रक्रियानिर्माणम्(उ: उत्पादकः, व: वृक्षः) -> एकक {
+    प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
+    उ_विन्डोआह्वानम्_स्थित(उ, ३१, [१, २, ७, ७, ७, ७, ७, ७, ४, ३]);
     उ_विन्डोबूल्(उ);
 }
 
@@ -2343,9 +2362,14 @@
     // fstat/geteuid describe Unix ownership; the runtime uses the DACL instead.
     यदि मूलन्र == ५ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; }
     यदि मूलन्र == १०७ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; }
-    // getpid/fork/execve/wait4: प्रक्रिया.धावनम् Windows-तन्त्रे न साधितम्; धावनकालः एतानि
-    // तत्र कदापि न आह्वयति (पूर्वमेव PE5016 क्षिपति)।
+    // getpid/fork/execve/wait4: unused on Windows — the runtime spawns via
+    // abstract ३१७..३२१ (CreateProcessW/WaitForSingleObject/
+    // GetExitCodeProcess/CloseHandle) and never issues the Unix numbers.
     यदि मूलन्र == ३९ वा मूलन्र == ५७ वा मूलन्र == ५९ वा मूलन्र == ६१ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; }
+    यदि मूलन्र == ३१७ { उ_विन्डोप्रक्रियानिर्माणम्(उ, व); प्रत्यानय; }
+    यदि मूलन्र == ३१९ { उ_विन्डोआह्वानम्(उ, व, ३२, [१, २]); उ_विन्डोबूल्(उ); प्रत्यानय; }
+    यदि मूलन्र == ३२० { उ_विन्डोआह्वानम्(उ, व, ३३, [१, २]); उ_विन्डोबूल्(उ); प्रत्यानय; }
+    यदि मूलन्र == ३२१ { उ_विन्डोआह्वानम्(उ, व, ६, [१]); उ_विन्डोबूल्(उ); प्रत्यानय; }
     यदि मूलन्र == ३१६ { उ_विन्डोनामान्तरणम्(उ, व); प्रत्यानय; }
     क्षिप "उत्पादनदोषः: असमर्थित Win32 सिस्कसंख्या " + पाठ्यीकरण(मूलन्र);
 }

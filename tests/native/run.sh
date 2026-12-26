@@ -298,18 +298,15 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/digest_parity.�
     grep -q "(204 " digest-parity.out
 )
 
-# प्रक्रिया.धावनम् (fork/execve/wait4), सञ्चय.गुप्तनिष्पाद्यलेखन and सञ्चय.लोपः: the test
-# starts itself as a child and checks arguments, exit statuses, a missing executable and the
-# owner-only executable copy.  Process start is not implemented for the Windows targets; there
-# the runtime must refuse with PE5016 instead of pretending.
+# प्रक्रिया.धावनम् (fork/execve/wait4 on Unix, CreateProcessW on Windows),
+# सञ्चय.गुप्तनिष्पाद्यलेखन and सञ्चय.लोपः: the test starts itself as a child and checks
+# arguments (including spaces and an empty argument), exit statuses, a missing executable
+# and the owner-only executable copy on every target.
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/process.सूत्र" "${library[@]}" -o "$out/process$ext"
 (
     cd "$out"
     native_exec "./process$ext" "./process$ext" > process.out
-    case "$ext" in
-        .exe) grep -q '^process: not implemented on this target (PE5016)$' process.out ;;
-        *) grep -q '^process: ok (26 checks)$' process.out ;;
-    esac
+    grep -q '^process: ok (26 checks)$' process.out
 )
 
 # मयूरः: build, verify, compile and run protected source natively.  The driver is the

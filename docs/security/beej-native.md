@@ -269,7 +269,11 @@ Python reference implementation. The test itself reads only the fixture files.
   (owner-only, random name). If `mayura` is killed during the run the file
   stays. The executable contains machine code and the program's string
   constants, not the source text.
-- **`mayura run` is not implemented for Windows targets** (PE5016).
+- **`mayura run` on Windows uses `CreateProcessW`** with the same empty
+  environment and inherited streams as on Unix; the child exit code is the
+  full Win32 code. Windows execution evidence comes from the hosted CI
+  runners (locally the targets are cross-built and their PE import tables
+  inspected).
 - **Memory clearing in `mayura` has not been measured.** It calls
   `प्रक्रिया.स्मृतिमार्जनम्` before starting the program and before exit; the
   residue scans in `research/native-security.md` cover `kunchika`, not `mayura`.
