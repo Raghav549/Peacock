@@ -1,6 +1,6 @@
 # CLI reference
 
-`python -m peacock version` reports the reference package and language separately. `python tools/preview.py` prints the release tag from `pyproject.toml`: `preview = 0` produces the stable `v<version>` tag, while positive values produce preview tags. The latter command requires a source checkout.
+`python -m peacock version` reports the reference package and language separately. The native preview tool (`sankalak tools/preview.सूत्र --library bootstrap/library.inc -o preview`, then `./preview`) prints the release tag from `pyproject.toml`: `preview = 0` produces the stable `v<version>` tag, while positive values produce preview tags. It requires a source checkout.
 
 For a Python-free build on Windows run `./bootstrap/build.ps1 -Rebuild -Source examples/tour.सूत्र` from the repository root. The resulting peacockc reads source from stdin and writes C to stdout. The subcommands below belong to the Python CLI.
 

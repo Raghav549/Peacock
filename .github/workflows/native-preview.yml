@@ -36,14 +36,15 @@ jobs:
           FLAGS: ${{ matrix.flags }}
           EXT: ${{ matrix.ext }}
         run: |
-          tag=$(python tools/preview.py)
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           if [[ "$RUNNER_OS" == macOS ]]; then
             test "$(uname -m)" = arm64
             export MACOSX_DEPLOYMENT_TARGET=15.0
           fi
           mkdir native
           bash tools/native-compiler.sh native-build --c-seed
+          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o "native/preview$EXT"
+          tag=$("./native/preview$EXT")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
           mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
           "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
@@ -69,7 +70,7 @@ jobs:
           archive="Peacock-$tag-${{ matrix.label }}.zip"
           native-build/sankalak tools/native_package.सूत्र -o "native/native-package$EXT"
           "native/native-package$EXT" native "$archive" --listen
-          python -X utf8 tools/preview.py --archive "$archive" --compiler "$CC"
+          "./native/preview$EXT" --archive "$archive" --compiler "$CC"
           mkdir extracted
           python -X utf8 -m zipfile -e Peacock-*.zip extracted
           cd extracted
@@ -104,11 +105,15 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
+      - name: Build the native preview tool (resolves the release tag)
+        run: |
+          bash tools/native-compiler.sh native-build
+          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o native/preview
       - name: Publish tested native releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(python3 tools/preview.py)
+          tag=$(./native/preview)
           test "$GITHUB_REF_NAME" = "$tag"
           release_title="PEACOCK $tag"
           release_notes="docs/preview.md"

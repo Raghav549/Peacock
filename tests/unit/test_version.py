@@ -1,7 +1,10 @@
 import unittest
+import gzip
 import json
+import platform
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -21,9 +24,24 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(peacock.LANGUAGE_VERSION, "0.4")
         self.assertEqual(peacock.__codename__, "Fledgling")
         self.assertEqual(package["tool"]["peacock"]["preview"], 0)
-        tag = subprocess.check_output(
-            [sys.executable, "tools/preview.py"], cwd=root, text=True
-        ).strip()
+
+    def test_release_tag_from_native_preview_tool(self):
+        # The tag is resolved by tools/preview.सूत्र; build it with the
+        # checked-in native seed compiler and run it in the source tree.
+        if sys.platform != "linux" or platform.machine() not in ("x86_64", "AMD64"):
+            self.skipTest("the checked-in seed compiler is linux-x86_64 only")
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp) / "sankalak"
+            seed.write_bytes(gzip.decompress(
+                (root / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+            seed.chmod(0o755)
+            preview = Path(tmp) / "preview"
+            subprocess.run(
+                [str(seed), "tools/preview.सूत्र", "--library",
+                 "bootstrap/library.inc", "-o", str(preview)],
+                cwd=root, check=True, capture_output=True, text=True)
+            tag = subprocess.check_output([str(preview)], cwd=root, text=True).strip()
         self.assertEqual(tag, "v0.16.0")
 
     def test_capabilities_are_documented_and_small(self):

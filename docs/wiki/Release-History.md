@@ -10,7 +10,7 @@ PEACOCK's current toolchain version is **0.16.0** and the language version is **
 
 ## How native releases are published
 
-The [native workflow](../../.github/workflows/native-preview.yml) runs when the release tag matches the version emitted by `python tools/preview.py`. It builds and tests Linux x64, Windows x64 and macOS ARM64 archives and invokes the Python package workflow for a tag. Each ZIP is accompanied by a build manifest. The publishing job checks the commit SHA and archive SHA-256 against the manifests before creating the release. Stable tags are published as normal releases; tags containing `-preview.` are published as prereleases. Each release includes SHA256SUMS and the dependency inventory. Do not reuse an existing tag or create assets from an untested commit.
+The [native workflow](../../.github/workflows/native-preview.yml) runs when the release tag matches the version emitted by the native preview tool (`tools/preview.सूत्र`). It builds and tests Linux x64, Windows x64 and macOS ARM64 archives and invokes the Python package workflow for a tag. Each ZIP is accompanied by a build manifest. The publishing job checks the commit SHA and archive SHA-256 against the manifests before creating the release. Stable tags are published as normal releases; tags containing `-preview.` are published as prereleases. Each release includes SHA256SUMS and the dependency inventory. Do not reuse an existing tag or create assets from an untested commit.
 
 Download the matching OS archive only after the tagged workflows pass. Compare its SHA-256 with the published value before extracting. Archives are unsigned; checksums do not authenticate executable authorship or assure security.
 

@@ -1,6 +1,6 @@
 # PEACOCK 0.16.0 release
 
-PEACOCK **0.16.0** is the current package release. The language specification remains **0.4**. The stable tag is **`v0.16.0`**; `python tools/preview.py` resolves that tag from `pyproject.toml` (`preview = 0`). Positive preview values continue to use the `v<version>-preview.<n>` convention.
+PEACOCK **0.16.0** is the current package release. The language specification remains **0.4**. The stable tag is **`v0.16.0`**; the native preview tool (`tools/preview.सूत्र`, compiled with sankalak) resolves that tag from `pyproject.toml` (`preview = 0`). Positive preview values continue to use the `v<version>-preview.<n>` convention.
 
 See the [complete 0.16.0 release notes](release-notes/v0.16.0.md) for the native registry JSON parity work, documentation refresh, verification results, and boundaries.
 
