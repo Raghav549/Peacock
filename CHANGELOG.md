@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-25
 
+- Pre-norm transformer block `रूपान्तरक_स्तरितखण्डः` composes the layernorm tape op inside the block (LN before attention and FFN with residuals on the unnormalised stream); trained with Adam in `tests/native/transformer.सूत्र` phase 3, cross-entropy 1.89 -> 3.2e-04 in 50 steps. Constant-time audit recorded in `docs/security/beej-native.md`: secret comparisons use branchless `गूढलेख_समकालसमता` (verified dynamically — no early-exit timing signal over 20,000 x 8 KiB comparisons) and X25519 uses branchless `गूढलेख_क्षेत्र_वरणम्`; the library remains experimental pending independent review. `assistant/model.inc` regenerated (144 files, 48,915 entries).
+
+
 - Tape autodiff completed: `अवकलग्राफ_संयोजन` (last-axis concatenation) and `अवकलग्राफ_स्तरमानकीकरण` (layernorm over the last axis, epsilon stored per node) join the native tape with exact reverse-mode and forward-mode rules; `आदमस्थितिः`/`आदम_नव`/`आदम_चरण` add bias-corrected Adam over tape leaf parameters (state indexed by a fixed caller parameter list, moments survive graph rebuilds). `रूपान्तरक_बहुशीर्षखण्डः` adds multi-head attention (per-head projections, concatenation, output projection, residual) beside the single-head block. Verified: finite-difference + forward/reverse dot-product checks in `tests/native/tensor.सूत्र`; two-head block trained with Adam reduces cross-entropy 1.86 -> 1.9e-05 in 60 steps in `tests/native/transformer.सूत्र`. `assistant/model.inc` regenerated (144 files, 48,821 entries). No compiler/seed change.
 
 

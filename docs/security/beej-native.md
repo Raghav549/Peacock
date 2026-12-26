@@ -242,7 +242,15 @@ Python reference implementation. The test itself reads only the fixture files.
 ## Limits
 
 - **No independent review** of the format or of the code.
-- **Not constant-time**, and secret erasure is best effort; see
+- **Not constant-time as a whole**, and secret erasure is best effort.
+  The secret comparisons that matter (`गूढलेख_समकालसमता` in AEAD tag
+  verification, Ed25519 verification, keypair consistency and the .बीज
+  integrity checks) are branchless XOR-accumulation over every byte — a
+  dynamic timing check over 20,000 comparisons of 8 KiB inputs found no
+  early-exit signal (equal 0.609 s vs differ-at-first-byte 0.608 s) — and
+  the X25519 ladder uses the branchless conditional swap
+  `गूढलेख_क्षेत्र_वरणम्`. Hash/compression internals are data-independent
+  but cache and microarchitectural behaviour is unanalysed; see
   `research/native-security.md`.
 - **An unsigned, unencrypted version 3 artifact is protected only by its
   digest.** Anyone can change it and recompute the digest. Use
