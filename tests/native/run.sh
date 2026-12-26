@@ -454,15 +454,109 @@ native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/मयू�
 ) || { echo "mayura driver section failed"; exit 1; }
 
 # assistant-train: the native frequency-model trainer must reproduce the
-# checked-in assistant/model.inc from the tracked .सूत्र files byte for byte
+# checked-in assistant/model.tsv from the tracked .सूत्र files byte for byte
 # (this is also what the Native release workflow checks).
 native_exec "$compiler" "${target_args[@]}" "$root/tools/assistant-train.सूत्र" -o "$out/assistant-train$ext"
 (
     cd "$root"
     sutra_files=()
     while IFS= read -r -d '' sutra_file; do sutra_files+=("$sutra_file"); done < <(git ls-files -z -- '*.सूत्र')
-    native_exec "$out/assistant-train$ext" "$out/model-check.inc" "${sutra_files[@]}" > "$out/assistant-train.out"
-    cmp "$root/assistant/model.inc" "$out/model-check.inc"
+    native_exec "$out/assistant-train$ext" "$out/model-check.tsv" "${sutra_files[@]}" > "$out/assistant-train.out"
+    cmp "$root/assistant/model.tsv" "$out/model-check.tsv"
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, and protected-source driver regressions: ok ($target)"
+# सहायक: the native assistant (peacock-sahayak) end to end — the packer
+# embeds weights/head/model as data.inc, the CLI modes answer on stdin, the
+# MCP server speaks JSON-RPC over stdio lines, and assistant-fit fine-tunes
+# the head on a small corpus with the same formats and exits as the retired
+# C tools.  All of it is PEACOCK source compiled by sankalak; no C, no Python.
+native_exec "$compiler" "${target_args[@]}" "$root/tools/assistant-pack.सूत्र" -o "$out/assistant-pack$ext"
+(
+    cd "$out"
+    native_exec "./assistant-pack$ext" assistant-data.inc "$root/assistant/weights.inc" "$root/assistant/head.inc" "$root/assistant/model.tsv" > assistant-pack.out
+    grep -q '172 vocab' assistant-pack.out
+    test -s assistant-data.inc
+)
+native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/सहायक.सूत्र" --library "$out/assistant-data.inc" "${library[@]}" --library "$root/bootstrap/grammar.inc" -o "$out/peacock-sahayak$ext"
+native_exec "$compiler" "${target_args[@]}" "$root/tools/assistant-fit.सूत्र" --library "$out/assistant-data.inc" -o "$out/assistant-fit$ext"
+(
+    cd "$out"
+    sahayak="./peacock-sahayak$ext"
+    # fix: a semicolon is inserted before the trailing comment.
+    printf 'कार्य मुख्य() {\n    मुद्रय("test") // comment\n}\n' > fix-in.txt
+    native_exec "$sahayak" fix < fix-in.txt > fix-out.txt
+    grep -q 'मुद्रय("test"); // comment' fix-out.txt
+    # suggest and neural: corpus lines through the cursor; neural is exact.
+    printf 'मुद्र' | native_exec "$sahayak" suggest > suggest-out.txt
+    grep -q '^मुद्र' suggest-out.txt
+    printf 'कार्य मुख' | native_exec "$sahayak" neural > neural-out.txt
+    grep -qx 'कार्य मुख्य() -> एकक {' neural-out.txt
+    # CLI refusals: no mode and an unknown mode are status 2.
+    status=0
+    native_exec "$sahayak" < /dev/null > /dev/null 2>&1 || status=$?
+    test "$status" -eq 2
+    status=0
+    printf 'x' | native_exec "$sahayak" bogus > /dev/null 2>&1 || status=$?
+    test "$status" -eq 2
+    # MCP over stdio: replies are flushed per line; a notification (valid
+    # request without id) gets no reply; malformed JSON is -32700 and the
+    # stream recovers on the next line.
+    cat > mcp-in.txt <<'EOF'
+{"jsonrpc":"2.0","id":1,"method":"initialize"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"ping"}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"check","arguments":{"source":"प्रकरण प्रोग्र\nकार्य मुख्य() -> एकक { प्रत्यानय; }"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check","arguments":{"source":"कार्य मुख्य() {\n    मुद्रय(\"x\") // comment\n}\n"}}}
+{bad json}
+{"jsonrpc":"2.0","id":"ok","method":"ping"}
+EOF
+    native_exec "$sahayak" mcp < mcp-in.txt > mcp-out.txt 2> mcp-err.txt
+    test ! -s mcp-err.txt
+    test "$(wc -l < mcp-out.txt)" -eq 7
+    grep -q '"protocolVersion":"2025-06-18"' mcp-out.txt
+    grep -q '"name":"check"' mcp-out.txt
+    grep -q '"name":"neural"' mcp-out.txt
+    grep -q '"id":3,"result":{}' mcp-out.txt
+    grep -q 'Accepted by the native PEACOCK compiler' mcp-out.txt
+    grep -q '"id":5,"result":{"isError":true' mcp-out.txt
+    grep -q '"code":-32700' mcp-out.txt
+    grep -q '"id":"ok","result":{}' mcp-out.txt
+    # fit: tiny corpus, exact stats shape, head.inc format, determinism,
+    # and the C tool's exit codes (2 usage, 1 missing file).
+    cat > fit-train.txt <<'EOF'
+कार्य मुख्य() -> एकक {
+    स्थापय क = १;
+    मुद्रय(क);
+}
+कार्य वर्गः(क: पूर्णाङ्क) -> पूर्णाङ्क {
+    प्रत्यानय क * क;
+}
+EOF
+    cat > fit-val.txt <<'EOF'
+कार्य मुख्य() -> एकक {
+    स्थापय क = २;
+    मुद्रय(क);
+}
+EOF
+    native_exec "./assistant-fit$ext" fit-train.txt -- fit-val.txt > fit-out.txt 2> fit-err.txt
+    grep -q 'validation tokens$' fit-err.txt
+    grep -q '^base loss ' fit-err.txt
+    grep -q '^adapted loss ' fit-err.txt
+    grep -qx '#define ADAPTED_SCALE S20' fit-out.txt
+    test "$(wc -l < fit-out.txt)" -eq 347
+    native_exec "./assistant-fit$ext" fit-train.txt -- fit-val.txt > fit-out2.txt 2>/dev/null
+    cmp fit-out.txt fit-out2.txt
+    status=0
+    native_exec "./assistant-fit$ext" fit-train.txt > /dev/null 2>&1 || status=$?
+    test "$status" -eq 2
+    status=0
+    native_exec "./assistant-fit$ext" -- fit-val.txt > /dev/null 2>&1 || status=$?
+    test "$status" -eq 2
+    status=0
+    native_exec "./assistant-fit$ext" absent.txt -- fit-val.txt > /dev/null 2> fit-miss.err || status=$?
+    test "$status" -eq 1
+    grep -q '^absent.txt: No such file or directory$' fit-miss.err
+) || { echo "assistant section failed"; exit 1; }
+
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, and protected-source driver regressions: ok ($target)"

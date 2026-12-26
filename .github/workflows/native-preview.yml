@@ -46,16 +46,17 @@ jobs:
           bash tools/native-compiler.sh native-build --c-seed
           native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
           mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
-          "native/assistant-train$EXT" assistant/model.inc "${sutra_files[@]}"
+          "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
           bash tools/embed_native.sh
           python -X utf8 tools/embed_grammar.py
-          git diff --exit-code -- bootstrap/grammar.inc assistant/model.inc bootstrap/library.inc bootstrap/formatter.inc
+          git diff --exit-code -- bootstrap/grammar.inc assistant/model.tsv bootstrap/library.inc bootstrap/formatter.inc
+          native-build/sankalak tools/assistant-pack.सूत्र -o "native/assistant-pack$EXT"
+          "native/assistant-pack$EXT" assistant/data.inc assistant/weights.inc assistant/head.inc assistant/model.tsv
+          native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc -o "native/peacock-sahayak$EXT"
+          native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc -o "fit$EXT"
           NET=""
           if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32"; fi
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT"
-          "$CC" -O1 -std=c11 $FLAGS assistant/assist.c -lm -o "native/peacock-assist$EXT"
-          "$CC" -O1 -std=c11 $FLAGS -DCJSON_NESTING_LIMIT=64 -Ibootstrap -Ipeacock/native assistant/mcp.c assistant/json/cJSON.c peacock/native/runtime.c -lm -o "native/peacock-mcp$EXT"
-          "$CC" -O2 -std=c11 $FLAGS assistant/fit.c -lm -o "fit$EXT"
           if [ "$RUNNER_OS" = Linux ]; then
             export LC_ALL=C
             "./fit$EXT" bootstrap/compiler.सूत्र bootstrap/portable/*.सूत्र -- bootstrap/control.सूत्र > candidate.inc

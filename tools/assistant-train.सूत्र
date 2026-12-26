@@ -8,9 +8,9 @@
 // tracked as "previous" when within the limit), count ("", line) and
 // (previous, line).  Files under an /invalid/ path and files whose first line
 // carries the do-not-edit marker are excluded, exactly as the Python script
-// excluded them.  Output is the byte-identical C include format: entries
-// sorted by (previous, line) in codepoint order, JSON-quoted with
-// ensure_ascii=False semantics, "?" escaped as "\?" for the C includer.
+// excluded them.  Output is TSV (assistant/model.tsv): one entry per line as
+// escaped-prior TAB escaped-line TAB count, sorted by (previous, line) in
+// codepoint order; fields escape backslash, TAB and CR (see क्षेत्रपलायनम्).
 //
 // The file list is supplied by the caller (the release workflow passes
 // `git ls-files -z -- '*.सूत्र'`); listing files is not computation, and no
@@ -30,26 +30,12 @@
     प्रत्यानय लम्बः;
 }
 
-// JSON string literal, ensure_ascii=False, then "?" -> "\?" (C trigraph guard),
-// mirroring json.dumps(s, ensure_ascii=False).replace("?", "\\?").
-कार्य उद्धरणम्(पाठः: अक्षरमाला) -> अक्षरमाला {
-    स्थापय परिवर्तनीय फलम् = "\"";
-    प्रति वर्णः मध्ये पाठः {
-        स्थापय म = पाठ्य.अक्षरसङ्ख्या(वर्णः);
-        यदि वर्णः == "\"" { फलम् += "\\\""; }
-        अन्यथा यदि वर्णः == "\\" { फलम् += "\\\\"; }
-        अन्यथा यदि म == १० { फलम् += "\\n"; }
-        अन्यथा यदि म == १३ { फलम् += "\\r"; }
-        अन्यथा यदि म == ९ { फलम् += "\\t"; }
-        अन्यथा यदि म == ८ { फलम् += "\\b"; }
-        अन्यथा यदि म == १२ { फलम् += "\\f"; }
-        अन्यथा यदि म < ३२ {
-            स्थापय षोडशाङ्काः = "०१२३४५६७८९abcdef";
-            फलम् += "\\u00" + षोडशाङ्काः[म / १६] + षोडशाङ्काः[म % १६];
-        } अन्यथा { फलम् += वर्णः; }
-    }
-    फलम् += "\"";
-    प्रत्यानय फलम्.प्रतिस्थापय("?", "\\?");
+// TSV क्षेत्रपलायनम्: \ → \\, TAB → \t, CR → \r (क्रमेण) — विभाजनम् अभ्रमं भवति।
+कार्य क्षेत्रपलायनम्(पाठः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = पाठः.प्रतिस्थापय("\\", "\\\\");
+    फलम् = फलम्.प्रतिस्थापय("\t", "\\t");
+    फलम् = फलम्.प्रतिस्थापय("\r", "\\r");
+    प्रत्यानय फलम्;
 }
 
 // One merge pass: merge स्रोतः[वामः..मध्यः) and स्रोतः[मध्यः..अन्तः) into
@@ -104,10 +90,11 @@
     }
 }
 
-// One model.inc entry for a sort key previous + U+0001 + line.
+// One model.tsv entry for a sort key previous + U+0001 + line:
+// escaped prior TAB escaped line TAB count LF.
 कार्य पङ्क्तिलेखनम्(कुञ्जी: अक्षरमाला, गणना: पूर्णाङ्क) -> अक्षरमाला {
     स्थापय खण्डाः = कुञ्जी.विभाजय(पाठ्य.सङ्ख्याक्षर(१));
-    प्रत्यानय "{" + उद्धरणम्(खण्डाः[०]) + "," + उद्धरणम्(खण्डाः[१]) + "," + पाठ्यीकरण(गणना) + "},\n";
+    प्रत्यानय क्षेत्रपलायनम्(खण्डाः[०]) + "\t" + क्षेत्रपलायनम्(खण्डाः[१]) + "\t" + पाठ्यीकरण(गणना) + "\n";
 }
 
 कार्य मुख्य() -> एकक {

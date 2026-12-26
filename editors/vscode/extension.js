@@ -47,7 +47,7 @@ exports.activate = context => {
     async provideCompletionItems(doc, pos) {
       const prefix = doc.lineAt(pos).text.slice(0,pos.character);
       const text = doc.getText(new vscode.Range(new vscode.Position(Math.max(0,pos.line-1),0),pos));
-      const lines = await native('peacock-assist','suggest',text);
+      const lines = await native('peacock-sahayak','suggest',text);
       return lines.split(/\r?\n/).filter(Boolean).map(line => {
         const item = new vscode.CompletionItem(line, vscode.CompletionItemKind.Text);
         item.range = new vscode.Range(pos.with({character:prefix.length-prefix.trimStart().length}),pos);
@@ -60,7 +60,7 @@ exports.activate = context => {
     if (!editor || editor.document.languageId!=='peacock') return;
     const doc=editor.document, version=doc.version, source=doc.getText();
     try {
-      const fixed=await native('peacock-assist','fix',source);
+      const fixed=await native('peacock-sahayak','fix',source);
       if(fixed===source) return vscode.window.showInformationMessage('No semicolon changes suggested.');
       await native('peacockvm','--emit',fixed);
       if(doc.version!==version) throw Error('Document changed. Retry the repair.');

@@ -1,4 +1,31 @@
 #include <math.h>
+#ifndef _WIN32
+#include <errno.h>
+#include <fcntl.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#ifdef __linux__
+#include <sys/syscall.h>
+#ifdef SYS_getrandom
+long syscall(long number, ...);
+#endif
+#endif
+#else
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <bcrypt.h>
+#include <wchar.h>
+#ifdef _MSC_VER
+#pragma comment(lib, "bcrypt.lib")
+#pragma comment(lib, "advapi32.lib")
+#endif
+#endif
 #ifdef PEACOCK_FILE_MODE
 #include "source.h"
 #include "loopback.h"
@@ -82,6 +109,240 @@ static inline PValue kernel_method(const char *name, int count, PValue *args) {
  * Its final contents go to stdout only on normal completion. */
 static PValue replacement;
 
+/* Operating-system random bytes: the only entropy source for secret keys
+ * and nonces.  Linux uses getrandom(2) with /dev/urandom as the same-kernel
+ * fallback, other POSIX systems open /dev/urandom, and Windows uses the
+ * system-preferred BCrypt generator.  Time, counters and home-made PRNGs are
+ * never used; failure is fatal (PE5002), mirroring आधार_यादृच्छिकाष्टकाः. */
+static int os_random_bytes(unsigned char *buf, size_t n) {
+    size_t done = 0;
+#ifdef _WIN32
+    if (!n) return 1;
+    return BCryptGenRandom(NULL, buf, (ULONG)n, BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0;
+#else
+#ifdef SYS_getrandom
+    while (done < n) {
+        long r = syscall(SYS_getrandom, buf + done, n - done, 0);
+        if (r > 0) { done += (size_t)r; continue; }
+        if (r < 0 && errno == EINTR) continue;
+        break;
+    }
+    if (done == n) return 1;
+#endif
+    int fd = open("/dev/urandom", O_RDONLY);
+    if (fd < 0) return 0;
+    while (done < n) {
+        ssize_t r = read(fd, buf + done, n - done);
+        if (r > 0) { done += (size_t)r; continue; }
+        if (r < 0 && errno == EINTR) continue;
+        close(fd);
+        return 0;
+    }
+    close(fd);
+    return 1;
+#endif
+}
+
+#ifdef PEACOCK_FILE_MODE
+/* Secret-file operations for file-mode guests, mirroring the native runtime
+ * (आधार_गुप्तलेखनम्/गुप्तपठनम्/सञ्चिकालोपः/नामान्तरणम्):
+ *  - write: new file only (O_EXCL / CREATE_NEW), mode 0600, parents created
+ *  - read: regular file owned by the current user, no group/other access;
+ *    on Windows the owner check applies and writes install a protected
+ *    owner-only DACL (mode bits have no equivalent there)
+ *  - remove/rename: plain unlink / atomic rename
+ * The seed filter binary never defines PEACOCK_FILE_MODE, so these stay
+ * unavailable there, exactly like fs.read_bytes. */
+static char *fs_path_dup(PString *s) {
+    char *p = p_alloc(s->length + 1);
+    memcpy(p, s->data, s->length);
+    p[s->length] = 0;
+    return p;
+}
+
+#ifndef _WIN32
+static void fs_make_parents(char *path) {
+    for (char *c = path + 1; *c; c++) {
+        if (*c == '/') {
+            *c = 0;
+            mkdir(path, 0777);
+            *c = '/';
+        }
+    }
+}
+static int fs_secret_write(const char *path, const unsigned char *buf, size_t n) {
+    char *copy = p_alloc(strlen(path) + 1);
+    strcpy(copy, path);
+    fs_make_parents(copy);
+    int fd = open(path, O_WRONLY | O_CREAT | O_EXCL
+#ifdef O_NOFOLLOW
+                  | O_NOFOLLOW
+#endif
+                  , 0600);
+    if (fd < 0) return 0;
+    size_t done = 0;
+    while (done < n) {
+        ssize_t w = write(fd, buf + done, n - done);
+        if (w > 0) { done += (size_t)w; continue; }
+        if (w < 0 && errno == EINTR) continue;
+        close(fd);
+        return 0;
+    }
+    return close(fd) == 0;
+}
+static PValue fs_secret_read(const char *path) {
+    int fd = open(path, O_RDONLY
+#ifdef O_NOFOLLOW
+                  | O_NOFOLLOW
+#endif
+                  );
+    if (fd < 0) p_fail("PE5002", "secret file was not opened");
+    struct stat st;
+    if (fstat(fd, &st) != 0) { close(fd); p_fail("PE5002", "cannot stat secret file"); }
+    if (!S_ISREG(st.st_mode)) { close(fd); p_fail("PE5013", "secret file is not a regular file"); }
+    if (st.st_mode & 0077) { close(fd); p_fail("PE5013", "secret file is accessible to others (mode 0600 required)"); }
+    if (st.st_uid != getuid()) { close(fd); p_fail("PE5013", "secret file owner is not the current user"); }
+    if (st.st_size < 0 || (uint64_t)st.st_size > 67108864) { close(fd); p_fail("PE5002", "file exceeds the host limit"); }
+    size_t n = (size_t)st.st_size, done = 0;
+    unsigned char *buf = p_alloc(n ? n : 1);
+    while (done < n) {
+        ssize_t r = read(fd, buf + done, n - done);
+        if (r > 0) { done += (size_t)r; continue; }
+        if (r < 0 && errno == EINTR) continue;
+        close(fd);
+        p_fail("PE5002", "cannot read secret file");
+    }
+    close(fd);
+    PValue list = p_list(0, NULL);
+    for (size_t i = 0; i < n; i++) {
+        PValue pair[] = {list, p_int(buf[i])};
+        p_method("push", 2, pair);
+    }
+    return list;
+}
+static int fs_remove_file(const char *path) { return unlink(path) == 0; }
+static int fs_rename_file(const char *oldp, const char *newp) { return rename(oldp, newp) == 0; }
+#else
+static wchar_t *fs_wide(const char *utf8) {
+    size_t cap = 64, len = 0;
+    wchar_t *out = p_alloc(sizeof(wchar_t) * cap);
+    const unsigned char *p = (const unsigned char *)utf8;
+    while (*p) {
+        unsigned cp; int extra;
+        if (*p < 0x80) { cp = *p; extra = 0; }
+        else if ((*p & 0xE0) == 0xC0) { cp = *p & 0x1F; extra = 1; }
+        else if ((*p & 0xF0) == 0xE0) { cp = *p & 0x0F; extra = 2; }
+        else if ((*p & 0xF8) == 0xF0) { cp = *p & 0x07; extra = 3; }
+        else { cp = 0xFFFD; extra = 0; }
+        const unsigned char *q = p + 1;
+        for (int i = 0; i < extra; i++) {
+            if ((*q & 0xC0) != 0x80) { cp = 0xFFFD; extra = i; break; }
+            cp = (cp << 6) | (*q & 0x3F); q++;
+        }
+        p = q;
+        if (len + 2 >= cap) {
+            cap *= 2;
+            wchar_t *bigger = p_alloc(sizeof(wchar_t) * cap);
+            memcpy(bigger, out, sizeof(wchar_t) * len);
+            out = bigger;
+        }
+        if (cp >= 0x10000) {
+            cp -= 0x10000;
+            out[len++] = (wchar_t)(0xD800 + (cp >> 10));
+            out[len++] = (wchar_t)(0xDC00 + (cp & 0x3FF));
+        } else out[len++] = (wchar_t)cp;
+    }
+    out[len] = 0;
+    return out;
+}
+static void fs_make_parents_w(wchar_t *path) {
+    for (wchar_t *c = path + 1; *c; c++) {
+        if (*c == L'/' || *c == L'\\') {
+            wchar_t save = *c; *c = 0;
+            if (path[0]) CreateDirectoryW(path, NULL);
+            *c = save;
+        }
+    }
+}
+/* Protected DACL "D:P(A;;FA;;;OW)" resolved dynamically so no extra import
+ * library is needed at link time; NULL (default ACL) when unavailable. */
+static PSECURITY_DESCRIPTOR fs_secret_descriptor(void) {
+    typedef BOOL (WINAPI *ConvertFn)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR *);
+    HMODULE advapi = GetModuleHandleW(L"advapi32.dll");
+    PSECURITY_DESCRIPTOR sd = NULL;
+    if (advapi) {
+        ConvertFn convert = (ConvertFn)(void *)GetProcAddress(advapi, "ConvertStringSecurityDescriptorToSecurityDescriptorW");
+        if (convert) convert(L"D:P(A;;FA;;;OW)", SDDL_REVISION_1, &sd);
+    }
+    return sd;
+}
+static int fs_secret_write(const char *path, const unsigned char *buf, size_t n) {
+    wchar_t *wide = fs_wide(path);
+    wchar_t *copy = p_alloc(sizeof(wchar_t) * (wcslen(wide) + 1));
+    wcscpy(copy, wide);
+    fs_make_parents_w(copy);
+    SECURITY_ATTRIBUTES sa;
+    PSECURITY_DESCRIPTOR sd = fs_secret_descriptor();
+    sa.nLength = sizeof(sa);
+    sa.lpSecurityDescriptor = sd;
+    sa.bInheritHandle = FALSE;
+    HANDLE h = CreateFileW(wide, GENERIC_WRITE, 0, sd ? &sa : NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    size_t done = 0;
+    int ok = 1;
+    while (done < n) {
+        DWORD w = 0;
+        if (!WriteFile(h, buf + done, (DWORD)(n - done), &w, NULL) || !w) { ok = 0; break; }
+        done += w;
+    }
+    if (!CloseHandle(h)) ok = 0;
+    return ok;
+}
+static PValue fs_secret_read(const char *path) {
+    wchar_t *wide = fs_wide(path);
+    HANDLE h = CreateFileW(wide, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h == INVALID_HANDLE_VALUE) p_fail("PE5002", "secret file was not opened");
+    BY_HANDLE_FILE_INFORMATION info;
+    if (!GetFileInformationByHandle(h, &info)) { CloseHandle(h); p_fail("PE5002", "cannot stat secret file"); }
+    if (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { CloseHandle(h); p_fail("PE5013", "secret file is not a regular file"); }
+    uint64_t size = ((uint64_t)info.nFileSizeHigh << 32) | info.nFileSizeLow;
+    if (size > 67108864) { CloseHandle(h); p_fail("PE5002", "file exceeds the host limit"); }
+    PSID owner = NULL;
+    if (GetSecurityInfo(h, SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &owner, NULL, NULL, NULL, NULL) == ERROR_SUCCESS && owner) {
+        HANDLE token = NULL;
+        if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+            DWORD need = 0;
+            GetTokenInformation(token, TokenUser, NULL, 0, &need);
+            void *buf = p_alloc(need ? need : 1);
+            if (need && GetTokenInformation(token, TokenUser, buf, need, &need)) {
+                TOKEN_USER *user = (TOKEN_USER *)buf;
+                if (!EqualSid(owner, user->User.Sid)) { CloseHandle(token); CloseHandle(h); p_fail("PE5013", "secret file owner is not the current user"); }
+            }
+            CloseHandle(token);
+        }
+    }
+    size_t n = (size_t)size, done = 0;
+    unsigned char *buf = p_alloc(n ? n : 1);
+    while (done < n) {
+        DWORD r = 0;
+        if (!ReadFile(h, buf + done, (DWORD)(n - done), &r, NULL) || !r) { CloseHandle(h); p_fail("PE5002", "cannot read secret file"); }
+        done += r;
+    }
+    CloseHandle(h);
+    PValue list = p_list(0, NULL);
+    for (size_t i = 0; i < n; i++) {
+        PValue pair[] = {list, p_int(buf[i])};
+        p_method("push", 2, pair);
+    }
+    return list;
+}
+static int fs_remove_file(const char *path) { return DeleteFileW(fs_wide(path)) != 0; }
+static int fs_rename_file(const char *oldp, const char *newp) {
+    return MoveFileExW(fs_wide(oldp), fs_wide(newp), MOVEFILE_REPLACE_EXISTING) != 0;
+}
+#endif
+#endif
+
 /* Grants are inherited on entry and never copied back to the caller. */
 static int compute_scope[P_MAX_CALL_DEPTH+1];
 static inline PValue kernel_native(const char *name, int count, PValue *args) {
@@ -111,6 +372,48 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
             memcmp(cap->data,"गणना",cap->length)) p_fail("PE4002","missing computation permission");
         return p_unit();
     }
+    if (count==1 && !strcmp(name,"process.random_bytes")) {
+        int64_t n=p_require_int(args[0],"expected integer");
+        if (n<0 || n>65536) p_fail("PE4002","random byte count out of range");
+        unsigned char *buf=p_alloc(n?n:1);
+        if (n && !os_random_bytes(buf,(size_t)n))
+            p_fail("PE5002","operating system random source unavailable");
+        PValue list=p_list(0,NULL);
+        for (int64_t i=0;i<n;i++) {
+            PValue pair[]={list,p_int(buf[i])};
+            p_method("push",2,pair);
+        }
+        return list;
+    }
+#ifdef PEACOCK_FILE_MODE
+    if (count==2 && !strcmp(name,"fs.write_secret")) {
+        PString *path=p_require_string(args[0],"expected string");
+        PList *bytes=p_require_list(args[1],"expected byte list");
+        if (bytes->length>67108864) p_fail("PE5002","secret file exceeds the host limit");
+        unsigned char *buf=p_alloc(bytes->length?bytes->length:1);
+        for (size_t i=0;i<bytes->length;i++) {
+            int64_t v=p_require_int(bytes->items[i],"expected byte");
+            if (v<0||v>255) p_fail("PE4002","byte value out of range");
+            buf[i]=(unsigned char)v;
+        }
+        if (!fs_secret_write(fs_path_dup(path),buf,bytes->length))
+            p_fail("PE5002","secret file was not created (exists or unwritable)");
+        return p_unit();
+    }
+    if (count==1 && !strcmp(name,"fs.read_secret"))
+        return fs_secret_read(fs_path_dup(p_require_string(args[0],"expected string")));
+    if (count==1 && !strcmp(name,"fs.remove")) {
+        if (!fs_remove_file(fs_path_dup(p_require_string(args[0],"expected string"))))
+            p_fail("PE5002","cannot remove file");
+        return p_unit();
+    }
+    if (count==2 && !strcmp(name,"fs.rename")) {
+        if (!fs_rename_file(fs_path_dup(p_require_string(args[0],"expected string")),
+                            fs_path_dup(p_require_string(args[1],"expected string"))))
+            p_fail("PE5002","cannot rename file");
+        return p_unit();
+    }
+#endif
     if (!strcmp(name,"fs.read_bytes") || !strcmp(name,"fs.write_bytes"))
         p_fail("PE4002","arbitrary byte file paths unavailable in bootstrap");
     if (count==1 && !strcmp(name,"text.chr")) {

@@ -28,13 +28,6 @@ fi
 
 # Zone B: frozen legacy surface outside tests/.
 cat > "$root/.legacy-surface.tmp" <<'FROZEN'
-assistant/assist.c
-assistant/fit.c
-assistant/json/cJSON.c
-assistant/json/cJSON.h
-assistant/mcp.c
-assistant/neural.h
-assistant/neural.py
 benchmarks/differential.py
 bootstrap/bootstrap.h
 bootstrap/host.h
