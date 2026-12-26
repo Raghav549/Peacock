@@ -24,9 +24,6 @@ jobs:
       - uses: actions/checkout@v6
       - name: Native-independence guard (no new Python/C in native trees; legacy surface frozen)
         run: bash tools/check-native-independence.sh
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -73,7 +70,7 @@ jobs:
           "native/native-package$EXT" native "$archive" --listen
           "./native/preview$EXT" --archive "$archive" --compiler "$CC"
           mkdir extracted
-          python -X utf8 -m zipfile -e Peacock-*.zip extracted
+          "./native/preview$EXT" --extract "$archive" extracted
           cd extracted
           chmod +x "./peacockvm$EXT"
           for target in direct windows linux; do
