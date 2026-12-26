@@ -271,9 +271,8 @@ Python reference implementation. The test itself reads only the fixture files.
   constants, not the source text.
 - **`mayura run` on Windows uses `CreateProcessW`** with the same empty
   environment and inherited streams as on Unix; the child exit code is the
-  full Win32 code. Windows execution evidence comes from the hosted CI
-  runners (locally the targets are cross-built and their PE import tables
-  inspected).
+  full Win32 code. Executed on the hosted Windows x86-64/ARM64 runners as
+  part of run 51964388612 (all six targets green).
 - **Memory clearing in `mayura` has not been measured.** It calls
   `प्रक्रिया.स्मृतिमार्जनम्` before starting the program and before exit; the
   residue scans in `research/native-security.md` cover `kunchika`, not `mayura`.
