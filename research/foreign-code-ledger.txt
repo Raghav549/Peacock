@@ -3,8 +3,8 @@
 # evidence         2 files     648 lines
 # fixture          3 files     791 lines
 # generated        1 files    5688 lines
-# legacy         126 files   39150 lines
-# legacy-test     87 files   14053 lines
+# legacy         125 files   39183 lines
+# legacy-test     87 files   14129 lines
 # platform         8 files     366 lines
 128 legacy assistant/assist.c
 97 legacy assistant/fit.c
@@ -13,7 +13,6 @@
 134 legacy assistant/mcp.c
 108 legacy assistant/neural.h
 97 legacy assistant/neural.py
-37 legacy assistant/train.py
 202 legacy benchmarks/differential.py
 8 legacy bin/peacock
 98 legacy bootstrap/bootstrap.h
@@ -33,7 +32,7 @@
 457 legacy peacock/compiler/bytecode.py
 200 legacy peacock/compiler/diagnostics.py
 945 legacy peacock/compiler/ir.py
-475 legacy peacock/compiler/lexer.py
+545 legacy peacock/compiler/lexer.py
 358 legacy peacock/compiler/optimizer.py
 787 legacy peacock/compiler/parser.py
 339 legacy peacock/compiler/pipeline.py
@@ -145,7 +144,7 @@
 1 legacy-test tests/compiler/__init__.py
 155 legacy-test tests/compiler/test_function_values.py
 151 legacy-test tests/compiler/test_ir.py
-166 legacy-test tests/compiler/test_lexer.py
+186 legacy-test tests/compiler/test_lexer.py
 138 legacy-test tests/compiler/test_modules.py
 211 legacy-test tests/compiler/test_parser.py
 252 legacy-test tests/compiler/test_pipeline.py
@@ -176,7 +175,7 @@
 219 legacy-test tests/integration/ast_digest.py
 140 legacy-test tests/integration/test_advanced_natives.py
 35 legacy-test tests/integration/test_bootstrap.py
-466 legacy-test tests/integration/test_bootstrap_compiler.py
+496 legacy-test tests/integration/test_bootstrap_compiler.py
 322 legacy-test tests/integration/test_cli.py
 43 legacy-test tests/integration/test_documentation.py
 178 legacy-test tests/integration/test_finally.py
@@ -188,7 +187,7 @@
 99 legacy-test tests/integration/test_pipeline_parity.py
 48 legacy-test tests/integration/test_playground_archive.py
 316 legacy-test tests/integration/test_presentation.py
-1193 legacy-test tests/integration/test_sankalak.py
+1219 legacy-test tests/integration/test_sankalak.py
 69 legacy-test tests/integration/test_selfhost_bytecode.py
 67 legacy-test tests/integration/test_selfhost_ir.py
 131 legacy-test tests/integration/test_selfhost_parser.py

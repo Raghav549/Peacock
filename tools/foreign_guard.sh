@@ -22,9 +22,14 @@
 #
 # Rules checked on the working tree:
 #   1. the ledger is exact: same files, same line counts (regenerate with --write);
-# and, with --base REF, against the ledger at that commit:
+# and, with --base REF:
 #   2. no file is added in the categories legacy, legacy-test or platform;
-#   3. no legacy file has more lines than it had at REF.
+#   3. no legacy file has more lines than it had in the tree at REF.
+# Rule 3 compares tree against tree, not against REF's ledger: when the
+# ledger itself had drifted (growth landed without a --write), comparing
+# against it reports that historical growth again on every later push and
+# the ledger repair commit would fail too.  Tree comparison catches exactly
+# the growth this push introduces, which is what the ratchet is for.
 #
 # Rules 2 and 3 are what stop new Python or C from being added.  A commit that
 # needs an exception has to change this script, where the change is visible.
@@ -96,18 +101,29 @@ if [ -n "$base" ]; then
     if ! git cat-file -e "$base:$ledger" 2>/dev/null; then
         echo "foreign guard: $base has no ledger; nothing to compare against (rules 2 and 3 not applied)"
     else
-        # path -> lines at the base
-        problems=$(awk -v ledger="$ledger" '
-            FNR == NR { if ($0 !~ /^#/) { n = $1; c = $2; p = $0; sub(/^[0-9]+ [^ ]+ /, "", p); old[p] = n } ; next }
+        # New files in the guarded categories, against the base ledger.
+        problems=$(awk '
+            FNR == NR { if ($0 !~ /^#/) { p = $0; sub(/^[0-9]+ [^ ]+ /, "", p); old[p] = 1 } ; next }
             /^#/ { next }
             {
-                n = $1; c = $2; p = $0; sub(/^[0-9]+ [^ ]+ /, "", p)
+                c = $2; p = $0; sub(/^[0-9]+ [^ ]+ /, "", p)
                 if (!(p in old)) {
                     if (c == "legacy" || c == "legacy-test" || c == "platform") print "new " c " file: " p
-                } else if (c == "legacy" && n + 0 > old[p] + 0) {
-                    print "legacy file grew from " old[p] " to " n " lines: " p
                 }
             }' <(git show "$base:$ledger") <(current))
+        # Growth of existing legacy files, tree lines at REF against tree now.
+        growth=$(
+            current | while IFS= read -r entry; do
+                n=${entry%% *}; rest=${entry#* }; c=${rest%% *}; path=${rest#* }
+                [ "$c" = legacy ] || continue
+                git cat-file -e "$base:$path" 2>/dev/null || continue
+                old=$(git show "$base:$path" | wc -l | tr -d ' ')
+                if [ "$n" -gt "$old" ]; then
+                    echo "legacy file grew from $old to $n lines: $path"
+                fi
+            done
+        )
+        problems=$(printf '%s\n%s\n' "$problems" "$growth" | grep -v '^$' || true)
         if [ -n "$problems" ]; then
             echo "foreign guard: compared with $base:" >&2
             printf '%s\n' "$problems" | sed 's/^/    /' >&2

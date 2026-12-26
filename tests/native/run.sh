@@ -287,7 +287,7 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "
     native_exec "./beej$ext" seal --legacy --key beej-test.key beej-fixtures/payload.json beej-legacy.beej > /dev/null
     native_exec "./beej$ext" open --trust beej-test.key beej-legacy.beej beej-legacy.out > /dev/null
     cmp beej-fixtures/payload.json beej-legacy.out
-)
+) || { echo "beej tool section failed"; exit 1; }
 
 # तन्त्रजाल keeps its own SHA-256 because the Python reference still executes that module and
 # cannot run गूढलेख; until that path is retired, the two digests are held equal here.
@@ -305,8 +305,13 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/digest_parity.�
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/process.सूत्र" "${library[@]}" -o "$out/process$ext"
 (
     cd "$out"
-    native_exec "./process$ext" "./process$ext" > process.out
-    grep -q '^process: ok (26 checks)$' process.out
+    rc=0
+    native_exec "./process$ext" "./process$ext" > process.out 2> process.err || rc=$?
+    if [ "$rc" -ne 0 ] || ! grep -q '^process: ok (26 checks)$' process.out; then
+        echo "--- process test failed (exit $rc); its output follows ---"
+        cat process.out process.err
+        exit 1
+    fi
 )
 
 # मयूरः: build, verify, compile and run protected source natively.  The driver is the
@@ -446,7 +451,7 @@ native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/मयू�
     native_exec "$beej" migrate ../beej-fixtures/v2-encrypted.beej refused.beej > /dev/null || status=$?
     test "$status" -eq 2
     test ! -e refused.beej
-)
+) || { echo "mayura driver section failed"; exit 1; }
 
 # assistant-train: the native frequency-model trainer must reproduce the
 # checked-in assistant/model.inc from the tracked .सूत्र files byte for byte
@@ -454,7 +459,8 @@ native_exec "$compiler" "${target_args[@]}" "$root/सङ्कलक/मयू�
 native_exec "$compiler" "${target_args[@]}" "$root/tools/assistant-train.सूत्र" -o "$out/assistant-train$ext"
 (
     cd "$root"
-    mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
+    sutra_files=()
+    while IFS= read -r -d '' sutra_file; do sutra_files+=("$sutra_file"); done < <(git ls-files -z -- '*.सूत्र')
     native_exec "$out/assistant-train$ext" "$out/model-check.inc" "${sutra_files[@]}" > "$out/assistant-train.out"
     cmp "$root/assistant/model.inc" "$out/model-check.inc"
 )
