@@ -126,9 +126,12 @@ sequence is refused with PE5014. Create the file with `beej state FILE`.
 
 This is protection against an old artifact being delivered again. It is not
 protection against the local user, who can edit or recreate the state file.
-The update is "remove, then create"; if the process is interrupted between the
-two steps the file is gone and every later open with `--state` fails until the
-file is created again.
+The update is atomic: the complete new state is written to an owner-only
+temporary sibling file and renamed over the state file in one operation
+(renameat2 on Linux, renameat on Darwin, MoveFileExW on Windows), so an
+interrupted process leaves either the old state or the complete new one,
+never an empty file. No directory fsync is performed, so durability across
+a power loss is not claimed.
 
 ## Migrating older artifacts
 
