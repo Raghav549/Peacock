@@ -1,6 +1,6 @@
 # Native व्याकरण tools — executable Aṣṭādhyāyī
 
-The [direct compiler checks](../../tools/direct.sh) compare the range output against 546 rows and 245 unmatched rows and run a कारक example. These checks cover specific algorithms. See [sound ranges](../../research/sound-ranges.md) for their limits.
+The [direct compiler checks](../../tools/direct.सूत्र) compare the range output against 546 rows and 245 unmatched rows and run a कारक example. These checks cover specific algorithms. See [sound ranges](../../research/sound-ranges.md) for their limits.
 
 The [sound-range study](../../research/sound-ranges.md) documents the native प्रत्याहार algorithm, sources, marker selection and limits.
 
