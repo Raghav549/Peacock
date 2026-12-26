@@ -231,6 +231,12 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/differential.स
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/numerals.सूत्र" "${library[@]}" -o "$out/numerals$ext"
 (cd "$out" && native_exec "./numerals$ext")
 
+# Source numeral literals: positional digits in the other Indic scripts
+# (Bengali, Tamil, Telugu, Kannada) and Brahmi/Kharoshthi additive signs
+# lex to plain integer tokens in both the native and Python lexers.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/numeral-literals.सूत्र" "${library[@]}" -o "$out/numeral-literals$ext"
+(cd "$out" && native_exec "./numeral-literals$ext")
+
 # बीजकोश: the native `.बीज` container.  Versions 1 and 2 must equal the legacy
 # writer byte for byte (checked-in fixtures); version 3 must equal the
 # independent reference and reject modified, truncated, reordered, spliced

@@ -69,6 +69,31 @@ _PUNCT1 = {
 }
 
 
+# Additive numeral signs (योगपद्धतिः): Brahmi U+11052..U+11065 (1-9, 10-90, 100,
+# 1000; U+1107F is the multiply joiner) and Kharoshthi U+10A40..U+10A47
+# (1, 2, 3, 4, 10, 20, 100, 1000). Mirrors पद_ब्राह्मीमानम् in the native
+# lexer (सङ्कलक/पदविभाग.सूत्र); positional digits of every script are already
+# accepted through is_decimal_digit (Unicode Nd).
+_BRAHMI_VALUES = {
+    **{0x11052 + i: i + 1 for i in range(9)},
+    **{0x1105B + i: (i + 1) * 10 for i in range(9)},
+    0x11064: 100,
+    0x11065: 1000,
+}
+_KHAROSHTHI_VALUES = {
+    0x10A40: 1, 0x10A41: 2, 0x10A42: 3, 0x10A43: 4,
+    0x10A44: 10, 0x10A45: 20, 0x10A46: 100, 0x10A47: 1000,
+}
+_BRAHMI_JOINER = 0x1107F
+
+
+def _is_additive_numeral(ch: str) -> bool:
+    cp = ord(ch)
+    return 0x11052 <= cp <= 0x11065 or 0x10A40 <= cp <= 0x10A47
+
+
+
+
 class Lexer:
     def __init__(self, source: str, file: str = "<source>", *, strict: bool = False):
         self.source = source
@@ -113,7 +138,7 @@ class Lexer:
             if ch == "/" and self._peek(1) == "*":
                 self._block_comment(start, line, col)
                 continue
-            if is_decimal_digit(ch):
+            if is_decimal_digit(ch) or _is_additive_numeral(ch):
                 tok = self._number(start, line, col)
                 if tok is not None:
                     tokens.append(tok)
@@ -271,7 +296,52 @@ class Lexer:
                 hint="देवनागरी-अङ्कान् प्रयुङ्क्ताम्। use Devanagari digits (०-९) only; radix prefixes (0x/0b/0o) and exponent markers (e/E) are not available in strict source",
             )
 
+    def _additive_number(self, start: int, line: int, col: int) -> Token | None:
+        """Brahmi/Kharoshthi additive literal: a run of number signs whose
+        values sum (Kharoshthi 100/1000 signs multiply the pending group)."""
+        brahmi = 0x11052 <= ord(self._peek()) <= 0x11065
+        values = _BRAHMI_VALUES if brahmi else _KHAROSHTHI_VALUES
+        value = 0
+        group = 0
+        while self.pos < self.length:
+            part = values.get(ord(self._peek()))
+            if part is None:
+                break
+            self._advance()
+            if brahmi:
+                if part in (100, 1000) and self.pos < self.length and self._peek() == chr(_BRAHMI_JOINER):
+                    self._advance()
+                    mult = values.get(ord(self._peek())) if self.pos < self.length else None
+                    if mult is None or not 1 <= mult <= 9:
+                        self.diag.error(
+                            "PE1011",
+                            "Brahmi joiner must be followed by a unit sign (१-९)",
+                            self._span_from(start, line, col),
+                        )
+                        return None
+                    self._advance()
+                    part *= mult
+                value += part
+            elif part in (100, 1000):
+                value += (group or 1) * part
+                group = 0
+            else:
+                group += part
+            if value + group > 2**63 - 1:
+                self.diag.error(
+                    "PE1013",
+                    "integer literal does not fit in Int (signed 64-bit)",
+                    self._span_from(start, line, col),
+                )
+                return None
+        value += group
+        text = self.source[start : self.pos]
+        self._check_strict_number(text, start, line, col)
+        return Token(TokenKind.INT, text, value, self._span_from(start, line, col))
+
     def _number(self, start: int, line: int, col: int) -> Token | None:
+        if _is_additive_numeral(self._peek()):
+            return self._additive_number(start, line, col)
         # Radix prefixes.
         if self._peek() == "0" and self._peek(1) in ("x", "X", "b", "B", "o", "O"):
             prefix = self._peek(1).lower()

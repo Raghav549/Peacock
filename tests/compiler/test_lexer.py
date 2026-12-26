@@ -35,6 +35,26 @@ class LexerTests(unittest.TestCase):
         self.assertEqual(tokens[0].kind, TokenKind.IDENT)
         self.assertEqual(tokens[1].kind, TokenKind.IDENT)
 
+    def test_positional_digit_scripts(self):
+        # Positional decimal digits from other Indic scripts lex as one
+        # integer (Unicode Nd), mixed scripts included.
+        tokens, diag = lex("१२३ ৯২৩ ௧௦௩ ౧౨౧౧ ೧౩૨౧ 123")
+        self.assertEqual(len(diag), 0)
+        values = [t.value for t in tokens[:-1]]
+        self.assertEqual(values, [123, 923, 103, 1211, 1321, 123])
+
+    def test_additive_numeral_literals(self):
+        # Brahmi signs sum; the U+1107F joiner multiplies a 100/1000 sign by
+        # the following unit. Kharoshthi 100/1000 signs multiply the pending
+        # small-sign group. Mirrors the native lexer in सङ्कलक/पदविभाग.सूत्र.
+        brahmi = "".join(chr(c) for c in (0x11064, 0x1105C, 0x11054))
+        brahmi_join = "".join(chr(c) for c in (0x11064, 0x1107F, 0x11054))
+        kharoshthi = "".join(chr(c) for c in (0x10A43, 0x10A45, 0x10A47))
+        tokens, diag = lex(f"{brahmi} {brahmi_join} {kharoshthi} {chr(0x10A40)}")
+        self.assertEqual(len(diag), 0)
+        values = [t.value for t in tokens[:-1]]
+        self.assertEqual(values, [123, 300, 24000, 1])
+
     def test_integer_forms(self):
         tokens, _ = lex("0 42 1_000 0xFF 0b1010 0o17 9223372036854775807")
         values = [t.value for t in tokens[:-1]]
