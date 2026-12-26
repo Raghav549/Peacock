@@ -22,8 +22,10 @@ The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux
 The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (624,292 bytes; 127,261 compressed). `tools/native-compiler.सूत्र` (seed-built) reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
 
 ```sh
-tools/regenerate-seed.sh /tmp/seed            # from the current seed
-tools/regenerate-seed.sh /tmp/seed --c-seed   # from bootstrap/seed.c and a C compiler; no earlier PEACOCK binary involved
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > /tmp/seed-bin && chmod +x /tmp/seed-bin
+/tmp/seed-bin tools/regenerate-seed.सूत्र -o /tmp/regenerate-seed
+/tmp/regenerate-seed /tmp/seed            # from the current seed
+/tmp/regenerate-seed /tmp/seed --c-seed   # from bootstrap/seed.c and a C compiler; no earlier PEACOCK binary involved
 ```
 
 Both commands must write the same seed. The second derives it from C and PEACOCK source alone, which is how to check that the binary contains nothing the sources do not. A compiler source may use a language feature only after a seed that understands the feature has been committed.

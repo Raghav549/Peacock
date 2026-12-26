@@ -2,6 +2,8 @@
 
 ## Unreleased — 2026-12-25
 
+- `tools/native-cross-compiler.sh`, `tools/regenerate-seed.sh` and `tools/native-target.sh` replaced by the native `tools/native-cross-compiler.सूत्र`, `tools/regenerate-seed.सूत्र` and `tools/native-target.सूत्र` (seed-built; the target tool is built with each downloaded cross compiler on its runner): the six-target cross-build (manifest and provenance byte-identical), the seed regeneration (gzip -9n bytes, sizes and hashes identical) and the per-target fixed-point/native-regression/hello execution (result.txt and SHA256SUMS identical) all match the shell tools. The pwsh launcher logic of `tools/native-exec.sh` is absorbed into the target tool (the shell helper remains for `tests/native/run.sh` until that runner is ported); RUNNER_OS/RUNNER_ARCH become explicit trailing arguments. The self-hosted workflow seed-builds both tools.
+
 - `tools/check-native-independence.sh` and `tools/foreign_guard.sh` replaced by the native `tools/check-native-independence.सूत्र` and `tools/foreign_guard.सूत्र` (seed-built): the zone-A/zone-B freeze guard (frozen list now lives in the native tool; the runner-Python scan replicates the old grep) and the foreign-code ledger guard (--write, ledger diff in GNU normal format via an LCS walk, --base new-file/growth rules) produce identical output, exits and regenerated ledger (header generator name aside). The preview workflow runs the independence guard with the freshly built compiler; the self-hosted workflow seed-builds the foreign guard.
 
 

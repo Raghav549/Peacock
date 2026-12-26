@@ -22,8 +22,8 @@
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 173,
-      "lines": 56081
+      "files": 176,
+      "lines": 57174
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,7 +42,7 @@
       "lines": 648
     }
   },
-  "bytes_total": 33588659,
+  "bytes_total": 33754276,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -119,7 +119,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1253872,
+      "bytes": 1254932,
       "files": 98
     },
     ".plist": {
@@ -139,8 +139,8 @@
       "files": 188
     },
     ".sh": {
-      "bytes": 62564,
-      "files": 12
+      "bytes": 53384,
+      "files": 9
     },
     ".svg": {
       "bytes": 6870,
@@ -155,7 +155,7 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 10725068,
+      "bytes": 10815118,
       "files": 1
     },
     ".txt": {
@@ -167,7 +167,7 @@
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 20292,
+      "bytes": 20701,
       "files": 8
     },
     ".zip": {
@@ -175,8 +175,8 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 6602759,
-      "files": 173
+      "bytes": 6686037,
+      "files": 176
     }
   },
   "files_total": 595,

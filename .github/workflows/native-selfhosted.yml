@@ -31,8 +31,11 @@ jobs:
           done
           # Python, GCC, Clang, Node, and every other host language compiler are
           # absent from this PATH.  A fallback attempt therefore fails loudly.
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed-bin
+          chmod +x build/seed-bin
+          build/seed-bin tools/native-cross-compiler.सूत्र -o build/native-cross-compiler
           env -i PATH="$PWD/build/native-path" COMMIT="$COMMIT" \
-            /bin/bash tools/native-cross-compiler.sh build/native-cross "$COMMIT"
+            ./build/native-cross-compiler build/native-cross "$COMMIT"
           git diff --exit-code
           git diff --cached --exit-code
       - uses: actions/upload-artifact@v6
@@ -120,9 +123,12 @@ jobs:
           set -euo pipefail
           out="$PWD/build/native-result-$TARGET"
           mkdir -p "$out"
+          ext=""
+          case "$TARGET" in windows-*) ext=.exe ;; esac
+          "$PWD/build/native-cross/$COMPILER" tools/native-target.सूत्र -o "$out/native-target$ext"
           rc=0
-          bash tools/native-target.sh "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-            "$out" "$COMMIT" > "$out/console.log" 2>&1 || rc=$?
+          "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+            "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
             diagnostic=$(tail -n 20 "$out/console.log" | tr '\r\n' '  ' | cut -c1-4000 | sed 's/%/%25/g')

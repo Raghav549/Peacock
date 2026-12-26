@@ -67,7 +67,7 @@ This file tracks the move from the Python reference and the C seed to code writt
 | Dependency | Path | Native replacement | Test | Platform result | Commit | Status and blocker |
 |---|---|---|---|---|---|---|
 | Compiler | `peacock/compiler/`, `bootstrap/seed.c` | `सङ्कलक/` | `tools/native-compiler.sh` (stage1 = stage1-self, stage2 = stage3) | six targets self-compile, run 51895489601 | earlier | done |
-| Seed derivable from source | 85,491-byte seed of an earlier compiler | seed = bare fixed point of `सङ्कलक/` (599,484 bytes); `tools/regenerate-seed.sh` | `--require-current-seed` in the CI cross-build; native and C routes give the same seed and the same compiler | hosted cross-build, run 51904912642 | `53e2278` | done. The C route remains as an independent cross-check, not as a build requirement |
+| Seed derivable from source | 85,491-byte seed of an earlier compiler | seed = bare fixed point of `सङ्कलक/` (599,484 bytes); `tools/regenerate-seed.सूत्र` (seed-built) | `--require-current-seed` in the CI cross-build; native and C routes give the same seed and the same compiler | hosted cross-build, run 51904912642 | `53e2278` | done. The C route remains as an independent cross-check, not as a build requirement |
 | ELF, PE32+, Mach-O output on x86-64 and AArch64 | — | `सङ्कलक/निष्पाद्यम्.सूत्र` | every `run.sh` program | six targets, run 51895489601 | earlier, `e4583be` | done |
 | Build without C or Python | — | restricted-PATH job in `Native self-hosted`; `mayura` for build and run of sealed programs | cross-build job; `mayura` session | Linux x86-64 hosted | earlier, `ca98281` | done for the compiler and for `mayura`; the `peacock` CLI and the main test suite still need Python |
 

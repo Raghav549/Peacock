@@ -627,10 +627,10 @@
                 प्रक्रिया.लेखनम्("seed: current (the checked-in seed is this bare fixed point, " + अङ्कपाठः(आकारः(आउट + "/stage1")) + " bytes)\n");
             } अन्यथा यदि बीजजाँचः == "--require-current-seed" {
                 प्रक्रिया.त्रुटिलेखनम्("seed: STALE - bootstrap/native/sankalak-linux-x86_64.gz is not the bare fixed point of सङ्कलक/;\n");
-                प्रक्रिया.त्रुटिलेखनम्("      run tools/regenerate-seed.sh and commit the result\n");
+                प्रक्रिया.त्रुटिलेखनम्("      run tools/regenerate-seed.सूत्र (seed-built) and commit the result\n");
                 प्रक्रिया.निर्गमनम्(१);
             } अन्यथा {
-                प्रक्रिया.लेखनम्("seed: stale (an earlier compiler; run tools/regenerate-seed.sh to refresh it)\n");
+                प्रक्रिया.लेखनम्("seed: stale (an earlier compiler; run tools/regenerate-seed.सूत्र (seed-built) to refresh it)\n");
             }
         }
         प्रक्रिया.लेखनम्("== stage2 and stage3 (self-compiled, with the standard library)\n");
