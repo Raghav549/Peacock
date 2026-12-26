@@ -1,26 +1,51 @@
+import gzip
+import platform
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from peacock.math import symbols as S
 from tests.support import REPO_ROOT
 
 
+def _seed_built(tmp: str, source: str, tool_name: str) -> tuple[Path, Path]:
+    """Extract the seed compiler into tmp and build a native tool with it."""
+    seed_path = Path(tmp) / "sankalak"
+    seed_path.write_bytes(gzip.decompress(
+        (REPO_ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+    seed_path.chmod(0o755)
+    tool = Path(tmp) / tool_name
+    subprocess.run([str(seed_path), source, "-o", str(tool)],
+                   cwd=REPO_ROOT, check=True, capture_output=True, text=True)
+    return seed_path, tool
+
+
 class SymbolRegistryTests(unittest.TestCase):
     def test_generated_files_are_current(self):
-        finished = subprocess.run(
-            [sys.executable, "tools/generate_symbol_registry.py", "--check"],
-            cwd=REPO_ROOT, text=True, capture_output=True,
-        )
-        self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
+        # The registry is regenerated natively by
+        # tools/generate_symbol_registry.सूत्र; build it with the
+        # checked-in seed compiler and run --check.
+        if sys.platform == "linux" and platform.machine() in ("x86_64", "AMD64"):
+            with tempfile.TemporaryDirectory() as tmp:
+                _seed, generator = _seed_built(
+                    tmp, "tools/generate_symbol_registry.सूत्र", "generate_symbol_registry")
+                finished = subprocess.run([str(generator), "--check"],
+                                          cwd=REPO_ROOT, text=True, capture_output=True)
+                self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
 
     def test_independent_verifier_passes(self):
-        finished = subprocess.run(
-            [sys.executable, "tools/verify_symbol_registry.py"],
-            cwd=REPO_ROOT, text=True, capture_output=True,
-        )
-        self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
-        self.assertIn("symbol registry verified", finished.stdout)
+        # The verifier is native (tools/verify_symbol_registry.सूत्र);
+        # build it with the checked-in seed compiler and run it.
+        if sys.platform == "linux" and platform.machine() in ("x86_64", "AMD64"):
+            with tempfile.TemporaryDirectory() as tmp:
+                _seed, verifier = _seed_built(
+                    tmp, "tools/verify_symbol_registry.सूत्र", "verify_symbol_registry")
+                finished = subprocess.run([str(verifier)],
+                                          cwd=REPO_ROOT, text=True, capture_output=True)
+                self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
+                self.assertIn("symbol registry verified", finished.stdout)
 
     def test_lookup_by_id_name_and_glyph(self):
         by_id = S.lookup("arya-001")

@@ -26,7 +26,7 @@ not mean the whole work was read; the "verified here" column states the limit.
 | Work | Edition / witness and URL | Verified here on 2026-12-23 | Used for |
 |---|---|---|---|
 | Aṣṭādhyāyī | GRETIL e-text, data entry Mari Minamino, version 2020-07-31, from Aryendra Sharma's *Kāśikā* edition (Osmania University/Sanskrit Academy 1969–1985): <https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pANini-aSTAdhyAyI.htm> | Header, source statement, scope and encoding of the e-text. The repository's separate 3,983-sūtra text corpus has its own provenance record under `peacock/vyakarana/data/PROVENANCE.md`; the GRETIL page was not diffed against it in this session. | Grammar corpus orientation; citation target for Pāṇinian rules. |
-| Māheśvara / Śiva sūtras | CTLF record 4307, *Pratyāhārasūtra*: <https://ctlf.huma-num.fr/n_fiche.php?cod=4307> and the fourteen rows already maintained in `peacock/vyakarana/pratyahara.py`. | CTLF record: title, alternate names, fourteen ordered formulae and appendage status to the Aṣṭādhyāyī. The row text and marker expansion were checked computationally by `tools/verify_symbol_registry.py`. | Māheśvara-sūtra symbols and pratyāhāra validation. |
+| Māheśvara / Śiva sūtras | CTLF record 4307, *Pratyāhārasūtra*: <https://ctlf.huma-num.fr/n_fiche.php?cod=4307> and the fourteen rows already maintained in `peacock/vyakarana/pratyahara.py`. | CTLF record: title, alternate names, fourteen ordered formulae and appendage status to the Aṣṭādhyāyī. The row text and marker expansion were checked computationally by `tools/verify_symbol_registry.सूत्र`. | Māheśvara-sūtra symbols and pratyāhāra validation. |
 | Dhātupāṭha | Pramāṇa catalogue page: <https://indike.org/pramana/in.vedanga.vyakarana.dhatu.dhatupatha-3> | Page metadata: ten classes, 2,323 passages, 5,123 words, partly digitised, with the ten class headings `bhvādayaḥ` through `curādayaḥ`. No full text was downloaded or vendored. | Catalog scope only; PEACOCK does not claim a complete Dhātupāṭha corpus. |
 | Gaṇapāṭha | Pramāṇa catalogue page: <https://indike.org/pramana/in.vedanga.vyakarana.khila.ganapatha> | Page metadata: 271 passages, 6,957 words, complete digital text attributed to Sansknet; first entries inspected. No full text was downloaded or vendored. | Catalog scope only; no gaṇa-list algorithm is derived from it. |
 | Nyāyasūtra | GRETIL e-text, Sansknet Project data entry, version 2020-07-31: <https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_gautama-nyAyasUtra.htm> | Header and e-text presentation. | Orientation for the `न्याय`/logic vocabulary only; no sūtra is cited for a computed result. |
@@ -78,7 +78,7 @@ verified corpus size.
 
 ## Machine checks
 
-- `python tools/verify_symbol_registry.py` checks that every cited key in the
+- `tools/verify_symbol_registry.सूत्र` (native) checks that every cited key in the
   serialised symbol registry exists in `research/references.bib`, that provenance
   classes are respected, that glyphs/names/definitions are unique and that every
   symbol's binding executes against an independent expected value.

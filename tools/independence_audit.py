@@ -405,9 +405,9 @@ def collect_audit() -> dict:
         "tests_static": collect_tests(files),
         "core_artifacts": collect_core_artifacts(),
         "verifier_checks": {
-            "symbol_registry_verifier": run_check(["tools/verify_symbol_registry.py"]),
+            "symbol_registry_verifier": seed_built_check("tools/verify_symbol_registry.सूत्र", []),
             "command_catalog_verifier": command_catalog_verifier_current(),
-            "symbol_registry_generator_current": run_check(["tools/generate_symbol_registry.py", "--check"]),
+            "symbol_registry_generator_current": seed_built_check("tools/generate_symbol_registry.सूत्र", ["--check"]),
             "command_catalog_generator_current": seed_built_check("tools/generate_command_catalog.सूत्र", ["--check"]),
             "linguist_grammar_current": linguist_grammar_current(),
         },
