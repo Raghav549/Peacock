@@ -25,7 +25,8 @@ independence of the full AI ecosystem.
 | Broadcasting | right-aligned shape broadcast and flat-index mapping for supported binary ops | not every NumPy broadcasting/diagonal/stride case |
 | Binary graphs | `योग`, `अन्तर`, `गुणन`, `भाग` | no arbitrary user-defined operators |
 | Unary graphs | `ऋण`, `घाताङ्क`, `लघुगणक`, `सिग्मॉइड`, `स्पर्शाति` | not every Python unary operation |
-| Matrix graphs | rank-two row-major `आव्यूहगुणन` | no batched/general N-D matrix multiplication |
+| Matrix graphs | rank-two row-major `आव्यूहगुणन`; batched `पुंजआव्यूहगुणन` over the final two axes with right-aligned broadcast batch dimensions | no contraction over arbitrary axis pairs beyond the final two |
+| Reductions / transpose | `अक्षयोगसम_अक्षेण` / `अक्षरमाध्य_अक्षेण` over any axis, `अक्षविपर्यय` over any axis pair (negative axes normalised) | no multi-axis or keep-dims reductions |
 | Losses | stable row `सॉफ्टमैक्स`, mean `क्रॉसएन्ट्रॉपी`, composed `माध्यवर्गदोष`, `योगसम` | no complete neural reporting API |
 | Reverse mode | parent indices and gradient buffers for the operations above | no higher-order derivatives |
 | Forward mode | tangent buffers, shape-checked seeds, propagation, reset, and `अवकलग्राफ_अग्रअवकल` convenience API | no Jacobian/Hessian or forward-over-forward mode |
@@ -87,7 +88,7 @@ not executed locally.
 ## Remaining blockers
 
 1. Differentially verify and implement the remaining Python tensor operations,
-   dtypes, general N-D matrix multiplication, and higher-order derivatives before
+   dtypes and higher-order derivatives before
    retiring any reference path.
 2. Connect the native tensor tape to general neural layers, optimizer-state
    checkpointing, VM model dispatch, and native AOT code generation.
