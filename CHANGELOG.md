@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-25
 
+- Tape autodiff completed: `अवकलग्राफ_संयोजन` (last-axis concatenation) and `अवकलग्राफ_स्तरमानकीकरण` (layernorm over the last axis, epsilon stored per node) join the native tape with exact reverse-mode and forward-mode rules; `आदमस्थितिः`/`आदम_नव`/`आदम_चरण` add bias-corrected Adam over tape leaf parameters (state indexed by a fixed caller parameter list, moments survive graph rebuilds). `रूपान्तरक_बहुशीर्षखण्डः` adds multi-head attention (per-head projections, concatenation, output projection, residual) beside the single-head block. Verified: finite-difference + forward/reverse dot-product checks in `tests/native/tensor.सूत्र`; two-head block trained with Adam reduces cross-entropy 1.86 -> 1.9e-05 in 60 steps in `tests/native/transformer.सूत्र`. `assistant/model.inc` regenerated (144 files, 48,821 entries). No compiler/seed change.
+
+
 - Source numeral literals now cover historical scripts in both lexers: positional decimal digits of Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam and Brahmi (U+11066) mix freely with Devanagari digits in integer/float literals, and Brahmi (U+11052..U+11065, with the U+1107F multiply joiner after 100/1000) and Kharoshthi (U+10A40..U+10A47) additive signs form a single integer literal. Native lexer `पद_दशमाङ्कमानम्`/`पद_योजनप्रकारः` in `सङ्कलक/पदविभाग.सूत्र` and Python `peacock/compiler/lexer.py` (`_additive_number`) implement the same rules; overflow past signed 64-bit is a lex error. Regressions: `tests/native/numeral-literals.सूत्र` and two cases in `tests/compiler/test_lexer.py`. Regenerated the native seed (613,812 bytes; 125,334 compressed); fixed point **4,892,300 bytes**, SHA-256 `ea5597f6fcb23bac1542a8e9b9af95e0036b259d9d5b15c6cd50c442fea7cb00`, identical from the native seed, the regenerated seed, and the C seed; `assistant/model.inc` regenerated (144 files, 48,350 entries).
 
 
