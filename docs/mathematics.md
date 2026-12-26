@@ -1,6 +1,6 @@
 # Mathematics library
 
-The [native package test](../tools/native_package.py) runs [historical_math](../examples/historical_math.सूत्र) from source and bytecode. Its चक्रवालम् output satisfies 1766319049² − 61 × 226153980² = 1. This numerical check is separate from the [historical evidence](../research/primary-texts.md).
+The [native package test](../tools/native_package.सूत्र) runs [historical_math](../examples/historical_math.सूत्र) from source and bytecode. Its चक्रवालम् output satisfies 1766319049² − 61 × 226153980² = 1. This numerical check is separate from the [historical evidence](../research/primary-texts.md).
 
 The integer and historical modules written in PEACOCK run on the reference VM, the C VM and as native programs, and give the same text on all three. The exact-rational module below is covered by the same three-runtime regression.
 

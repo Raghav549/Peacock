@@ -1,6 +1,6 @@
 # Canvas and PNG
 
-The [package tests](../../tools/native_package.py) decode PNG data and validate the dimensions, chunk checksums and scanline layout before comparing source and bytecode output.
+The [package tests](../../tools/native_package.सूत्र) decode PNG data and validate the dimensions, chunk checksums and scanline layout before comparing source and bytecode output.
 
 The historical [Aurora render](../assets/screenshots/aurora.png) comes from examples/aurora.सूत्र. For a regression check compare the decoded 960 × 540 pixels, since PNG compression can change without changing the drawing.
 

@@ -1,6 +1,6 @@
 # Native त्रिअयाम software renderer
 
-For native output use a fresh destination with `build/native/peacockvm --output scene.png examples/scene3d.सूत्र`. The [package harness](../../tools/native_package.py) expects 320 × 200 pixels.
+For native output use a fresh destination with `build/native/peacockvm --output scene.png examples/scene3d.सूत्र`. The [package harness](../../tools/native_package.सूत्र) expects 320 × 200 pixels.
 
 Compare the historical [588-triangle scene](../assets/screenshots/scene3d.png) and the [3,164-triangle spectral scene](../assets/screenshots/spectral_scene.png). The second example enables shadows and 2 × 2 supersampling, so the two renders have different costs.
 

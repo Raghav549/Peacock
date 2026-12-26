@@ -1,6 +1,6 @@
 # Motion, layout and physics
 
-For a headless comparison, the [package harness](../../tools/native_package.py) runs `present` with an isolated frame prefix and compares the files produced by source and bytecode execution.
+For a headless comparison, the [package harness](../../tools/native_package.सूत्र) runs `present` with an isolated frame prefix and compares the files produced by source and bytecode execution.
 
 The historical [presentation capture](../assets/screenshots/present.png) is the final frame of the four-frame present example. Check the frame manifest for ordering. A single image cannot verify animation timing.
 

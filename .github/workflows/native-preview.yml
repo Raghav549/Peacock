@@ -67,7 +67,8 @@ jobs:
           bash tools/direct.sh "native/peacockvm$EXT" direct-build
           cp direct-build/{direct,linux,windows}.pkb native/
           archive="Peacock-$tag-${{ matrix.label }}.zip"
-          python -X utf8 tools/native_package.py native "$archive"
+          native-build/sankalak tools/native_package.सूत्र -o "native/native-package$EXT"
+          "native/native-package$EXT" native "$archive" --listen
           python -X utf8 tools/preview.py --archive "$archive" --compiler "$CC"
           mkdir extracted
           python -X utf8 -m zipfile -e Peacock-*.zip extracted

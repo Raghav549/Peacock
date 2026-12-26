@@ -3,7 +3,7 @@
 # evidence         2 files     648 lines
 # fixture          3 files     791 lines
 # generated        1 files    5771 lines
-# legacy         118 files   35424 lines
+# legacy         117 files   35234 lines
 # legacy-test     87 files   14129 lines
 # platform         8 files     366 lines
 202 legacy benchmarks/differential.py
@@ -220,7 +220,6 @@
 266 legacy tools/generate_native_unicode.py
 612 legacy tools/generate_symbol_registry.py
 563 legacy tools/independence_audit.py
-190 legacy tools/native_package.py
 44 legacy tools/preview.py
 53 legacy tools/test_native_editor.cjs
 233 legacy tools/verify_command_catalog.py
