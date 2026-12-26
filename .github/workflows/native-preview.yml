@@ -22,8 +22,6 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v6
-      - name: Native-independence guard (no new Python/C in native trees; legacy surface frozen)
-        run: bash tools/check-native-independence.sh
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -107,6 +105,12 @@ jobs:
           cmp linux.out ../direct-build/sum.elf
           PATH="" "./peacockvm$EXT" --run direct.out > replay.txt
           cmp replay.txt ../direct-build/sum.expected
+      - name: Native-independence guard (no new Python/C in native trees; legacy surface frozen)
+        env:
+          EXT: ${{ matrix.ext }}
+        run: |
+          native-build/sankalak"$EXT" tools/check-native-independence.सूत्र -o "native/check-native-independence$EXT"
+          "./native/check-native-independence$EXT"
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.label }}

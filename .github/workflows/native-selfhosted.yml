@@ -63,10 +63,13 @@ jobs:
           elif [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             base=$BEFORE
           fi
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > seed-bin
+          chmod +x seed-bin
+          ./seed-bin tools/foreign_guard.सूत्र -o foreign-guard-bin
           if [ -n "$base" ]; then
-            bash tools/foreign_guard.sh --base "$base"
+            ./foreign-guard-bin --base "$base"
           else
-            bash tools/foreign_guard.sh
+            ./foreign-guard-bin
           fi
 
   native-target:

@@ -1,0 +1,353 @@
+// check-native-independence — the native-independence guard (ratchet,
+// not a snapshot of virtue):
+//   Zone A — bootstrap/portable/, सङ्कलक/, tests/native/ must stay free of
+//     tracked Python/C/C++/header files. New native capability lands as
+//     .सूत्र executed by sankalak, never as foreign-language code.
+//   Zone B — the legacy Python/C surface outside tests/ is frozen to the
+//     list in मुख्य below (peacock/, bootstrap/*.c, shells/, benchmarks/,
+//     tools/*.py generators). Additions fail CI; removals are progress and
+//     pass. Shrinking the frozen list is how legacy retirement lands.
+//   The native test runner must never invoke Python.
+// This cannot detect renamed foreign code inside a .सूत्र file; acceptance
+// remains executable behaviour (tests/native/run.sh on a C-seed-built
+// sankalak), with this guard as the cheap tripwire.
+//
+// Native replacement for tools/check-native-independence.sh.  The
+// repository root comes from `git rev-parse --show-toplevel` in the
+// inherited cwd (falling back to this tool's parent directory), and the
+// tracked-file list from a spawned `git ls-files`.
+
+कार्य उपपाठः(पाठः: अक्षरमाला, आरम्भः: पूर्णाङ्क, अन्तः: पूर्णाङ्क) -> अक्षरमाला {
+    स्थापय परिवर्तनीय अन्तपर्यन्तः = अन्तः;
+    स्थापय दीर्घता = दैर्घ्य(पाठः);
+    यदि अन्तपर्यन्तः > दीर्घता { अन्तपर्यन्तः = दीर्घता; }
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स्थानम् = आरम्भः;
+    यावत् स्थानम् < अन्तपर्यन्तः {
+        फलम् += पाठः[स्थानम्];
+        स्थानम् += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// Spawn a program with redirected stdin/stdout files; return the exit
+// code, or -1 after killing it on timeout.
+कार्य चलाओकोडः(कार्यक्रमः: अक्षरमाला, तर्काः: सूची<अक्षरमाला>, निवेशः: अक्षरमाला, निर्गमः: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय परिचयः = प्रक्रिया.धावनारम्भः(कार्यक्रमः, तर्काः, निवेशः, निर्गमः);
+    स्थापय परिवर्तनीय कोडः = प्रक्रिया.धावनप्रतीक्षा(परिचयः, १८०००००);
+    यदि कोडः == -१ {
+        प्रक्रिया.धावनहननम्(परिचयः);
+        प्रत्यानय -१;
+    }
+    प्रत्यानय कोडः;
+}
+
+// Resolve a bare program name against the standard bin directories;
+// "" when absent (the spawn primitive never searches PATH).
+कार्य साधनपाठः(नामः: अक्षरमाला) -> अक्षरमाला {
+    अधिकार सञ्चय;
+    प्रति निर्द मध्ये ["/usr/local/bin/", "/usr/bin/", "/bin/", "/opt/homebrew/bin/"] {
+        यदि सञ्चय.अस्ति(निर्द + नामः) { प्रत्यानय निर्द + नामः; }
+    }
+    प्रत्यानय "";
+}
+
+// Run a host utility, capture its stdout file, return that text.
+कार्य चलाओपाठः(कार्यक्रमः: अक्षरमाला, तर्काः: सूची<अक्षरमाला>, कार्यनिर्देशिका: अक्षरमाला) -> अक्षरमाला {
+    अधिकार सञ्चय;
+    स्थापय निर्गमपथः = कार्यनिर्देशिका + "/.pk-आउट";
+    यदि चलाओकोडः(कार्यक्रमः, तर्काः, "/dev/null", निर्गमपथः) != ० { प्रत्यानय ""; }
+    स्थापय परिवर्तनीय फलम् = "";
+    यत्न {
+        फलम् = सञ्चय.पाठ्यपठन(निर्गमपथः);
+    } गृह्ण (द) {
+        फलम् = "";
+    }
+    यत्न {
+        सञ्चय.लोपः(निर्गमपथः);
+    } गृह्ण (द) {
+        स्थापय नगण्यः = ०;
+    }
+    प्रत्यानय फलम्;
+}
+
+// True when the text begins with the prefix.
+कार्य उपसर्गः(पाठः: अक्षरमाला, उप: अक्षरमाला) -> सत्यता {
+    यदि दैर्घ्य(उप) > दैर्घ्य(पाठः) { प्रत्यानय असत्य; }
+    प्रत्यानय उपपाठः(पाठः, ०, दैर्घ्य(उप)) == उप;
+}
+
+// Codepoint order comparison (strcmp semantics).
+कार्य तुलनम्(कः: अक्षरमाला, खः: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय अस्थानम् = ०;
+    स्थापय परिवर्तनीय बस्थानम् = ०;
+    यावत् अस्थानम् < दैर्घ्य(कः) तथा बस्थानम् < दैर्घ्य(खः) {
+        स्थापय अन्तरः = पाठ्य.अक्षरसङ्ख्या(कः[अस्थानम्]) - पाठ्य.अक्षरसङ्ख्या(खः[बस्थानम्]);
+        यदि अन्तरः != ० { प्रत्यानय अन्तरः; }
+        अस्थानम् += १;
+        बस्थानम् += १;
+    }
+    यदि दैर्घ्य(कः) < दैर्घ्य(खः) { प्रत्यानय -१; }
+    यदि दैर्घ्य(कः) > दैर्घ्य(खः) { प्रत्यानय १; }
+    प्रत्यानय ०;
+}
+
+// Insertion sort by codepoint (byte order for UTF-8 paths).
+कार्य छांटनम्(प्रवेशाः: सूची<अक्षरमाला>) -> सूची<अक्षरमाला> {
+    स्थापय फलम्: सूची<अक्षरमाला> = [];
+    प्रति पदम् मध्ये प्रवेशाः {
+        फलम्.योजय(पदम्);
+    }
+    स्थापय परिवर्तनीय बाह्यः = १;
+    यावत् बाह्यः < दैर्घ्य(फलम्) {
+        स्थापय अङ्गम् = फलम्[बाह्यः];
+        स्थापय परिवर्तनीय अन्तःस्थानम् = बाह्यः;
+        यावत् अन्तःस्थानम् > ० तथा तुलनम्(फलम्[अन्तःस्थानम् - १], अङ्गम्) > ० {
+            फलम्[अन्तःस्थानम्] = फलम्[अन्तःस्थानम् - १];
+            अन्तःस्थानम् -= १;
+        }
+        फलम्[अन्तःस्थानम्] = अङ्गम्;
+        बाह्यः += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// Split stdout text into lines; a trailing newline adds no empty line.
+कार्य पङ्क्तयः(पाठः: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय फलम्: सूची<अक्षरमाला> = [];
+    यदि दैर्घ्य(पाठः) == ० { प्रत्यानय फलम्; }
+    स्थापय खण्डाः = पाठः.विभाजय("\n");
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(खण्डाः) {
+        यदि न (सूचकः == दैर्घ्य(खण्डाः) - १ तथा खण्डाः[सूचकः] == "") {
+            फलम्.योजय(खण्डाः[सूचकः]);
+        }
+        सूचकः += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// git, resolved against the standard bin directories, else the bare name.
+कार्य गिटपाठः() -> अक्षरमाला {
+    स्थापय पथः = साधनपाठः("git");
+    यदि दैर्घ्य(पथः) > ० { प्रत्यानय पथः; }
+    प्रत्यानय "git";
+}
+
+// Repository root: git's own answer from the inherited cwd, else the
+// parent of this tool's directory, else the cwd itself.
+कार्य मूलम्() -> अक्षरमाला {
+    स्थापय गिट = गिटपाठः();
+    स्थापय परिवर्तनीय पाठः = चलाओपाठः(गिट, ["rev-parse", "--show-toplevel"], ".");
+    स्थापय परिवर्तनीय अन्तः = दैर्घ्य(पाठः);
+    यावत् अन्तः > ० तथा (पाठः[अन्तः - १] == "\n" वा पाठः[अन्तः - १] == "\r") { अन्तः -= १; }
+    यदि अन्तः > ० { प्रत्यानय उपपाठः(पाठः, ०, अन्तः); }
+    प्रत्यानय ".";
+}
+
+// True for one character in A-Z / a-z (the regex class [A-Za-z]).
+कार्य लैटिनाक्षरम्(अक्षरः: अक्षरमाला) -> सत्यता {
+    स्थापय कोडः = पाठ्य.अक्षरसङ्ख्या(अक्षरः);
+    प्रत्यानय (कोडः >= ६५ तथा कोडः <= ९०) वा (कोडः >= ९७ तथा कोडः <= १२२);
+}
+
+// grep -E '(^|[^A-Za-z])python[0-9.]*([^A-Za-z]|$)' for one line:
+// "python" at i, the previous char absent or non-letter, and the char
+// at i+6 absent or non-letter ([0-9.]* may be empty; digits and dots
+// are themselves non-letters, so that is the whole condition).
+कार्य पङ्क्तौपायथन(पङ्क्तिः: अक्षरमाला) -> सत्यता {
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः + ६ <= दैर्घ्य(पङ्क्तिः) {
+        यदि उपपाठः(पङ्क्तिः, सूचकः, सूचकः + ६) == "python" {
+            स्थापय परिवर्तनीय पूर्वोक्तम् = सत्य;
+            यदि सूचकः > ० तथा लैटिनाक्षरम्(पङ्क्तिः[सूचकः - १]) { पूर्वोक्तम् = असत्य; }
+            स्थापय पश्चात् = सूचकः + ६;
+            यदि पूर्वोक्तम् तथा (पश्चात् == दैर्घ्य(पङ्क्तिः) वा (न लैटिनाक्षरम्(पङ्क्तिः[पश्चात्]))) {
+                प्रत्यानय सत्य;
+            }
+        }
+        सूचकः += १;
+    }
+    प्रत्यानय असत्य;
+}
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय मूल = मूलम्();
+    स्थापय गिट = गिटपाठः();
+    स्थापय पथाः = पङ्क्तयः(चलाओपाठः(गिट, ["-C", मूल, "-c", "core.quotepath=false", "ls-files", "*.py", "*.c", "*.cpp", "*.cc", "*.h"], मूल));
+    स्थापय परिवर्तनीय विफलम् = असत्य;
+
+    // Zone A: pure-native trees.
+    स्थापय क्षेत्राणि: सूची<अक्षरमाला> = [];
+    प्रति पथः मध्ये पथाः {
+        यदि उपसर्गः(पथः, "bootstrap/portable/") वा उपसर्गः(पथः, "सङ्कलक/") वा उपसर्गः(पथः, "tests/native/") {
+            क्षेत्राणि.योजय(पथः);
+        }
+    }
+    यदि दैर्घ्य(क्षेत्राणि) > ० {
+        प्रक्रिया.त्रुटिलेखनम्("zone-A violation: foreign-language files in native trees:\n");
+        प्रति पथःक मध्ये क्षेत्राणि {
+            प्रक्रिया.त्रुटिलेखनम्(पथःक + "\n");
+        }
+        विफलम् = सत्य;
+    }
+
+    // Zone B: frozen legacy surface outside tests/.
+    स्थापय हिमाः = [
+        "benchmarks/differential.py",
+        "bootstrap/bootstrap.h",
+        "bootstrap/host.h",
+        "bootstrap/loopback.h",
+        "bootstrap/seed.c",
+        "bootstrap/source.h",
+        "bootstrap/support.h",
+        "bootstrap/vm.c",
+        "peacock/__init__.py",
+        "peacock/__main__.py",
+        "peacock/benchmarks.py",
+        "peacock/cli.py",
+        "peacock/compiler/ast_nodes.py",
+        "peacock/compiler/builtins.py",
+        "peacock/compiler/bytecode.py",
+        "peacock/compiler/diagnostics.py",
+        "peacock/compiler/ir.py",
+        "peacock/compiler/lexer.py",
+        "peacock/compiler/optimizer.py",
+        "peacock/compiler/parser.py",
+        "peacock/compiler/pipeline.py",
+        "peacock/compiler/selfhost_bytecode.py",
+        "peacock/compiler/selfhost_ir.py",
+        "peacock/compiler/selfhost_optimizer.py",
+        "peacock/compiler/selfhost_parser.py",
+        "peacock/compiler/selfhost_types.py",
+        "peacock/compiler/selfhost_vm.py",
+        "peacock/compiler/semantic.py",
+        "peacock/compiler/tokens.py",
+        "peacock/compiler/types.py",
+        "peacock/frontend/__init__.py",
+        "peacock/frontend/canvas.py",
+        "peacock/frontend/colour.py",
+        "peacock/frontend/easing.py",
+        "peacock/frontend/layout.py",
+        "peacock/frontend/physics.py",
+        "peacock/frontend/png.py",
+        "peacock/frontend/scene3d.py",
+        "peacock/frontend/spectral.py",
+        "peacock/frontend/spring.py",
+        "peacock/frontend/timeline.py",
+        "peacock/frontend/ui.py",
+        "peacock/fuzzing.py",
+        "peacock/intelligence/__init__.py",
+        "peacock/intelligence/agent.py",
+        "peacock/intelligence/datasets.py",
+        "peacock/intelligence/default_agent.py",
+        "peacock/intelligence/evaluation.py",
+        "peacock/intelligence/gpu.py",
+        "peacock/intelligence/layers.py",
+        "peacock/intelligence/linalg.py",
+        "peacock/intelligence/llm.py",
+        "peacock/intelligence/optim.py",
+        "peacock/intelligence/random.py",
+        "peacock/intelligence/serialization.py",
+        "peacock/intelligence/tensor.py",
+        "peacock/intelligence/training.py",
+        "peacock/math/__init__.py",
+        "peacock/math/catalog.py",
+        "peacock/math/symbols.py",
+        "peacock/native/__init__.py",
+        "peacock/native/builder.py",
+        "peacock/native/codegen.py",
+        "peacock/native/runtime.c",
+        "peacock/native/runtime.h",
+        "peacock/native/tokenizer_host.c",
+        "peacock/platforms/__init__.py",
+        "peacock/platforms/base.py",
+        "peacock/platforms/headless.py",
+        "peacock/platforms/httpd.py",
+        "peacock/platforms/server.py",
+        "peacock/platforms/ui.py",
+        "peacock/platforms/web.py",
+        "peacock/platforms/window.py",
+        "peacock/runtime/__init__.py",
+        "peacock/runtime/artifact.py",
+        "peacock/runtime/disasm.py",
+        "peacock/runtime/errors.py",
+        "peacock/runtime/host.py",
+        "peacock/runtime/native.py",
+        "peacock/runtime/values.py",
+        "peacock/runtime/vm.py",
+        "peacock/sanskrit.py",
+        "peacock/security/chacha20.py",
+        "peacock/security/ed25519.py",
+        "peacock/security/hkdf.py",
+        "peacock/security/keyfile.py",
+        "peacock/sources.py",
+        "peacock/tools/__init__.py",
+        "peacock/tools/bootstrap.py",
+        "peacock/tools/bootstrap_compiler.py",
+        "peacock/tools/formatter.py",
+        "peacock/tools/native_tokenizer.py",
+        "peacock/tools/package.py",
+        "peacock/vyakarana/__init__.py",
+        "peacock/vyakarana/corpus.py",
+        "peacock/vyakarana/derivation.py",
+        "peacock/vyakarana/dhatu.py",
+        "peacock/vyakarana/karaka.py",
+        "peacock/vyakarana/pratyahara.py",
+        "peacock/vyakarana/samasa.py",
+        "peacock/vyakarana/sandhi.py",
+        "peacock/vyakarana/shabda.py",
+        "peacock/vyakarana/sutra_engine.py",
+        "peacock/vyakarana/validator.py",
+        "peacock/vyakarana/varna.py",
+        "shells/android/app/src/main/cpp/peacock_jni.c",
+        "shells/desktop/main.c",
+        "shells/ios/PeacockBridge.h",
+        "shells/ios/PeacockRunner.h",
+        "tools/evidence/elfrun.py",
+        "tools/evidence/wipe_patterns.py"
+    ];
+    स्थापय वर्तमानानि: सूची<अक्षरमाला> = [];
+    प्रति पथःख मध्ये पथाः {
+        यदि न उपसर्गः(पथःख, "tests/") {
+            वर्तमानानि.योजय(पथःख);
+        }
+    }
+    स्थापय भेदाः: सूची<अक्षरमाला> = [];
+    प्रति पथःग मध्ये वर्तमानानि {
+        स्थापय परिवर्तनीय अस्ति = असत्य;
+        प्रति हिमपदम् मध्ये हिमाः {
+            यदि हिमपदम् == पथःग { अस्ति = सत्य; }
+        }
+        यदि न अस्ति { भेदाः.योजय(पथःग); }
+    }
+    स्थापय क्रमिताः = छांटनम्(भेदाः);
+    यदि दैर्घ्य(क्रमिताः) > ० {
+        प्रक्रिया.त्रुटिलेखनम्("legacy-surface violation: new Python/C files outside tests/ (freeze list in tools/check-native-independence.सूत्र):\n");
+        प्रति पथःघ मध्ये क्रमिताः {
+            प्रक्रिया.त्रुटिलेखनम्(पथःघ + "\n");
+        }
+        विफलम् = सत्य;
+    }
+
+    // The native runner executes only sankalak-built programs.
+    स्थापय परिवर्तनीय धावकः = "";
+    यत्न {
+        धावकः = सञ्चय.पाठ्यपठन(मूल + "/tests/native/run.sh");
+    } गृह्ण (द) {
+        धावकः = "";
+    }
+    यदि दैर्घ्य(धावकः) > ० {
+        प्रति पङ्क्तिः मध्ये पङ्क्तयः(धावकः) {
+            यदि पङ्क्तौपायथन(पङ्क्तिः) {
+                प्रक्रिया.त्रुटिलेखनम्("native runner violation: tests/native/run.sh invokes Python\n");
+                विफलम् = सत्य;
+            }
+        }
+    }
+
+    यदि विफलम् { प्रक्रिया.निर्गमनम्(१); }
+    प्रक्रिया.लेखनम्("native-independence guard: ok\n");
+    प्रक्रिया.निर्गमनम्(०);
+}
