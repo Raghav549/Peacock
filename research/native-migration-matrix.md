@@ -44,7 +44,7 @@ This file tracks the move from the Python reference and the C seed to code writt
 | Dependency | Path | Native replacement | Test | Platform result | Commit | Status and blocker |
 |---|---|---|---|---|---|---|
 | OS entropy | `os.urandom` | `प्रक्रिया.यादृच्छिकाष्टकाः`: `getrandom`, `/dev/urandom` (macOS), `BCryptGenRandom`; no fallback | `cryptography.सूत्र`, `kunchika keygen` | six targets, run 51895489601 | `f3ab5a2` | done |
-| Owner-only secret files | `os.open(…, 0o600)` | `सञ्चय.गुप्तलेखन`, `सञ्चय.गुप्तपठन` (exclusive create, no symlinks, owner and mode check; protected DACL on Windows) | POSIX mode and `icacls` checks in `run.sh` | six targets, run 51895489601 | `f3ab5a2` | partial: on Windows only the exact DACL the writer creates is accepted, and the check and the read are two steps on one handle |
+| Owner-only secret files | `os.open(…, 0o600)` | `सञ्चय.गुप्तलेखन`, `सञ्चय.गुप्तपठन` (exclusive create, no symlinks, owner and mode check; protected DACL on Windows) | POSIX mode and `icacls` checks in `run.sh` | six targets, run 51895489601 | `f3ab5a2` | partial: verification happens on the open handle (fstat/DACL read on the same fd, so no path race); Windows creation itself builds the protected DACL in the CreateFileW lowering and verification requires that exact SDDL form. Remaining gap is execution evidence: Windows/macOS binaries are cross-built and header-inspected locally, not yet executed on native Windows/macOS hardware in this environment (CI matrix covers them) |
 
 ## 4. Language and compiler
 

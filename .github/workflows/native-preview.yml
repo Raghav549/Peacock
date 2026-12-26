@@ -22,6 +22,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v6
+      - name: Native-independence guard (no new Python/C in native trees; legacy surface frozen)
+        run: bash tools/check-native-independence.sh
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
