@@ -109,6 +109,11 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/bitwise.सू�
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/integer.सूत्र" "${library[@]}" -o "$out/integer$ext"
 (cd "$out" && native_exec "./integer$ext")
 
+# अष्टकक्रम: fixed-width, variable-length and length-prefixed encodings with
+# hand-computed bytes, 28 rejections, 4000 round trips, and the memory operations.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/serialization.सूत्र" "${library[@]}" -o "$out/serialization$ext"
+(cd "$out" && native_exec "./serialization$ext")
+
 # गूढलेख: SHA-2, HMAC, HKDF, PBKDF2, ChaCha20-Poly1305, X25519 and Ed25519
 # against published known answers, plus the owner-only keyfile writer.
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/cryptography.सूत्र" "${library[@]}" -o "$out/cryptography$ext"
@@ -252,4 +257,4 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "
     cmp beej-fixtures/payload.json beej-legacy.out
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, cryptography, memory-wipe, differential, signing-tool, and artifact regressions: ok ($target)"
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, and artifact regressions: ok ($target)"
