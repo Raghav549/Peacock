@@ -85,6 +85,14 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/tensor.सूत
     native_exec "./tensor$ext"
 )
 
+# रूपान्तरकः: single-head transformer block on the autodiff tape (embedding
+# gather, transpose, scaled causal attention, FFN), trained end to end.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/transformer.सूत्र" "${library[@]}" -o "$out/transformer$ext"
+(
+    cd "$out"
+    native_exec "./transformer$ext"
+)
+
 native_exec "$compiler" "${target_args[@]}" "$root/tests/native/security.सूत्र" "${library[@]}" -o "$out/security$ext"
 (
     cd "$out"
