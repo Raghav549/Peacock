@@ -9,18 +9,25 @@
 # --c-seed starts from bootstrap/seed.c instead. Both routes must end in the same
 # bytes, so each seed checks the other. --from uses any earlier sankalak binary.
 #
-# usage: tools/native-compiler.sh OUT-DIR [--c-seed | --from SANKALAK]
+# The checked-in seed is meant to be the bare fixed point (stage1) of the
+# sources in this tree.  The default route reports whether it still is;
+# --require-current-seed makes a stale seed an error (CI uses this), and
+# tools/regenerate-seed.sh refreshes it.
+#
+# usage: tools/native-compiler.sh OUT-DIR [--require-current-seed | --c-seed | --from SANKALAK]
 set -euo pipefail
 
-usage() { echo "usage: tools/native-compiler.sh OUT-DIR [--c-seed | --from SANKALAK]" >&2; exit 2; }
+usage() { echo "usage: tools/native-compiler.sh OUT-DIR [--require-current-seed | --c-seed | --from SANKALAK]" >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -ge 1 ] || usage
 out=$1
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 from=$out/seed-native
+seed_check=
 case "${2:-}" in
-    "") [ $# -eq 1 ] || usage
+    ""|--require-current-seed) [ $# -le 2 ] || usage
+        seed_check=${2:-report}
         gzip -dc "$root/bootstrap/native/sankalak-linux-x86_64.gz" > "$from"
         chmod +x "$from" ;;
     --c-seed) [ $# -eq 2 ] || usage; from= ;;
@@ -80,6 +87,17 @@ fi
 echo "== bare fixed point (stage1 reproduces itself)"
 (cd "$src" && "$out/stage1" आदेशः.सूत्र -o "$out/stage1-self")
 cmp "$out/stage1" "$out/stage1-self"
+if [ -n "$seed_check" ]; then
+    if cmp -s "$out/seed-native" "$out/stage1"; then
+        echo "seed: current (the checked-in seed is this bare fixed point, $(stat -c %s "$out/stage1") bytes)"
+    elif [ "$seed_check" = --require-current-seed ]; then
+        echo "seed: STALE - bootstrap/native/sankalak-linux-x86_64.gz is not the bare fixed point of सङ्कलक/;" >&2
+        echo "      run tools/regenerate-seed.sh and commit the result" >&2
+        exit 1
+    else
+        echo "seed: stale (an earlier compiler; run tools/regenerate-seed.sh to refresh it)"
+    fi
+fi
 
 echo "== stage2 and stage3 (self-compiled, with the standard library)"
 (cd "$src" && "$out/stage1" "${library[@]}" आदेशः.सूत्र -o "$out/stage2")
