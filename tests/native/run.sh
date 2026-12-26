@@ -111,6 +111,18 @@ native_exec "$compiler" "${target_args[@]}" "$root/tests/native/bitwise.सू�
     esac
 )
 
+# सञ्चय.नामान्तरणम्: atomic renameat2/MoveFileExW replace used by the replay
+# state writer; the replaced file keeps owner-only mode on POSIX targets.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/rename.सूत्र" "${library[@]}" -o "$out/rename$ext"
+(
+    cd "$out"
+    rm -f नामान्तरण-अस्थायी.txt नामान्तरण-लक्ष्य.txt नामान्तरण-अन्य.txt
+    native_exec "./rename$ext"
+    case "$target" in
+        ""|linux-*|macos-*) test "$(ls -l नामान्तरण-लक्ष्य.txt | cut -c1-10)" = "-rw-------" ;;
+    esac
+)
+
 # Base-16 and base-2 literals, the modular operator words (चक्रयोग, चक्रान्तर,
 # चक्रगुण, शून्यगति, वामावर्त, दक्षिणावर्त) and the सूक्ष्माङ्क machine-word library,
 # against vectors from an independent reference (tests/fixtures/integer).
