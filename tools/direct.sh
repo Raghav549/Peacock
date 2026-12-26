@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Run from the repository root. The output directory must be new.
+# Optional third argument: a sankalak binary used to build the native
+# standalone checker (tools/test-standalone.सूत्र); on Linux x86-64 the
+# checked-in seed is extracted and used when it is omitted.
 set -euo pipefail
 vm=${1:?peacockvm path}
 out=${2:?new directory}
@@ -99,8 +102,20 @@ test ! -e "$out/list"
 run "$d/वर्गयोग.सूत्र" > "$out/sum.expected"
 run examples/hello.सूत्र > "$out/hello.expected"
 run "$out/limits.सूत्र" > "$out/limits.expected"
-if [[ $(uname -sm) == "Linux x86_64" ]]; then
-    bash tools/test-standalone.sh "$out"
-elif [[ $(uname -s) == MINGW* ]]; then
-    bash tools/test-standalone.sh "$out" exe
+standalone_ext=
+[[ $(uname -sm) == "Linux x86_64" ]] && standalone_ext=elf
+[[ $(uname -s) == MINGW* ]] && standalone_ext=exe
+if [[ -n $standalone_ext ]]; then
+    standalone_compiler=${3:-}
+    if [[ -z $standalone_compiler && $standalone_ext == elf ]]; then
+        gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > "$out/seed-bin"
+        chmod +x "$out/seed-bin"
+        standalone_compiler=$out/seed-bin
+    fi
+    if [[ -n $standalone_compiler ]]; then
+        "$standalone_compiler" tools/test-standalone.सूत्र -o "$out/test-standalone.$standalone_ext"
+        "$out/test-standalone.$standalone_ext" "$out" "$standalone_ext"
+    else
+        echo "standalone tests skipped (pass a sankalak binary as third argument)" >&2
+    fi
 fi

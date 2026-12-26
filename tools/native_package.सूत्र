@@ -546,7 +546,7 @@
     प्रति पथ मध्ये सूत्रपथानि("bootstrap/direct") { पथानि.योजय(पथ); }
     पथानि.योजय("bootstrap/compiler.सूत्र");
     पथानि.योजय("tools/direct.sh");
-    पथानि.योजय("tools/test-standalone.sh");
+    पथानि.योजय("tools/test-standalone.सूत्र");
     प्रति पथ मध्ये सूत्रपथानि("examples/modules") { पथानि.योजय(पथ); }
     प्रति नाम मध्ये मूलसूची() { पथानि.योजय("examples/" + नाम + ".सूत्र"); }
     पथानि.योजय("LICENSE");

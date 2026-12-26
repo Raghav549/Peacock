@@ -38,7 +38,7 @@ The compiler reads a single UTF-8 stream. It can use embedded modules. For local
 
 ## Rebuild and test
 
-From the repository root with the bootstrap VM built from the same checkout and Bash, run `bash tools/direct.sh ./peacockvm fresh-build`. Windows Git Bash uses `./peacockvm.exe`. Use a fresh directory each time. The test harness uses ordinary shell utilities including cmp and timeout. It requires no Python, external compiler or assembler. The initial host executable is a trusted, C-built bootstrap dependency.
+From the repository root with the bootstrap VM built from the same checkout and Bash, run `bash tools/direct.sh ./peacockvm fresh-build`. Pass a sankalak binary as a third argument to build the native standalone checker (`tools/test-standalone.सूत्र`) with it; on Linux x86-64 the checked-in seed is used when it is omitted. Windows Git Bash uses `./peacockvm.exe`. Use a fresh directory each time. The test harness uses ordinary shell utilities including cmp and timeout. It requires no Python, external compiler or assembler. The initial host executable is a trusted, C-built bootstrap dependency.
 
 1. The seed builds संयोजन.सूत्र. This composition tool replaces the old emission function in compiler.सूत्र using two source boundaries. Missing or duplicate boundaries stop the build. The input includes अष्टक.सूत्र and the chosen backend. Keep these fragments in order. They are parts of the compiler.
 2. The seed builds the resulting PKB compiler once. The next two generations execute the compiler as a guest, writing PKB records directly via सञ्चय.निर्गम. The frontend, typed instruction stream and optimizer are shared. The legacy seed still uses C-style assembly text. The direct generations bypass that assembler.

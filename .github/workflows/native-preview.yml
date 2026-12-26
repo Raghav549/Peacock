@@ -64,7 +64,7 @@ jobs:
           fi
           node --check editors/vscode/extension.js
           node tools/test_native_editor.cjs native
-          bash tools/direct.sh "native/peacockvm$EXT" direct-build
+          bash tools/direct.sh "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT"
           cp direct-build/{direct,linux,windows}.pkb native/
           archive="Peacock-$tag-${{ matrix.label }}.zip"
           native-build/sankalak tools/native_package.सूत्र -o "native/native-package$EXT"
