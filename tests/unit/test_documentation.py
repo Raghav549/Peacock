@@ -8,10 +8,13 @@ real compiler, and the icon must be a valid PNG produced by the project's codec.
 
 from __future__ import annotations
 
+import gzip
 import json
+import platform
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -88,14 +91,20 @@ class DocumentationTests(unittest.TestCase):
             (ROOT / "editors" / "vscode" / "syntaxes" / "peacock.tmLanguage.json").read_text(encoding="utf-8")
         )
         self.assertEqual(packaged, grammar)
-        generated = subprocess.run(
-            [sys.executable, "tools/generate_grammar.py", "--check"],
-            cwd=ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-        self.assertEqual(generated.returncode, 0, generated.stdout + generated.stderr)
+        # The grammar is regenerated natively by tools/generate_grammar.सूत्र;
+        # build it with the checked-in seed compiler and run --check.
+        if sys.platform == "linux" and platform.machine() in ("x86_64", "AMD64"):
+            with tempfile.TemporaryDirectory() as tmp:
+                seed = Path(tmp) / "sankalak"
+                seed.write_bytes(gzip.decompress(
+                    (ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+                seed.chmod(0o755)
+                generator = Path(tmp) / "generate_grammar"
+                subprocess.run([str(seed), "tools/generate_grammar.सूत्र", "-o", str(generator)],
+                               cwd=ROOT, check=True, capture_output=True, text=True)
+                generated = subprocess.run([str(generator), "--check"], cwd=ROOT,
+                                           text=True, capture_output=True, check=False)
+                self.assertEqual(generated.returncode, 0, generated.stdout + generated.stderr)
 
     def test_linguist_samples_compile_with_the_real_compiler(self) -> None:
         samples = sorted((ROOT / "linguist" / "samples").glob("*.सूत्र"))

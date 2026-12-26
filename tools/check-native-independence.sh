@@ -142,7 +142,6 @@ tools/embed_grammar.py
 tools/evidence/elfrun.py
 tools/evidence/wipe_patterns.py
 tools/generate_command_catalog.py
-tools/generate_grammar.py
 tools/generate_symbol_registry.py
 tools/independence_audit.py
 tools/verify_command_catalog.py
