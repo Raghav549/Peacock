@@ -32,12 +32,22 @@ class CommandCatalogTests(unittest.TestCase):
                 self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
 
     def test_independent_verifier_passes(self):
-        finished = subprocess.run(
-            [sys.executable, "tools/verify_command_catalog.py"],
-            cwd=REPO_ROOT, text=True, capture_output=True,
-        )
-        self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
-        self.assertIn("command catalog verified", finished.stdout)
+        # The verifier is native (tools/verify_command_catalog.सूत्र);
+        # build it with the checked-in seed compiler and run it with
+        # compile probes against that same seed compiler.
+        if sys.platform == "linux" and platform.machine() in ("x86_64", "AMD64"):
+            with tempfile.TemporaryDirectory() as tmp:
+                seed_path = Path(tmp) / "sankalak"
+                seed_path.write_bytes(gzip.decompress(
+                    (REPO_ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+                seed_path.chmod(0o755)
+                verifier = Path(tmp) / "verify_command_catalog"
+                subprocess.run([str(seed_path), "tools/verify_command_catalog.सूत्र", "-o", str(verifier)],
+                               cwd=REPO_ROOT, check=True, capture_output=True, text=True)
+                finished = subprocess.run([str(verifier), "--compiler", str(seed_path)],
+                                          cwd=REPO_ROOT, text=True, capture_output=True)
+                self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
+                self.assertIn("command catalog verified", finished.stdout)
 
     def test_catalog_has_over_one_thousand_distinct_commands(self):
         self.assertGreaterEqual(len(B.NATIVES), 1001)

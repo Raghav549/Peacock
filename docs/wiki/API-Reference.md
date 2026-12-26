@@ -2,7 +2,7 @@
 
 For 0.16.0 (language 0.4), catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
 
-The reference command inventory and signatures are checked by `python tools/verify_command_catalog.py`. See the [generated registry](../../research/commands.md).
+The reference command inventory and signatures are checked by the native `tools/verify_command_catalog.सूत्र` (seed-built, run with `--compiler` pointing at the seed compiler). See the [generated registry](../../research/commands.md).
 
 For an installed wheel, locate shipped PEACOCK sources through peacock.sources. Native library callers must copy error strings before unloading the DLL.
 

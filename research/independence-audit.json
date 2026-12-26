@@ -22,8 +22,8 @@
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 164,
-      "lines": 48751
+      "files": 165,
+      "lines": 49591
     },
     "peacock_sources_website": {
       "files": 2,
@@ -35,14 +35,14 @@
     },
     "tests_python": {
       "files": 90,
-      "lines": 14969
+      "lines": 14979
     },
     "tools_python": {
-      "files": 6,
-      "lines": 2392
+      "files": 5,
+      "lines": 2181
     }
   },
-  "bytes_total": 32155864,
+  "bytes_total": 32305883,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -111,7 +111,7 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3799776,
+      "bytes": 3799789,
       "files": 16
     },
     ".m": {
@@ -119,7 +119,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1247711,
+      "bytes": 1248215,
       "files": 98
     },
     ".plist": {
@@ -135,11 +135,11 @@
       "files": 3
     },
     ".py": {
-      "bytes": 2140720,
-      "files": 192
+      "bytes": 2132495,
+      "files": 191
     },
     ".sh": {
-      "bytes": 81480,
+      "bytes": 81448,
       "files": 17
     },
     ".svg": {
@@ -155,11 +155,11 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 9803167,
+      "bytes": 9896044,
       "files": 1
     },
     ".txt": {
-      "bytes": 248827,
+      "bytes": 248784,
       "files": 6
     },
     ".xml": {
@@ -175,8 +175,8 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 6007674,
-      "files": 164
+      "bytes": 6072599,
+      "files": 165
     }
   },
   "files_total": 595,
@@ -311,7 +311,7 @@
         "tools/evidence/elfrun.py"
       ]
     },
-    "total_import_statements": 1289
+    "total_import_statements": 1279
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,

@@ -1203,11 +1203,12 @@ The [symbol registry](symbols.md) counts mathematical symbols separately from ca
 ```sh
 native-build/sankalak tools/generate_command_catalog.सूत्र -o native/generate-command-catalog
 ./native/generate-command-catalog --check
-python tools/verify_command_catalog.py
+native-build/sankalak tools/verify_command_catalog.सूत्र -o native/verify-command-catalog
+./native/verify-command-catalog --compiler native-build/sankalak
 python -m unittest tests.unit.test_command_catalog -q
 ```
 
-`verify_command_catalog.py` checks every command for signature registration,
+`verify_command_catalog.सूत्र` checks every command for signature registration,
 Sanskrit source round-trip, documentation, an executable success value computed
 independently, a rejected wrong-arity call, a rejected wrong-type call where
 applicable, compile-time acceptance of every example, and pairwise-distinct

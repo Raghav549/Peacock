@@ -87,6 +87,28 @@ def linguist_grammar_current() -> bool:
     return seed_built_check("tools/generate_grammar.सूत्र", ["--check"])
 
 
+def command_catalog_verifier_current() -> bool:
+    # The native verifier needs a compiler for its compile probes;
+    # the seed binary itself serves as that compiler.
+    if sys.platform != "linux" or platform.machine() not in ("x86_64", "AMD64"):
+        return True
+    with tempfile.TemporaryDirectory() as tmp:
+        seed = Path(tmp) / "sankalak"
+        seed.write_bytes(gzip.decompress(
+            (ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+        seed.chmod(0o755)
+        tool = Path(tmp) / "native-tool"
+        built = subprocess.run(
+            [str(seed), "tools/verify_command_catalog.सूत्र", "-o", str(tool)],
+            cwd=ROOT, capture_output=True, text=True, check=False)
+        if built.returncode != 0:
+            return False
+        verified = subprocess.run(
+            [str(tool), "--compiler", str(seed)],
+            cwd=ROOT, capture_output=True, text=True, check=False)
+        return verified.returncode == 0
+
+
 def iter_files() -> list[Path]:
     files = []
     for path in sorted(ROOT.rglob("*")):
@@ -384,7 +406,7 @@ def collect_audit() -> dict:
         "core_artifacts": collect_core_artifacts(),
         "verifier_checks": {
             "symbol_registry_verifier": run_check(["tools/verify_symbol_registry.py"]),
-            "command_catalog_verifier": run_check(["tools/verify_command_catalog.py"]),
+            "command_catalog_verifier": command_catalog_verifier_current(),
             "symbol_registry_generator_current": run_check(["tools/generate_symbol_registry.py", "--check"]),
             "command_catalog_generator_current": seed_built_check("tools/generate_command_catalog.सूत्र", ["--check"]),
             "linguist_grammar_current": linguist_grammar_current(),

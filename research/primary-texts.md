@@ -82,7 +82,7 @@ verified corpus size.
   serialised symbol registry exists in `research/references.bib`, that provenance
   classes are respected, that glyphs/names/definitions are unique and that every
   symbol's binding executes against an independent expected value.
-- `python tools/verify_command_catalog.py` checks the expanded native command
+- `tools/verify_command_catalog.सूत्र` (native; run with `--compiler` at the seed compiler) checks the expanded native command
   catalog, including Sanskrit source spellings, documentation, examples and failure
   behaviour.
 - `python -m unittest tests.unit.test_documentation` checks that every citation key

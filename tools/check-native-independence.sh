@@ -142,7 +142,6 @@ tools/evidence/elfrun.py
 tools/evidence/wipe_patterns.py
 tools/generate_symbol_registry.py
 tools/independence_audit.py
-tools/verify_command_catalog.py
 tools/verify_symbol_registry.py
 FROZEN
 current=$(printf '%s\n' "$tracked" | grep -v '^tests/' || true)
