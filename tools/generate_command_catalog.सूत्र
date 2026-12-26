@@ -1,0 +1,418 @@
+// आदेशसूचिकानिर्माणम् — the native replacement for tools/generate_command_catalog.py.
+//
+// Emits research/commands.json (the expanded-native-command manifest)
+// and research/commands.md from peacock/math/catalog.py's definitions,
+// exactly as the Python tool did: the five systematic families (300
+// indexed primes, factorials 2..150, unit fractions 1/2..1/200,
+// radicals √2..√250, all 256 ternary truth functions; 1,153 commands)
+// are computed natively here — trial-division primes, exact decimal
+// factorials, binary64 values printed with the shortest round-trip
+// form — so the catalog stays generated, never a copied table.  The
+// fixed payload texts (boundary, provenance) are the Python tool's.
+//
+// With exactly one of --write/--check it mirrors the Python tool:
+// --write rewrites both artifacts, --check only reports staleness.
+// Run from the repository root.
+
+प्रकरण आदेशसूचिकानिर्माणम्
+
+संघटन प्रविष्टिः {
+    जेसनखण्डः: अक्षरमाला
+    विवरणपङ्क्तिः: अक्षरमाला
+}
+
+// Codepoint substring of the given length (preview's पाठखण्डः shape).
+कार्य पाठखण्डः(पाठः: अक्षरमाला, आरम्भः: पूर्णाङ्क, लम्बः: पूर्णाङ्क) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स्थानम् = ०;
+    यावत् स्थानम् < लम्बः {
+        फलम् += पाठः[आरम्भः + स्थानम्];
+        स्थानम् += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// JSON string literal, json.dumps(..., ensure_ascii=False) escaping.
+कार्य जे_पलायनम्(पाठः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "\"";
+    स्थापय परिवर्तनीय स्थानम् = ०;
+    यावत् स्थानम् < दैर्घ्य(पाठः) {
+        स्थापय कोडः = पाठ्य.अक्षरसङ्ख्या(पाठः[स्थानम्]);
+        यदि कोडः == ३४ { फलम् += "\\\""; }
+        अन्यथा यदि कोडः == ९२ { फलम् += "\\\\"; }
+        अन्यथा यदि कोडः == १० { फलम् += "\\n"; }
+        अन्यथा यदि कोडः == १३ { फलम् += "\\r"; }
+        अन्यथा यदि कोडः == ९ { फलम् += "\\t"; }
+        अन्यथा यदि कोडः == ८ { फलम् += "\\b"; }
+        अन्यथा यदि कोडः == १२ { फलम् += "\\f"; }
+        अन्यथा यदि कोडः < ३२ { फलम् += "\\u" + षोडशपाठः(कोडः); }
+        अन्यथा { फलम् += पाठः[स्थानम्]; }
+        स्थानम् += १;
+    }
+    फलम् += "\"";
+    प्रत्यानय फलम्;
+}
+
+// Exactly four lowercase hex digits, like json.dumps' \uXXXX payloads.
+कार्य षोडशपाठः(मूल्यम्: पूर्णाङ्क) -> अक्षरमाला {
+    स्थापय अक्षराणि = "0123456789abcdef";
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय विभाजकः = ४०९६;
+    स्थापय परिवर्तनीय पुनः = मूल्यम्;
+    प्रति चरणः मध्ये ०..४ {
+        स्थापय अङ्कः = पुनः / विभाजकः;
+        फलम् += पाठखण्डः(अक्षराणि, अङ्कः, १);
+        पुनः = पुनः - अङ्कः * विभाजकः;
+        विभाजकः = विभाजकः / १६;
+    }
+    प्रत्यानय फलम्;
+}
+
+// Python str(int) for the (small, non-negative) manifest numbers.
+कार्य अङ्कपाठः(मूल्यम्: पूर्णाङ्क) -> अक्षरमाला {
+    यदि मूल्यम् == ० { प्रत्यानय "0"; }
+    स्थापय परिवर्तनीय शेषम् = मूल्यम्;
+    स्थापय परिवर्तनीय फलम् = "";
+    यावत् शेषम् > ० {
+        फलम् = पाठ्य.सङ्ख्याक्षर(४८ + शेषम् % १०) + फलम्;
+        शेषम् = शेषम् / १०;
+    }
+    प्रत्यानय फलम्;
+}
+
+// catalog.deva(): ASCII digits translated to Devanagari.
+कार्य देवपाठः(मूल्यम्: पूर्णाङ्क) -> अक्षरमाला {
+    यदि मूल्यम् == ० { प्रत्यानय "०"; }
+    स्थापय परिवर्तनीय शेषम् = मूल्यम्;
+    स्थापय परिवर्तनीय फलम् = "";
+    यावत् शेषम् > ० {
+        फलम् = पाठ्य.सङ्ख्याक्षर(२४०६ + शेषम् % १०) + फलम्;
+        शेषम् = शेषम् / १०;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य उल्टा(पाठः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स्थानम् = दैर्घ्य(पाठः) - १;
+    यावत् स्थानम् >= ० {
+        फलम् += पाठः[स्थानम्];
+        स्थानम् -= १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// Exact decimal string times a small integer (factorial values).
+कार्य दशमलवगुणनम्(पाठः: अक्षरमाला, गुणकः: पूर्णाङ्क) -> अक्षरमाला {
+    स्थापय परिवर्तनीय वाहकः = ०;
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स्थानम् = दैर्घ्य(पाठः) - १;
+    यावत् स्थानम् >= ० {
+        स्थापय अङ्कः = पाठ्य.अक्षरसङ्ख्या(पाठः[स्थानम्]) - ४८;
+        स्थापय योगः = अङ्कः * गुणकः + वाहकः;
+        फलम् += पाठ्य.सङ्ख्याक्षर(४८ + योगः % १०);
+        वाहकः = योगः / १०;
+        स्थानम् -= १;
+    }
+    यावत् वाहकः > ० {
+        फलम् += पाठ्य.सङ्ख्याक्षर(४८ + वाहकः % १०);
+        वाहकः = वाहकः / १०;
+    }
+    प्रत्यानय उल्टा(फलम्);
+}
+
+// Trial division by the primes already found.
+कार्य अभाज्यपरीक्षा(उम्मेदः: पूर्णाङ्क, अभाज्यानि: सूची<पूर्णाङ्क>) -> सत्यता {
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(अभाज्यानि) {
+        स्थापय भाजकः = अभाज्यानि[सूचकः];
+        यदि भाजकः * भाजकः > उम्मेदः { विच्छिन्दु; }
+        यदि उम्मेदः % भाजकः == ० { प्रत्यानय असत्य; }
+        सूचकः += १;
+    }
+    प्रत्यानय सत्य;
+}
+
+// Bit `स्थानम्` of `सूचकः` (0-based, least significant first).
+कार्य बिटपरीक्षा(सूचकः: पूर्णाङ्क, स्थानम्: पूर्णाङ्क) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय शेषम् = सूचकः;
+    स्थापय परिवर्तनीय चरणः = ०;
+    यावत् चरणः < स्थानम् {
+        शेषम् = शेषम् / २;
+        चरणः += १;
+    }
+    प्रत्यानय शेषम् % २;
+}
+
+// Markdown table-cell escaping used by the Python renderer.
+कार्य पाइपप्रतिस्थापनम्(पाठः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स्थानम् = ०;
+    यावत् स्थानम् < दैर्घ्य(पाठः) {
+        यदि पाठः[स्थानम्] == "|" { फलम् += "\\|"; }
+        अन्यथा { फलम् += पाठः[स्थानम्]; }
+        स्थानम् += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// One manifest entry at indent 4, fields in the Python order.
+// क्षेत्राणि = [name, source, namespace_source, member_source, family,
+//              returns, doc_en, doc_sa, example]
+कार्य प्रविष्टिखण्डः(क्षेत्राणि: सूची<अक्षरमाला>, परामर्शपाठः: अक्षरमाला, बन्धनपाठः: अक्षरमाला, अपेक्षितम्: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "    {\n";
+    फलम् += "      \"name\": " + जे_पलायनम्(क्षेत्राणि[०]) + ",\n";
+    फलम् += "      \"source\": " + जे_पलायनम्(क्षेत्राणि[१]) + ",\n";
+    फलम् += "      \"namespace_source\": " + जे_पलायनम्(क्षेत्राणि[२]) + ",\n";
+    फलम् += "      \"member_source\": " + जे_पलायनम्(क्षेत्राणि[३]) + ",\n";
+    फलम् += "      \"family\": " + जे_पलायनम्(क्षेत्राणि[४]) + ",\n";
+    फलम् += "      \"params\": " + परामर्शपाठः + ",\n";
+    फलम् += "      \"returns\": " + जे_पलायनम्(क्षेत्राणि[५]) + ",\n";
+    फलम् += "      \"provenance\": \"conventional\",\n";
+    फलम् += "      \"doc_en\": " + जे_पलायनम्(क्षेत्राणि[६]) + ",\n";
+    फलम् += "      \"doc_sa\": " + जे_पलायनम्(क्षेत्राणि[७]) + ",\n";
+    फलम् += "      \"example\": " + जे_पलायनम्(क्षेत्राणि[८]) + ",\n";
+    फलम् += "      \"binding\": " + बन्धनपाठः + ",\n";
+    फलम् += "      \"expected_example\": " + अपेक्षितम् + "\n";
+    फलम् += "    }";
+    प्रत्यानय फलम्;
+}
+
+// The markdown row for one entry.
+कार्य विवरणपङ्क्तिः(स्रोतः: अक्षरमाला, कुलम्: अक्षरमाला, वर्णनम्: अक्षरमाला, उदाहरणम्: अक्षरमाला) -> अक्षरमाला {
+    प्रत्यानय "| `" + स्रोतः + "` | `" + कुलम् + "` | " + पाइपप्रतिस्थापनम्(वर्णनम्) + " | `" + उदाहरणम् + "` |";
+}
+
+// All 1,153 entries, family by family, as catalog._build() COMPUTES them.
+कार्य प्रविष्टिनिर्माणम्() -> सूची<प्रविष्टिः> {
+    स्थापय फलम्: सूची<प्रविष्टिः> = [];
+    // primes: the first 300, by trial division.
+    स्थापय अभाज्यानि: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय उम्मेदः = २;
+    यावत् दैर्घ्य(अभाज्यानि) < ३०० {
+        यदि अभाज्यपरीक्षा(उम्मेदः, अभाज्यानि) { अभाज्यानि.योजय(उम्मेदः); }
+        उम्मेदः += १;
+    }
+    स्थापय परिवर्तनीय प्रधानसूचकः = ०;
+    यावत् प्रधानसूचकः < ३०० {
+        स्थापय सङ्ख्या = प्रधानसूचकः + १;
+        स्थापय प्रधानम् = अभाज्यानि[प्रधानसूचकः];
+        स्थापय सदस्यम् = "अभाज्य_" + देवपाठः(सङ्ख्या);
+        स्थापय स्रोतः = "अङ्क." + सदस्यम्;
+        स्थापय वर्णन_अङ्ग्ल = "Return the " + अङ्कपाठः(सङ्ख्या) + "th prime number (" + अङ्कपाठः(प्रधानम्) + ") in the PEACOCK indexed-prime command family.";
+        स्थापय वर्णनम् = "अभाज्यसंख्या " + देवपाठः(सङ्ख्या) + " (मूल्यम् " + देवपाठः(प्रधानम्) + ") प्रत्यानयति।";
+        स्थापय उदाहरणम् = स्रोतः + "()";
+        स्थापय बन्धनम् = "{\n        \"op\": \"nth_prime\",\n        \"n\": " + अङ्कपाठः(सङ्ख्या) + "\n      }";
+        स्थापय क्षेत्राणि = ["anka.abhaajya_" + अङ्कपाठः(सङ्ख्या), स्रोतः, "अङ्क", सदस्यम्, "primes", "I", वर्णन_अङ्ग्ल, वर्णनम्, उदाहरणम्];
+        फलम्.योजय(प्रविष्टिः(प्रविष्टिखण्डः(क्षेत्राणि, "[]", बन्धनम्, अङ्कपाठः(प्रधानम्)), विवरणपङ्क्तिः(स्रोतः, "primes", वर्णनम्, उदाहरणम्)));
+        प्रधानसूचकः += १;
+    }
+    // factorials 2..150, exact decimal strings.
+    स्थापय परिवर्तनीय तथ्यपाठः = "1";
+    स्थापय परिवर्तनीय तथ्यसङ्ख्या = २;
+    यावत् तथ्यसङ्ख्या <= १५० {
+        तथ्यपाठः = दशमलवगुणनम्(तथ्यपाठः, तथ्यसङ्ख्या);
+        स्थापय सदस्यम् = "क्रमगुणन_" + देवपाठः(तथ्यसङ्ख्या);
+        स्थापय स्रोतः = "अङ्क." + सदस्यम्;
+        स्थापय वर्णन_अङ्ग्ल = "Return " + अङ्कपाठः(तथ्यसङ्ख्या) + "! (the product 1*2*...*" + अङ्कपाठः(तथ्यसङ्ख्या) + ") as an arbitrary-precision integer.";
+        स्थापय वर्णनम् = "क्रमगुणनम् " + देवपाठः(तथ्यसङ्ख्या) + "! इत्यस्य मूल्यं प्रत्यानयति।";
+        स्थापय उदाहरणम् = स्रोतः + "()";
+        स्थापय बन्धनम् = "{\n        \"op\": \"factorial\",\n        \"n\": " + अङ्कपाठः(तथ्यसङ्ख्या) + "\n      }";
+        स्थापय क्षेत्राणि = ["anka.kramagunana_" + अङ्कपाठः(तथ्यसङ्ख्या), स्रोतः, "अङ्क", सदस्यम्, "factorials", "I", वर्णन_अङ्ग्ल, वर्णनम्, उदाहरणम्];
+        फलम्.योजय(प्रविष्टिः(प्रविष्टिखण्डः(क्षेत्राणि, "[]", बन्धनम्, तथ्यपाठः), विवरणपङ्क्तिः(स्रोतः, "factorials", वर्णनम्, उदाहरणम्)));
+        तथ्यसङ्ख्या += १;
+    }
+    // unit fractions 1/2..1/200.
+    स्थापय परिवर्तनीय भिन्नसङ्ख्या = २;
+    यावत् भिन्नसङ्ख्या <= २०० {
+        स्थापय सदस्यम् = "भिन्नाङ्क_" + देवपाठः(भिन्नसङ्ख्या);
+        स्थापय स्रोतः = "अङ्क." + सदस्यम्;
+        स्थापय वर्णन_अङ्ग्ल = "Return the unit fraction 1/" + अङ्कपाठः(भिन्नसङ्ख्या) + " as a binary64 Float.";
+        स्थापय वर्णनम् = "एकभागम् १/" + देवपाठः(भिन्नसङ्ख्या) + " दशमलवरूपेण प्रत्यानयति।";
+        स्थापय उदाहरणम् = स्रोतः + "()";
+        स्थापय बन्धनम् = "{\n        \"op\": \"unit_fraction\",\n        \"n\": " + अङ्कपाठः(भिन्नसङ्ख्या) + "\n      }";
+        स्थापय क्षेत्राणि = ["anka.bhinnanka_" + अङ्कपाठः(भिन्नसङ्ख्या), स्रोतः, "अङ्क", सदस्यम्, "unit-fractions", "F", वर्णन_अङ्ग्ल, वर्णनम्, उदाहरणम्];
+        फलम्.योजय(प्रविष्टिः(प्रविष्टिखण्डः(क्षेत्राणि, "[]", बन्धनम्, पाठ्यीकरण(१.० / दशमलवीकरण(भिन्नसङ्ख्या))), विवरणपङ्क्तिः(स्रोतः, "unit-fractions", वर्णनम्, उदाहरणम्)));
+        भिन्नसङ्ख्या += १;
+    }
+    // radicals √2..√250.
+    स्थापय परिवर्तनीय मूलसङ्ख्या = २;
+    यावत् मूलसङ्ख्या <= २५० {
+        स्थापय सदस्यम् = "अङ्कमूल_" + देवपाठः(मूलसङ्ख्या);
+        स्थापय स्रोतः = "अङ्क." + सदस्यम्;
+        स्थापय वर्णन_अङ्ग्ल = "Return the principal square root of " + अङ्कपाठः(मूलसङ्ख्या) + " as a binary64 Float.";
+        स्थापय वर्णनम् = देवपाठः(मूलसङ्ख्या) + " इत्यस्य धनात्मकं वर्गमूलं प्रत्यानयति।";
+        स्थापय उदाहरणम् = स्रोतः + "()";
+        स्थापय बन्धनम् = "{\n        \"op\": \"radical\",\n        \"n\": " + अङ्कपाठः(मूलसङ्ख्या) + "\n      }";
+        स्थापय क्षेत्राणि = ["anka.ankamoola_" + अङ्कपाठः(मूलसङ्ख्या), स्रोतः, "अङ्क", सदस्यम्, "radicals", "F", वर्णन_अङ्ग्ल, वर्णनम्, उदाहरणम्];
+        फलम्.योजय(प्रविष्टिः(प्रविष्टिखण्डः(क्षेत्राणि, "[]", बन्धनम्, पाठ्यीकरण(दशमलवीकरण(मूलसङ्ख्या) ** ०.५)), विवरणपङ्क्तिः(स्रोतः, "radicals", वर्णनम्, उदाहरणम्)));
+        मूलसङ्ख्या += १;
+    }
+    // truth functions 0..255; the example call (सत्य, असत्य, सत्य) is
+    // input position 5 (4+0+1), so the expected value is bit 5.
+    स्थापय परामर्शपाठः = "[\n        [\n          \"a\",\n          \"B\"\n        ],\n        [\n          \"b\",\n          \"B\"\n        ],\n        [\n          \"c\",\n          \"B\"\n        ]\n      ]";
+    स्थापय परिवर्तनीय सत्यसूचकः = ०;
+    यावत् सत्यसूचकः < २५६ {
+        स्थापय परिवर्तनीय बिटपाठः = "";
+        स्थापय परिवर्तनीय बिटस्थानम् = ०;
+        यावत् बिटस्थानम् < ८ {
+            यदि बिटपरीक्षा(सत्यसूचकः, बिटस्थानम्) == १ { बिटपाठः += "१"; }
+            अन्यथा { बिटपाठः += "०"; }
+            बिटस्थानम् += १;
+        }
+        स्थापय सदस्यम् = "सत्यत्रिक_" + देवपाठः(सत्यसूचकः);
+        स्थापय स्रोतः = "तर्क." + सदस्यम्;
+        स्थापय वर्णन_अङ्ग्ल = "Evaluate ternary Boolean truth table #" + अङ्कपाठः(सत्यसूचकः) + ": bits " + बिटपाठः + " for input order (F,F,F)..(T,T,T).";
+        स्थापय वर्णनम् = "त्रिचरसत्यफलम् " + देवपाठः(सत्यसूचकः) + " (सत्यसारणी " + बिटपाठः + ") त्रीणि सत्यतामूल्यानि गृहीत्वा फलं प्रत्यानयति।";
+        स्थापय उदाहरणम् = स्रोतः + "(सत्य, असत्य, सत्य)";
+        स्थापय बन्धनम् = "{\n        \"op\": \"truth3\",\n        \"index\": " + अङ्कपाठः(सत्यसूचकः) + "\n      }";
+        स्थापय क्षेत्राणि = ["tarka.satyatrika_" + अङ्कपाठः(सत्यसूचकः), स्रोतः, "तर्क", सदस्यम्, "truth-functions", "B", वर्णन_अङ्ग्ल, वर्णनम्, उदाहरणम्];
+        स्थापय परिवर्तनीय अपेक्षितम् = "false";
+        यदि बिटपरीक्षा(सत्यसूचकः, ५) == १ { अपेक्षितम् = "true"; }
+        फलम्.योजय(प्रविष्टिः(प्रविष्टिखण्डः(क्षेत्राणि, परामर्शपाठः, बन्धनम्, अपेक्षितम्), विवरणपङ्क्तिः(स्रोतः, "truth-functions", वर्णनम्, उदाहरणम्)));
+        सत्यसूचकः += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+कार्य जेसनपाठः(प्रविष्टयः: सूची<प्रविष्टिः>) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "{\n";
+    फलम् += "  \"about\": \"Expanded PEACOCK native command catalog (0.16.0). Generated by tools/generate_command_catalog.सूत्र and checked by tools/verify_command_catalog.py.\",\n";
+    फलम् += "  \"schema\": 1,\n";
+    फलम् += "  \"checked\": \"2026-12-23\",\n";
+    फलम् += "  \"new_command_count\": " + अङ्कपाठः(दैर्घ्य(प्रविष्टयः)) + ",\n";
+    फलम् += "  \"root_native_count_before_expansion\": 174,\n";
+    फलम् += "  \"total_native_count\": " + अङ्कपाठः(१७४ + दैर्घ्य(प्रविष्टयः)) + ",\n";
+    फलम् += "  \"family_counts\": {\n";
+    फलम् += "    \"primes\": 300,\n";
+    फलम् += "    \"factorials\": 149,\n";
+    फलम् += "    \"unit-fractions\": 199,\n";
+    फलम् += "    \"radicals\": 249,\n";
+    फलम् += "    \"truth-functions\": 256\n";
+    फलम् += "  },\n";
+    फलम् += "  \"boundary\": " + जे_पलायनम्("The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler now resolves every expanded command natively (the Devanagari index is passed as a compile-time constant to a PEACOCK runtime function), with one documented signature difference: क्रमगुणन returns exact decimal text instead of an arbitrary-precision integer. See docs/sankalak.md and tests/integration/test_native_catalog.py.") + ",\n";
+    फलम् += "  \"provenance_note\": " + जे_पलायनम्("All entries are labeled conventional: the operations are standard modern mathematics (primality, factorials, unit fractions, radicals, truth-functional Boolean logic) and the Sanskrit technical names/catalog are assigned by PEACOCK, not attributed to a historical text.") + ",\n";
+    फलम् += "  \"commands\": [\n";
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(प्रविष्टयः) {
+        यदि सूचकः > ० { फलम् += ",\n"; }
+        फलम् += प्रविष्टयः[सूचकः].जेसनखण्डः;
+        सूचकः += १;
+    }
+    फलम् += "\n  ]\n}\n";
+    प्रत्यानय फलम्;
+}
+
+// render_doc(payload)
+कार्य विवरणपाठः(प्रविष्टयः: सूची<प्रविष्टिः>) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    फलम् += "# Expanded native command catalog\n";
+    फलम् += "\n";
+    फलम् += "Generated by `tools/generate_command_catalog.सूत्र`; machine-readable data is in\n";
+    फलम् += "[`research/commands.json`](commands.json). The catalog is implemented by\n";
+    फलम् += "`peacock/math/catalog.py`, registered in `peacock/compiler/builtins.py`, and\n";
+    फलम् += "dispatched by `peacock/runtime/native.py`.\n";
+    फलम् += "\n";
+    फलम् += "- New commands in this release: **" + अङ्कपाठः(दैर्घ्य(प्रविष्टयः)) + "**\n";
+    फलम् += "- Original catalog entries preserved: **174**\n";
+    फलम् += "- Total native commands in the Python reference catalog: **" + अङ्कपाठः(१७४ + दैर्घ्य(प्रविष्टयः)) + "** (over 1,000)\n";
+    फलम् += "\n";
+    फलम् += "## Honest boundary\n";
+    फलम् += "\n";
+    फलम् += "The Python reference compiler, type checker and VM implement all entries. The standalone सङ्कलक compiler now resolves every expanded command natively (the Devanagari index is passed as a compile-time constant to a PEACOCK runtime function), with one documented signature difference: क्रमगुणन returns exact decimal text instead of an arbitrary-precision integer. See docs/sankalak.md and tests/integration/test_native_catalog.py.\n";
+    फलम् += "\n";
+    फलम् += "The original 174 entries include aliases and overloads counted as separate\n";
+    फलम् += "catalog keys; the expanded families below are pairwise distinct in name,\n";
+    फलम् += "definition, signature and behaviour within each family.  No entry is a\n";
+    फलम् += "placeholder or a duplicate operation.\n";
+    फलम् += "\n";
+    फलम् += "## Provenance\n";
+    फलम् += "\n";
+    फलम् += "All entries are labeled conventional: the operations are standard modern mathematics (primality, factorials, unit fractions, radicals, truth-functional Boolean logic) and the Sanskrit technical names/catalog are assigned by PEACOCK, not attributed to a historical text.\n";
+    फलम् += "Sources for the historical background used elsewhere in the mathematics\n";
+    फलम् += "programme are recorded in [primary-texts.md](primary-texts.md).\n";
+    फलम् += "\n";
+    फलम् += "## Families\n";
+    फलम् += "\n";
+    फलम् += "| Internal family | Count | Namespace | Operation | Signature |\n";
+    फलम् += "|---|---:|---|---|---|\n";
+    फलम् += "| `primes` | 300 | अङ्क (`anka`) | nth prime p_n (1-indexed) | `() -> पूर्णाङ्क` |\n";
+    फलम् += "| `factorials` | 149 | अङ्क (`anka`) | n! for n = 2..150 | `() -> पूर्णाङ्क` |\n";
+    फलम् += "| `unit-fractions` | 199 | अङ्क (`anka`) | 1/n for n = 2..200 | `() -> दशमलव` |\n";
+    फलम् += "| `radicals` | 249 | अङ्क (`anka`) | principal √n for n = 2..250 | `() -> दशमलव` |\n";
+    फलम् += "| `truth-functions` | 256 | तर्क (`tarka`) | all 256 ternary Boolean truth tables | `(अ, ब, च: सत्यता) -> सत्यता` |\n";
+    फलम् += "\n";
+    फलम् += "## Per-command Sanskrit documentation and examples\n";
+    फलम् += "\n";
+    फलम् += "Every row below has a unique Sanskrit source name, a Sanskrit description\n";
+    फलम् += "and a Sanskrit source example.  Signature type codes in the JSON manifest are\n";
+    फलम् += "`I` (पूर्णाङ्क), `F` (दशमलव), `B` (सत्यता).\n";
+    फलम् += "\n";
+    फलम् += "| Source name | Family | Sanskrit description | Example |\n";
+    फलम् += "|---|---|---|---|\n";
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(प्रविष्टयः) {
+        फलम् += प्रविष्टयः[सूचकः].विवरणपङ्क्तिः + "\n";
+        सूचकः += १;
+    }
+    फलम् += "\n";
+    फलम् += "## Automated checks\n";
+    फलम् += "\n";
+    फलम् += "The [symbol registry](symbols.md) counts mathematical symbols separately from callable commands.\n";
+    फलम् += "\n";
+    फलम् += "```sh\n";
+    फलम् += "native-build/sankalak tools/generate_command_catalog.सूत्र -o native/generate-command-catalog\n";
+    फलम् += "./native/generate-command-catalog --check\n";
+    फलम् += "python tools/verify_command_catalog.py\n";
+    फलम् += "python -m unittest tests.unit.test_command_catalog -q\n";
+    फलम् += "```\n";
+    फलम् += "\n";
+    फलम् += "`verify_command_catalog.py` checks every command for signature registration,\n";
+    फलम् += "Sanskrit source round-trip, documentation, an executable success value computed\n";
+    फलम् += "independently, a rejected wrong-arity call, a rejected wrong-type call where\n";
+    फलम् += "applicable, compile-time acceptance of every example, and pairwise-distinct\n";
+    फलम् += "semantics within each family.  Representative end-to-end execution tests are in\n";
+    फलम् += "`tests/unit/test_command_catalog.py` and `examples/math/`.  The standalone सङ्कलक compiler implements all five families natively\n";
+    फलम् += "(1,153 commands, verified command by command in\n";
+    फलम् += "`tests/integration/test_native_catalog.py`).\n";
+    प्रत्यानय फलम्;
+}
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय तर्काः = प्रक्रिया.तर्कावली();
+    स्थापय परिवर्तनीय लेखनविधिः = असत्य;
+    स्थापय परिवर्तनीय परीक्षाविधिः = असत्य;
+    प्रति तर्कः मध्ये तर्काः {
+        यदि तर्कः == "--write" { लेखनविधिः = सत्य; }
+        अन्यथा यदि तर्कः == "--check" { परीक्षाविधिः = सत्य; }
+        अन्यथा {
+            प्रक्रिया.त्रुटिलेखनम्("अज्ञातस्तर्कः: " + तर्कः + "\n");
+            प्रक्रिया.निर्गमनम्(२);
+        }
+    }
+    यदि लेखनविधिः == परीक्षाविधिः {
+        प्रक्रिया.त्रुटिलेखनम्("उपयोगः: generate-command-catalog (--write|--check)\n");
+        प्रक्रिया.निर्गमनम्(२);
+    }
+    स्थापय प्रविष्टयः = प्रविष्टिनिर्माणम्();
+    स्थापय जेसनम् = जेसनपाठः(प्रविष्टयः);
+    स्थापय विवरणम् = विवरणपाठः(प्रविष्टयः);
+    यदि लेखनविधिः {
+        सञ्चय.पाठ्यलेखन("research/commands.json", जेसनम्);
+        प्रक्रिया.लेखनम्("wrote research/commands.json (" + अङ्कपाठः(दैर्घ्य(प्रविष्टयः)) + " new commands, " + अङ्कपाठः(१७४ + दैर्घ्य(प्रविष्टयः)) + " total)\n");
+        सञ्चय.पाठ्यलेखन("research/commands.md", विवरणम्);
+        प्रक्रिया.लेखनम्("wrote research/commands.md\n");
+    } अन्यथा {
+        स्थापय परिवर्तनीय वर्तमानजेसन = "";
+        यदि सञ्चय.अस्ति("research/commands.json") { वर्तमानजेसन = सञ्चय.पाठ्यपठन("research/commands.json"); }
+        स्थापय परिवर्तनीय वर्तमानविवरण = "";
+        यदि सञ्चय.अस्ति("research/commands.md") { वर्तमानविवरण = सञ्चय.पाठ्यपठन("research/commands.md"); }
+        यदि वर्तमानजेसन != जेसनम् वा वर्तमानविवरण != विवरणम् {
+            प्रक्रिया.त्रुटिलेखनम्("command catalog is out of date; regenerate with tools/generate_command_catalog.सूत्र\n");
+            प्रक्रिया.निर्गमनम्(१);
+        }
+        प्रक्रिया.लेखनम्("command catalog up to date (" + अङ्कपाठः(दैर्घ्य(प्रविष्टयः)) + " new, " + अङ्कपाठः(१७४ + दैर्घ्य(प्रविष्टयः)) + " total)\n");
+    }
+}

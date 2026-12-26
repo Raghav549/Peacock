@@ -3,8 +3,8 @@
 # evidence         2 files     648 lines
 # fixture          3 files     791 lines
 # generated        1 files    5771 lines
-# legacy         112 files   34621 lines
-# legacy-test     87 files   14163 lines
+# legacy         111 files   34455 lines
+# legacy-test     87 files   14177 lines
 # platform         8 files     366 lines
 202 legacy benchmarks/differential.py
 8 legacy bin/peacock
@@ -204,7 +204,7 @@
 1 legacy-test tests/unit/__init__.py
 42 legacy-test tests/unit/test_algorithm_registry.py
 36 legacy-test tests/unit/test_bug_registry.py
-89 legacy-test tests/unit/test_command_catalog.py
+103 legacy-test tests/unit/test_command_catalog.py
 101 legacy-test tests/unit/test_diagnostics.py
 144 legacy-test tests/unit/test_documentation.py
 48 legacy-test tests/unit/test_independence_audit.py
@@ -213,9 +213,8 @@
 272 legacy-test tests/unit/test_vyakarana.py
 519 evidence tools/evidence/elfrun.py
 129 evidence tools/evidence/wipe_patterns.py
-170 legacy tools/generate_command_catalog.py
 612 legacy tools/generate_symbol_registry.py
-591 legacy tools/independence_audit.py
+595 legacy tools/independence_audit.py
 53 legacy tools/test_native_editor.cjs
 233 legacy tools/verify_command_catalog.py
 304 legacy tools/verify_symbol_registry.py

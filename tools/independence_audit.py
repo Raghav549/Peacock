@@ -58,12 +58,12 @@ def run_check(args: list[str]) -> bool:
     return finished.returncode == 0
 
 
-def linguist_grammar_current() -> bool:
-    # tools/generate_grammar.py was replaced by the native
-    # tools/generate_grammar.सूत्र; seed-build it with the checked-in
-    # compiler (Linux x86-64) and run --check, mirroring
-    # tests/unit/test_documentation.py.  On other platforms the seed
-    # cannot run, so the check is vacuous there.
+def seed_built_check(source: str, args: list[str]) -> bool:
+    # The Python generators were replaced by native .सूत्र tools;
+    # seed-build the source with the checked-in compiler (Linux
+    # x86-64) and run it, mirroring tests/unit/test_documentation.py.
+    # On other platforms the seed cannot run, so the check is
+    # vacuous there.
     if sys.platform != "linux" or platform.machine() not in ("x86_64", "AMD64"):
         return True
     with tempfile.TemporaryDirectory() as tmp:
@@ -71,16 +71,20 @@ def linguist_grammar_current() -> bool:
         seed.write_bytes(gzip.decompress(
             (ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
         seed.chmod(0o755)
-        generator = Path(tmp) / "generate_grammar"
+        tool = Path(tmp) / "native-tool"
         built = subprocess.run(
-            [str(seed), "tools/generate_grammar.सूत्र", "-o", str(generator)],
+            [str(seed), source, "-o", str(tool)],
             cwd=ROOT, capture_output=True, text=True, check=False)
         if built.returncode != 0:
             return False
         generated = subprocess.run(
-            [str(generator), "--check"], cwd=ROOT,
+            [str(tool), *args], cwd=ROOT,
             capture_output=True, text=True, check=False)
         return generated.returncode == 0
+
+
+def linguist_grammar_current() -> bool:
+    return seed_built_check("tools/generate_grammar.सूत्र", ["--check"])
 
 
 def iter_files() -> list[Path]:
@@ -382,7 +386,7 @@ def collect_audit() -> dict:
             "symbol_registry_verifier": run_check(["tools/verify_symbol_registry.py"]),
             "command_catalog_verifier": run_check(["tools/verify_command_catalog.py"]),
             "symbol_registry_generator_current": run_check(["tools/generate_symbol_registry.py", "--check"]),
-            "command_catalog_generator_current": run_check(["tools/generate_command_catalog.py", "--check"]),
+            "command_catalog_generator_current": seed_built_check("tools/generate_command_catalog.सूत्र", ["--check"]),
             "linguist_grammar_current": linguist_grammar_current(),
         },
         "documented_boundaries": [

@@ -1,6 +1,10 @@
+import gzip
+import platform
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from peacock.compiler import builtins as B
 from peacock.compiler.pipeline import compile_source
@@ -11,11 +15,21 @@ from tests.support import REPO_ROOT, compile_errors, run_source
 
 class CommandCatalogTests(unittest.TestCase):
     def test_generated_catalog_files_are_current(self):
-        finished = subprocess.run(
-            [sys.executable, "tools/generate_command_catalog.py", "--check"],
-            cwd=REPO_ROOT, text=True, capture_output=True,
-        )
-        self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
+        # The catalog is regenerated natively by
+        # tools/generate_command_catalog.सूत्र; build it with the
+        # checked-in seed compiler and run --check.
+        if sys.platform == "linux" and platform.machine() in ("x86_64", "AMD64"):
+            with tempfile.TemporaryDirectory() as tmp:
+                seed_path = Path(tmp) / "sankalak"
+                seed_path.write_bytes(gzip.decompress(
+                    (REPO_ROOT / "bootstrap/native/sankalak-linux-x86_64.gz").read_bytes()))
+                seed_path.chmod(0o755)
+                generator = Path(tmp) / "generate_command_catalog"
+                subprocess.run([str(seed_path), "tools/generate_command_catalog.सूत्र", "-o", str(generator)],
+                               cwd=REPO_ROOT, check=True, capture_output=True, text=True)
+                finished = subprocess.run([str(generator), "--check"],
+                                          cwd=REPO_ROOT, text=True, capture_output=True)
+                self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
 
     def test_independent_verifier_passes(self):
         finished = subprocess.run(
