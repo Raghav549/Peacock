@@ -182,6 +182,24 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/kunchika.सूत्�
     esac
 )
 
+# प्रक्रिया.स्मृतिमार्जनम्(): wiping free memory and the dead stack must leave
+# live data, the free lists and the callers' frames intact, on every target.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/wipe.सूत्र" "${library[@]}" -o "$out/wipe$ext"
+(cd "$out" && native_exec "./wipe$ext")
+
+# गूढलेख against 452 seeded cases whose expected values were computed by
+# independent implementations (tests/fixtures/crypto/generate.py).  Only the
+# checked-in fixture file is read here; no other language runs.
+native_exec "$compiler" "${target_args[@]}" "$root/tests/native/differential.सूत्र" "${library[@]}" -o "$out/differential$ext"
+(
+    cd "$out"
+    rm -rf crypto-fixtures
+    mkdir crypto-fixtures
+    cp "$root/tests/fixtures/crypto/differential.txt" crypto-fixtures/
+    native_exec "./differential$ext" | tee differential.out
+    grep -q "(452 " differential.out
+)
+
 # बीजकोश: the native `.बीज` container.  Versions 1 and 2 must equal the legacy
 # writer byte for byte (checked-in fixtures); version 3 must equal the
 # independent reference and reject modified, truncated, reordered, spliced
@@ -234,4 +252,4 @@ native_exec "$compiler" "${target_args[@]}" "$root/tools/beej.सूत्र" "
     cmp beej-fixtures/payload.json beej-legacy.out
 )
 
-echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, cryptography, signing-tool, and artifact regressions: ok ($target)"
+echo "native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, cryptography, memory-wipe, differential, signing-tool, and artifact regressions: ok ($target)"
