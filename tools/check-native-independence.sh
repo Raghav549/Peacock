@@ -138,7 +138,6 @@ shells/android/app/src/main/cpp/peacock_jni.c
 shells/desktop/main.c
 shells/ios/PeacockBridge.h
 shells/ios/PeacockRunner.h
-tools/build_playground.py
 tools/embed_grammar.py
 tools/evidence/elfrun.py
 tools/evidence/wipe_patterns.py

@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **595** (31,441,799 bytes)
-- Python files: **197**
-- PEACOCK `.सूत्र` files: **159**
+- Files scanned: **595** (31,616,735 bytes)
+- Python files: **196**
+- PEACOCK `.सूत्र` files: **160**
 - C/C++ header/source files: **14**
 - Markdown files: **98**
 - JSON data files: **16**
@@ -21,8 +21,8 @@ repository, and `--check` in CI to detect drift.
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
 | `tests_python` | 90 | 14,939 |
-| `tools_python` | 11 | 3,127 |
-| `peacock_sources_total` | 159 | 46,006 |
+| `tools_python` | 10 | 3,104 |
+| `peacock_sources_total` | 160 | 46,358 |
 | `peacock_sources_portable` | 29 | 13,334 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
 | `peacock_sources_sankalak` | 23 | 13,077 |

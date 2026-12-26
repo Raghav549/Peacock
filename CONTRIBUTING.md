@@ -12,7 +12,7 @@ The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEA
 
 ## Native changes
 
-Run `python -m unittest tests.integration.test_bootstrap_compiler -v` with cc or PEACOCK_ZIG available. Regenerate the seed after compiler changes and compare successive emissions using the [build instructions](bootstrap/README.md). After changing packaged interpreter files run `python tools/build_playground.py` and test `tests.integration.test_playground_archive`.
+Run `python -m unittest tests.integration.test_bootstrap_compiler -v` with cc or PEACOCK_ZIG available. Regenerate the seed after compiler changes and compare successive emissions using the [build instructions](bootstrap/README.md). After changing packaged interpreter files rebuild the playground archive with the native builder (`sankalak tools/build_playground.सूत्र -o build-playground`, then `./build-playground` from the repository root) and test `tests.integration.test_playground_archive`.
 
 Thank you for contributing! Use the [issue templates](https://github.com/Raghav549/Peacock/issues/new/choose)
 (bug · feature · question) and the pull request template — every PR should keep
