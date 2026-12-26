@@ -10,20 +10,20 @@
       "lines": 1087
     },
     "peacock_sources_portable": {
-      "files": 24,
-      "lines": 9481
+      "files": 28,
+      "lines": 12084
     },
     "peacock_sources_sankalak": {
-      "files": 20,
-      "lines": 10005
+      "files": 22,
+      "lines": 11028
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 126,
-      "lines": 30364
+      "files": 148,
+      "lines": 39244
     },
     "peacock_sources_website": {
       "files": 2,
@@ -34,25 +34,25 @@
       "lines": 30120
     },
     "tests_python": {
-      "files": 87,
-      "lines": 14054
+      "files": 90,
+      "lines": 14845
     },
     "tools_python": {
-      "files": 11,
-      "lines": 2704
+      "files": 13,
+      "lines": 3362
     }
   },
-  "bytes_total": 24196737,
+  "bytes_total": 29909311,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
       "setuptools>=61"
     ],
     "pyproject_runtime_dependencies": [],
-    "sankalak_native_seed_bytes": 85491,
+    "sankalak_native_seed_bytes": 123865,
     "sankalak_native_seed_present": true,
-    "sankalak_source_files": 20,
-    "sankalak_source_lines": 10005
+    "sankalak_source_files": 22,
+    "sankalak_source_lines": 11028
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -64,6 +64,10 @@
   "extensions": {
     "(none)": {
       "bytes": 43221,
+      "files": 8
+    },
+    ".beej": {
+      "bytes": 2790,
       "files": 8
     },
     ".bib": {
@@ -87,7 +91,7 @@
       "files": 3
     },
     ".gz": {
-      "bytes": 85491,
+      "bytes": 123865,
       "files": 1
     },
     ".html": {
@@ -95,7 +99,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 9374247,
+      "bytes": 13316522,
       "files": 8
     },
     ".java": {
@@ -107,16 +111,16 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3797528,
-      "files": 15
+      "bytes": 3799013,
+      "files": 16
     },
     ".m": {
       "bytes": 1825,
       "files": 1
     },
     ".md": {
-      "bytes": 1129093,
-      "files": 94
+      "bytes": 1228420,
+      "files": 98
     },
     ".plist": {
       "bytes": 1284,
@@ -131,12 +135,12 @@
       "files": 3
     },
     ".py": {
-      "bytes": 2109537,
-      "files": 196
+      "bytes": 2184732,
+      "files": 201
     },
     ".sh": {
-      "bytes": 28482,
-      "files": 12
+      "bytes": 67477,
+      "files": 16
     },
     ".svg": {
       "bytes": 6870,
@@ -151,15 +155,15 @@
       "files": 1
     },
     ".txt": {
-      "bytes": 2359,
-      "files": 3
+      "bytes": 249324,
+      "files": 6
     },
     ".xml": {
       "bytes": 595,
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 14069,
+      "bytes": 14981,
       "files": 8
     },
     ".zip": {
@@ -167,11 +171,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 3902847,
-      "files": 126
+      "bytes": 5169103,
+      "files": 148
     }
   },
-  "files_total": 547,
+  "files_total": 594,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -208,7 +212,7 @@
     "signatures_total": 1330
   },
   "portable_library": {
-    "embedded_module_count": 20,
+    "embedded_module_count": 24,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -229,9 +233,13 @@
       "प्राचीनगणितम्",
       "सङ्केतसूची",
       "सङ्ख्यमात्रिका",
-      "रक्षासङ्केत"
+      "गूढलेख",
+      "रक्षासङ्केत",
+      "बीजकोश",
+      "सूक्ष्माङ्क",
+      "अष्टकक्रम"
     ],
-    "library_inc_bytes": 2261498,
+    "library_inc_bytes": 2539950,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -245,22 +253,25 @@
       "train"
     ],
     "portable_missing_importable_modules": [],
-    "portable_module_count": 24,
+    "portable_module_count": 28,
     "portable_modules": [
       "attention",
       "depth",
       "render",
       "train",
       "अभिकर्तृ",
+      "अष्टकक्रम",
       "आलेखम्",
       "गणनयन्त्र",
       "गति",
+      "गूढलेख",
       "चित्र",
       "तन्त्रजाल",
       "त्रिअयाम",
       "दृश्य",
       "ध्यानम्",
       "प्राचीनगणितम्",
+      "बीजकोश",
       "भिन्नाङ्क",
       "महासङ्ख्या",
       "मात्रिकाः",
@@ -270,6 +281,7 @@
       "शिक्षणम्",
       "सङ्केतसूची",
       "सङ्ख्यमात्रिका",
+      "सूक्ष्माङ्क",
       "सेवक"
     ],
     "portable_not_embedded": [
@@ -280,13 +292,23 @@
     ]
   },
   "python_imports": {
-    "third_party_module_count": 1,
+    "third_party_module_count": 4,
     "third_party_modules": {
+      "capstone": [
+        "tools/evidence/elfrun.py"
+      ],
+      "cryptography": [
+        "tests/fixtures/crypto/generate.py",
+        "tools/evidence/wipe_patterns.py"
+      ],
       "torch": [
         "assistant/neural.py"
+      ],
+      "unicorn": [
+        "tools/evidence/elfrun.py"
       ]
     },
-    "total_import_statements": 1286
+    "total_import_statements": 1328
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,
@@ -382,7 +404,7 @@
       "win32": 1
     },
     "static_skip_decorators": 28,
-    "test_files": 87,
+    "test_files": 90,
     "test_methods": 1021
   },
   "verifier_checks": {

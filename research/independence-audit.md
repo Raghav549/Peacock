@@ -8,24 +8,24 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **547** (24,196,737 bytes)
-- Python files: **196**
-- PEACOCK `.सूत्र` files: **126**
+- Files scanned: **594** (29,909,311 bytes)
+- Python files: **201**
+- PEACOCK `.सूत्र` files: **148**
 - C/C++ header/source files: **20**
-- Markdown files: **94**
-- JSON data files: **15**
+- Markdown files: **98**
+- JSON data files: **16**
 
 ### Source areas
 
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,120 |
-| `tests_python` | 87 | 14,054 |
-| `tools_python` | 11 | 2,704 |
-| `peacock_sources_total` | 126 | 30,364 |
-| `peacock_sources_portable` | 24 | 9,481 |
+| `tests_python` | 90 | 14,845 |
+| `tools_python` | 13 | 3,362 |
+| `peacock_sources_total` | 148 | 39,244 |
+| `peacock_sources_portable` | 28 | 12,084 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
-| `peacock_sources_sankalak` | 20 | 10,005 |
+| `peacock_sources_sankalak` | 22 | 11,028 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
 | `c_and_h_sources` | 20 | 11,688 |
@@ -112,25 +112,28 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` files: **24**
-- Modules embedded by `tools/embed_native.sh`: **20**
+- `bootstrap/portable` files: **28**
+- Modules embedded by `tools/embed_native.sh`: **24**
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,261,498 bytes**
+- `bootstrap/library.inc` size: **2,539,950 bytes**
 
 ## External dependency inventory
 
 - `pyproject.toml` runtime dependencies: **[]**
 - Build-system requirements: **['setuptools>=61']**
-- Third-party Python imports found by AST scan: **1**
+- Third-party Python imports found by AST scan: **4**
+  - `capstone` in `tools/evidence/elfrun.py`
+  - `cryptography` in `tests/fixtures/crypto/generate.py`, `tools/evidence/wipe_patterns.py`
   - `torch` in `assistant/neural.py`
-- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (85,491 bytes)
-- सङ्कलक source: **20 files, 10,005 lines**
+  - `unicorn` in `tools/evidence/elfrun.py`
+- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (123,865 bytes)
+- सङ्कलक source: **22 files, 11,028 lines**
 
 ## Test inventory (static)
 
-- Test files: **87**; test methods: **1021**
+- Test files: **90**; test methods: **1021**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.

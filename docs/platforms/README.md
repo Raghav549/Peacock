@@ -1,6 +1,6 @@
 # Platform hosts and native shells
 
-The native release matrix builds Linux x64 with GCC, macOS ARM64 with Clang on macOS 26 targeting 15.0 and Windows x64 with GCC. The [workflow](../../.github/workflows/native-preview.yml) tests extracted PKB files. The separate [सङ्कलक](../sankalak.md) fixed point targets Linux x86-64.
+The native release matrix builds Linux x64 with GCC, macOS ARM64 with Clang on macOS 26 targeting 15.0 and Windows x64 with GCC. The [workflow](../../.github/workflows/native-preview.yml) tests extracted PKB files. The separate [सङ्कलक](../sankalak.md) compiler reaches its fixed point on Linux x86-64 and cross-compiles to Linux, Windows and macOS on x86-64 and ARM64; its regression runner is executed on hosted runners for all six by the [Native self-hosted workflow](../../.github/workflows/native-selfhosted.yml).
 
 The historical native build was exercised on Windows x64 using PowerShell 7 and Zig 0.14.1. The current [Make targets](../../bootstrap/README.md) are exercised in Linux integration tests; historical Windows PowerShell evidence is not evidence of every POSIX toolchain. Display backends and language compiler support are independent.
 

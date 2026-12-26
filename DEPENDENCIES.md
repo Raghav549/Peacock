@@ -78,6 +78,13 @@ point criteria are met. Do not label components self-hosted merely because a
 
 ## Native compiler boundary (सङ्कलक)
 
+- Evidence tools under `tools/evidence/` need Python 3 with `unicorn`, `capstone` and
+  `cryptography`. Fixture generators under `tests/fixtures/` need Python 3, and the
+  cryptography one needs `cryptography`. Neither is used by the build or by
+  `tests/native/run.sh`; the generated fixtures are checked in.
+- The native library `गूढलेख`, the `.बीज` container `बीजकोश`, `सूक्ष्माङ्क`, and the tools
+  `kunchika` and `beej` are PEACOCK source compiled by `सङ्कलक`. They use the bitwise and
+  modular operator words, which the Python reference and the C VM do not implement.
 - Rebuilding the self-hosted compiler and its static Linux x86-64 executables uses the checked-in
   native seed `bootstrap/native/sankalak-linux-x86_64.gz` with bash, gzip and coreutils. The
   resulting binaries need no C compiler, Python, libc, assembler or dynamic loader. On

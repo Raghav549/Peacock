@@ -21,7 +21,10 @@ out=$(cd "$out" && pwd)
 
 # Start with the checked-in native seed and perform the complete stage 0/1/2/3
 # fixed-point build.  No C compiler or host-language interpreter is used here.
-/bin/bash "$root/tools/native-compiler.sh" "$out/bootstrap"
+# --require-current-seed: the checked-in seed must be exactly the bare fixed
+# point of the compiler sources at this commit, so the binary seed can never
+# drift from the source it claims to come from.
+/bin/bash "$root/tools/native-compiler.sh" "$out/bootstrap" --require-current-seed
 compiler=$out/bootstrap/sankalak
 
 # Keep the target compilers free of the optional portable library.  Tests pass

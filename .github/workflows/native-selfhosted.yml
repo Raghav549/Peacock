@@ -42,6 +42,33 @@ jobs:
           retention-days: 14
           path: build/native-cross/
 
+  foreign-guard:
+    name: No new foreign-language code
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: The ledger is exact and Python/C did not grow
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # Pull request: compare with the merge base.  Push: compare with the
+          # commit the branch pointed at before the push.
+          base=
+          if [ -n "${BASE_REF:-}" ]; then
+            base=$(git merge-base "origin/$BASE_REF" HEAD)
+          elif [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base=$BEFORE
+          fi
+          if [ -n "$base" ]; then
+            bash tools/foreign_guard.sh --base "$base"
+          else
+            bash tools/foreign_guard.sh
+          fi
+
   native-target:
     name: Native ${{ matrix.target }}
     needs: cross-build

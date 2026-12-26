@@ -303,6 +303,16 @@ Precedence, from lowest to highest:
 | 7 | `**` | right | पूर्णाङ्क or दशमलव |
 | 8 | calls, field access, indexing | left | varies |
 
+The native compiler `सङ्कलक` additionally accepts, on पूर्णाङ्क:
+
+* the bitwise words `उभय`, `अन्यतर`, `विषम`, `वामगति`, `दक्षिणगति` and unary `व्यत्यय`;
+* the modular words `चक्रयोग`, `चक्रान्तर`, `चक्रगुण`, `शून्यगति`, `वामावर्त`, `दक्षिणावर्त`;
+* base-16 literals `०ष…` and base-2 literals `०द…`.
+
+These are a native-compiler extension and are not part of the reference
+implementation. Their results, faults, precedence and literal grammar are
+specified in [docs/language/integers.md](docs/language/integers.md).
+
 Semantics:
 
 * `पूर्णाङ्क / पूर्णाङ्क` truncates toward zero; `पूर्णाङ्क % पूर्णाङ्क` has the sign of the dividend
