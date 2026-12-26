@@ -45,7 +45,8 @@ jobs:
           native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
           mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
           "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
-          bash tools/embed_native.sh
+          native-build/sankalak tools/embed_native.सूत्र -o "native/embed_native$EXT"
+          "./native/embed_native$EXT"
           native-build/sankalak tools/embed_grammar.सूत्र -o "native/embed_grammar$EXT"
           "./native/embed_grammar$EXT"
           git diff --exit-code -- bootstrap/grammar.inc assistant/model.tsv bootstrap/library.inc bootstrap/formatter.inc

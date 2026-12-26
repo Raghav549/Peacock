@@ -6,7 +6,7 @@
 primitives listed below. `bootstrap/portable/रक्षासङ्केत.सूत्र`, which used to
 carry a separate arithmetic-only SHA-256, HMAC-SHA256 and HKDF, now only keeps
 its seven function names as calls into `गूढलेख`. Both are embedded by
-`tools/embed_native.sh` into `bootstrap/library.inc`. `तन्त्रजाल.सूत्र` still has
+`tools/embed_native.सूत्र` into `bootstrap/library.inc`. `तन्त्रजाल.सूत्र` still has
 its own SHA-256 for model files. The algorithms execute as PEACOCK source on
 the native runtime; no Python or C implementation is in the native path. Python
 files under `peacock/security/` and `tests/security/vectors.py` are reference
@@ -317,7 +317,8 @@ of the crypto module.
 A second embedding into a temporary directory matched both checked-in includes:
 
 ```bash
-bash tools/embed_native.sh /tmp/peacock-current-embed
+build/native-compiler-out/sankalak tools/embed_native.सूत्र -o build/embed-native
+build/embed-native /tmp/peacock-current-embed
 cmp bootstrap/library.inc /tmp/peacock-current-embed/library.inc
 cmp bootstrap/formatter.inc /tmp/peacock-current-embed/formatter.inc
 ```

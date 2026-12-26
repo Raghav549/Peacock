@@ -61,7 +61,7 @@ route is bootstrap evidence only; it is not a C implementation of the tensor
 feature.
 
 ```bash
-bash tools/embed_native.sh
+tools/embed_native.सूत्र (seed-built)
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
 bash tools/native-compiler.sh /tmp/peacock-current-c-fixed --c-seed
 cmp /tmp/peacock-current-native-fixed/sankalak \

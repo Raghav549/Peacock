@@ -105,7 +105,7 @@ performance benchmark or a cross-device comparison.
 ## Verification commands
 
 ```bash
-bash tools/embed_native.sh
+tools/embed_native.सूत्र (seed-built)
 bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
 bash tests/native/run.sh /tmp/peacock-current-native-fixed/sankalak \
   /tmp/peacock-current-full-native
