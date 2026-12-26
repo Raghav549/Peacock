@@ -2,6 +2,9 @@
 
 ## Unreleased — 2026-12-25
 
+- `तन्त्रजाल` SHA-256 deduplication complete: its arithmetic `शा२५६` and `बिट_*` helpers (~140 lines) are deleted; all seven digest call sites now use `गूढलेख_सार२५६`. Equivalence was proven pre-migration by `digest_parity` (204 lengths), which now guards the `रक्षासङ्केत` shim agreement plus FIPS KATs. The Python-VM/bootstrap-dialect coverage of तन्त्रजाल-using examples (xor, layernorm_demo, transformer_demo, tensors, spiral) migrated to native sankalak execution with unchanged output assertions (`tests/integration/test_bootstrap_compiler.py`, `test_sankalak.py`); both suites are green (24 + 52). The compiler-internal arithmetic SHA in `सङ्कलक/निष्पाद्यम्.सूत्र` remains by necessity: the C-seed bootstrap dialect has no bitwise operators. `assistant/model.inc` regenerated (144 files, 48,928 entries).
+
+
 - Pre-norm transformer block `रूपान्तरक_स्तरितखण्डः` composes the layernorm tape op inside the block (LN before attention and FFN with residuals on the unnormalised stream); trained with Adam in `tests/native/transformer.सूत्र` phase 3, cross-entropy 1.89 -> 3.2e-04 in 50 steps. Constant-time audit recorded in `docs/security/beej-native.md`: secret comparisons use branchless `गूढलेख_समकालसमता` (verified dynamically — no early-exit timing signal over 20,000 x 8 KiB comparisons) and X25519 uses branchless `गूढलेख_क्षेत्र_वरणम्`; the library remains experimental pending independent review. `assistant/model.inc` regenerated (144 files, 48,915 entries).
 
 

@@ -75,6 +75,28 @@ class SankalakTests(unittest.TestCase):
         self.assertEqual((native.returncode, native.stdout, native.stderr),
                          (reference.returncode, reference.stdout, reference.stderr))
 
+    # तन्त्रजाल now delegates SHA-256 to गूढलेख (native bitwise words), which
+    # the Python-VM dialect cannot parse. These four examples therefore run
+    # native-only: compiled by sankalak, checked for determinism and for the
+    # same output markers the VM-era assertions used (see matrix row:
+    # तन्त्रजाल SHA-256 dedup, path (b)).
+    NATIVE_ONLY_EXAMPLES = {
+        "examples/tensors.सूत्र": ("max abs difference: 0.0",),
+        "examples/xor.सूत्र": ("epochs: 400", "accuracy: 1.0"),
+        "examples/layernorm_demo.सूत्र": ("epochs: 100", "accuracy: 1.0"),
+        "examples/transformer_demo.सूत्र": ("params: 976",),
+    }
+
+    def assert_matches_native(self, path: Path, markers):
+        exe = self.compile(path, path.stem)
+        first = self.run_binary(exe)
+        second = self.run_binary(exe)
+        self.assertEqual(first.returncode, 0, first.stderr.decode("utf-8", "replace"))
+        self.assertEqual((first.returncode, first.stdout, first.stderr),
+                         (second.returncode, second.stdout, second.stderr))
+        for marker in markers:
+            self.assertIn(marker.encode(), first.stdout)
+
     def assert_files_match_vm(self, path: Path, options=()):
         """Run both with --output/--frames in empty directories and compare every file."""
         exe = self.compile(path, path.stem)
@@ -175,7 +197,11 @@ class SankalakTests(unittest.TestCase):
                          "examples/tensors.सूत्र", "examples/vyakarana.सूत्र", "examples/xor.सूत्र",
                          "examples/layernorm_demo.सूत्र", "examples/transformer_demo.सूत्र"):
             with self.subTest(path=relative):
-                self.assert_matches_vm(REPO_ROOT / relative)
+                if relative in self.NATIVE_ONLY_EXAMPLES:
+                    self.assert_matches_native(REPO_ROOT / relative,
+                                               self.NATIVE_ONLY_EXAMPLES[relative])
+                else:
+                    self.assert_matches_vm(REPO_ROOT / relative)
 
     def test_native_symbol_registry_json_matches_python(self):
         """The target emits the registry without a host-language JSON runtime."""

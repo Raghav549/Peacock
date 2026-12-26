@@ -7,7 +7,28 @@ import tempfile
 import unittest
 
 from peacock.tools.bootstrap_compiler import seed
+from tests.native_toolchain import sankalak as native_sankalak
 from tests.support import REPO_ROOT, run_source
+
+# तन्त्रजाल delegates SHA-256 to गूढलेख (native bitwise dialect), which the
+# bootstrap compiler and the Python pipeline cannot parse. Examples that use
+# तन्त्रजाल therefore run through the native sankalak here, with the same
+# output assertions; the bootstrap-chain assertions still cover every other
+# bundled module. See research/native-migration-matrix.md (SHA-256 dedup).
+NATIVE_ONLY_EXAMPLES = {"xor", "layernorm_demo", "transformer_demo", "tensors"}
+
+
+def run_native(source_bytes: bytes):
+    """Compile+run one program with the native sankalak; return CompletedProcess."""
+    with tempfile.TemporaryDirectory() as folder:
+        entry = Path(folder) / "main.सूत्र"
+        entry.write_bytes(source_bytes)
+        exe = Path(folder) / "prog"
+        built = subprocess.run([str(native_sankalak()), str(entry), "-o", str(exe)],
+                               cwd=REPO_ROOT, capture_output=True, timeout=300)
+        if built.returncode != 0:
+            return built
+        return subprocess.run([str(exe)], capture_output=True, timeout=300, env={})
 
 
 class BootstrapCompilerTests(unittest.TestCase):
@@ -115,6 +136,15 @@ class BootstrapCompilerTests(unittest.TestCase):
         }.items():
             with self.subTest(example=name):
                 source = (REPO_ROOT / "examples" / (name + ".सूत्र")).read_bytes()
+                if name in NATIVE_ONLY_EXAMPLES:
+                    direct = run_native(source)
+                    self.assertEqual(direct.returncode, 0, direct.stderr)
+                    self.assertIn(expected, direct.stdout.decode())
+                    if name in ("xor", "layernorm_demo"):
+                        self.assertIn(b"accuracy: 1.0", direct.stdout)
+                        loss = direct.stdout.split(b"final loss: ")[1].splitlines()[0]
+                        self.assertTrue(0 <= float(loss) < 0.01)
+                    continue
                 direct = self.invoke("vm_driver", source)
                 self.assertEqual(direct.returncode, 0, direct.stderr)
                 self.assertIn(expected, direct.stdout.decode())
@@ -281,7 +311,7 @@ class BootstrapCompilerTests(unittest.TestCase):
     निश्चिनु व्याकरण.संधि("देव", "इन्द्रः") == "देवेन्द्रः";
     मुद्रय(व्याकरण.सूत्र("8.4.68"));
 }"""
-        result = self.invoke("vm_driver", source.encode())
+        result = run_native(source.encode())
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("8.4.68 अ अ".encode(), result.stdout)
 
@@ -319,18 +349,18 @@ class BootstrapCompilerTests(unittest.TestCase):
     def test_native_sequence_shapes(self):
         source = (REPO_ROOT / "examples/transformer_demo.सूत्र").read_text(encoding="utf8")
         narrower = source.replace("अग्रविस्तार: १६", "अग्रविस्तार: ८")
-        output = self.invoke("vm_driver", narrower.encode())
+        output = run_native(narrower.encode())
         self.assertEqual(output.returncode, 0, output.stderr)
         self.assertIn(b"params: 840", output.stdout)
         bad = source.replace("शीर्षसंख्या: २", "शीर्षसंख्या: ३")
-        self.assertNotEqual(self.invoke("vm_driver", bad.encode()).returncode, 0)
+        self.assertNotEqual(run_native(bad.encode()).returncode, 0)
         short = (REPO_ROOT / "examples/spiral.सूत्र").read_text(encoding="utf8")
         short = short.replace("आवृत्ति: २५०", "आवृत्ति: २")
-        result = self.invoke("vm_driver", short.encode())
+        result = run_native(short.encode())
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(b"samples: 48", result.stdout)
         self.assertIn(b"epochs: 2", result.stdout)
-        self.assertEqual(result.stdout, self.invoke("vm_driver", short.encode()).stdout)
+        self.assertEqual(result.stdout, run_native(short.encode()).stdout)
 
     def test_native_source_tools(self):
         with tempfile.TemporaryDirectory() as folder:
