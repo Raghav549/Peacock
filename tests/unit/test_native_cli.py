@@ -215,6 +215,121 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("lint ok:", r.stdout)
 
+    # -- colour parity with the Python driver -------------------------------
+    def _python_cli(self, args: list[str], cwd: Path) -> subprocess.CompletedProcess:
+        env = dict(os.environ, PYTHONPATH=str(ROOT))
+        return subprocess.run(
+            [sys.executable, "-m", "peacock.cli", *args],
+            cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, timeout=120,
+        )
+
+    def test_colour_parity(self) -> None:
+        d = self.workdir()
+        cases = [
+            ["#ff0000"], ["#ff0000", "--to", "oklab"], ["#ff0000", "--to", "xyz"],
+            ["#336699", "--to", "oklab"], ["#ff000080"], ["#0f08"], ["#abc"],
+            ["#00ff00", "--to", "oklab"], ["#123456", "--to", "xyz"],
+            ["red"], ["#zzzzzz"], ["#12"], ["#ff0000", "--to", "lab"],
+        ]
+        for case in cases:
+            py = self._python_cli(["colour", *case], d)
+            nat = _run(self.cli, ["colour", *case], d)
+            self.assertEqual(nat.returncode, py.returncode, (case, nat.stderr))
+            self.assertEqual(nat.stdout, py.stdout, case)
+            self.assertEqual(nat.stderr, py.stderr, case)
+
+    # -- package / install / update parity ----------------------------------
+    def _demo_project(self, base: Path) -> Path:
+        proj = base / "demo"
+        (proj / "sub").mkdir(parents=True)
+        (proj / "peacock.toml").write_text(
+            '[package]\nname = "demo"\nversion = "1.2.3"\n\n[dependencies]\nfoo = "0.1"\n',
+            encoding="utf-8",
+        )
+        (proj / "main.सूत्र").write_text(
+            'प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("x");\n}\n', encoding="utf-8",
+        )
+        (proj / "sub" / "उप.सूत्र").write_text(
+            'प्रकरण उप\n\nकार्य उपकार्यम्() -> एकक {\n    मुद्रय("u");\n}\n\nकार्य मुख्य() -> एकक {\n    उपकार्यम्();\n}\n',
+            encoding="utf-8",
+        )
+        return proj
+
+    def test_package_parity(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        proj = self._demo_project(d)
+        a = self.backend_args()
+        py = self._python_cli(["package", str(proj)], d)
+        nat = _run(self.cli, a + ["package", str(proj)], d)
+        self.assertEqual(py.returncode, 0, py.stderr)
+        self.assertEqual(nat.returncode, 0, nat.stderr)
+        self.assertEqual(nat.stdout, py.stdout)
+        # --out writes the identical manifest file (paths differ by dir name).
+        pyout = d / "pyout"; natout = d / "natout"
+        self._python_cli(["package", str(proj), "--out", str(pyout)], d)
+        r = _run(self.cli, a + ["package", str(proj), "--out", str(natout)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            (pyout / "demo-1.2.3.json").read_bytes(),
+            (natout / "demo-1.2.3.json").read_bytes(),
+        )
+
+    def test_install_update_parity(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        proj = self._demo_project(d)
+        a = self.backend_args()
+        pyhost = d / "pyhost"; pyhost.mkdir()
+        nathost = d / "nathost"; nathost.mkdir()
+        py = self._python_cli(["install", str(proj), "--project-dir", str(pyhost)], d)
+        nat = _run(self.cli, a + ["install", str(proj), "--project-dir", str(nathost)], d)
+        self.assertEqual(py.returncode, 0, py.stderr)
+        self.assertEqual(nat.returncode, 0, nat.stderr)
+        self.assertEqual(
+            nat.stdout.replace(str(nathost), "HOST"),
+            py.stdout.replace(str(pyhost), "HOST"),
+        )
+        self.assertEqual(self._tree(pyhost), self._tree(nathost))
+        # update with no path lists installed modules.
+        py = self._python_cli(["update", "--project-dir", str(pyhost)], d)
+        nat = _run(self.cli, ["update", "--project-dir", str(nathost)], d)
+        self.assertEqual(sorted(nat.stdout.splitlines()), sorted(py.stdout.splitlines()))
+        # fingerprint mismatch: manifest outside its project dir.
+        man = d / "elsewhere.json"
+        man.write_text(
+            (d / "pyhost" / "peacock_modules" / "demo" / "peacock.install.json").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        py = self._python_cli(["install", str(man), "--project-dir", str(pyhost)], d)
+        nat = _run(self.cli, ["install", str(man), "--project-dir", str(nathost)], d)
+        self.assertEqual(py.returncode, 1)
+        self.assertEqual(nat.returncode, 1)
+        self.assertEqual(nat.stderr, py.stderr)
+
+    def test_package_errors(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        a = self.backend_args()
+        empty = d / "empty"; empty.mkdir()
+        for target, args in [
+            (empty, ["package"]),  # no peacock.toml
+        ]:
+            py = self._python_cli(args + [str(target)], d)
+            nat = _run(self.cli, a + args + [str(target)], d)
+            self.assertEqual(nat.returncode, py.returncode)
+            self.assertEqual(nat.stderr, py.stderr)
+        noname = d / "noname.json"
+        noname.write_text('{"version": "9"}\n', encoding="utf-8")
+        py = self._python_cli(["install", str(noname)], d)
+        nat = _run(self.cli, ["install", str(noname)], d)
+        self.assertEqual(nat.returncode, py.returncode)
+        self.assertEqual(nat.stderr, py.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
