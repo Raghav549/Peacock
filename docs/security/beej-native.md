@@ -162,7 +162,8 @@ writer produces the same bytes for the same inputs; `tests/native/artifact.स�
 compares against fixtures written by that Python code.
 
 Version 3 is new and exists only in the native implementation and in the
-independent reference `tests/fixtures/beej/reference.py`. Integers are
+independent reference generator `tests/fixtures/beej/generate.सूत्र` (a
+seed-built native program sharing no code with the library). Integers are
 little-endian.
 
 ```
@@ -238,8 +239,9 @@ adjusted; a record moved in from a second file sealed with the same
 passphrase; wrong and missing passphrase; wrong trust key; unsigned artifact
 where a signature is required; changed name; lower sequence.
 
-The fixtures were written by `tests/fixtures/beej/reference.py`, which uses the
-Python reference implementation. The test itself reads only the fixture files.
+The fixtures were written by the independent native generator
+`tests/fixtures/beej/generate.सूत्र` (formerly the Python `reference.py`, whose
+output it reproduces byte for byte). The test itself reads only the fixture files.
 
 ## Limits
 

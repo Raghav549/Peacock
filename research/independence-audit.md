@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **594** (34,916,517 bytes)
-- Python files: **186**
-- PEACOCK `.सूत्र` files: **180**
+- Files scanned: **594** (35,060,513 bytes)
+- Python files: **185**
+- PEACOCK `.सूत्र` files: **181**
 - C/C++ header/source files: **14**
 - Markdown files: **98**
 - JSON data files: **16**
@@ -20,9 +20,9 @@ repository, and `--check` in CI to detect drift.
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
-| `tests_python` | 88 | 14,366 |
+| `tests_python` | 87 | 14,249 |
 | `tools_python` | 2 | 648 |
-| `peacock_sources_total` | 180 | 61,796 |
+| `peacock_sources_total` | 181 | 62,933 |
 | `peacock_sources_portable` | 29 | 13,334 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
 | `peacock_sources_sankalak` | 23 | 13,077 |
@@ -132,7 +132,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Test inventory (static)
 
-- Test files: **88**; test methods: **1024**
+- Test files: **87**; test methods: **1024**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
