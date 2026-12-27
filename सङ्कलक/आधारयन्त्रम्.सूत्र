@@ -826,6 +826,9 @@
     स्थापय ग = दैर्घ्य(तर्काः);
     यदि ग > ४०९६ { आधार_दोषः("PE5002", "too many process arguments"); }
     स्थापय कमान्दः = आधार_विन्डोकमान्द(पथः, तर्काः);
+    // Root the raw command-line buffer across the allocations below:
+    // a collection there would free it before the wide conversion.
+    स्मृति.लिख(स्मृति.सार्वत्रिकम्() + ४४८, कमान्दः);
     स्थापय बफर = आधार_पाठनवम्(१३६);
     स्थापय सि = बफर + ४०;
     स्थापय पि = सि + १०४;
@@ -895,6 +898,9 @@
     स्थापय ग = दैर्घ्य(तर्काः);
     यदि ग > ४०९६ { आधार_दोषः("PE5002", "too many process arguments"); }
     स्थापय कमान्दः = आधार_विन्डोकमान्द(पथः, तर्काः);
+    // Root the raw command-line buffer across the allocations below:
+    // a collection there would free it before the wide conversion.
+    स्मृति.लिख(स्मृति.सार्वत्रिकम्() + ४४८, कमान्दः);
     // The tools spell the null device "/dev/null" on every target (the
     // POSIX spelling); translate it (and "") to the Windows NUL device.
     स्थापय परिवर्तनीय इनपथः = निवेशः;
@@ -927,7 +933,7 @@
     }
     आधार_पिधानम्(इनधारा);
     आधार_पिधानम्(आउटधारा);
-    यदि फलम् != ० { आधार_दोषः("PE5002", "cannot start process"); }
+    यदि फलम् != ० { आधार_दोषः("PE5002", "cannot start process: " + पथः); }
     स्थापय प्रक्रियाधारः = स्मृति.पठ(पि);
     यन्त्र.आह्वानम्(३२१, स्मृति.पठ(पि + ८), ०, ०, ०, ०, ०);
     प्रत्यानय प्रक्रियाधारः;
