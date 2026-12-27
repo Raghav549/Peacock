@@ -1231,6 +1231,18 @@
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["build", मूलः + "/examples/hello.सूत्र", "--encrypt"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
 
+    // The remaining CLI checks delegate to the C VM backend
+    // (build/native/peacockvm, built by make -f bootstrap/Makefile tools).
+    // CI target runners prove the .सूत्र compiler stack without a host C
+    // compiler, so peacockvm is absent there; skip loudly instead of
+    // failing, and run everything when it is present (local trees).
+    स्थापय यन्त्रपथः = मूलः + "/build/native/peacockvm" + विस्तारः;
+    स्थापय यन्त्रमस्ति = सञ्चय.अस्ति(यन्त्रपथः);
+    यदि न यन्त्रमस्ति {
+        प्रक्रिया.लेखनम्("peacockvm absent (" + यन्त्रपथः + "): VM-backended CLI checks skipped\n");
+    }
+    यदि यन्त्रमस्ति {
+
     // lint --json: the collecting internal pipeline renders the
     // cmd_lint payload (the formatter still delegates to peacockvm).
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "lint", "--json", आउटः + "/cli-tokens.सूत्र"], आउटः, "/dev/null", आउटः, मूलः, विधा);
@@ -1278,6 +1290,6 @@
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
-
+    }
     प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }

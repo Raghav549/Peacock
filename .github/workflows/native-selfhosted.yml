@@ -126,14 +126,28 @@ jobs:
           mkdir -p "$out"
           ext=""
           case "$TARGET" in windows-*) ext=.exe ;; esac
-          "$PWD/build/native-cross/$COMPILER" tools/native-target.सूत्र -o "$out/native-target$ext"
+          # On windows-arm64 the Actions bash is an x64 process and cannot
+          # exec ARM64 PEs; launch natives through the pwsh launcher
+          # (tools/native-exec.ps1), mirroring native-target.सूत्र itself.
+          # The cross-built compilers need an explicit --target: nothing
+          # bakes their build target into the produced binary.
+          launch() {
+            if [ "$TARGET" = "windows-arm64" ]; then
+              pwshbin="/c/Program Files/PowerShell/7/pwsh.exe"
+              if [ ! -e "$pwshbin" ]; then pwshbin=$(command -v pwsh); fi
+              "$pwshbin" -NoLogo -NoProfile -File "$PWD/tools/native-exec.ps1" "$@"
+            else
+              "$@"
+            fi
+          }
+          launch "$PWD/build/native-cross/$COMPILER" --target "$TARGET" tools/native-target.सूत्र -o "$out/native-target$ext"
           chmod +x "$out/native-target$ext"
           rc=0
-          "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+          launch "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
             "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
-            diagnostic=$(tail -n 20 "$out/console.log" | tr '\r\n' '  ' | cut -c1-4000 | sed 's/%/%25/g')
+            diagnostic=$(tail -c 4000 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
             echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
             exit "$rc"
           fi
