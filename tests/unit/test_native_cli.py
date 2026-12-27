@@ -82,7 +82,7 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["tokens", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["ast", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
         self.assertIn("not yet available in the native CLI", r.stderr)
 
@@ -329,6 +329,68 @@ class NativeCliTests(unittest.TestCase):
         nat = _run(self.cli, ["install", str(noname)], d)
         self.assertEqual(nat.returncode, py.returncode)
         self.assertEqual(nat.stderr, py.stderr)
+
+    # -- tokens parity with the Python driver -------------------------------
+    def test_tokens_parity(self) -> None:
+        d = self.workdir()
+        sources = {
+            "bad1": 'कार्य मुख्य() -> एकक {\n    स्थापय क = १ & २ | ३;\n    मुद्रय("ठीक");\n}\n',
+            "bad2": 'fn main() {\n    print("hi");\n}\n',
+            "bad3": 'कार्य मुख्य() -> एकक {\n    स्थापय स = "अधूरा;\n}\n',
+            "bad4": '/* खुला\nकार्य मुख्य() -> एकक {\n}\n',
+            "bad5": 'कार्य mixedनाम() -> एकक {\n}\n',
+            "nums": 'कार्य मुख्य() -> एकक {\n    स्थापय अ = 0x1F + 0b101;\n    स्थापय ब = १२३.४५;\n    स्थापय क = १_०००;\n}\n',
+            "esc": 'कार्य मुख्य() -> एकक {\n    मुद्रय("a\\nTab\\t\\"q\\" \\u{1F600}");\n}\n',
+            "escbad": 'कार्य मुख्य() -> एकक {\n    मुद्रय("a\\q b");\n    मुद्रय("c\\u12");\n    मुद्रय("d\\u{110000}");\n}\n',
+            "big": 'स्थापय क = ९२२३३७२०३६८५४७७५८०८;\n',
+            "radix": 'स्थापय क = 0x;\nस्थापय ख = 0b102;\nस्थापय ग = 0o8;\n',
+            "under": 'स्थापय क = १__०;\nस्थापय ख = १_;\n',
+            "addit": 'स्थापय क = ' + chr(69716) + chr(69727) + ';\nस्थापय ख = ' + chr(68161) + chr(68166) + ';\n',
+            "punct": 'स्थापय क = १ ! २ @ ३ # ४;\nस्थापय ख = १ => २;\n',
+            "comment": '/* एक /* दो */ तीन */\nकार्य मुख्य() -> एकक { // टिप्पणी\n}\n',
+            "expo": 'स्थापय क = १.५e१०;\nस्थापय ख = १.५E-२;\n',
+            "stresc": 'मुद्रय("a\\0b\\\'c");\n',
+            "mark": 'स्थापय क\u0301 = १;\n',
+            "greek": 'स्थापय α = १;\n',
+            "latin": 'स्थापय hello = १;\n',
+            "joiner": 'स्थापय क = ' + chr(69759) + ';\n',
+        }
+        for name, src in sources.items():
+            p = d / (name + ".सूत्र")
+            p.write_text(src, encoding="utf-8")
+            py = self._python_cli(["tokens", str(p)], d)
+            nat = _run(self.cli, ["tokens", str(p)], d)
+            self.assertEqual(nat.returncode, py.returncode, name)
+            self.assertEqual(nat.stdout, py.stdout, name)
+            self.assertEqual(nat.stderr, py.stderr, name)
+
+    def test_tokens_files(self) -> None:
+        d = self.workdir()
+
+        def parity(args: list[str]) -> subprocess.CompletedProcess:
+            py = self._python_cli(args, d)
+            nat = _run(self.cli, args, d)
+            self.assertEqual(nat.returncode, py.returncode, args)
+            self.assertEqual(nat.stdout, py.stdout, args)
+            self.assertEqual(nat.stderr, py.stderr, args)
+            return nat
+
+        # A clean corpus file.
+        r = parity(["tokens", str(HELLO)])
+        self.assertEqual(r.returncode, 0)
+        # Missing file.
+        r = parity(["tokens", str(d / "nope.सूत्र")])
+        self.assertEqual(r.returncode, 2)
+        # Wrong extension (checked before the read).
+        wrong = d / "x.txt"
+        wrong.write_text("कार्य\n", encoding="utf-8")
+        r = parity(["tokens", str(wrong)])
+        self.assertEqual(r.returncode, 2)
+        # Invalid UTF-8 bytes: CPython codec message, exit 2.
+        bad = d / "badutf.सूत्र"
+        bad.write_bytes(b"\xff\xfe abc")
+        r = parity(["tokens", str(bad)])
+        self.assertEqual(r.returncode, 2)
 
 
 if __name__ == "__main__":
