@@ -3,7 +3,8 @@
 The CLI binary is seed-built into a temp directory; backend-needing
 tests use build/native/{sankalak,peacockvm} when present (make verify /
 make tools produce them) and skip otherwise.  These tests retire with
-the Python suite; the run.सूत्र section arrives with the `test` slice.
+the Python suite; the equivalent native checks live in section 11 of
+tests/native/run.सूत्र, exercised by the native `test` command.
 """
 
 from __future__ import annotations
@@ -453,6 +454,19 @@ class NativeCliTests(unittest.TestCase):
         bad.write_bytes(b"\xff\xfe abc")
         r = parity(["ast", str(bad)])
         self.assertEqual(r.returncode, 2)
+
+    # -- test command rejections (full runs go through tests/native/run.सूत्र) --
+    def test_test_command_rejections(self) -> None:
+        d = self.workdir()
+        r = _run(self.cli, ["test", "--pattern", "nomatch*.py"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("test --pattern has no native meaning", r.stderr)
+        r = _run(self.cli, ["test", "--bogus"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unrecognized argument: --bogus", r.stderr)
+        r = _run(self.cli, ["test"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("sankalak not found", r.stderr)
 
 
 if __name__ == "__main__":

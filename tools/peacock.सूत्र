@@ -196,6 +196,8 @@
         "  native <file.सूत्र> -o BIN  AOT-compile with sankalak to an executable",
         "  disasm <file>             disassemble a source file or .pkb artifact",
         "  tokens <file>             lex and list tokens with spans",
+        "  ast <file>                parse and print the AST (pprint layout)",
+        "  test                      build and run the native regression suite",
         "  fmt <file>                format .सूत्र sources (also पुनःस्वरूपय)",
         "  new <name>                scaffold a new project",
         "  init [dir]                initialise a project in place",
@@ -217,7 +219,7 @@
         "Program arguments after -- are not supported by the native run backend yet.",
         "",
         "not yet native (migration in progress, see STATUS.md):",
-        "  ast, audit, doc, debug, bench, fuzz, test, व्याकरण,",
+        "  audit, doc, debug, bench, fuzz, व्याकरण,",
         "  and the run presentation/LLM backends",
         "  (--present/--serve/--ui-serve/--window/--json/--report/--llm-*),",
         "  build --sign/--encrypt, lint --json."
@@ -5658,6 +5660,105 @@
 }
 
 
+// mkdir -p: create every missing prefix of पथः (existing ones are kept).
+कार्य निर्देशिकानिर्माणम्(पथः: अक्षरमाला) -> एकक {
+    अधिकार सञ्चय;
+    यदि दैर्घ्य(पथः) == ० { प्रत्यानय; }
+    स्थापय खण्डाः = पथः.विभाजय("/");
+    स्थापय परिवर्तनीय वर्तमानः = "";
+    यदि पथः[०] == "/" { वर्तमानः = "/"; }
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(खण्डाः) {
+        स्थापय भागः = खण्डाः[सूचकः];
+        यदि दैर्घ्य(भागः) > ० {
+            यदि दैर्घ्य(वर्तमानः) == ० { वर्तमानः = भागः; }
+            अन्यथा यदि वर्तमानः == "/" { वर्तमानः = "/" + भागः; }
+            अन्यथा { वर्तमानः += "/" + भागः; }
+            यदि वर्तमानः != "." तथा सञ्चय.प्रकारः(वर्तमानः) != २ {
+                यत्न {
+                    सञ्चय.निधिरचना(वर्तमानः);
+                } गृह्ण (द) {
+                    स्थापय नगण्यः = ०;
+                }
+            }
+        }
+        सूचकः += १;
+    }
+}
+
+// test: build the native regression runner (tests/native/run.सूत्र)
+// with sankalak and run the whole native suite through it.  The
+// Python driver's unittest discovery has no native analogue — the
+// runner is one fixed suite — so --pattern accepts only the Python
+// default and is rejected otherwise; --quiet prints just the
+// runner's summary line when the suite passes.
+
+कार्य आदेशपरीक्षणम्(तर्काः: सूची<अक्षरमाला>, स्पष्टः: अक्षरमाला) -> पूर्णाङ्क {
+    अधिकार सञ्चय;
+    स्थापय परिवर्तनीय शान्तम् = असत्य;
+    स्थापय परिवर्तनीय प्रतिरूपम् = "test_*.py";
+    स्थापय परिवर्तनीय दोषः = "";
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(तर्काः) {
+        स्थापय वर्तमानम् = तर्काः[सूचकः];
+        यदि वर्तमानम् == "--quiet" { शान्तम् = सत्य; }
+        अन्यथा यदि वर्तमानम् == "-p" वा वर्तमानम् == "--pattern" {
+            यदि सूचकः + १ < दैर्घ्य(तर्काः) { प्रतिरूपम् = तर्काः[सूचकः + १]; सूचकः += १; }
+            अन्यथा { दोषः = वर्तमानम् + " requires a value"; }
+        }
+        अन्यथा यदि ध्वजपरीक्षा(वर्तमानम्) { दोषः = "unrecognized argument: " + वर्तमानम्; }
+        अन्यथा { दोषः = "unexpected argument: " + वर्तमानम्; }
+        सूचकः += १;
+    }
+    यदि दैर्घ्य(दोषः) == ० तथा प्रतिरूपम् != "test_*.py" {
+        दोषः = "test --pattern has no native meaning (the native regression runner is a single fixed suite)";
+    }
+    यदि दैर्घ्य(दोषः) > ० { त्रुटिः(दोषः); प्रत्यानय २; }
+    स्थापय परिवर्तनीय संकलकः = साधनखोजः("sankalak", स्पष्टः);
+    यदि दैर्घ्य(संकलकः) == ० { साधनाभावः("sankalak", "sankalak", स्पष्टः); प्रत्यानय २; }
+    // The runner spawns the compiler from other directories; make a
+    // relative discovery result absolute against our cwd first.
+    यदि संकलकः[०] != "/" {
+        स्थापय वर्तमाननिर्देशिका = कार्यनिर्देशिका();
+        यदि दैर्घ्य(वर्तमाननिर्देशिका) > ० { संकलकः = वर्तमाननिर्देशिका + "/" + संकलकः; }
+    }
+    स्थापय परिवर्तनीय मूलम् = ".";
+    स्थापय गिट = साधनखोजः("git", "");
+    यदि दैर्घ्य(गिट) > ० {
+        स्थापय गिटसङ्गः = चलाओसङ्गः(गिट, ["rev-parse", "--show-toplevel"]);
+        यदि गिटसङ्गः[०] == "0" {
+            स्थापय छिन्नम् = श्वेतछेदनम्(गिटसङ्गः[१]);
+            यदि दैर्घ्य(छिन्नम्) > ० { मूलम् = छिन्नम्; }
+        }
+    }
+    स्थापय धावकस्रोतः = मूलम् + "/tests/native/run.सूत्र";
+    यदि सञ्चय.प्रकारः(धावकस्रोतः) != १ {
+        त्रुटिः("native test runner not found: " + धावकस्रोतः);
+        प्रत्यानय २;
+    }
+    स्थापय आउटनिर्देशिका = मूलम् + "/build/native-tests";
+    निर्देशिकानिर्माणम्(आउटनिर्देशिका);
+    स्थापय धावकः = आउटनिर्देशिका + "/runner";
+    स्थापय निर्माणसङ्गः = चलाओसङ्गः(संकलकः, ["--library", मूलम् + "/bootstrap/library.inc", धावकस्रोतः, "-o", धावकः]);
+    यदि दैर्घ्य(निर्माणसङ्गः[१]) > ० { प्रक्रिया.लेखनम्(निर्माणसङ्गः[१]); }
+    स्थापय निर्मितकोडः = अङ्कमूल्यम्(निर्माणसङ्गः[०]);
+    यदि निर्मितकोडः == -१ { त्रुटिः("sankalak build timed out"); प्रत्यानय ३; }
+    यदि निर्मितकोडः != ० { प्रत्यानय १; }
+    स्थापय धावनसङ्गः = चलाओसङ्गः(धावकः, [संकलकः]);
+    स्थापय कोडः = अङ्कमूल्यम्(धावनसङ्गः[०]);
+    यदि शान्तम् तथा कोडः == ० {
+        स्थापय पङ्क्तयः = धावनसङ्गः[१].विभाजय("\n");
+        स्थापय परिवर्तनीय पश्चसूचकः = दैर्घ्य(पङ्क्तयः) - १;
+        यावत् पश्चसूचकः >= ० तथा दैर्घ्य(पङ्क्तयः[पश्चसूचकः]) == ० { पश्चसूचकः -= १; }
+        यदि पश्चसूचकः >= ० { प्रक्रिया.लेखनम्(पङ्क्तयः[पश्चसूचकः] + "\n"); }
+    } अन्यथा {
+        यदि दैर्घ्य(धावनसङ्गः[१]) > ० { प्रक्रिया.लेखनम्(धावनसङ्गः[१]); }
+    }
+    यदि कोडः == -१ { त्रुटिः("test runner timed out"); }
+    यदि कोडः == ० { प्रत्यानय ०; }
+    प्रत्यानय १;
+}
+
 // Commands whose ports are scheduled slices, not silent stubs.
 कार्य आदेशविलम्बितम्(नामः: अक्षरमाला) -> पूर्णाङ्क {
     त्रुटिः("'" + नामः + "' is not yet available in the native CLI (native port in progress; see STATUS.md)");
@@ -5731,7 +5832,9 @@
         कोडः = आदेशपदानि(शेषतर्काः(शेषाः, १));
     } अन्यथा यदि शेषाः[०] == "ast" {
         कोडः = आदेशवृक्षः(शेषतर्काः(शेषाः, १));
-    } अन्यथा यदि शेषाः[०] == "audit" वा शेषाः[०] == "doc" वा शेषाः[०] == "debug" वा शेषाः[०] == "bench" वा शेषाः[०] == "fuzz" वा शेषाः[०] == "test" वा शेषाः[०] == "व्याकरण" {
+    } अन्यथा यदि शेषाः[०] == "test" {
+        कोडः = आदेशपरीक्षणम्(शेषतर्काः(शेषाः, १), संकलकस्पष्टः);
+    } अन्यथा यदि शेषाः[०] == "audit" वा शेषाः[०] == "doc" वा शेषाः[०] == "debug" वा शेषाः[०] == "bench" वा शेषाः[०] == "fuzz" वा शेषाः[०] == "व्याकरण" {
         कोडः = आदेशविलम्बितम्(शेषाः[०]);
     } अन्यथा {
         प्रक्रिया.त्रुटिलेखनम्("unknown command '" + शेषाः[०] + "'\n");
