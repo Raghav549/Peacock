@@ -829,6 +829,28 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("lint ok:", r.stdout)
 
+    # -- formatter unification (slice 15) --------------------------------------
+    def test_fmt_braces_in_strings_and_comments(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "b.सूत्र"
+        src.write_text(
+            'प्रकरण परीक्षणम्\n\nकार्य मुख्य() -> एकक {\nमुद्रय("{");\nमुद्रय("}");\n        मुद्रय("साधारणम्");\n// टिप्पणी } {\n}\n',
+            encoding="utf-8",
+        )
+        a = self.backend_args()
+        r = _run(self.cli, a + ["fmt", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            src.read_text(encoding="utf-8"),
+            'प्रकरण परीक्षणम्\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("{");\n    मुद्रय("}");\n    मुद्रय("साधारणम्");\n    // टिप्पणी } {\n}\n',
+        )
+        # idempotent: a second run reports ok and changes nothing
+        r = _run(self.cli, a + ["fmt", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("ok:", r.stdout)
+
     # -- lint --json (slice 14) ----------------------------------------------
     def test_lint_json_parity(self) -> None:
         if not self.have_backends:
