@@ -830,6 +830,9 @@
     // a collection there would free it before the wide conversion.
     स्मृति.लिख(स्मृति.सार्वत्रिकम्() + ४४८, कमान्दः);
     स्थापय बफर = आधार_पाठनवम्(१३६);
+    // Root the STARTUPINFO/PROCESS_INFORMATION buffer too: the wide
+    // conversions inside the creation call allocate before CreateProcessW.
+    स्मृति.लिख(स्मृति.सार्वत्रिकम्() + ४७२, बफर);
     स्थापय सि = बफर + ४०;
     स्थापय पि = सि + १०४;
     प्रति क मध्ये ०..१३६ { स्मृति.लिखाष्टकम्(सि + क, ०); }
@@ -912,6 +915,9 @@
     स्थापय आउटधारा = आधार_उद्घाटनम्(आउटपथः, ५७७, ०);
     यदि आउटधारा < ० { आधार_पिधानम्(इनधारा); आधार_दोषः("PE5002", "cannot open process output file"); }
     स्थापय बफर = आधार_पाठनवम्(१३६);
+    // Root the STARTUPINFO/PROCESS_INFORMATION buffer too: the wide
+    // conversions inside the creation call allocate before CreateProcessW.
+    स्मृति.लिख(स्मृति.सार्वत्रिकम्() + ४७२, बफर);
     स्थापय सि = बफर + ४०;
     स्थापय पि = सि + १०४;
     स्थापय परिवर्तनीय फलम् = -१;
