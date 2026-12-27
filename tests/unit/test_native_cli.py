@@ -82,7 +82,7 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["ast", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["audit", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
         self.assertIn("not yet available in the native CLI", r.stderr)
 
@@ -390,6 +390,68 @@ class NativeCliTests(unittest.TestCase):
         bad = d / "badutf.सूत्र"
         bad.write_bytes(b"\xff\xfe abc")
         r = parity(["tokens", str(bad)])
+        self.assertEqual(r.returncode, 2)
+
+    # -- ast parity with the Python driver -----------------------------------
+    def test_ast_parity(self) -> None:
+        d = self.workdir()
+        sources = {
+            "hello": 'प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n',
+            "exprs": 'कार्य क(अ: पूर्णाङ्क) -> पूर्णाङ्क {\n    स्थापय परिवर्तनीय योगः = अ + २ * ३ - ४ / ५ % ६ ** २;\n    स्थापय स = [१, २.५, "तीन", सत्य];\n    स्थापय प = १..१०;\n    यदि योगः >= १०० तथा न असत्य वा योगः == ० { योगः += १; } अन्यथा यदि योगः < १० { योगः = -योगः; }\n    यावत् योगः < १००० { योगः = योगः ** २; }\n    प्रति तत्व मध्ये स { यदि तत्व == १ { अनुवर्तय; } विच्छिन्दु; }\n    अधिकार सञ्चय;\n    यत्न { क्षिप योगः; } गृह्ण(दोषः) { निश्चिनु(दोषः); } अन्ते { निश्चिनु सत्य, "ठीक"; }\n    प्रत्यानय योगः;\n}\n',
+            "types": 'संघटन वृक्षः {\n    नाम: अक्षरमाला,\n    बालाः: सूची<वृक्षः>\n    तापः: आयाम<दशमलव३२, [२, ३]>,\n    फलम्: कार्य(पूर्णाङ्क) -> सत्यता,\n    सामान्य: कोष<पूर्णाङ्क>\n}\n',
+            "model": 'प्रतिमान सरल {\n    निवेश x: आयाम<दशमलव३२, [३]>\n    निर्गम z: पूर्णाङ्क\n    क्रम {\n        घनत्व(एककानि: १२८, सक्रियण: धनाङ्क)\n    }\n}\n\nअभ्यास अभ्यासः {\n    शिक्षादरः: ०.०१,\n    अनुकूलकः: आदम\n}\n',
+            "call": 'कार्य क() -> एकक {\n    स्थापय अ = ख(१, २, नाम: ३);\n    स्थापय ब = सूची[०].क्षेत्र;\n    प्रत्यानय;\n}\n',
+            "missing_semi": 'कार्य मुख्य() -> एकक {\n    स्थापय क = १\n    मुद्रय("x");\n}\n',
+            "chained": 'कार्य मुख्य() -> एकक {\n    स्थापय क = ० <= १ <= २;\n}\n',
+            "named_after": 'कार्य मुख्य() -> एकक {\n    स्थापय अ = ख(नाम: १, २);\n}\n',
+            "bad_model": 'प्रतिमान बुरा {\n    निवेश x: पूर्णाङ्क\n    अन्यविवरण y: पूर्णाङ्क\n}\n',
+            "model_incomplete": 'प्रतिमान अधूरा {\n    निवेश x: पूर्णाङ्क\n}\n',
+            "tensor_nodtype": 'कार्य मुख्य() -> एकक {\n    स्थापय क: आयाम = १;\n}\n',
+            "tensor_zero": 'कार्य मुख्य() -> एकक {\n    स्थापय क: आयाम<दशमलव३२, [०]> = १;\n}\n',
+            "bad_type": 'कार्य मुख्य() -> एकक {\n    स्थापय क: १०० = १;\n}\n',
+            "bad_assign": 'कार्य मुख्य() -> एकक {\n    १ + २ = ३;\n}\n',
+            "future_item": 'सूचीभेद क\nकार्य मुख्य() -> एकक {\n    प्रत्यानय;\n}\n',
+            "future_stmt": 'कार्य मुख्य() -> एकक {\n    सार्वजनिक;\n    प्रत्यानय;\n}\n',
+            "lex_error": 'कार्य मुख्य() -> एकक {\n    स्थापय स = "अधूरा;\n}\n',
+            "try_bare": 'कार्य मुख्य() -> एकक {\n    यत्न {\n        प्रत्यानय;\n    }\n}\n',
+            "unclosed": 'कार्य मुख्य() -> एकक {\n    यदि सत्य {\n        प्रत्यानय;\n}\n',
+            "nums": 'कार्य मुख्य() -> एकक {\n    स्थापय अ = १२३.४५e-३;\n    स्थापय ब = ' + chr(69716) + chr(69727) + ';\n    स्थापय क = 0x1F;\n}\n',
+        }
+        for name, src in sources.items():
+            p = d / (name + ".सूत्र")
+            p.write_text(src, encoding="utf-8")
+            py = self._python_cli(["ast", str(p)], d)
+            nat = _run(self.cli, ["ast", str(p)], d)
+            self.assertEqual(nat.returncode, py.returncode, name)
+            self.assertEqual(nat.stdout, py.stdout, name)
+            self.assertEqual(nat.stderr, py.stderr, name)
+
+    def test_ast_files(self) -> None:
+        d = self.workdir()
+
+        def parity(args: list[str]) -> subprocess.CompletedProcess:
+            py = self._python_cli(args, d)
+            nat = _run(self.cli, args, d)
+            self.assertEqual(nat.returncode, py.returncode, args)
+            self.assertEqual(nat.stdout, py.stdout, args)
+            self.assertEqual(nat.stderr, py.stderr, args)
+            return nat
+
+        # A clean corpus file.
+        r = parity(["ast", str(HELLO)])
+        self.assertEqual(r.returncode, 0)
+        # Missing file.
+        r = parity(["ast", str(d / "nope.सूत्र")])
+        self.assertEqual(r.returncode, 2)
+        # Wrong extension (checked before the read).
+        wrong = d / "x.txt"
+        wrong.write_text("कार्य\n", encoding="utf-8")
+        r = parity(["ast", str(wrong)])
+        self.assertEqual(r.returncode, 2)
+        # Invalid UTF-8 bytes: CPython codec message, exit 2.
+        bad = d / "badutf.सूत्र"
+        bad.write_bytes(b"\xff\xfe abc")
+        r = parity(["ast", str(bad)])
         self.assertEqual(r.returncode, 2)
 
 
