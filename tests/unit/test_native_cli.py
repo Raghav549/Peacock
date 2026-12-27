@@ -84,9 +84,9 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["debug", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["bench", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
-        self.assertIn("not yet available in the native CLI", r.stderr)
+        self.assertIn("'bench' is not yet available in the native CLI", r.stderr)
 
     # -- doc -------------------------------------------------------------
     def test_doc_hello(self) -> None:
@@ -240,6 +240,123 @@ class NativeCliTests(unittest.TestCase):
         broken = self.workdir() / "broken.सूत्र"
         broken.write_text("प्रकरण परीक्षणम्\nकार्य मुख्य( -> एकक {\n}\n", encoding="utf-8")
         r = _run(self.cli, ["audit", str(broken)], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("error(s), 0 warning(s)", r.stderr)
+
+    # -- debug -----------------------------------------------------------
+    def test_debug_hello(self) -> None:
+        r = _run(self.cli, ["debug", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            "module 'अभिवादनम्' ok: 1 fn, 6 instr\n"
+            "stats: {\n"
+            '  "tokens": 15,\n'
+            '  "lex_ms": 0.0,\n'
+            '  "parse_ms": 0.0,\n'
+            '  "semantic_ms": 0.0,\n'
+            '  "ir_ms": 0.0,\n'
+            '  "optimizer": {\n'
+            '    "constants_folded": 0,\n'
+            '    "branches_folded": 0,\n'
+            '    "unreachable_removed": 0,\n'
+            '    "dead_temps_removed": 0,\n'
+            '    "jumps_removed": 0,\n'
+            '    "labels_removed": 0\n'
+            "  },\n"
+            '  "bytecode_ms": 0.0,\n'
+            '  "instructions": 6,\n'
+            '  "functions": 1,\n'
+            '  "total_ms": 0.0\n'
+            "}\n",
+        )
+        r = _run(self.cli, ["debug", "--no-opt", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn('"optimizer"', r.stdout)
+        self.assertIn('"instructions": 6,', r.stdout)
+
+    def test_debug_bytecode(self) -> None:
+        r = _run(self.cli, ["debug", "--show-bytecode", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("; PEACOCK bytecode 0.4 module='अभिवादनम्'\n", r.stdout)
+        self.assertIn("function मुख्य() -> एकक\n", r.stdout)
+        self.assertIn("PUSH_CONST 'Hello from PEACOCK'\n", r.stdout)
+        self.assertIn("CALL_NATIVE 'मुद्रय', 1\n", r.stdout)
+        r = _run(self.cli, ["debug", "--show-ir", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("const %0", r.stdout)
+        self.assertIn("call_native", r.stdout)
+
+    def test_debug_file_imports(self) -> None:
+        target = ROOT / "examples" / "modules" / "main.सूत्र"
+        r = _run(self.cli, ["debug", str(target)], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("module 'मुख्य' ok: 3 fn, 118 instr\n", r.stdout)
+        self.assertIn('"modules_loaded": 1,\n', r.stdout)
+
+    def test_debug_qualified_import_calls(self) -> None:
+        work = self.workdir()
+        (work / "मॉड्यूलक.सूत्र").write_text(
+            "प्रकरण मॉड्यूलक\n\n"
+            "कार्य मॉड्यूलक_द्विगुण(अ: पूर्णाङ्क) -> पूर्णाङ्क {\n"
+            "    प्रत्यानय अ * २;\n"
+            "}\n\n"
+            "संघटन बिन्दु {\n"
+            "    क्ष: पूर्णाङ्क\n"
+            "    य: पूर्णाङ्क\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        src = work / "probe.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n"
+            "उपयोग मॉड्यूलक\n\n"
+            "कार्य मुख्य() -> एकक {\n"
+            "    स्थापय अ = मॉड्यूलक.द्विगुण(५);\n"
+            "    स्थापय बि = मॉड्यूलक.बिन्दु(३, ४);\n"
+            "    मुद्रय(पाठ्यीकरण(अ + बि.क्ष));\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["debug", "--no-opt", "--show-bytecode", str(src)], work)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"modules_loaded": 1,\n', r.stdout)
+        self.assertIn("CALL 'मॉड्यूलक_द्विगुण', 1\n", r.stdout)
+        self.assertIn("STRUCT_NEW 'बिन्दु', 2\n", r.stdout)
+
+    def test_debug_nested_try(self) -> None:
+        src = self.workdir() / "probe.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n\n"
+            "कार्य आन्तरिकः() -> पूर्णाङ्क {\n"
+            "    यत्न {\n"
+            "        यत्न { प्रत्यानय १; } गृह्ण (द) { मुद्रय(द); प्रत्यानय २; } अन्ते { }\n"
+            "    } गृह्ण (त्र) { मुद्रय(त्र); प्रत्यानय ३; }\n"
+            "}\n\n"
+            "कार्य मुख्य() -> एकक {\n"
+            "    मुद्रय(पाठ्यीकरण(आन्तरिकः()));\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["debug", "--show-bytecode", str(src)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.count("TRY_BEGIN"), 2)
+        self.assertIn("FINALLY_BEGIN", r.stdout)
+        self.assertIn("CATCH", r.stdout)
+
+    def test_debug_errors(self) -> None:
+        r = _run(self.cli, ["debug"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("debug requires a .सूत्र file", r.stderr)
+        r = _run(self.cli, ["debug", "missing.सूत्र"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[Errno 2] No such file or directory", r.stderr)
+        r = _run(self.cli, ["debug", "README.md"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("canonical PEACOCK source extension", r.stderr)
+        broken = self.workdir() / "broken.सूत्र"
+        broken.write_text("प्रकरण परीक्षणम्\nकार्य मुख्य( -> एकक {\n}\n", encoding="utf-8")
+        r = _run(self.cli, ["debug", str(broken)], self.workdir())
         self.assertEqual(r.returncode, 1)
         self.assertIn("error(s), 0 warning(s)", r.stderr)
 

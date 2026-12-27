@@ -5669,6 +5669,2855 @@
 // the summary line), then the fixed markdown layout with type_source
 // type rendering.
 
+// ---------------------------------------------------------------------
+// debug: native IR emission + optimiser + bytecode lowering + disassembly.
+// Mirrors peacock.compiler.ir / optimizer / bytecode and runtime.disasm.
+// IR instructions are modelled as अव_निर्देशः records with typed अव_तर्कः
+// arguments and typed अव_मूल्यम् constants.
+
+संघटन अव_मूल्यम् {
+    विधा: अक्षरमाला
+    पूर्णः: पूर्णाङ्क
+    दशमलवः: दशमलव
+    पाठः: अक्षरमाला
+}
+
+संघटन अव_तर्कः {
+    विधा: अक्षरमाला
+    संख्या: पूर्णाङ्क
+    पाठः: अक्षरमाला
+    मूल्यम्: अव_मूल्यम्
+    रजसूची: सूची<पूर्णाङ्क>
+}
+
+संघटन अव_निर्देशः {
+    क्रिया: अक्षरमाला
+    गन्तव्यम्: पूर्णाङ्क
+    तर्काः: सूची<अव_तर्कः>
+    पङ्क्तिः: पूर्णाङ्क
+    स्तम्भः: पूर्णाङ्क
+}
+
+संघटन अव_निर्माता {
+    निर्देशाः: सूची<अव_निर्देशः>
+    अग्ररजः: पूर्णाङ्क
+    लेबलगणना: पूर्णाङ्क
+    भङ्गाः: सूची<अक्षरमाला>
+    जारीः: सूची<अक्षरमाला>
+    नामानि: सूची<अक्षरमाला>
+    खण्डसूची: सूची<पूर्णाङ्क>
+    स्थानीयगणना: पूर्णाङ्क
+    अगलखण्डः: पूर्णाङ्क
+    सारणी: वृसारणी
+    कार्यग्रन्थयः: सूची<ग्रन्थिः>
+    संघटनस्थानीयानि: सूची<अक्षरमाला>
+}
+
+संघटन अव_अनुकूलगणकः {
+    स्थितनियत: पूर्णाङ्क
+    शाखानियत: पूर्णाङ्क
+    आपहृत: पूर्णाङ्क
+    मृततापगणना: पूर्णाङ्क
+    कूदहृत: पूर्णाङ्क
+    लेबलहृत: पूर्णाङ्क
+    निर्देशाः: सूची<अव_निर्देशः>
+}
+
+संघटन अव_बाइटनिर्देशः {
+    क्रिया: अक्षरमाला
+    तर्काः: सूची<अव_मूल्यम्>
+    पङ्क्तिः: पूर्णाङ्क
+    स्तम्भः: पूर्णाङ्क
+}
+
+संघटन अव_छविकार्यम् {
+    नाम: अक्षरमाला
+    मूलनाम: अक्षरमाला
+    प्राचलाः: सूची<अक्षरमाला>
+    क्षमता: सूची<अक्षरमाला>
+    प्रत्यावर्तनप्रदर्शनम्: अक्षरमाला
+    प्रत्यावर्तनप्रतिनिधिः: अक्षरमाला
+    खण्डाः: पूर्णाङ्क
+    कोडः: सूची<अव_बाइटनिर्देशः>
+    निर्देशाः: सूची<अव_निर्देशः>
+}
+
+संघटन अव_छविप्रतिमानम् {
+    नाम: अक्षरमाला
+    निवेशदत्तः: अक्षरमाला
+    निवेशाकृतिः: सूची<पूर्णाङ्क>
+    निवेशोपस्थितिः: सत्यता
+    निर्गमदत्तः: अक्षरमाला
+    निर्गमाकृतिः: सूची<पूर्णाङ्क>
+    निर्गमोपस्थितिः: सत्यता
+    स्तरपाठः: अक्षरमाला
+    स्तरप्रतिनिधिः: अक्षरमाला
+}
+
+संघटन अव_छव्यभ्यासः {
+    नाम: अक्षरमाला
+    विकल्पाः: सूची<अक्षरमाला>
+    मूल्यानि: सूची<अव_मूल्यम्>
+    विन्यासः: अक्षरमाला
+}
+
+संघटन अव_छविसंघटनम् {
+    नाम: अक्षरमाला
+    क्षेत्राणि: सूची<अक्षरमाला>
+}
+
+संघटन अव_छविः {
+    मॉड्यूलनाम: अक्षरमाला
+    मॉड्यूलउपस्थितिः: सत्यता
+    पथम्: अक्षरमाला
+    स्रोतः: अक्षरमाला
+    उपयोगाः: सूची<अक्षरमाला>
+    कार्याणि: सूची<अव_छविकार्यम्>
+    प्रतिमानानि: सूची<अव_छविप्रतिमानम्>
+    अभ्यासाः: सूची<अव_छव्यभ्यासः>
+    संघटनानि: सूची<अव_छविसंघटनम्>
+    निर्देशगणना: पूर्णाङ्क
+}
+
+// ---- typed constant values -------------------------------------------
+
+कार्य अव_मूल्यपूर्ण(व: पूर्णाङ्क) -> अव_मूल्यम् {
+    प्रत्यानय अव_मूल्यम्("int", व, ०.०, "");
+}
+कार्य अव_मूल्यदशमलव(व: दशमलव) -> अव_मूल्यम् {
+    प्रत्यानय अव_मूल्यम्("float", ०, व, "");
+}
+कार्य अव_मूल्यपाठ(प: अक्षरमाला) -> अव_मूल्यम् {
+    प्रत्यानय अव_मूल्यम्("str", ०, ०.०, प);
+}
+कार्य अव_मूल्यसत्यता(व: सत्यता) -> अव_मूल्यम् {
+    स्थापय परिवर्तनीय अङ्कः = ०;
+    यदि व { अङ्कः = १; }
+    प्रत्यानय अव_मूल्यम्("bool", अङ्कः, ०.०, "");
+}
+कार्य अव_मूल्यशून्य() -> अव_मूल्यम् {
+    प्रत्यानय अव_मूल्यम्("none", ०, ०.०, "");
+}
+
+कार्य अव_मूल्यप्रतिनिधिः(म: अव_मूल्यम्) -> अक्षरमाला {
+    यदि म.विधा == "int" { प्रत्यानय पाठ्यीकरण(म.पूर्णः); }
+    अन्यथा यदि म.विधा == "float" { प्रत्यानय पाठ्यीकरण(म.दशमलवः); }
+    अन्यथा यदि म.विधा == "str" { प्रत्यानय पायथनप्रतिनिधिः(म.पाठः); }
+    अन्यथा यदि म.विधा == "bool" {
+        यदि म.पूर्णः != ० { प्रत्यानय "True"; }
+        प्रत्यानय "False";
+    }
+    प्रत्यानय "None";
+}
+
+कार्य अव_मूल्यतुल्य(अ: अव_मूल्यम्, ब: अव_मूल्यम्) -> सत्यता {
+    यदि अ.विधा != ब.विधा { प्रत्यानय असत्य; }
+    यदि अ.विधा == "int" वा अ.विधा == "bool" { प्रत्यानय अ.पूर्णः == ब.पूर्णः; }
+    अन्यथा यदि अ.विधा == "float" { प्रत्यानय अ.दशमलवः == ब.दशमलवः; }
+    अन्यथा यदि अ.विधा == "str" { प्रत्यानय अ.पाठः == ब.पाठः; }
+    प्रत्यानय सत्य;
+}
+
+// ---- IR argument constructors ----------------------------------------
+
+कार्य अव_तर्करजः(स: पूर्णाङ्क) -> अव_तर्कः {
+    स्थापय खाली: सूची<पूर्णाङ्क> = [];
+    प्रत्यानय अव_तर्कः("reg", स, "", अव_मूल्यशून्य(), खाली);
+}
+कार्य अव_तर्कपाठः(विधा: अक्षरमाला, प: अक्षरमाला) -> अव_तर्कः {
+    स्थापय खाली: सूची<पूर्णाङ्क> = [];
+    प्रत्यानय अव_तर्कः(विधा, -१, प, अव_मूल्यशून्य(), खाली);
+}
+कार्य अव_तर्कस्थिरम्(म: अव_मूल्यम्) -> अव_तर्कः {
+    स्थापय खाली: सूची<पूर्णाङ्क> = [];
+    प्रत्यानय अव_तर्कः("const", -१, "", म, खाली);
+}
+कार्य अव_तर्करजसूची(सूची: सूची<पूर्णाङ्क>) -> अव_तर्कः {
+    प्रत्यानय अव_तर्कः("regs", -१, "", अव_मूल्यशून्य(), सूची);
+}
+कार्य अव_तर्कशून्य() -> अव_तर्कः {
+    प्रत्यानय अव_तर्कः("none", -१, "", अव_मूल्यशून्य(), []);
+}
+कार्य अव_तर्कप्रतिनिधिः(त: अव_तर्कः) -> अक्षरमाला {
+    यदि त.विधा == "reg" { प्रत्यानय पाठ्यीकरण(त.संख्या); }
+    अन्यथा यदि त.विधा == "regs" {
+        स्थापय परिवर्तनीय फलम् = "(";
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(त.रजसूची) {
+            यदि स > ० { फलम् += ", "; }
+            फलम् += पाठ्यीकरण(त.रजसूची[स]);
+            स += १;
+        }
+        यदि दैर्घ्य(त.रजसूची) == १ { फलम् += ","; }
+        फलम् += ")";
+        प्रत्यानय फलम्;
+    } अन्यथा यदि त.विधा == "const" { प्रत्यानय अव_मूल्यप्रतिनिधिः(त.मूल्यम्); }
+    अन्यथा यदि त.विधा == "none" { प्रत्यानय "None"; }
+    प्रत्यानय पायथनप्रतिनिधिः(त.पाठः);
+}
+कार्य अव_निर्देशप्रतिनिधिः(निग: अव_निर्देशः) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = निग.क्रिया;
+    यदि निग.गन्तव्यम् >= ० { फलम् += " %" + पाठ्यीकरण(निग.गन्तव्यम्); }
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निग.तर्काः) {
+        फलम् += " " + अव_तर्कप्रतिनिधिः(निग.तर्काः[स]);
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// ---- surface helpers ---------------------------------------------------
+
+कार्य अव_सम्बन्धनाम(नाम: अक्षरमाला) -> अक्षरमाला {
+    यदि नाम == "मुख्य" { प्रत्यानय "main"; }
+    प्रत्यानय नाम;
+}
+कार्य अव_मूलनाम(नाम: अक्षरमाला) -> अक्षरमाला {
+    यदि नाम == "main" { प्रत्यानय "मुख्य"; }
+    प्रत्यानय नाम;
+}
+
+कार्य अव_प्रकारसतह(सारणी: वृसारणी, पाठः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय शब्दः = "";
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स <= दैर्घ्य(पाठः) {
+        स्थापय परिवर्तनीय चिह्नम् = "";
+        यदि स < दैर्घ्य(पाठः) { चिह्नम् = पाठः[स]; }
+        यदि चिह्नम् == "<" वा चिह्नम् == ">" वा चिह्नम् == "," वा चिह्नम् == "[" वा चिह्नम् == "]" वा चिह्नम् == "(" वा चिह्नम् == ")" वा चिह्नम् == " " वा स >= दैर्घ्य(पाठः) {
+            यदि दैर्घ्य(शब्दः) > ० {
+                यदि अव_सूचीपरीक्षा(अव_प्रकारनिर्माता(), शब्दः) {
+                    फलम् += अव_सतह(सारणी, शब्दः);
+                } अन्यथा {
+                    फलम् += शब्दः;
+                }
+                शब्दः = "";
+            }
+            फलम् += चिह्नम्;
+        } अन्यथा {
+            शब्दः += चिह्नम्;
+        }
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_प्रकारनिर्माता() -> सूची<अक्षरमाला> {
+    प्रत्यानय ["Int", "Float", "Bool", "String", "Unit", "Never", "Any", "List", "Tensor", "Color", "Canvas", "Model", "Dataset", "Range", "Float32", "Float64", "Int32", "UI", "Scene3D", "Agent"];
+}
+
+कार्य अव_गणसूची() -> सूची<अक्षरमाला> {
+    प्रत्यानय ["linear", "relu", "sigmoid", "tanh", "softmax", "cross_entropy", "mse", "sgd", "adam", "ease_in_quad", "ease_out_quad", "ease_in_out_quad", "ease_in_cubic", "ease_out_cubic", "ease_in_out_cubic", "ease_in_quart", "ease_out_quart", "ease_in_sine", "ease_out_sine", "ease_in_out_sine", "ease_in_expo", "ease_out_expo", "smoothstep", "ease_in_back", "ease_out_back", "oklab", "oklch", "srgb", "subtractive", "row", "column", "ready", "succeeded", "stalled", "click", "pointer_down", "pointer_up", "key", "text", "focus", "submit", "close", "auto", "cpu", "opencl"];
+}
+
+कार्य अव_गणसतह(सारणी: वृसारणी, मूल्यम्: अक्षरमाला) -> अक्षरमाला {
+    यदि अव_सूचीपरीक्षा(अव_गणसूची(), मूल्यम्) { प्रत्यानय अव_सतह(सारणी, मूल्यम्); }
+    प्रत्यानय मूल्यम्;
+}
+
+कार्य अव_गणआन्तरिक(सारणी: वृसारणी, मूल्यम्: अक्षरमाला) -> अक्षरमाला {
+    स्थापय कुञ्जीः = अव_गणसूची();
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(कुञ्जीः) {
+        यदि अव_सतह(सारणी, कुञ्जीः[स]) == मूल्यम् { प्रत्यानय कुञ्जीः[स]; }
+        स += १;
+    }
+    प्रत्यानय मूल्यम्;
+}
+
+// ---- parameter-name / default tables (generated from builtins) -------
+
+कार्य अव_प्राचलसारणी() -> अक्षरमाला {
+    प्रत्यानय "abs|value\nagent.autonomous|objective,max_steps\nagent.create|goal_key,goal_value,max_steps\nagent.fact|agent,key,value\nagent.facts|agent\nagent.get|agent,key\nagent.plan|agent\nagent.rule|agent,when_key,when_value,action,set_key,set_value,priority,cost\nagent.run|agent\nagent.status|agent\nagent.trace|agent\nanka.abhaajya_1|\nanka.abhaajya_10|\nanka.abhaajya_100|\nanka.abhaajya_101|\nanka.abhaajya_102|\nanka.abhaajya_103|\nanka.abhaajya_104|\nanka.abhaajya_105|\nanka.abhaajya_106|\nanka.abhaajya_107|\nanka.abhaajya_108|\nanka.abhaajya_109|\nanka.abhaajya_11|\nanka.abhaajya_110|\nanka.abhaajya_111|\nanka.abhaajya_112|\nanka.abhaajya_113|\nanka.abhaajya_114|\nanka.abhaajya_115|\nanka.abhaajya_116|\nanka.abhaajya_117|\nanka.abhaajya_118|\nanka.abhaajya_119|\nanka.abhaajya_12|\nanka.abhaajya_120|\nanka.abhaajya_121|\nanka.abhaajya_122|\nanka.abhaajya_123|\nanka.abhaajya_124|\nanka.abhaajya_125|\nanka.abhaajya_126|\nanka.abhaajya_127|\nanka.abhaajya_128|\nanka.abhaajya_129|\nanka.abhaajya_13|\nanka.abhaajya_130|\nanka.abhaajya_131|\nanka.abhaajya_132|\nanka.abhaajya_133|\nanka.abhaajya_134|\nanka.abhaajya_135|\nanka.abhaajya_136|\nanka.abhaajya_137|\nanka.abhaajya_138|\nanka.abhaajya_139|\nanka.abhaajya_14|\nanka.abhaajya_140|\nanka.abhaajya_141|\nanka.abhaajya_142|\nanka.abhaajya_143|\nanka.abhaajya_144|\nanka.abhaajya_145|\nanka.abhaajya_146|\nanka.abhaajya_147|\nanka.abhaajya_148|\nanka.abhaajya_149|\nanka.abhaajya_15|\nanka.abhaajya_150|\nanka.abhaajya_151|\nanka.abhaajya_152|\nanka.abhaajya_153|\nanka.abhaajya_154|\nanka.abhaajya_155|\nanka.abhaajya_156|\nanka.abhaajya_157|\nanka.abhaajya_158|\nanka.abhaajya_159|\nanka.abhaajya_16|\nanka.abhaajya_160|\nanka.abhaajya_161|\nanka.abhaajya_162|\nanka.abhaajya_163|\nanka.abhaajya_164|\nanka.abhaajya_165|\nanka.abhaajya_166|\nanka.abhaajya_167|\nanka.abhaajya_168|\nanka.abhaajya_169|\nanka.abhaajya_17|\nanka.abhaajya_170|\nanka.abhaajya_171|\nanka.abhaajya_172|\nanka.abhaajya_173|\nanka.abhaajya_174|\nanka.abhaajya_175|\nanka.abhaajya_176|\nanka.abhaajya_177|\nanka.abhaajya_178|\nanka.abhaajya_179|\nanka.abhaajya_18|\nanka.abhaajya_180|\nanka.abhaajya_181|\nanka.abhaajya_182|\nanka.abhaajya_183|\nanka.abhaajya_184|\nanka.abhaajya_185|\nanka.abhaajya_186|\nanka.abhaajya_187|\nanka.abhaajya_188|\nanka.abhaajya_189|\nanka.abhaajya_19|\nanka.abhaajya_190|\nanka.abhaajya_191|\nanka.abhaajya_192|\nanka.abhaajya_193|\nanka.abhaajya_194|\nanka.abhaajya_195|\nanka.abhaajya_196|\nanka.abhaajya_197|\nanka.abhaajya_198|\nanka.abhaajya_199|\nanka.abhaajya_2|\nanka.abhaajya_20|\nanka.abhaajya_200|\nanka.abhaajya_201|\nanka.abhaajya_202|\nanka.abhaajya_203|\nanka.abhaajya_204|\nanka.abhaajya_205|\nanka.abhaajya_206|\nanka.abhaajya_207|\nanka.abhaajya_208|\nanka.abhaajya_209|\nanka.abhaajya_21|\nanka.abhaajya_210|\nanka.abhaajya_211|\nanka.abhaajya_212|\nanka.abhaajya_213|\nanka.abhaajya_214|\nanka.abhaajya_215|\nanka.abhaajya_216|\nanka.abhaajya_217|\nanka.abhaajya_218|\nanka.abhaajya_219|\nanka.abhaajya_22|\nanka.abhaajya_220|\nanka.abhaajya_221|\nanka.abhaajya_222|\nanka.abhaajya_223|\nanka.abhaajya_224|\nanka.abhaajya_225|\nanka.abhaajya_226|\nanka.abhaajya_227|\nanka.abhaajya_228|\nanka.abhaajya_229|\nanka.abhaajya_23|\nanka.abhaajya_230|\nanka.abhaajya_231|\nanka.abhaajya_232|\nanka.abhaajya_233|\nanka.abhaajya_234|\nanka.abhaajya_235|\nanka.abhaajya_236|\nanka.abhaajya_237|\nanka.abhaajya_238|\nanka.abhaajya_239|\nanka.abhaajya_24|\nanka.abhaajya_240|\nanka.abhaajya_241|\nanka.abhaajya_242|\nanka.abhaajya_243|\nanka.abhaajya_244|\nanka.abhaajya_245|\nanka.abhaajya_246|\nanka.abhaajya_247|\nanka.abhaajya_248|\nanka.abhaajya_249|\nanka.abhaajya_25|\nanka.abhaajya_250|\nanka.abhaajya_251|\nanka.abhaajya_252|\nanka.abhaajya_253|\nanka.abhaajya_254|\nanka.abhaajya_255|\nanka.abhaajya_256|\nanka.abhaajya_257|\nanka.abhaajya_258|\nanka.abhaajya_259|\nanka.abhaajya_26|\nanka.abhaajya_260|\nanka.abhaajya_261|\nanka.abhaajya_262|\nanka.abhaajya_263|\nanka.abhaajya_264|\nanka.abhaajya_265|\nanka.abhaajya_266|\nanka.abhaajya_267|\nanka.abhaajya_268|\nanka.abhaajya_269|\nanka.abhaajya_27|\nanka.abhaajya_270|\nanka.abhaajya_271|\nanka.abhaajya_272|\nanka.abhaajya_273|\nanka.abhaajya_274|\nanka.abhaajya_275|\nanka.abhaajya_276|\nanka.abhaajya_277|\nanka.abhaajya_278|\nanka.abhaajya_279|\nanka.abhaajya_28|\nanka.abhaajya_280|\nanka.abhaajya_281|\nanka.abhaajya_282|\nanka.abhaajya_283|\nanka.abhaajya_284|\nanka.abhaajya_285|\nanka.abhaajya_286|\nanka.abhaajya_287|\nanka.abhaajya_288|\nanka.abhaajya_289|\nanka.abhaajya_29|\nanka.abhaajya_290|\nanka.abhaajya_291|\nanka.abhaajya_292|\nanka.abhaajya_293|\nanka.abhaajya_294|\nanka.abhaajya_295|\nanka.abhaajya_296|\nanka.abhaajya_297|\nanka.abhaajya_298|\nanka.abhaajya_299|\nanka.abhaajya_3|\nanka.abhaajya_30|\nanka.abhaajya_300|\nanka.abhaajya_31|\nanka.abhaajya_32|\nanka.abhaajya_33|\nanka.abhaajya_34|\nanka.abhaajya_35|\nanka.abhaajya_36|\nanka.abhaajya_37|\nanka.abhaajya_38|\nanka.abhaajya_39|\nanka.abhaajya_4|\nanka.abhaajya_40|\nanka.abhaajya_41|\nanka.abhaajya_42|\nanka.abhaajya_43|\nanka.abhaajya_44|\nanka.abhaajya_45|\nanka.abhaajya_46|\nanka.abhaajya_47|\nanka.abhaajya_48|\nanka.abhaajya_49|\nanka.abhaajya_5|\nanka.abhaajya_50|\nanka.abhaajya_51|\nanka.abhaajya_52|\nanka.abhaajya_53|\nanka.abhaajya_54|\nanka.abhaajya_55|\nanka.abhaajya_56|\nanka.abhaajya_57|\nanka.abhaajya_58|\nanka.abhaajya_59|\nanka.abhaajya_6|\nanka.abhaajya_60|\nanka.abhaajya_61|\nanka.abhaajya_62|\nanka.abhaajya_63|\nanka.abhaajya_64|\nanka.abhaajya_65|\nanka.abhaajya_66|\nanka.abhaajya_67|\nanka.abhaajya_68|\nanka.abhaajya_69|\nanka.abhaajya_7|\nanka.abhaajya_70|\nanka.abhaajya_71|\nanka.abhaajya_72|\nanka.abhaajya_73|\nanka.abhaajya_74|\nanka.abhaajya_75|\nanka.abhaajya_76|\nanka.abhaajya_77|\nanka.abhaajya_78|\nanka.abhaajya_79|\nanka.abhaajya_8|\nanka.abhaajya_80|\nanka.abhaajya_81|\nanka.abhaajya_82|\nanka.abhaajya_83|\nanka.abhaajya_84|\nanka.abhaajya_85|\nanka.abhaajya_86|\nanka.abhaajya_87|\nanka.abhaajya_88|\nanka.abhaajya_89|\nanka.abhaajya_9|\nanka.abhaajya_90|\nanka.abhaajya_91|\nanka.abhaajya_92|\nanka.abhaajya_93|\nanka.abhaajya_94|\nanka.abhaajya_95|\nanka.abhaajya_96|\nanka.abhaajya_97|\nanka.abhaajya_98|\nanka.abhaajya_99|\nanka.ankamoola_10|\nanka.ankamoola_100|\nanka.ankamoola_101|\nanka.ankamoola_102|\nanka.ankamoola_103|\nanka.ankamoola_104|\nanka.ankamoola_105|\nanka.ankamoola_106|\nanka.ankamoola_107|\nanka.ankamoola_108|\nanka.ankamoola_109|\nanka.ankamoola_11|\nanka.ankamoola_110|\nanka.ankamoola_111|\nanka.ankamoola_112|\nanka.ankamoola_113|\nanka.ankamoola_114|\nanka.ankamoola_115|\nanka.ankamoola_116|\nanka.ankamoola_117|\nanka.ankamoola_118|\nanka.ankamoola_119|\nanka.ankamoola_12|\nanka.ankamoola_120|\nanka.ankamoola_121|\nanka.ankamoola_122|\nanka.ankamoola_123|\nanka.ankamoola_124|\nanka.ankamoola_125|\nanka.ankamoola_126|\nanka.ankamoola_127|\nanka.ankamoola_128|\nanka.ankamoola_129|\nanka.ankamoola_13|\nanka.ankamoola_130|\nanka.ankamoola_131|\nanka.ankamoola_132|\nanka.ankamoola_133|\nanka.ankamoola_134|\nanka.ankamoola_135|\nanka.ankamoola_136|\nanka.ankamoola_137|\nanka.ankamoola_138|\nanka.ankamoola_139|\nanka.ankamoola_14|\nanka.ankamoola_140|\nanka.ankamoola_141|\nanka.ankamoola_142|\nanka.ankamoola_143|\nanka.ankamoola_144|\nanka.ankamoola_145|\nanka.ankamoola_146|\nanka.ankamoola_147|\nanka.ankamoola_148|\nanka.ankamoola_149|\nanka.ankamoola_15|\nanka.ankamoola_150|\nanka.ankamoola_151|\nanka.ankamoola_152|\nanka.ankamoola_153|\nanka.ankamoola_154|\nanka.ankamoola_155|\nanka.ankamoola_156|\nanka.ankamoola_157|\nanka.ankamoola_158|\nanka.ankamoola_159|\nanka.ankamoola_16|\nanka.ankamoola_160|\nanka.ankamoola_161|\nanka.ankamoola_162|\nanka.ankamoola_163|\nanka.ankamoola_164|\nanka.ankamoola_165|\nanka.ankamoola_166|\nanka.ankamoola_167|\nanka.ankamoola_168|\nanka.ankamoola_169|\nanka.ankamoola_17|\nanka.ankamoola_170|\nanka.ankamoola_171|\nanka.ankamoola_172|\nanka.ankamoola_173|\nanka.ankamoola_174|\nanka.ankamoola_175|\nanka.ankamoola_176|\nanka.ankamoola_177|\nanka.ankamoola_178|\nanka.ankamoola_179|\nanka.ankamoola_18|\nanka.ankamoola_180|\nanka.ankamoola_181|\nanka.ankamoola_182|\nanka.ankamoola_183|\nanka.ankamoola_184|\nanka.ankamoola_185|\nanka.ankamoola_186|\nanka.ankamoola_187|\nanka.ankamoola_188|\nanka.ankamoola_189|\nanka.ankamoola_19|\nanka.ankamoola_190|\nanka.ankamoola_191|\nanka.ankamoola_192|\nanka.ankamoola_193|\nanka.ankamoola_194|\nanka.ankamoola_195|\nanka.ankamoola_196|\nanka.ankamoola_197|\nanka.ankamoola_198|\nanka.ankamoola_199|\nanka.ankamoola_2|\nanka.ankamoola_20|\nanka.ankamoola_200|\nanka.ankamoola_201|\nanka.ankamoola_202|\nanka.ankamoola_203|\nanka.ankamoola_204|\nanka.ankamoola_205|\nanka.ankamoola_206|\nanka.ankamoola_207|\nanka.ankamoola_208|\nanka.ankamoola_209|\nanka.ankamoola_21|\nanka.ankamoola_210|\nanka.ankamoola_211|\nanka.ankamoola_212|\nanka.ankamoola_213|\nanka.ankamoola_214|\nanka.ankamoola_215|\nanka.ankamoola_216|\nanka.ankamoola_217|\nanka.ankamoola_218|\nanka.ankamoola_219|\nanka.ankamoola_22|\nanka.ankamoola_220|\nanka.ankamoola_221|\nanka.ankamoola_222|\nanka.ankamoola_223|\nanka.ankamoola_224|\nanka.ankamoola_225|\nanka.ankamoola_226|\nanka.ankamoola_227|\nanka.ankamoola_228|\nanka.ankamoola_229|\nanka.ankamoola_23|\nanka.ankamoola_230|\nanka.ankamoola_231|\nanka.ankamoola_232|\nanka.ankamoola_233|\nanka.ankamoola_234|\nanka.ankamoola_235|\nanka.ankamoola_236|\nanka.ankamoola_237|\nanka.ankamoola_238|\nanka.ankamoola_239|\nanka.ankamoola_24|\nanka.ankamoola_240|\nanka.ankamoola_241|\nanka.ankamoola_242|\nanka.ankamoola_243|\nanka.ankamoola_244|\nanka.ankamoola_245|\nanka.ankamoola_246|\nanka.ankamoola_247|\nanka.ankamoola_248|\nanka.ankamoola_249|\nanka.ankamoola_25|\nanka.ankamoola_250|\nanka.ankamoola_26|\nanka.ankamoola_27|\nanka.ankamoola_28|\nanka.ankamoola_29|\nanka.ankamoola_3|\nanka.ankamoola_30|\nanka.ankamoola_31|\nanka.ankamoola_32|\nanka.ankamoola_33|\nanka.ankamoola_34|\nanka.ankamoola_35|\nanka.ankamoola_36|\nanka.ankamoola_37|\nanka.ankamoola_38|\nanka.ankamoola_39|\nanka.ankamoola_4|\nanka.ankamoola_40|\nanka.ankamoola_41|\nanka.ankamoola_42|\nanka.ankamoola_43|\nanka.ankamoola_44|\nanka.ankamoola_45|\nanka.ankamoola_46|\nanka.ankamoola_47|\nanka.ankamoola_48|\nanka.ankamoola_49|\nanka.ankamoola_5|\nanka.ankamoola_50|\nanka.ankamoola_51|\nanka.ankamoola_52|\nanka.ankamoola_53|\nanka.ankamoola_54|\nanka.ankamoola_55|\nanka.ankamoola_56|\nanka.ankamoola_57|\nanka.ankamoola_58|\nanka.ankamoola_59|\nanka.ankamoola_6|\nanka.ankamoola_60|\nanka.ankamoola_61|\nanka.ankamoola_62|\nanka.ankamoola_63|\nanka.ankamoola_64|\nanka.ankamoola_65|\nanka.ankamoola_66|\nanka.ankamoola_67|\nanka.ankamoola_68|\nanka.ankamoola_69|\nanka.ankamoola_7|\nanka.ankamoola_70|\nanka.ankamoola_71|\nanka.ankamoola_72|\nanka.ankamoola_73|\nanka.ankamoola_74|\nanka.ankamoola_75|\nanka.ankamoola_76|\nanka.ankamoola_77|\nanka.ankamoola_78|\nanka.ankamoola_79|\nanka.ankamoola_8|\nanka.ankamoola_80|\nanka.ankamoola_81|\nanka.ankamoola_82|\nanka.ankamoola_83|\nanka.ankamoola_84|\nanka.ankamoola_85|\nanka.ankamoola_86|\nanka.ankamoola_87|\nanka.ankamoola_88|\nanka.ankamoola_89|\nanka.ankamoola_9|\nanka.ankamoola_90|\nanka.ankamoola_91|\nanka.ankamoola_92|\nanka.ankamoola_93|\nanka.ankamoola_94|\nanka.ankamoola_95|\nanka.ankamoola_96|\nanka.ankamoola_97|\nanka.ankamoola_98|\nanka.ankamoola_99|\nanka.bhinnanka_10|\nanka.bhinnanka_100|\nanka.bhinnanka_101|\nanka.bhinnanka_102|\nanka.bhinnanka_103|\nanka.bhinnanka_104|\nanka.bhinnanka_105|\nanka.bhinnanka_106|\nanka.bhinnanka_107|\nanka.bhinnanka_108|\nanka.bhinnanka_109|\nanka.bhinnanka_11|\nanka.bhinnanka_110|\nanka.bhinnanka_111|\nanka.bhinnanka_112|\nanka.bhinnanka_113|\nanka.bhinnanka_114|\nanka.bhinnanka_115|\nanka.bhinnanka_116|\nanka.bhinnanka_117|\nanka.bhinnanka_118|\nanka.bhinnanka_119|\nanka.bhinnanka_12|\nanka.bhinnanka_120|\nanka.bhinnanka_121|\nanka.bhinnanka_122|\nanka.bhinnanka_123|\nanka.bhinnanka_124|\nanka.bhinnanka_125|\nanka.bhinnanka_126|\nanka.bhinnanka_127|\nanka.bhinnanka_128|\nanka.bhinnanka_129|\nanka.bhinnanka_13|\nanka.bhinnanka_130|\nanka.bhinnanka_131|\nanka.bhinnanka_132|\nanka.bhinnanka_133|\nanka.bhinnanka_134|\nanka.bhinnanka_135|\nanka.bhinnanka_136|\nanka.bhinnanka_137|\nanka.bhinnanka_138|\nanka.bhinnanka_139|\nanka.bhinnanka_14|\nanka.bhinnanka_140|\nanka.bhinnanka_141|\nanka.bhinnanka_142|\nanka.bhinnanka_143|\nanka.bhinnanka_144|\nanka.bhinnanka_145|\nanka.bhinnanka_146|\nanka.bhinnanka_147|\nanka.bhinnanka_148|\nanka.bhinnanka_149|\nanka.bhinnanka_15|\nanka.bhinnanka_150|\nanka.bhinnanka_151|\nanka.bhinnanka_152|\nanka.bhinnanka_153|\nanka.bhinnanka_154|\nanka.bhinnanka_155|\nanka.bhinnanka_156|\nanka.bhinnanka_157|\nanka.bhinnanka_158|\nanka.bhinnanka_159|\nanka.bhinnanka_16|\nanka.bhinnanka_160|\nanka.bhinnanka_161|\nanka.bhinnanka_162|\nanka.bhinnanka_163|\nanka.bhinnanka_164|\nanka.bhinnanka_165|\nanka.bhinnanka_166|\nanka.bhinnanka_167|\nanka.bhinnanka_168|\nanka.bhinnanka_169|\nanka.bhinnanka_17|\nanka.bhinnanka_170|\nanka.bhinnanka_171|\nanka.bhinnanka_172|\nanka.bhinnanka_173|\nanka.bhinnanka_174|\nanka.bhinnanka_175|\nanka.bhinnanka_176|\nanka.bhinnanka_177|\nanka.bhinnanka_178|\nanka.bhinnanka_179|\nanka.bhinnanka_18|\nanka.bhinnanka_180|\nanka.bhinnanka_181|\nanka.bhinnanka_182|\nanka.bhinnanka_183|\nanka.bhinnanka_184|\nanka.bhinnanka_185|\nanka.bhinnanka_186|\nanka.bhinnanka_187|\nanka.bhinnanka_188|\nanka.bhinnanka_189|\nanka.bhinnanka_19|\nanka.bhinnanka_190|\nanka.bhinnanka_191|\nanka.bhinnanka_192|\nanka.bhinnanka_193|\nanka.bhinnanka_194|\nanka.bhinnanka_195|\nanka.bhinnanka_196|\nanka.bhinnanka_197|\nanka.bhinnanka_198|\nanka.bhinnanka_199|\nanka.bhinnanka_2|\nanka.bhinnanka_20|\nanka.bhinnanka_200|\nanka.bhinnanka_21|\nanka.bhinnanka_22|\nanka.bhinnanka_23|\nanka.bhinnanka_24|\nanka.bhinnanka_25|\nanka.bhinnanka_26|\nanka.bhinnanka_27|\nanka.bhinnanka_28|\nanka.bhinnanka_29|\nanka.bhinnanka_3|\nanka.bhinnanka_30|\nanka.bhinnanka_31|\nanka.bhinnanka_32|\nanka.bhinnanka_33|\nanka.bhinnanka_34|\nanka.bhinnanka_35|\nanka.bhinnanka_36|\nanka.bhinnanka_37|\nanka.bhinnanka_38|\nanka.bhinnanka_39|\nanka.bhinnanka_4|\nanka.bhinnanka_40|\nanka.bhinnanka_41|\nanka.bhinnanka_42|\nanka.bhinnanka_43|\nanka.bhinnanka_44|\nanka.bhinnanka_45|\nanka.bhinnanka_46|\nanka.bhinnanka_47|\nanka.bhinnanka_48|\nanka.bhinnanka_49|\nanka.bhinnanka_5|\nanka.bhinnanka_50|\nanka.bhinnanka_51|\nanka.bhinnanka_52|\nanka.bhinnanka_53|\nanka.bhinnanka_54|\nanka.bhinnanka_55|\nanka.bhinnanka_56|\nanka.bhinnanka_57|\nanka.bhinnanka_58|\nanka.bhinnanka_59|\nanka.bhinnanka_6|\nanka.bhinnanka_60|\nanka.bhinnanka_61|\nanka.bhinnanka_62|\nanka.bhinnanka_63|\nanka.bhinnanka_64|\nanka.bhinnanka_65|\nanka.bhinnanka_66|\nanka.bhinnanka_67|\nanka.bhinnanka_68|\nanka.bhinnanka_69|\nanka.bhinnanka_7|\nanka.bhinnanka_70|\nanka.bhinnanka_71|\nanka.bhinnanka_72|\nanka.bhinnanka_73|\nanka.bhinnanka_74|\nanka.bhinnanka_75|\nanka.bhinnanka_76|\nanka.bhinnanka_77|\nanka.bhinnanka_78|\nanka.bhinnanka_79|\nanka.bhinnanka_8|\nanka.bhinnanka_80|\nanka.bhinnanka_81|\nanka.bhinnanka_82|\nanka.bhinnanka_83|\nanka.bhinnanka_84|\nanka.bhinnanka_85|\nanka.bhinnanka_86|\nanka.bhinnanka_87|\nanka.bhinnanka_88|\nanka.bhinnanka_89|\nanka.bhinnanka_9|\nanka.bhinnanka_90|\nanka.bhinnanka_91|\nanka.bhinnanka_92|\nanka.bhinnanka_93|\nanka.bhinnanka_94|\nanka.bhinnanka_95|\nanka.bhinnanka_96|\nanka.bhinnanka_97|\nanka.bhinnanka_98|\nanka.bhinnanka_99|\nanka.kramagunana_10|\nanka.kramagunana_100|\nanka.kramagunana_101|\nanka.kramagunana_102|\nanka.kramagunana_103|\nanka.kramagunana_104|\nanka.kramagunana_105|\nanka.kramagunana_106|\nanka.kramagunana_107|\nanka.kramagunana_108|\nanka.kramagunana_109|\nanka.kramagunana_11|\nanka.kramagunana_110|\nanka.kramagunana_111|\nanka.kramagunana_112|\nanka.kramagunana_113|\nanka.kramagunana_114|\nanka.kramagunana_115|\nanka.kramagunana_116|\nanka.kramagunana_117|\nanka.kramagunana_118|\nanka.kramagunana_119|\nanka.kramagunana_12|\nanka.kramagunana_120|\nanka.kramagunana_121|\nanka.kramagunana_122|\nanka.kramagunana_123|\nanka.kramagunana_124|\nanka.kramagunana_125|\nanka.kramagunana_126|\nanka.kramagunana_127|\nanka.kramagunana_128|\nanka.kramagunana_129|\nanka.kramagunana_13|\nanka.kramagunana_130|\nanka.kramagunana_131|\nanka.kramagunana_132|\nanka.kramagunana_133|\nanka.kramagunana_134|\nanka.kramagunana_135|\nanka.kramagunana_136|\nanka.kramagunana_137|\nanka.kramagunana_138|\nanka.kramagunana_139|\nanka.kramagunana_14|\nanka.kramagunana_140|\nanka.kramagunana_141|\nanka.kramagunana_142|\nanka.kramagunana_143|\nanka.kramagunana_144|\nanka.kramagunana_145|\nanka.kramagunana_146|\nanka.kramagunana_147|\nanka.kramagunana_148|\nanka.kramagunana_149|\nanka.kramagunana_15|\nanka.kramagunana_150|\nanka.kramagunana_16|\nanka.kramagunana_17|\nanka.kramagunana_18|\nanka.kramagunana_19|\nanka.kramagunana_2|\nanka.kramagunana_20|\nanka.kramagunana_21|\nanka.kramagunana_22|\nanka.kramagunana_23|\nanka.kramagunana_24|\nanka.kramagunana_25|\nanka.kramagunana_26|\nanka.kramagunana_27|\nanka.kramagunana_28|\nanka.kramagunana_29|\nanka.kramagunana_3|\nanka.kramagunana_30|\nanka.kramagunana_31|\nanka.kramagunana_32|\nanka.kramagunana_33|\nanka.kramagunana_34|\nanka.kramagunana_35|\nanka.kramagunana_36|\nanka.kramagunana_37|\nanka.kramagunana_38|\nanka.kramagunana_39|\nanka.kramagunana_4|\nanka.kramagunana_40|\nanka.kramagunana_41|\nanka.kramagunana_42|\nanka.kramagunana_43|\nanka.kramagunana_44|\nanka.kramagunana_45|\nanka.kramagunana_46|\nanka.kramagunana_47|\nanka.kramagunana_48|\nanka.kramagunana_49|\nanka.kramagunana_5|\nanka.kramagunana_50|\nanka.kramagunana_51|\nanka.kramagunana_52|\nanka.kramagunana_53|\nanka.kramagunana_54|\nanka.kramagunana_55|\nanka.kramagunana_56|\nanka.kramagunana_57|\nanka.kramagunana_58|\nanka.kramagunana_59|\nanka.kramagunana_6|\nanka.kramagunana_60|\nanka.kramagunana_61|\nanka.kramagunana_62|\nanka.kramagunana_63|\nanka.kramagunana_64|\nanka.kramagunana_65|\nanka.kramagunana_66|\nanka.kramagunana_67|\nanka.kramagunana_68|\nanka.kramagunana_69|\nanka.kramagunana_7|\nanka.kramagunana_70|\nanka.kramagunana_71|\nanka.kramagunana_72|\nanka.kramagunana_73|\nanka.kramagunana_74|\nanka.kramagunana_75|\nanka.kramagunana_76|\nanka.kramagunana_77|\nanka.kramagunana_78|\nanka.kramagunana_79|\nanka.kramagunana_8|\nanka.kramagunana_80|\nanka.kramagunana_81|\nanka.kramagunana_82|\nanka.kramagunana_83|\nanka.kramagunana_84|\nanka.kramagunana_85|\nanka.kramagunana_86|\nanka.kramagunana_87|\nanka.kramagunana_88|\nanka.kramagunana_89|\nanka.kramagunana_9|\nanka.kramagunana_90|\nanka.kramagunana_91|\nanka.kramagunana_92|\nanka.kramagunana_93|\nanka.kramagunana_94|\nanka.kramagunana_95|\nanka.kramagunana_96|\nanka.kramagunana_97|\nanka.kramagunana_98|\nanka.kramagunana_99|\ncolour.adapt|color,white\ncolour.complement|color\ncolour.contrast|a,b\ncolour.darken|color,amount\ncolour.delta_e|a,b\ncolour.from_hex|hex\ncolour.gamut_map|color\ncolour.lighten|color,amount\ncolour.luminance|color\ncolour.mix|a,b,t\ncolour.mix_many|colors,weights,space\ncolour.oklab|l,a,b,alpha\ncolour.oklch|l,c,h,alpha\ncolour.palette|count,seed\ncolour.rotate_hue|color,degrees\ncolour.srgb|r,g,b,alpha\ncolour.temperature|kelvin\ncolour.to_css|color\ncolour.tone_map|color,method\ncolour.wavelength|nm\nfloat|value\nfs.create_dir|path\nfs.read_text|path\nfs.write_text|path,content\ngpu.add|backend,a,b\ngpu.backends|\ngpu.info|backend\ngpu.matmul|backend,a,b\ngpu.multiply|backend,a,b\ngpu.relu|backend,a\ngraphics.aurora|canvas,time,seed\ngraphics.canvas|width,height\ngraphics.circle|canvas,cx,cy,radius,color\ngraphics.clear|canvas,color\ngraphics.fill|canvas,color\ngraphics.glow|canvas,cx,cy,radius,color\ngraphics.gradient|canvas,colors,angle\ngraphics.line|canvas,x0,y0,x1,y1,width,color\ngraphics.present|canvas\ngraphics.rect|canvas,x,y,width,height,color\ngraphics.save|canvas,path,tone_map\nint|value\nlen|value\nmath.atan2|y,x\nmath.ceil|x\nmath.clamp|x,low,high\nmath.cos|x\nmath.e|\nmath.exp|x\nmath.floor|x\nmath.log|x\nmath.log2|x\nmath.max|a,b\nmath.min|a,b\nmath.pi|\nmath.pow|base,exponent\nmath.round|x\nmath.sin|x\nmath.sqrt|x\nmath.tan|x\nmotion.ease|name,t\nmotion.spring_steps|start,target,stiffness,damping,steps,dt\nnn.accuracy|model,data\nnn.conv2d|input,weight,stride,padding\nnn.cross_entropy|logits,labels\nnn.dataset|features,labels\nnn.load|path\nnn.loss|model,data,loss\nnn.max_abs_diff|a,b\nnn.mse|predictions,targets\nnn.parameter|data\nnn.predict|model,x\nnn.save|model,path\nnn.solve|a,b\nnn.spiral|per_class,noise,seed\nnn.train|model,data,loss,optimiser,epochs,learning_rate,batch_size,seed\nnn.xor|\npanic|message\nprint|value\nprocess.args|\nrange|start,end\nscene3d.create|\nscene3d.cube|scene,x,y,z,size,color\nscene3d.light|scene,x,y,z,color,intensity\nscene3d.material|scene,node,roughness,metallic,specular,pattern\nscene3d.render|scene,canvas,yaw,pitch,distance,fov,samples,shadows,exposure\nscene3d.rotate|scene,node,x,y,z\nscene3d.sky|scene,top,bottom\nscene3d.sphere|scene,x,y,z,radius,color,segments,rings\nscene3d.terrain|scene,x,y,z,width,depth,height,color,segments,seed\nscene3d.torus|scene,x,y,z,major_radius,minor_radius,color,major_segments,minor_segments\nscene3d.triangle_count|scene\nserver.accept|server,timeout_ms\nserver.close|server\nserver.listen|host,port\nserver.port|server\nserver.respond|server,request_id,status,body,content_type\nstr|value\ntarka.satyatrika_0|a,b,c\ntarka.satyatrika_1|a,b,c\ntarka.satyatrika_10|a,b,c\ntarka.satyatrika_100|a,b,c\ntarka.satyatrika_101|a,b,c\ntarka.satyatrika_102|a,b,c\ntarka.satyatrika_103|a,b,c\ntarka.satyatrika_104|a,b,c\ntarka.satyatrika_105|a,b,c\ntarka.satyatrika_106|a,b,c\ntarka.satyatrika_107|a,b,c\ntarka.satyatrika_108|a,b,c\ntarka.satyatrika_109|a,b,c\ntarka.satyatrika_11|a,b,c\ntarka.satyatrika_110|a,b,c\ntarka.satyatrika_111|a,b,c\ntarka.satyatrika_112|a,b,c\ntarka.satyatrika_113|a,b,c\ntarka.satyatrika_114|a,b,c\ntarka.satyatrika_115|a,b,c\ntarka.satyatrika_116|a,b,c\ntarka.satyatrika_117|a,b,c\ntarka.satyatrika_118|a,b,c\ntarka.satyatrika_119|a,b,c\ntarka.satyatrika_12|a,b,c\ntarka.satyatrika_120|a,b,c\ntarka.satyatrika_121|a,b,c\ntarka.satyatrika_122|a,b,c\ntarka.satyatrika_123|a,b,c\ntarka.satyatrika_124|a,b,c\ntarka.satyatrika_125|a,b,c\ntarka.satyatrika_126|a,b,c\ntarka.satyatrika_127|a,b,c\ntarka.satyatrika_128|a,b,c\ntarka.satyatrika_129|a,b,c\ntarka.satyatrika_13|a,b,c\ntarka.satyatrika_130|a,b,c\ntarka.satyatrika_131|a,b,c\ntarka.satyatrika_132|a,b,c\ntarka.satyatrika_133|a,b,c\ntarka.satyatrika_134|a,b,c\ntarka.satyatrika_135|a,b,c\ntarka.satyatrika_136|a,b,c\ntarka.satyatrika_137|a,b,c\ntarka.satyatrika_138|a,b,c\ntarka.satyatrika_139|a,b,c\ntarka.satyatrika_14|a,b,c\ntarka.satyatrika_140|a,b,c\ntarka.satyatrika_141|a,b,c\ntarka.satyatrika_142|a,b,c\ntarka.satyatrika_143|a,b,c\ntarka.satyatrika_144|a,b,c\ntarka.satyatrika_145|a,b,c\ntarka.satyatrika_146|a,b,c\ntarka.satyatrika_147|a,b,c\ntarka.satyatrika_148|a,b,c\ntarka.satyatrika_149|a,b,c\ntarka.satyatrika_15|a,b,c\ntarka.satyatrika_150|a,b,c\ntarka.satyatrika_151|a,b,c\ntarka.satyatrika_152|a,b,c\ntarka.satyatrika_153|a,b,c\ntarka.satyatrika_154|a,b,c\ntarka.satyatrika_155|a,b,c\ntarka.satyatrika_156|a,b,c\ntarka.satyatrika_157|a,b,c\ntarka.satyatrika_158|a,b,c\ntarka.satyatrika_159|a,b,c\ntarka.satyatrika_16|a,b,c\ntarka.satyatrika_160|a,b,c\ntarka.satyatrika_161|a,b,c\ntarka.satyatrika_162|a,b,c\ntarka.satyatrika_163|a,b,c\ntarka.satyatrika_164|a,b,c\ntarka.satyatrika_165|a,b,c\ntarka.satyatrika_166|a,b,c\ntarka.satyatrika_167|a,b,c\ntarka.satyatrika_168|a,b,c\ntarka.satyatrika_169|a,b,c\ntarka.satyatrika_17|a,b,c\ntarka.satyatrika_170|a,b,c\ntarka.satyatrika_171|a,b,c\ntarka.satyatrika_172|a,b,c\ntarka.satyatrika_173|a,b,c\ntarka.satyatrika_174|a,b,c\ntarka.satyatrika_175|a,b,c\ntarka.satyatrika_176|a,b,c\ntarka.satyatrika_177|a,b,c\ntarka.satyatrika_178|a,b,c\ntarka.satyatrika_179|a,b,c\ntarka.satyatrika_18|a,b,c\ntarka.satyatrika_180|a,b,c\ntarka.satyatrika_181|a,b,c\ntarka.satyatrika_182|a,b,c\ntarka.satyatrika_183|a,b,c\ntarka.satyatrika_184|a,b,c\ntarka.satyatrika_185|a,b,c\ntarka.satyatrika_186|a,b,c\ntarka.satyatrika_187|a,b,c\ntarka.satyatrika_188|a,b,c\ntarka.satyatrika_189|a,b,c\ntarka.satyatrika_19|a,b,c\ntarka.satyatrika_190|a,b,c\ntarka.satyatrika_191|a,b,c\ntarka.satyatrika_192|a,b,c\ntarka.satyatrika_193|a,b,c\ntarka.satyatrika_194|a,b,c\ntarka.satyatrika_195|a,b,c\ntarka.satyatrika_196|a,b,c\ntarka.satyatrika_197|a,b,c\ntarka.satyatrika_198|a,b,c\ntarka.satyatrika_199|a,b,c\ntarka.satyatrika_2|a,b,c\ntarka.satyatrika_20|a,b,c\ntarka.satyatrika_200|a,b,c\ntarka.satyatrika_201|a,b,c\ntarka.satyatrika_202|a,b,c\ntarka.satyatrika_203|a,b,c\ntarka.satyatrika_204|a,b,c\ntarka.satyatrika_205|a,b,c\ntarka.satyatrika_206|a,b,c\ntarka.satyatrika_207|a,b,c\ntarka.satyatrika_208|a,b,c\ntarka.satyatrika_209|a,b,c\ntarka.satyatrika_21|a,b,c\ntarka.satyatrika_210|a,b,c\ntarka.satyatrika_211|a,b,c\ntarka.satyatrika_212|a,b,c\ntarka.satyatrika_213|a,b,c\ntarka.satyatrika_214|a,b,c\ntarka.satyatrika_215|a,b,c\ntarka.satyatrika_216|a,b,c\ntarka.satyatrika_217|a,b,c\ntarka.satyatrika_218|a,b,c\ntarka.satyatrika_219|a,b,c\ntarka.satyatrika_22|a,b,c\ntarka.satyatrika_220|a,b,c\ntarka.satyatrika_221|a,b,c\ntarka.satyatrika_222|a,b,c\ntarka.satyatrika_223|a,b,c\ntarka.satyatrika_224|a,b,c\ntarka.satyatrika_225|a,b,c\ntarka.satyatrika_226|a,b,c\ntarka.satyatrika_227|a,b,c\ntarka.satyatrika_228|a,b,c\ntarka.satyatrika_229|a,b,c\ntarka.satyatrika_23|a,b,c\ntarka.satyatrika_230|a,b,c\ntarka.satyatrika_231|a,b,c\ntarka.satyatrika_232|a,b,c\ntarka.satyatrika_233|a,b,c\ntarka.satyatrika_234|a,b,c\ntarka.satyatrika_235|a,b,c\ntarka.satyatrika_236|a,b,c\ntarka.satyatrika_237|a,b,c\ntarka.satyatrika_238|a,b,c\ntarka.satyatrika_239|a,b,c\ntarka.satyatrika_24|a,b,c\ntarka.satyatrika_240|a,b,c\ntarka.satyatrika_241|a,b,c\ntarka.satyatrika_242|a,b,c\ntarka.satyatrika_243|a,b,c\ntarka.satyatrika_244|a,b,c\ntarka.satyatrika_245|a,b,c\ntarka.satyatrika_246|a,b,c\ntarka.satyatrika_247|a,b,c\ntarka.satyatrika_248|a,b,c\ntarka.satyatrika_249|a,b,c\ntarka.satyatrika_25|a,b,c\ntarka.satyatrika_250|a,b,c\ntarka.satyatrika_251|a,b,c\ntarka.satyatrika_252|a,b,c\ntarka.satyatrika_253|a,b,c\ntarka.satyatrika_254|a,b,c\ntarka.satyatrika_255|a,b,c\ntarka.satyatrika_26|a,b,c\ntarka.satyatrika_27|a,b,c\ntarka.satyatrika_28|a,b,c\ntarka.satyatrika_29|a,b,c\ntarka.satyatrika_3|a,b,c\ntarka.satyatrika_30|a,b,c\ntarka.satyatrika_31|a,b,c\ntarka.satyatrika_32|a,b,c\ntarka.satyatrika_33|a,b,c\ntarka.satyatrika_34|a,b,c\ntarka.satyatrika_35|a,b,c\ntarka.satyatrika_36|a,b,c\ntarka.satyatrika_37|a,b,c\ntarka.satyatrika_38|a,b,c\ntarka.satyatrika_39|a,b,c\ntarka.satyatrika_4|a,b,c\ntarka.satyatrika_40|a,b,c\ntarka.satyatrika_41|a,b,c\ntarka.satyatrika_42|a,b,c\ntarka.satyatrika_43|a,b,c\ntarka.satyatrika_44|a,b,c\ntarka.satyatrika_45|a,b,c\ntarka.satyatrika_46|a,b,c\ntarka.satyatrika_47|a,b,c\ntarka.satyatrika_48|a,b,c\ntarka.satyatrika_49|a,b,c\ntarka.satyatrika_5|a,b,c\ntarka.satyatrika_50|a,b,c\ntarka.satyatrika_51|a,b,c\ntarka.satyatrika_52|a,b,c\ntarka.satyatrika_53|a,b,c\ntarka.satyatrika_54|a,b,c\ntarka.satyatrika_55|a,b,c\ntarka.satyatrika_56|a,b,c\ntarka.satyatrika_57|a,b,c\ntarka.satyatrika_58|a,b,c\ntarka.satyatrika_59|a,b,c\ntarka.satyatrika_6|a,b,c\ntarka.satyatrika_60|a,b,c\ntarka.satyatrika_61|a,b,c\ntarka.satyatrika_62|a,b,c\ntarka.satyatrika_63|a,b,c\ntarka.satyatrika_64|a,b,c\ntarka.satyatrika_65|a,b,c\ntarka.satyatrika_66|a,b,c\ntarka.satyatrika_67|a,b,c\ntarka.satyatrika_68|a,b,c\ntarka.satyatrika_69|a,b,c\ntarka.satyatrika_7|a,b,c\ntarka.satyatrika_70|a,b,c\ntarka.satyatrika_71|a,b,c\ntarka.satyatrika_72|a,b,c\ntarka.satyatrika_73|a,b,c\ntarka.satyatrika_74|a,b,c\ntarka.satyatrika_75|a,b,c\ntarka.satyatrika_76|a,b,c\ntarka.satyatrika_77|a,b,c\ntarka.satyatrika_78|a,b,c\ntarka.satyatrika_79|a,b,c\ntarka.satyatrika_8|a,b,c\ntarka.satyatrika_80|a,b,c\ntarka.satyatrika_81|a,b,c\ntarka.satyatrika_82|a,b,c\ntarka.satyatrika_83|a,b,c\ntarka.satyatrika_84|a,b,c\ntarka.satyatrika_85|a,b,c\ntarka.satyatrika_86|a,b,c\ntarka.satyatrika_87|a,b,c\ntarka.satyatrika_88|a,b,c\ntarka.satyatrika_89|a,b,c\ntarka.satyatrika_9|a,b,c\ntarka.satyatrika_90|a,b,c\ntarka.satyatrika_91|a,b,c\ntarka.satyatrika_92|a,b,c\ntarka.satyatrika_93|a,b,c\ntarka.satyatrika_94|a,b,c\ntarka.satyatrika_95|a,b,c\ntarka.satyatrika_96|a,b,c\ntarka.satyatrika_97|a,b,c\ntarka.satyatrika_98|a,b,c\ntarka.satyatrika_99|a,b,c\ntensor|data\ntext.char_at|value,index\ntext.chr|code\ntext.is_alnum|value\ntext.is_alpha|value\ntext.is_digit|value\ntext.is_mark|value\ntext.is_space|value\ntext.ord|value\ntext.split_lines|value\ntype_name|value\nui.audit|ui\nui.bind|ui,node,kind,action\nui.bounds|ui,node\nui.button|ui,parent,label,x,y,width,height,background,foreground\nui.create|title,width,height,background\nui.flow|ui,parent,direction,gap,padding\nui.focus|ui,node\nui.grid|ui,parent,columns,gap,padding\nui.hit_test|ui,x,y\nui.link|ui,parent,label,href,x,y,width,height,foreground,size\nui.next_event|ui,timeout\nui.node_count|ui\nui.panel|ui,parent,x,y,width,height,background\nui.pending_events|ui\nui.post_event|ui,kind,node,x,y,key,text\nui.present|ui\nui.save|ui,path\nui.set_enabled|ui,node,enabled\nui.set_text|ui,node,text\nui.text|ui,parent,text,x,y,width,height,foreground,size\nui.to_html|ui\nvyakarana.adhikara_info|id\nvyakarana.adhikara_scope|term\nvyakarana.anuvritti|id\nvyakarana.conjugation_table|dhatu,lakara\nvyakarana.coverage|\nvyakarana.declension_table|pratipadika\nvyakarana.dhatu_rupa|dhatu,lakara,purusha,vachana\nvyakarana.karaka|sentence\nvyakarana.karaka_info|karaka\nvyakarana.karaka_list|\nvyakarana.list_dhatus|\nvyakarana.literature|\nvyakarana.prakriti_vibhaga|shabda\nvyakarana.pratyahara|name\nvyakarana.rule_apply|input,rules\nvyakarana.samasa|pada\nvyakarana.samasa_type|pada\nvyakarana.samasa_vigraha|pada\nvyakarana.sandhi|left,right\nvyakarana.sandhi_rule|left,right\nvyakarana.sandhi_validate|left,right,combined\nvyakarana.search|query,limit\nvyakarana.shabda_guess|pada\nvyakarana.sutra|id\nvyakarana.sutra_count|\nvyakarana.sutra_detail|id\nvyakarana.tin_analyze|pada\nvyakarana.validation_sentence|sentence\nvyakarana.validation_word|word\nvyakarana.varna_class|varna\nvyakarana.vibhakti|pratipadika,vibhakti,vachana\nvyakarana.viccheda|word\nvyakarana.vyutpatti|shabda";
+}
+
+कार्य अव_निर्धारणसारणी() -> अक्षरमाला {
+    प्रत्यानय "agent.autonomous|max_steps|i8\nagent.create|max_steps|i64\nagent.rule|priority|f0.0\nagent.rule|cost|f1.0\ncolour.mix_many|space|s|oklab\ncolour.oklab|alpha|f1.0\ncolour.oklch|alpha|f1.0\ncolour.srgb|alpha|f1.0\ngpu.info|backend|s|auto\ngraphics.save|tone_map|s|clip\nmotion.spring_steps|dt|f0.016666666666666666\nnn.conv2d|stride|i1\nnn.conv2d|padding|i0\nnn.loss|loss|s|cross_entropy\nnn.train|loss|s|cross_entropy\nnn.train|optimiser|s|adam\nnn.train|epochs|i10\nnn.train|learning_rate|f0.01\nnn.train|batch_size|i16\nnn.train|seed|i0\nscene3d.light|intensity|f1.0\nscene3d.material|pattern|s|solid\nscene3d.render|yaw|f25.0\nscene3d.render|pitch|f15.0\nscene3d.render|distance|f6.0\nscene3d.render|fov|f50.0\nscene3d.render|samples|i1\nscene3d.render|shadows|b0\nscene3d.render|exposure|f1.0\nscene3d.sphere|segments|i16\nscene3d.sphere|rings|i8\nscene3d.terrain|segments|i16\nscene3d.terrain|seed|i0\nscene3d.torus|major_segments|i24\nscene3d.torus|minor_segments|i12\nserver.accept|timeout_ms|i1000\nserver.respond|content_type|s|text/plain; charset=utf-8\nui.flow|direction|s|column\nui.flow|gap|f0.0\nui.flow|padding|f0.0\nui.grid|columns|i2\nui.grid|gap|f0.0\nui.grid|padding|f0.0\nui.link|size|f18.0\nui.next_event|timeout|i0\nui.post_event|node|i-1\nui.post_event|x|f0.0\nui.post_event|y|f0.0\nui.post_event|key|s|\nui.post_event|text|s|\nui.text|size|f18.0\nvyakarana.conjugation_table|lakara|s|लट्\nvyakarana.search|limit|i50";
+}
+
+कार्य अव_सारणीपङ्क्तिः(सारणी: अक्षरमाला, कुञ्जी: अक्षरमाला) -> अक्षरमाला {
+    स्थापय पङ्क्तयः = विभाजनम्(सारणी, "\n");
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(पङ्क्तयः) {
+        स्थापय अंशाः = विभाजनम्(पङ्क्तयः[स], "|");
+        यदि दैर्घ्य(अंशाः) > ० तथा अंशाः[०] == कुञ्जी { प्रत्यानय पङ्क्तयः[स]; }
+        स += १;
+    }
+    प्रत्यानय "";
+}
+
+कार्य अव_प्राचलनामा(कुञ्जी: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय खाली: सूची<अक्षरमाला> = [];
+    स्थापय पङ्क्तिः = अव_सारणीपङ्क्तिः(अव_प्राचलसारणी(), कुञ्जी);
+    यदि दैर्घ्य(पङ्क्तिः) == ० { प्रत्यानय खाली; }
+    स्थापय अंशाः = विभाजनम्(पङ्क्तिः, "|");
+    यदि दैर्घ्य(अंशाः) < २ { प्रत्यानय खाली; }
+    यदि दैर्घ्य(अंशाः[१]) == ० { प्रत्यानय खाली; }
+    प्रत्यानय विभाजनम्(अंशाः[१], ",");
+}
+
+कार्य अव_विधिनिर्धारितम्(सारणी: वृसारणी, कुञ्जी: अक्षरमाला, प्राचलः: अक्षरमाला) -> अव_मूल्यम् {
+    स्थापय पङ्क्तयः = विभाजनम्(अव_निर्धारणसारणी(), "\n");
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(पङ्क्तयः) {
+        स्थापय अंशाः = विभाजनम्(पङ्क्तयः[स], "|");
+        यदि दैर्घ्य(अंशाः) >= ३ तथा अंशाः[०] == कुञ्जी तथा अंशाः[१] == प्राचलः {
+            स्थापय प्रकारः = अंशाः[२];
+            यदि प्रकारः == "s" {
+                स्थापय परिवर्तनीय पाठः = "";
+                स्थापय परिवर्तनीय त = ३;
+                यावत् त < दैर्घ्य(अंशाः) {
+                    यदि त > ३ { पाठः += "|"; }
+                    पाठः += अंशाः[त];
+                    त += १;
+                }
+                प्रत्यानय अव_मूल्यपाठ(पाठः);
+            }
+            यदि दैर्घ्य(प्रकारः) < २ { प्रत्यानय अव_मूल्यशून्य(); }
+            स्थापय परिवर्तनीय शेषः = "";
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(प्रकारः) { शेषः += प्रकारः[त]; त += १; }
+            यदि प्रकारः[०] == "i" {
+                स्थापय परिवर्तनीय ऋण = असत्य;
+                स्थापय परिवर्तनीय अङ्कः = ०;
+                त = ०;
+                यावत् त < दैर्घ्य(शेषः) {
+                    यदि शेषः[त] == "-" { ऋण = सत्य; }
+                    अन्यथा { अङ्कः = अङ्कः * १० + (पाठ्य.अक्षरसङ्ख्या(शेषः[त]) - ४८); }
+                    त += १;
+                }
+                यदि ऋण { अङ्कः = ० - अङ्कः; }
+                प्रत्यानय अव_मूल्यपूर्ण(अङ्कः);
+            } अन्यथा यदि प्रकारः[०] == "f" {
+                स्थापय परिणामः = वृदशमलववर्गः(शेषः, सारणी.अङ्कारम्भाः);
+                यदि परिणामः[०] == १ { प्रत्यानय अव_मूल्यदशमलव(वृदशमलवमानम्(परिणामः[१], परिणामः[२])); }
+                प्रत्यानय अव_मूल्यदशमलव(०.०);
+            } अन्यथा यदि प्रकारः[०] == "b" {
+                यदि शेषः == "1" { प्रत्यानय अव_मूल्यसत्यता(सत्य); }
+                प्रत्यानय अव_मूल्यसत्यता(असत्य);
+            }
+            प्रत्यानय अव_मूल्यशून्य();
+        }
+        स += १;
+    }
+    प्रत्यानय अव_मूल्यशून्य();
+}
+
+कार्य अव_विधिउपलब्ध(कुञ्जी: अक्षरमाला, प्राचलः: अक्षरमाला) -> सत्यता {
+    स्थापय पङ्क्तयः = विभाजनम्(अव_निर्धारणसारणी(), "\n");
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(पङ्क्तयः) {
+        स्थापय अंशाः = विभाजनम्(पङ्क्तयः[स], "|");
+        यदि दैर्घ्य(अंशाः) >= ३ तथा अंशाः[०] == कुञ्जी तथा अंशाः[१] == प्राचलः { प्रत्यानय सत्य; }
+        स += १;
+    }
+    प्रत्यानय असत्य;
+}
+
+// ---- semantic type resolution ------------------------------------------
+
+कार्य अव_आकृतिसूची(ग: ग्रन्थिः) -> सूची<पूर्णाङ्क> {
+    स्थापय फलम्: सूची<पूर्णाङ्क> = [];
+    यदि दैर्घ्य(ग.गण्याः) < ४ { प्रत्यानय फलम्; }
+    यदि ग.गण्याः[३] < ० { प्रत्यानय फलम्; }
+    स्थापय परिवर्तनीय पूर्णसूचकः = ०;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < ३ {
+        स्थापय अग्रगाः = वृसूचकदत्तम्(ग.विधाः[स], ग.गण्याः[स]);
+        पूर्णसूचकः += अग्रगाः[२];
+        स += १;
+    }
+    स्थापय परिवर्तनीय त = ०;
+    यावत् त < ग.गण्याः[३] {
+        फलम्.योजय(ग.पूर्णानि[पूर्णसूचकः + त]);
+        त += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_प्रकारहल(म: अवमण्डलम्, ग: ग्रन्थिः) -> सूची<अक्षरमाला> {
+    स्थापय सारणी = म.सारणी;
+    यदि ग.नाम == "ListTypeExpr" {
+        स्थापय तत्वम् = अव_प्रकारहल(म, अव_बाल(ग, १));
+        प्रत्यानय [अव_प्रकारसतह(सारणी, "List<" + तत्वम्[०] + ">"), "ListType(element=" + तत्वम्[१] + ")"];
+    } अन्यथा यदि ग.नाम == "TensorTypeExpr" {
+        स्थापय दत्तप्रकारः = अव_अक्षर(ग, १);
+        स्थापय परिवर्तनीय उपस्थितिः = असत्य;
+        यदि दैर्घ्य(ग.गण्याः) >= ४ तथा ग.गण्याः[३] >= ० { उपस्थितिः = सत्य; }
+        स्थापय आकृतिः = अव_आकृतिसूची(ग);
+        स्थापय परिवर्तनीय आन्तरिकः = "Tensor<" + दत्तप्रकारः;
+        यदि उपस्थितिः {
+            आन्तरिकः += ", [";
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(आकृतिः) {
+                यदि स > ० { आन्तरिकः += ", "; }
+                आन्तरिकः += पाठ्यीकरण(आकृतिः[स]);
+                स += १;
+            }
+            आन्तरिकः += "]";
+        }
+        आन्तरिकः += ">";
+        स्थापय परिवर्तनीय आकृतिप्रतिनिधिः = "None";
+        यदि उपस्थितिः {
+            आकृतिप्रतिनिधिः = "(";
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(आकृतिः) {
+                यदि त > ० { आकृतिप्रतिनिधिः += ", "; }
+                आकृतिप्रतिनिधिः += पाठ्यीकरण(आकृतिः[त]);
+                त += १;
+            }
+            यदि दैर्घ्य(आकृतिः) == १ { आकृतिप्रतिनिधिः += ","; }
+            आकृतिप्रतिनिधिः += ")";
+        }
+        प्रत्यानय [अव_प्रकारसतह(सारणी, आन्तरिकः), "TensorType(dtype=" + पायथनप्रतिनिधिः(दत्तप्रकारः) + ", shape=" + आकृतिप्रतिनिधिः + ")"];
+    } अन्यथा यदि ग.नाम == "FunctionTypeExpr" {
+        स्थापय प्राचलाः = अव_बालसूची(ग, १);
+        स्थापय परिवर्तनीय प्रदर्शनम् = "कार्य(";
+        स्थापय परिवर्तनीय प्रतिनिधिः = "FunctionType(params=(";
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(प्राचलाः) {
+            स्थापय हलम् = अव_प्रकारहल(म, प्राचलाः[स]);
+            यदि स > ० { प्रदर्शनम् += ", "; प्रतिनिधिः += ", "; }
+            प्रदर्शनम् += हलम्[०];
+            प्रतिनिधिः += हलम्[१];
+            स += १;
+        }
+        यदि दैर्घ्य(प्राचलाः) == १ { प्रतिनिधिः += ","; }
+        स्थापय परिणामहलः = अव_प्रकारहल(म, अव_बाल(ग, २));
+        प्रदर्शनम् += ") -> " + परिणामहलः[०];
+        प्रतिनिधिः += "), result=" + परिणामहलः[१] + ")";
+        प्रत्यानय [प्रदर्शनम्, प्रतिनिधिः];
+    } अन्यथा यदि ग.नाम == "NamedTypeExpr" {
+        स्थापय नाम = अव_अक्षर(ग, १);
+        स्थापय आन्तरिकम् = वृआन्तरिकम्(नाम, सारणी);
+        यदि अव_सूचीपरीक्षा(["Int", "Float", "Bool", "String", "Unit", "Never", "Any"], आन्तरिकम्) {
+            प्रत्यानय [अव_प्रकारसतह(सारणी, आन्तरिकम्), "PrimitiveType(name=" + पायथनप्रतिनिधिः(आन्तरिकम्) + ")"];
+        } अन्यथा यदि अव_सूचीपरीक्षा(म.प्रतिमानानि, नाम) {
+            प्रत्यानय [नाम, "ModelDeclType(name=" + पायथनप्रतिनिधिः(नाम) + ")"];
+        } अन्यथा यदि अव_सूचीपरीक्षा(म.अभ्यासाः, नाम) {
+            प्रत्यानय [नाम, "TrainingDeclType(name=" + पायथनप्रतिनिधिः(नाम) + ")"];
+        }
+        प्रत्यानय [नाम, "StructType(name=" + पायथनप्रतिनिधिः(नाम) + ")"];
+    }
+    प्रत्यानय ["", "PrimitiveType(name='Unit')"];
+}
+// ---- IR emission (peacock.compiler.ir.IRBuilder mirror) ---------------
+
+संघटन अव_कार्यनिर्मितिः {
+    मूलनाम: अक्षरमाला
+    निर्देशाः: सूची<अव_निर्देशः>
+    खण्डगणना: पूर्णाङ्क
+    क्षमता: सूची<अक्षरमाला>
+}
+
+कार्य अव_नि_चिह्न(नि: अव_निर्माता) -> अक्षरमाला {
+    प्रत्यानय पाठ्य.सङ्ख्याक्षर(१);
+}
+
+कार्य अव_नि_स्थानीयस्थापय(नि: अव_निर्माता, नाम: अक्षरमाला, खण्डः: पूर्णाङ्क) -> एकक {
+    यदि नि.स्थानीयगणना == दैर्घ्य(नि.नामानि) {
+        नि.नामानि.योजय(नाम);
+        नि.खण्डसूची.योजय(खण्डः);
+    } अन्यथा {
+        नि.नामानि[नि.स्थानीयगणना] = नाम;
+        नि.खण्डसूची[नि.स्थानीयगणना] = खण्डः;
+    }
+    नि.स्थानीयगणना = नि.स्थानीयगणना + १;
+}
+
+कार्य अव_नि_स्कोपप्रवेशः(नि: अव_निर्माता) -> एकक {
+    अव_नि_स्थानीयस्थापय(नि, अव_नि_चिह्न(नि), -१);
+}
+
+कार्य अव_नि_स्कोपनिर्गमः(नि: अव_निर्माता) -> एकक {
+    स्थापय परिवर्तनीय स = नि.स्थानीयगणना - १;
+    यावत् स >= ० {
+        यदि नि.नामानि[स] == अव_नि_चिह्न(नि) {
+            नि.स्थानीयगणना = स;
+            प्रत्यानय;
+        }
+        स -= १;
+    }
+}
+
+कार्य अव_नि_घोषणा(नि: अव_निर्माता, नाम: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय खण्डः = नि.अगलखण्डः;
+    नि.अगलखण्डः = नि.अगलखण्डः + १;
+    अव_नि_स्थानीयस्थापय(नि, नाम, खण्डः);
+    प्रत्यानय खण्डः;
+}
+
+कार्य अव_नि_खण्डखोज(नि: अव_निर्माता, नाम: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय स = नि.स्थानीयगणना - १;
+    यावत् स >= ० {
+        यदि नि.नामानि[स] == नाम { प्रत्यानय नि.खण्डसूची[स]; }
+        स -= १;
+    }
+    प्रत्यानय -१;
+}
+
+कार्य अव_नि_नवरजः(नि: अव_निर्माता) -> पूर्णाङ्क {
+    स्थापय रजः = नि.अग्ररजः;
+    नि.अग्ररजः = नि.अग्ररजः + १;
+    प्रत्यानय रजः;
+}
+
+कार्य अव_नि_नवलेबल(नि: अव_निर्माता, पूर्वसर्गः: अक्षरमाला) -> अक्षरमाला {
+    नि.लेबलगणना = नि.लेबलगणना + १;
+    प्रत्यानय पूर्वसर्गः + पाठ्यीकरण(नि.लेबलगणना);
+}
+
+कार्य अव_नि_स्पन्दपङ्क्तिः(स्प: ग्रन्थिः) -> पूर्णाङ्क {
+    यदि स्प.नाम == "Span" { प्रत्यानय वृपंक्तिः(स्प); }
+    प्रत्यानय ०;
+}
+
+कार्य अव_नि_स्पन्दस्तम्भः(स्प: ग्रन्थिः) -> पूर्णाङ्क {
+    यदि स्प.नाम == "Span" { प्रत्यानय वृस्तम्भः(स्प); }
+    प्रत्यानय ०;
+}
+
+कार्य अव_नि_उत्सर्जनम्(नि: अव_निर्माता, क्रिया: अक्षरमाला, गन्तव्यम्: पूर्णाङ्क, तर्काः: सूची<अव_तर्कः>, स्पन्दः: ग्रन्थिः) -> एकक {
+    नि.निर्देशाः.योजय(अव_निर्देशः(क्रिया, गन्तव्यम्, तर्काः, अव_नि_स्पन्दपङ्क्तिः(स्पन्दः), अव_नि_स्पन्दस्तम्भः(स्पन्दः)));
+}
+
+कार्य अव_नि_स्पन्द(ग: ग्रन्थिः) -> ग्रन्थिः {
+    प्रत्यानय अव_बाल(ग, ०);
+}
+
+कार्य अव_नि_द्विरजः(नि: अव_निर्माता, सञ्चालकः: अक्षरमाला, वामः: पूर्णाङ्क, दक्षिणः: पूर्णाङ्क, स्पन्दः: ग्रन्थिः) -> पूर्णाङ्क {
+    स्थापय रजः = अव_नि_नवरजः(नि);
+    स्थापय तर्काः: सूची<अव_तर्कः> = [अव_तर्कपाठः("op", सञ्चालकः), अव_तर्करजः(वामः), अव_तर्करजः(दक्षिणः)];
+    अव_नि_उत्सर्जनम्(नि, "binop", रजः, तर्काः, स्पन्दः);
+    प्रत्यानय रजः;
+}
+
+कार्य अव_तर्कक्रमः(सारणी: वृसारणी, प्राचलाः: सूची<अक्षरमाला>, तर्कनामानि: सूची<अक्षरमाला>, मानकम्: सत्यता) -> सूची<पूर्णाङ्क> {
+    स्थापय फलम्: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(प्राचलाः) { फलम्.योजय(-१); स += १; }
+    स = ०;
+    यावत् स < दैर्घ्य(तर्कनामानि) {
+        स्थापय नाम = तर्कनामानि[स];
+        यदि नाम == वृशून्यचिह्नम्() {
+            स्थापय परिवर्तनीय लक्ष्यम् = -१;
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(फलम्) {
+                यदि लक्ष्यम् < ० तथा फलम्[त] < ० { लक्ष्यम् = त; }
+                त += १;
+            }
+            यदि लक्ष्यम् >= ० { फलम्[लक्ष्यम्] = स; }
+        } अन्यथा {
+            स्थापय परिवर्तनीय खोजनाम = नाम;
+            यदि मानकम् { खोजनाम = वृआन्तरिकम्(नाम, सारणी); }
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(प्राचलाः) {
+                यदि प्राचलाः[त] == खोजनाम तथा फलम्[त] < ० { फलम्[त] = स; }
+                त += १;
+            }
+        }
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_घोषणागणना(ग: ग्रन्थिः) -> पूर्णाङ्क {
+    यदि ग.नाम == "Block" {
+        स्थापय परिवर्तनीय गणना = ०;
+        स्थापय कथनानि = अव_बालसूची(ग, १);
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(कथनानि) { गणना += अव_घोषणागणना(कथनानि[स]); स += १; }
+        प्रत्यानय गणना;
+    } अन्यथा यदि ग.नाम == "LetStmt" {
+        प्रत्यानय १;
+    } अन्यथा यदि ग.नाम == "ForStmt" {
+        प्रत्यानय १ + अव_घोषणागणना(अव_बाल(ग, ३));
+    } अन्यथा यदि ग.नाम == "TryStmt" {
+        स्थापय परिवर्तनीय गणना = अव_घोषणागणना(अव_बाल(ग, १));
+        स्थापय गृह्णम् = अव_बाल(ग, ३);
+        यदि गृह्णम्.नाम != "" {
+            गणना += १ + अव_घोषणागणना(गृह्णम्);
+        }
+        स्थापय अन्तम् = अव_बाल(ग, ४);
+        यदि अन्तम्.नाम != "" { गणना += अव_घोषणागणना(अन्तम्); }
+        प्रत्यानय गणना;
+    } अन्यथा यदि ग.नाम == "IfStmt" {
+        स्थापय परिवर्तनीय गणना = अव_घोषणागणना(अव_बाल(ग, २));
+        स्थापय अन्यत् = अव_बाल(ग, ३);
+        यदि अन्यत्.नाम != "" { गणना += अव_घोषणागणना(अन्यत्); }
+        प्रत्यानय गणना;
+    } अन्यथा यदि ग.नाम == "WhileStmt" {
+        प्रत्यानय अव_घोषणागणना(अव_बाल(ग, २));
+    }
+    प्रत्यानय ०;
+}
+
+कार्य अव_पूर्णसूची(ग: ग्रन्थिः, सूचकः: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
+    स्थापय खाली: सूची<पूर्णाङ्क> = [];
+    यदि सूचकः >= दैर्घ्य(ग.विधाः) { प्रत्यानय खाली; }
+    स्थापय परिवर्तनीय पूर्णसूचकः = ०;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < सूचकः {
+        स्थापय अग्रगाः = वृसूचकदत्तम्(ग.विधाः[स], ग.गण्याः[स]);
+        पूर्णसूचकः += अग्रगाः[२];
+        स += १;
+    }
+    स्थापय विधा = ग.विधाः[सूचकः];
+    स्थापय फलम्: सूची<पूर्णाङ्क> = [];
+    यदि विधा == "पूर्णाङ्क" वा विधा == "सत्यता" {
+        फलम्.योजय(ग.पूर्णानि[पूर्णसूचकः]);
+    } अन्यथा यदि विधा == "पूर्णसूची" वा विधा == "वैकल्पिकपूर्णसूची" {
+        यदि ग.गण्याः[सूचकः] >= ० {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < ग.गण्याः[सूचकः] {
+                फलम्.योजय(ग.पूर्णानि[पूर्णसूचकः + त]);
+                त += १;
+            }
+        }
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_पूर्ण(ग: ग्रन्थिः, सूचकः: पूर्णाङ्क) -> पूर्णाङ्क {
+    स्थापय सूची = अव_पूर्णसूची(ग, सूचकः);
+    यदि दैर्घ्य(सूची) > ० { प्रत्यानय सूची[०]; }
+    प्रत्यानय ०;
+}
+
+कार्य अव_नि_कथनानि(नि: अव_निर्माता, म: अवमण्डलम्, सूची: सूची<ग्रन्थिः>) -> सत्यता {
+    स्थापय परिवर्तनीय कुण्डली = असत्य;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सूची) {
+        यदि अव_नि_कथनम्(नि, म, सूची[स]) { कुण्डली = सत्य; }
+        यदि कुण्डली { प्रत्यानय सत्य; }
+        स += १;
+    }
+    प्रत्यानय कुण्डली;
+}
+
+कार्य अव_नि_विशेषकनाम(नाम: अक्षरमाला) -> सत्यता {
+    प्रत्यानय अव_सूचीपरीक्षा(["दत्तप्रकार", "विशेषक", "अवकल", "औन्नत्य", "चिह्न", "प्राचलसंख्या", "कोटि", "अवकलआवश्यक", "आकृति", "मान", "विस्तार"], नाम);
+}
+
+कार्य अव_नि_क्षेत्रसदस्य(नि: अव_निर्माता, म: अवमण्डलम्, आधारग्रन्थिः: ग्रन्थिः, सदस्यः: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय परिवर्तनीय सङ्घटनात्मकम् = असत्य;
+    यदि आधारग्रन्थिः.नाम == "Name" {
+        स्थापय पहिचान = अव_अक्षर(आधारग्रन्थिः, १);
+        यदि अव_सूचीपरीक्षा(नि.संघटनस्थानीयानि, पहिचान) { सङ्घटनात्मकम् = सत्य; }
+    }
+    यदि सङ्घटनात्मकम् == असत्य तथा अव_नि_विशेषकनाम(सदस्यः) {
+        प्रत्यानय [वृआन्तरिकम्(सदस्यः, नि.सारणी), "property"];
+    }
+    प्रत्यानय [सदस्यः, "struct_field"];
+}
+
+कार्य अव_नि_कदापि(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> सत्यता {
+    यदि ग.नाम != "Call" { प्रत्यानय असत्य; }
+    स्थापय आह्वानम् = अव_बाल(ग, १);
+    यदि आह्वानम्.नाम != "Name" { प्रत्यानय असत्य; }
+    स्थापय पहिचान = अव_अक्षर(आह्वानम्, १);
+    यदि अव_नि_खण्डखोज(नि, पहिचान) >= ० { प्रत्यानय असत्य; }
+    प्रत्यानय अव_सूचीपरीक्षा(म.कदापिकार्याणि, पहिचान);
+}
+
+कार्य अव_कार्यखोज(नि: अव_निर्माता, नाम: अक्षरमाला) -> ग्रन्थिः {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(नि.कार्यग्रन्थयः) {
+        यदि अव_अक्षर(नि.कार्यग्रन्थयः[स], ०) == नाम { प्रत्यानय नि.कार्यग्रन्थयः[स]; }
+        स += १;
+    }
+    प्रत्यानय वृमूर्खग्रन्थिः();
+}
+
+कार्य अव_कार्यप्राचलाः(ग: ग्रन्थिः) -> सूची<अक्षरमाला> {
+    स्थापय फलम्: सूची<अक्षरमाला> = [];
+    स्थापय प्राचलाः = अव_बालसूची(ग, १);
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(प्राचलाः) {
+        फलम्.योजय(अव_अक्षर(प्राचलाः[स], ०));
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_नि_आह्वानम्(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> पूर्णाङ्क {
+    स्थापय आह्वानम् = अव_बाल(ग, १);
+    स्थापय तर्कग्रन्थयः = अव_बालसूची(ग, २);
+    स्थापय तर्कनामानि = अव_अक्षरसूची(ग, ३);
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    यदि आह्वानम्.नाम == "Name" {
+        स्थापय पहिचान = अव_अक्षर(आह्वानम्, १);
+        स्थापय खण्डः = अव_नि_खण्डखोज(नि, पहिचान);
+        यदि खण्डः >= ० {
+            स्थापय क्यालीरजः = अव_नि_नवरजः(नि);
+            स्थापय तर्काः: सूची<अव_तर्कः> = [अव_तर्करजः(खण्डः)];
+            अव_नि_उत्सर्जनम्(नि, "slot_get", क्यालीरजः, तर्काः, अव_नि_स्पन्द(आह्वानम्));
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                तर्काः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स])));
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            स्थापय परिवर्तनीय त = ०;
+            स्थापय आदेशतर्काः: सूची<अव_तर्कः> = [];
+            यावत् त < दैर्घ्य(तर्काः) {
+                आदेशतर्काः.योजय(तर्काः[त]);
+                त += १;
+            }
+            अव_नि_उत्सर्जनम्(नि, "call_value", रजः, आदेशतर्काः, स्पन्दः);
+            प्रत्यानय रजः;
+        }
+        अन्यथा यदि अव_सूचीपरीक्षा(म.कार्याणि, पहिचान) {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            स्थापय कार्यग्रन्थिः = अव_कार्यखोज(नि, पहिचान);
+            स्थापय क्रमः = अव_तर्कक्रमः(नि.सारणी, अव_कार्यप्राचलाः(कार्यग्रन्थिः), तर्कनामानि, असत्य);
+            स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", अव_सम्बन्धनाम(पहिचान))];
+            स = ०;
+            यावत् स < दैर्घ्य(क्रमः) {
+                यदि क्रमः[स] >= ० { आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[क्रमः[स]])); }
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "call", रजः, आदेशाः, स्पन्दः);
+            प्रत्यानय रजः;
+        }
+        अन्यथा यदि अव_सूचीपरीक्षा(म.संघटनानि, पहिचान) {
+            स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", पहिचान)];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                आदेशाः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स])));
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "struct_new", रजः, आदेशाः, स्पन्दः);
+            प्रत्यानय रजः;
+        }
+        स्थापय आन्तरिकम् = वृआन्तरिकम्(पहिचान, नि.सारणी);
+        यदि अव_मूलनामपरीक्षा(आन्तरिकम्) {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            प्रत्यानय अव_नि_विधिआह्वान(नि, म, आन्तरिकम्, प्रदत्ताः, तर्कनामानि, स्पन्दः);
+        }
+        स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+            प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+            स += १;
+        }
+        स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", अव_सम्बन्धनाम(पहिचान))];
+        स = ०;
+        यावत् स < दैर्घ्य(प्रदत्ताः) { आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[स])); स += १; }
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "call", रजः, आदेशाः, स्पन्दः);
+        प्रत्यानय रजः;
+    }
+    अन्यथा यदि आह्वानम्.नाम == "Field" {
+        स्थापय आधारः = अव_बाल(आह्वानम्, १);
+        स्थापय सदस्यः = अव_अक्षर(आह्वानम्, २);
+        स्थापय आन्तरिकसदस्यः = वृआन्तरिकम्(सदस्यः, नि.सारणी);
+        स्थापय परिवर्तनीय क्षेत्रविधा = "";
+        स्थापय परिवर्तनीय मूलनाम = "";
+        स्थापय परिवर्तनीय बपहिचान = "";
+        यदि आधारः.नाम == "Name" {
+            बपहिचान = अव_अक्षर(आधारः, १);
+            यदि अव_नि_खण्डखोज(नि, बपहिचान) < ० {
+                यदि अव_सूचीपरीक्षा(म.प्रतिमानानि, बपहिचान) {
+                    क्षेत्रविधा = "प्रतिमानम्";
+                } अन्यथा यदि अव_सूचीपरीक्षा(म.अभ्यासाः, बपहिचान) {
+                    क्षेत्रविधा = "अभ्यासः";
+                } अन्यथा {
+                    स्थापय मानम् = अव_उपनाममानम्(म, बपहिचान);
+                    यदि मानम् != "" {
+                        क्षेत्रविधा = "क्षेत्रम्";
+                        मूलनाम = मानम् + "." + आन्तरिकसदस्यः;
+                    } अन्यथा यदि अव_सूचीपरीक्षा(म.आयातानि, बपहिचान) {
+                        क्षेत्रविधा = "आयातम्";
+                    }
+                }
+            }
+        }
+        यदि क्षेत्रविधा == "क्षेत्रम्" {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            प्रत्यानय अव_नि_विधिआह्वान(नि, म, मूलनाम, प्रदत्ताः, तर्कनामानि, स्पन्दः);
+        } अन्यथा यदि क्षेत्रविधा == "प्रतिमानम्" {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            स्थापय क्रमः = अव_तर्कक्रमः(नि.सारणी, ["seed"], तर्कनामानि, सत्य);
+            स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", बपहिचान)];
+            स = ०;
+            यावत् स < दैर्घ्य(क्रमः) {
+                यदि क्रमः[स] >= ० { आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[क्रमः[स]])); }
+                स += १;
+            }
+            स = ०;
+            यावत् स < दैर्घ्य(क्रमः) {
+                यदि क्रमः[स] < ० {
+                    स्थापय परिवर्तनीय निर्धारणम् = अव_विधिनिर्धारितम्(नि.सारणी, "init", "seed");
+                    यदि निर्धारणम्.विधा == "none" { निर्धारणम् = अव_मूल्यपूर्ण(०); }
+                    स्थापय स्थिररजः = अव_नि_नवरजः(नि);
+                    अव_नि_उत्सर्जनम्(नि, "const", स्थिररजः, [अव_तर्कस्थिरम्(निर्धारणम्)], स्पन्दः);
+                    आदेशाः.योजय(अव_तर्करजः(स्थिररजः));
+                }
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "model_init", रजः, आदेशाः, स्पन्दः);
+            प्रत्यानय रजः;
+        } अन्यथा यदि क्षेत्रविधा == "आयातम्" {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            स्थापय हलम् = अव_आयातहलम्(म, बपहिचान, सदस्यः);
+            यदि हलम्[१] == "struct" {
+                स्थापय संरचनादेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", हलम्[०])];
+                स = ०;
+                यावत् स < दैर्घ्य(प्रदत्ताः) { संरचनादेशाः.योजय(अव_तर्करजः(प्रदत्ताः[स])); स += १; }
+                स्थापय रजः = अव_नि_नवरजः(नि);
+                अव_नि_उत्सर्जनम्(नि, "struct_new", रजः, संरचनादेशाः, स्पन्दः);
+                प्रत्यानय रजः;
+            }
+            स्थापय कार्यग्रन्थिः = अव_कार्यखोज(नि, हलम्[०]);
+            स्थापय क्रमः = अव_तर्कक्रमः(नि.सारणी, अव_कार्यप्राचलाः(कार्यग्रन्थिः), तर्कनामानि, असत्य);
+            स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", अव_सम्बन्धनाम(हलम्[०]))];
+            स = ०;
+            यावत् स < दैर्घ्य(क्रमः) {
+                यदि क्रमः[स] >= ० { आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[क्रमः[स]])); }
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "call", रजः, आदेशाः, स्पन्दः);
+            प्रत्यानय रजः;
+        } अन्यथा यदि क्षेत्रविधा == "अभ्यासः" {
+            स्थापय प्रदत्ताः: सूची<पूर्णाङ्क> = [];
+            स्थापय परिवर्तनीय स = ०;
+            यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+                प्रदत्ताः.योजय(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स]));
+                स += १;
+            }
+            स्थापय परिवर्तनीय प्राचलाः: सूची<अक्षरमाला> = [];
+            यदि आन्तरिकसदस्यः == "run" वा आन्तरिकसदस्यः == "evaluate" {
+                प्राचलाः = ["model", "dataset"];
+            }
+            स्थापय क्रमः = अव_तर्कक्रमः(नि.सारणी, प्राचलाः, तर्कनामानि, सत्य);
+            स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", बपहिचान), अव_तर्कपाठः("text", आन्तरिकसदस्यः)];
+            स = ०;
+            यावत् स < दैर्घ्य(क्रमः) {
+                यदि क्रमः[स] >= ० { आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[क्रमः[स]])); }
+                स += १;
+            }
+            स्थापय रजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "training_method", रजः, आदेशाः, स्पन्दः);
+            प्रत्यानय रजः;
+        }
+        स्थापय आधाररजः = अव_नि_अभिव्यक्तिः(नि, म, आधारः);
+        स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", आन्तरिकसदस्यः), अव_तर्करजः(आधाररजः)];
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+            आदेशाः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स])));
+            स += १;
+        }
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "method", रजः, आदेशाः, स्पन्दः);
+        प्रत्यानय रजः;
+    }
+    स्थापय क्यालीरजः = अव_नि_अभिव्यक्तिः(नि, म, आह्वानम्);
+    स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्करजः(क्यालीरजः)];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(तर्कग्रन्थयः) {
+        आदेशाः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, तर्कग्रन्थयः[स])));
+        स += १;
+    }
+    स्थापय रजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "call_value", रजः, आदेशाः, स्पन्दः);
+    प्रत्यानय रजः;
+}
+
+कार्य अव_नि_विधिआह्वान(नि: अव_निर्माता, म: अवमण्डलम्, विधिनाम: अक्षरमाला, प्रदत्ताः: सूची<पूर्णाङ्क>, तर्कनामानि: सूची<अक्षरमाला>, स्पन्दः: ग्रन्थिः) -> पूर्णाङ्क {
+    स्थापय प्राचलाः = अव_प्राचलनामा(विधिनाम);
+    स्थापय क्रमः = अव_तर्कक्रमः(नि.सारणी, प्राचलाः, तर्कनामानि, सत्य);
+    स्थापय आदेशाः: सूची<अव_तर्कः> = [अव_तर्कपाठः("name", विधिनाम)];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(प्राचलाः) {
+        यदि क्रमः[स] >= ० {
+            आदेशाः.योजय(अव_तर्करजः(प्रदत्ताः[क्रमः[स]]));
+        } अन्यथा {
+            स्थापय परिवर्तनीय निर्धारणम् = अव_विधिनिर्धारितम्(नि.सारणी, विधिनाम, प्राचलाः[स]);
+            यदि निर्धारणम्.विधा == "none" { निर्धारणम् = अव_मूल्यपूर्ण(०); }
+            स्थापय स्थिररजः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "const", स्थिररजः, [अव_तर्कस्थिरम्(निर्धारणम्)], स्पन्दः);
+            आदेशाः.योजय(अव_तर्करजः(स्थिररजः));
+        }
+        स += १;
+    }
+    स्थापय रजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "call_native", रजः, आदेशाः, स्पन्दः);
+    प्रत्यानय रजः;
+}
+
+
+कार्य अव_आधारसञ्चालक(सञ्चालकः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सञ्चालकः) - १ {
+        फलम् += सञ्चालकः[स];
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_नि_लघुपथः(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> पूर्णाङ्क {
+    स्थापय सञ्चालकः = अव_अक्षर(ग, १);
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    स्थापय वामः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, २));
+    स्थापय दायरजःलेबल = अव_नि_नवलेबल(नि, "sc_right");
+    स्थापय सत्यलेबल = अव_नि_नवलेबल(नि, "sc_true");
+    स्थापय असत्यलेबल = अव_नि_नवलेबल(नि, "sc_false");
+    स्थापय योजलेबल = अव_नि_नवलेबल(नि, "sc_join");
+    स्थापय परिणामरजः = अव_नि_नवरजः(नि);
+    यदि सञ्चालकः == "and" {
+        अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(वामः), अव_तर्कपाठः("text", दायरजःलेबल), अव_तर्कपाठः("text", असत्यलेबल)], स्पन्दः);
+    } अन्यथा {
+        अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(वामः), अव_तर्कपाठः("text", सत्यलेबल), अव_तर्कपाठः("text", दायरजःलेबल)], स्पन्दः);
+    }
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", दायरजःलेबल)], वृमूर्खग्रन्थिः());
+    स्थापय दक्षिणः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, ३));
+    अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(दक्षिणः), अव_तर्कपाठः("text", सत्यलेबल), अव_तर्कपाठः("text", असत्यलेबल)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", सत्यलेबल)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "const", परिणामरजः, [अव_तर्कस्थिरम्(अव_मूल्यसत्यता(सत्य))], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", योजलेबल)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", असत्यलेबल)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "const", परिणामरजः, [अव_तर्कस्थिरम्(अव_मूल्यसत्यता(असत्य))], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", योजलेबल)], वृमूर्खग्रन्थिः());
+    प्रत्यानय परिणामरजः;
+}
+
+कार्य अव_नि_अभिव्यक्तिः(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> पूर्णाङ्क {
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    यदि ग.नाम == "IntLit" {
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "const", रजः, [अव_तर्कस्थिरम्(अव_मूल्यपूर्ण(अव_पूर्ण(ग, १)))], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "FloatLit" {
+        स्थापय पाठः = अव_अक्षर(ग, १);
+        स्थापय परिणामः = वृदशमलववर्गः(पाठः, नि.सारणी.अङ्कारम्भाः);
+        स्थापय परिवर्तनीय मूल्यम् = अव_मूल्यदशमलव(०.०);
+        यदि परिणामः[०] == १ {
+            मूल्यम् = अव_मूल्यदशमलव(वृदशमलवमानम्(परिणामः[१], परिणामः[२]));
+        } अन्यथा यदि परिणामः[०] == २ {
+            मूल्यम् = अव_मूल्यदशमलव(वृदशमलवमानम्(९००७१९९२५४७४०९९१, ९७१) * २.०);
+        }
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "const", रजः, [अव_तर्कस्थिरम्(मूल्यम्)], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "StringLit" {
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "const", रजः, [अव_तर्कस्थिरम्(अव_मूल्यपाठ(अव_अक्षर(ग, १)))], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "BoolLit" {
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        स्थापय परिवर्तनीय सत्यता = असत्य;
+        यदि अव_पूर्ण(ग, १) != ० { सत्यता = सत्य; }
+        अव_नि_उत्सर्जनम्(नि, "const", रजः, [अव_तर्कस्थिरम्(अव_मूल्यसत्यता(सत्यता))], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Name" {
+        स्थापय पहिचान = अव_अक्षर(ग, १);
+        स्थापय खण्डः = अव_नि_खण्डखोज(नि, पहिचान);
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        यदि खण्डः >= ० {
+            अव_नि_उत्सर्जनम्(नि, "slot_get", रजः, [अव_तर्करजः(खण्डः)], स्पन्दः);
+        } अन्यथा {
+            अव_नि_उत्सर्जनम्(नि, "function", रजः, [अव_तर्कपाठः("name", अव_सम्बन्धनाम(पहिचान))], स्पन्दः);
+        }
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Unary" {
+        स्थापय पदानम् = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, २));
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "unop", रजः, [अव_तर्कपाठः("op", अव_अक्षर(ग, १)), अव_तर्करजः(पदानम्)], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Binary" {
+        स्थापय सञ्चालकः = अव_अक्षर(ग, १);
+        यदि सञ्चालकः == "and" वा सञ्चालकः == "or" {
+            प्रत्यानय अव_नि_लघुपथः(नि, म, ग);
+        }
+        स्थापय वामः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, २));
+        स्थापय दक्षिणः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, ३));
+        प्रत्यानय अव_नि_द्विरजः(नि, सञ्चालकः, वामः, दक्षिणः, स्पन्दः);
+    } अन्यथा यदि ग.नाम == "RangeExpr" {
+        स्थापय आरम्भः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, १));
+        स्थापय अन्तः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, २));
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "make_range", रजः, [अव_तर्करजः(आरम्भः), अव_तर्करजः(अन्तः)], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "ListLit" {
+        स्थापय तत्वानि = अव_बालसूची(ग, १);
+        स्थापय तर्काः: सूची<अव_तर्कः> = [];
+        स्थापय परिवर्तनीय स = ०;
+        यावत् स < दैर्घ्य(तत्वानि) {
+            तर्काः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, तत्वानि[स])));
+            स += १;
+        }
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "make_list", रजः, तर्काः, स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Field" {
+        स्थापय आधारग्रन्थिः = अव_बाल(ग, १);
+        स्थापय आधारः = अव_नि_अभिव्यक्तिः(नि, म, आधारग्रन्थिः);
+        स्थापय सदस्यः = अव_अक्षर(ग, २);
+        स्थापय विवरणम् = अव_नि_क्षेत्रसदस्य(नि, म, आधारग्रन्थिः, सदस्यः);
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "field_get", रजः, [अव_तर्करजः(आधारः), अव_तर्कपाठः("name", विवरणम्[०]), अव_तर्कपाठः("text", विवरणम्[१])], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Index" {
+        स्थापय आधारः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, १));
+        स्थापय सूचकः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, २));
+        स्थापय रजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "index_get", रजः, [अव_तर्करजः(आधारः), अव_तर्करजः(सूचकः)], स्पन्दः);
+        प्रत्यानय रजः;
+    } अन्यथा यदि ग.नाम == "Call" {
+        प्रत्यानय अव_नि_आह्वानम्(नि, म, ग);
+    }
+    स्थापय रजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "const", रजः, [अव_तर्कस्थिरम्(अव_मूल्यपूर्ण(०))], स्पन्दः);
+    प्रत्यानय रजः;
+}
+
+कार्य अव_नि_नियुक्तिः(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> एकक {
+    स्थापय लक्ष्यम् = अव_बाल(ग, १);
+    स्थापय सञ्चालकः = अव_अक्षर(ग, २);
+    स्थापय मूल्यग्रन्थिः = अव_बाल(ग, ३);
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    यदि लक्ष्यम्.नाम == "Name" {
+        स्थापय पहिचान = अव_अक्षर(लक्ष्यम्, १);
+        स्थापय परिवर्तनीय खण्डः = अव_नि_खण्डखोज(नि, पहिचान);
+        यदि खण्डः < ० { खण्डः = ०; }
+        यदि सञ्चालकः == "=" {
+            स्थापय मूल्यम् = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(मूल्यम्)], स्पन्दः);
+        } अन्यथा {
+            स्थापय वामः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "slot_get", वामः, [अव_तर्करजः(खण्डः)], स्पन्दः);
+            स्थापय दक्षिणः = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            स्थापय परिणामः = अव_नि_द्विरजः(नि, अव_आधारसञ्चालक(सञ्चालकः), वामः, दक्षिणः, स्पन्दः);
+            अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(परिणामः)], स्पन्दः);
+        }
+    } अन्यथा यदि लक्ष्यम्.नाम == "Field" {
+        स्थापय आधारग्रन्थिः = अव_बाल(लक्ष्यम्, १);
+        स्थापय आधारः = अव_नि_अभिव्यक्तिः(नि, म, आधारग्रन्थिः);
+        स्थापय सदस्यः = अव_अक्षर(लक्ष्यम्, २);
+        यदि सञ्चालकः == "=" {
+            स्थापय विवरणम् = अव_नि_क्षेत्रसदस्य(नि, म, आधारग्रन्थिः, सदस्यः);
+            स्थापय मूल्यम् = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            अव_नि_उत्सर्जनम्(नि, "field_set", -१, [अव_तर्करजः(आधारः), अव_तर्कपाठः("name", विवरणम्[०]), अव_तर्करजः(मूल्यम्)], स्पन्दः);
+        } अन्यथा {
+            स्थापय विवरणम् = अव_नि_क्षेत्रसदस्य(नि, म, आधारग्रन्थिः, सदस्यः);
+            स्थापय पुराणः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "field_get", पुराणः, [अव_तर्करजः(आधारः), अव_तर्कपाठः("name", विवरणम्[०]), अव_तर्कपाठः("text", विवरणम्[१])], अव_नि_स्पन्द(लक्ष्यम्));
+            स्थापय दक्षिणः = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            स्थापय परिणामः = अव_नि_द्विरजः(नि, अव_आधारसञ्चालक(सञ्चालकः), पुराणः, दक्षिणः, स्पन्दः);
+            अव_नि_उत्सर्जनम्(नि, "field_set", -१, [अव_तर्करजः(आधारः), अव_तर्कपाठः("name", विवरणम्[०]), अव_तर्करजः(परिणामः)], स्पन्दः);
+        }
+    } अन्यथा यदि लक्ष्यम्.नाम == "Index" {
+        स्थापय आधारः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(लक्ष्यम्, १));
+        स्थापय सूचकः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(लक्ष्यम्, २));
+        यदि सञ्चालकः == "=" {
+            स्थापय मूल्यम् = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            अव_नि_उत्सर्जनम्(नि, "index_set", -१, [अव_तर्करजः(आधारः), अव_तर्करजः(सूचकः), अव_तर्करजः(मूल्यम्)], स्पन्दः);
+        } अन्यथा {
+            स्थापय पुराणः = अव_नि_नवरजः(नि);
+            अव_नि_उत्सर्जनम्(नि, "index_get", पुराणः, [अव_तर्करजः(आधारः), अव_तर्करजः(सूचकः)], अव_नि_स्पन्द(लक्ष्यम्));
+            स्थापय दक्षिणः = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            स्थापय परिणामः = अव_नि_द्विरजः(नि, अव_आधारसञ्चालक(सञ्चालकः), पुराणः, दक्षिणः, स्पन्दः);
+            अव_नि_उत्सर्जनम्(नि, "index_set", -१, [अव_तर्करजः(आधारः), अव_तर्करजः(सूचकः), अव_तर्करजः(परिणामः)], स्पन्दः);
+        }
+    }
+}
+
+कार्य अव_नि_सूचीअन्त(सूची: सूची<अक्षरमाला>) -> सूची<अक्षरमाला> {
+    स्थापय फलम्: सूची<अक्षरमाला> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सूची) - १ {
+        फलम्.योजय(सूची[स]);
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_नि_संघटनचिह्न(म: अवमण्डलम्, अभिव्यक्तिः: ग्रन्थिः, टिप्पणी: ग्रन्थिः) -> सत्यता {
+    यदि टिप्पणी.नाम == "NamedTypeExpr" {
+        यदि अव_सूचीपरीक्षा(म.संघटनानि, अव_अक्षर(टिप्पणी, १)) { प्रत्यानय सत्य; }
+    }
+    यदि अभिव्यक्तिः.नाम == "Call" {
+        स्थापय आह्वानम् = अव_बाल(अभिव्यक्तिः, १);
+        यदि आह्वानम्.नाम == "Name" {
+            यदि अव_सूचीपरीक्षा(म.संघटनानि, अव_अक्षर(आह्वानम्, १)) { प्रत्यानय सत्य; }
+        }
+    }
+    प्रत्यानय असत्य;
+}
+
+कार्य अव_नि_कथनम्(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> सत्यता {
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    यदि ग.नाम == "Block" {
+        अव_नि_स्कोपप्रवेशः(नि);
+        स्थापय कुण्डली = अव_नि_कथनानि(नि, म, अव_बालसूची(ग, १));
+        अव_नि_स्कोपनिर्गमः(नि);
+        प्रत्यानय कुण्डली;
+    } अन्यथा यदि ग.नाम == "LetStmt" {
+        स्थापय आरम्भग्रन्थिः = अव_बाल(ग, ४);
+        स्थापय रजः = अव_नि_अभिव्यक्तिः(नि, म, आरम्भग्रन्थिः);
+        स्थापय नाम = अव_अक्षर(ग, १);
+        स्थापय खण्डः = अव_नि_घोषणा(नि, नाम);
+        यदि अव_नि_संघटनचिह्न(म, आरम्भग्रन्थिः, अव_बाल(ग, ३)) {
+            नि.संघटनस्थानीयानि.योजय(नाम);
+        }
+        अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(रजः)], स्पन्दः);
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "AssignStmt" {
+        अव_नि_नियुक्तिः(नि, म, ग);
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "ExprStmt" {
+        स्थापय अभिव्यक्तिः = अव_बाल(ग, १);
+        अव_नि_अभिव्यक्तिः(नि, म, अभिव्यक्तिः);
+        प्रत्यानय अव_नि_कदापि(नि, म, अभिव्यक्तिः);
+    } अन्यथा यदि ग.नाम == "IfStmt" {
+        स्थापय शर्तग्रन्थिः = अव_बाल(ग, १);
+        स्थापय शर्तः = अव_नि_अभिव्यक्तिः(नि, म, शर्तग्रन्थिः);
+        स्थापय तबलेबल = अव_नि_नवलेबल(नि, "then");
+        स्थापय अन्यलेबल = अव_नि_नवलेबल(नि, "else");
+        स्थापय योजलेबल = अव_नि_नवलेबल(नि, "endif");
+        अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(शर्तः), अव_तर्कपाठः("text", तबलेबल), अव_तर्कपाठः("text", अन्यलेबल)], अव_नि_स्पन्द(शर्तग्रन्थिः));
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", तबलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय तबकुञ्ची = अव_नि_कथनम्(नि, म, अव_बाल(ग, २));
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", योजलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", अन्यलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय परिवर्तनीय अन्यथाकुञ्ची = असत्य;
+        स्थापय अन्यथाग्रन्थिः = अव_बाल(ग, ३);
+        यदि अन्यथाग्रन्थिः.नाम != "" {
+            अन्यथाकुञ्ची = अव_नि_कथनम्(नि, म, अन्यथाग्रन्थिः);
+        }
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", योजलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", योजलेबल)], वृमूर्खग्रन्थिः());
+        प्रत्यानय तबकुञ्ची तथा अन्यथाकुञ्ची;
+    } अन्यथा यदि ग.नाम == "WhileStmt" {
+        स्थापय शीर्षलेबल = अव_नि_नवलेबल(नि, "while");
+        स्थापय गात्रलेबल = अव_नि_नवलेबल(नि, "do");
+        स्थापय निर्गमलेबल = अव_नि_नवलेबल(नि, "endwhile");
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय शर्तग्रन्थिः = अव_बाल(ग, १);
+        स्थापय शर्तः = अव_नि_अभिव्यक्तिः(नि, म, शर्तग्रन्थिः);
+        अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(शर्तः), अव_तर्कपाठः("text", गात्रलेबल), अव_तर्कपाठः("text", निर्गमलेबल)], अव_नि_स्पन्द(शर्तग्रन्थिः));
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", गात्रलेबल)], वृमूर्खग्रन्थिः());
+        नि.भङ्गाः.योजय(निर्गमलेबल);
+        नि.जारीः.योजय(शीर्षलेबल);
+        अव_नि_कथनम्(नि, म, अव_बाल(ग, २));
+        नि.भङ्गाः = अव_नि_सूचीअन्त(नि.भङ्गाः);
+        नि.जारीः = अव_नि_सूचीअन्त(नि.जारीः);
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", निर्गमलेबल)], वृमूर्खग्रन्थिः());
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "ForStmt" {
+        प्रत्यानय अव_नि_प्रत्यावृत्तिः(नि, म, ग);
+    } अन्यथा यदि ग.नाम == "ReturnStmt" {
+        स्थापय मूल्यग्रन्थिः = अव_बाल(ग, १);
+        यदि मूल्यग्रन्थिः.नाम == "" {
+            अव_नि_उत्सर्जनम्(नि, "return", -१, [अव_तर्कशून्य()], स्पन्दः);
+        } अन्यथा {
+            स्थापय रजः = अव_नि_अभिव्यक्तिः(नि, म, मूल्यग्रन्थिः);
+            अव_नि_उत्सर्जनम्(नि, "return", -१, [अव_तर्करजः(रजः)], स्पन्दः);
+        }
+        प्रत्यानय सत्य;
+    } अन्यथा यदि ग.नाम == "BreakStmt" {
+        यदि दैर्घ्य(नि.भङ्गाः) > ० {
+            अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", नि.भङ्गाः[दैर्घ्य(नि.भङ्गाः) - १])], स्पन्दः);
+        }
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "ContinueStmt" {
+        यदि दैर्घ्य(नि.जारीः) > ० {
+            अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", नि.जारीः[दैर्घ्य(नि.जारीः) - १])], स्पन्दः);
+        }
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "CapabilityStmt" {
+        प्रत्यानय असत्य;
+    } अन्यथा यदि ग.नाम == "ThrowStmt" {
+        स्थापय रजः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, १));
+        अव_नि_उत्सर्जनम्(नि, "throw", -१, [अव_तर्करजः(रजः)], स्पन्दः);
+        प्रत्यानय सत्य;
+    } अन्यथा यदि ग.नाम == "TryStmt" {
+        प्रत्यानय अव_नि_यत्नः(नि, म, ग);
+    } अन्यथा यदि ग.नाम == "AssertStmt" {
+        स्थापय शर्तः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(ग, १));
+        स्थापय सन्देशग्रन्थिः = अव_बाल(ग, २);
+        स्थापय तर्काः: सूची<अव_तर्कः> = [अव_तर्करजः(शर्तः)];
+        यदि सन्देशग्रन्थिः.नाम != "" {
+            तर्काः.योजय(अव_तर्करजः(अव_नि_अभिव्यक्तिः(नि, म, सन्देशग्रन्थिः)));
+        } अन्यथा {
+            तर्काः.योजय(अव_तर्कशून्य());
+        }
+        अव_नि_उत्सर्जनम्(नि, "assert", -१, तर्काः, स्पन्दः);
+        प्रत्यानय असत्य;
+    }
+    प्रत्यानय असत्य;
+}
+
+कार्य अव_नि_प्रत्यावृत्तिः(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> सत्यता {
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    स्थापय नाम = अव_अक्षर(ग, १);
+    स्थापय पुनरावृत्तिः = अव_बाल(ग, २);
+    स्थापय गात्रकथनानि = अव_बालसूची(अव_बाल(ग, ३), १);
+    स्थापय शीर्षलेबल = अव_नि_नवलेबल(नि, "for");
+    स्थापय गात्रलेबल = अव_नि_नवलेबल(नि, "forbody");
+    स्थापय चरणलेबल = अव_नि_नवलेबल(नि, "forstep");
+    स्थापय निर्गमलेबल = अव_नि_नवलेबल(नि, "endfor");
+    यदि पुनरावृत्तिः.नाम == "RangeExpr" {
+        स्थापय आरम्भः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(पुनरावृत्तिः, १));
+        स्थापय अन्तखण्डः = अव_नि_नवरजः(नि);
+        स्थापय अन्तः = अव_नि_अभिव्यक्तिः(नि, म, अव_बाल(पुनरावृत्तिः, २));
+        अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(अन्तखण्डः), अव_तर्करजः(अन्तः)], स्पन्दः);
+        अव_नि_स्कोपप्रवेशः(नि);
+        स्थापय खण्डः = अव_नि_घोषणा(नि, नाम);
+        अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(आरम्भः)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय वर्तमानम् = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "slot_get", वर्तमानम्, [अव_तर्करजः(खण्डः)], वृमूर्खग्रन्थिः());
+        स्थापय सीमा = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "slot_get", सीमा, [अव_तर्करजः(अन्तखण्डः)], वृमूर्खग्रन्थिः());
+        स्थापय शर्तरजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "binop", शर्तरजः, [अव_तर्कपाठः("op", "<"), अव_तर्करजः(वर्तमानम्), अव_तर्करजः(सीमा)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(शर्तरजः), अव_तर्कपाठः("text", गात्रलेबल), अव_तर्कपाठः("text", निर्गमलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", गात्रलेबल)], वृमूर्खग्रन्थिः());
+        नि.भङ्गाः.योजय(निर्गमलेबल);
+        नि.जारीः.योजय(चरणलेबल);
+        अव_नि_कथनानि(नि, म, गात्रकथनानि);
+        नि.भङ्गाः = अव_नि_सूचीअन्त(नि.भङ्गाः);
+        नि.जारीः = अव_नि_सूचीअन्त(नि.जारीः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", चरणलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय वर्तमान२ = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "slot_get", वर्तमान२, [अव_तर्करजः(खण्डः)], वृमूर्खग्रन्थिः());
+        स्थापय एकः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "const", एकः, [अव_तर्कस्थिरम्(अव_मूल्यपूर्ण(१))], वृमूर्खग्रन्थिः());
+        स्थापय अग्रिमः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "binop", अग्रिमः, [अव_तर्कपाठः("op", "+"), अव_तर्करजः(वर्तमान२), अव_तर्करजः(एकः)], वृमूर्खग्रन्थिः());
+        अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(अग्रिमः)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", निर्गमलेबल)], वृमूर्खग्रन्थिः());
+        अव_नि_स्कोपनिर्गमः(नि);
+        प्रत्यानय असत्य;
+    }
+    स्थापय सूचीखण्डः = अव_नि_नवरजः(नि);
+    स्थापय सूचीरजः = अव_नि_अभिव्यक्तिः(नि, म, पुनरावृत्तिः);
+    अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(सूचीखण्डः), अव_तर्करजः(सूचीरजः)], स्पन्दः);
+    अव_नि_स्कोपप्रवेशः(नि);
+    स्थापय खण्डः = अव_नि_घोषणा(नि, नाम);
+    स्थापय सूचकखण्डः = अव_नि_नवरजः(नि);
+    स्थापय शून्यरजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "const", शून्यरजः, [अव_तर्कस्थिरम्(अव_मूल्यपूर्ण(०))], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(सूचकखण्डः), अव_तर्करजः(शून्यरजः)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], वृमूर्खग्रन्थिः());
+    स्थापय सूचकरजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "slot_get", सूचकरजः, [अव_तर्करजः(सूचकखण्डः)], वृमूर्खग्रन्थिः());
+    स्थापय दैर्घ्यरजः = अव_नि_नवरजः(नि);
+    स्थापय सूची२ = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "slot_get", सूची२, [अव_तर्करजः(सूचीखण्डः)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "len", दैर्घ्यरजः, [अव_तर्करजः(सूची२)], वृमूर्खग्रन्थिः());
+    स्थापय शर्तरजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "binop", शर्तरजः, [अव_तर्कपाठः("op", "<"), अव_तर्करजः(सूचकरजः), अव_तर्करजः(दैर्घ्यरजः)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "branch", -१, [अव_तर्करजः(शर्तरजः), अव_तर्कपाठः("text", गात्रलेबल), अव_तर्कपाठः("text", निर्गमलेबल)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", गात्रलेबल)], वृमूर्खग्रन्थिः());
+    स्थापय सूचकरज२ = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "slot_get", सूचकरज२, [अव_तर्करजः(सूचकखण्डः)], वृमूर्खग्रन्थिः());
+    स्थापय सूची३ = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "slot_get", सूची३, [अव_तर्करजः(सूचीखण्डः)], वृमूर्खग्रन्थिः());
+    स्थापय वस्तुरजः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "index_get", वस्तुरजः, [अव_तर्करजः(सूची३), अव_तर्करजः(सूचकरज२)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(वस्तुरजः)], स्पन्दः);
+    नि.भङ्गाः.योजय(निर्गमलेबल);
+    नि.जारीः.योजय(चरणलेबल);
+    अव_नि_कथनानि(नि, म, गात्रकथनानि);
+    नि.भङ्गाः = अव_नि_सूचीअन्त(नि.भङ्गाः);
+    नि.जारीः = अव_नि_सूचीअन्त(नि.जारीः);
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", चरणलेबल)], वृमूर्खग्रन्थिः());
+    स्थापय सूचकरज३ = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "slot_get", सूचकरज३, [अव_तर्करजः(सूचकखण्डः)], वृमूर्खग्रन्थिः());
+    स्थापय एकः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "const", एकः, [अव_तर्कस्थिरम्(अव_मूल्यपूर्ण(१))], वृमूर्खग्रन्थिः());
+    स्थापय अग्रिमः = अव_नि_नवरजः(नि);
+    अव_नि_उत्सर्जनम्(नि, "binop", अग्रिमः, [अव_तर्कपाठः("op", "+"), अव_तर्करजः(सूचकरज३), अव_तर्करजः(एकः)], वृमूर्खग्रन्थिः());
+    अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(सूचकखण्डः), अव_तर्करजः(अग्रिमः)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", शीर्षलेबल)], स्पन्दः);
+    अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", निर्गमलेबल)], वृमूर्खग्रन्थिः());
+    अव_नि_स्कोपनिर्गमः(नि);
+    प्रत्यानय असत्य;
+}
+
+कार्य अव_नि_यत्नः(नि: अव_निर्माता, म: अवमण्डलम्, ग: ग्रन्थिः) -> सत्यता {
+    स्थापय स्पन्दः = अव_नि_स्पन्द(ग);
+    स्थापय गात्रम् = अव_बाल(ग, १);
+    स्थापय गृह्णनाम = अव_अक्षर(ग, २);
+    स्थापय गृह्णगात्रम् = अव_बाल(ग, ३);
+    स्थापय अन्तगात्रम् = अव_बाल(ग, ४);
+    स्थापय परिवर्तनीय अन्त्यूपस्थितिः = असत्य;
+    स्थापय परिवर्तनीय अन्त्यलेबल = "";
+    स्थापय परिवर्तनीय सामान्यलेबल = "";
+    यदि अन्तगात्रम्.नाम != "" {
+        अन्त्यूपस्थितिः = सत्य;
+        अन्त्यलेबल = अव_नि_नवलेबल(नि, "finally");
+        सामान्यलेबल = अव_नि_नवलेबल(नि, "endfinally");
+        अव_नि_उत्सर्जनम्(नि, "finally_begin", -१, [अव_तर्कपाठः("text", अन्त्यलेबल)], स्पन्दः);
+    }
+    स्थापय परिवर्तनीय गात्रकुञ्ची = असत्य;
+    स्थापय परिवर्तनीय गृह्णकुञ्ची = असत्य;
+    यदि गृह्णगात्रम्.नाम != "" {
+        स्थापय गृह्णलेबल = अव_नि_नवलेबल(नि, "catch");
+        स्थापय योजलेबल = अव_नि_नवलेबल(नि, "endtry");
+        अव_नि_उत्सर्जनम्(नि, "try_begin", -१, [अव_तर्कपाठः("text", गृह्णलेबल)], स्पन्दः);
+        गात्रकुञ्ची = अव_नि_कथनम्(नि, म, गात्रम्);
+        अव_नि_उत्सर्जनम्(नि, "try_end", -१, [], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "jump", -१, [अव_तर्कपाठः("text", योजलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", गृह्णलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय त्रुटिरजः = अव_नि_नवरजः(नि);
+        अव_नि_उत्सर्जनम्(नि, "catch", त्रुटिरजः, [], स्पन्दः);
+        अव_नि_स्कोपप्रवेशः(नि);
+        स्थापय खण्डः = अव_नि_घोषणा(नि, गृह्णनाम);
+        अव_नि_उत्सर्जनम्(नि, "slot_set", -१, [अव_तर्करजः(खण्डः), अव_तर्करजः(त्रुटिरजः)], स्पन्दः);
+        गृह्णकुञ्ची = अव_नि_कथनानि(नि, म, अव_बालसूची(गृह्णगात्रम्, १));
+        अव_नि_स्कोपनिर्गमः(नि);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", योजलेबल)], वृमूर्खग्रन्थिः());
+    } अन्यथा {
+        गात्रकुञ्ची = अव_नि_कथनम्(नि, म, गात्रम्);
+    }
+    यदि अन्त्यूपस्थितिः {
+        अव_नि_उत्सर्जनम्(नि, "finally_end", -१, [अव_तर्कपाठः("text", सामान्यलेबल)], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", अन्त्यलेबल)], वृमूर्खग्रन्थिः());
+        स्थापय अन्त्यकुञ्ची = अव_नि_कथनम्(नि, म, अन्तगात्रम्);
+        अव_नि_उत्सर्जनम्(नि, "finally_resume", -१, [], स्पन्दः);
+        अव_नि_उत्सर्जनम्(नि, "label", -१, [अव_तर्कपाठः("text", सामान्यलेबल)], वृमूर्खग्रन्थिः());
+        यदि अन्त्यकुञ्ची { प्रत्यानय सत्य; }
+    }
+    यदि गृह्णगात्रम्.नाम != "" { प्रत्यानय गात्रकुञ्ची तथा गृह्णकुञ्ची; }
+    प्रत्यानय गात्रकुञ्ची;
+}
+
+कार्य अव_नि_कार्यनिर्माण(म: अवमण्डलम्, कार्यग्रन्थयः: सूची<ग्रन्थिः>, ग: ग्रन्थिः) -> अव_कार्यनिर्मितिः {
+    स्थापय प्राचलाः = अव_बालसूची(ग, १);
+    स्थापय गात्रम् = अव_बाल(ग, ३);
+    स्थापय प्रारम्भिकखण्डाः = दैर्घ्य(प्राचलाः) + अव_घोषणागणना(गात्रम्);
+    स्थापय नि = अव_निर्माता([], प्रारम्भिकखण्डाः, ०, [], [], [], [], ०, ०, म.सारणी, कार्यग्रन्थयः, []);
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(प्राचलाः) {
+        स्थापय नाम = अव_अक्षर(प्राचलाः[स], ०);
+        अव_नि_घोषणा(नि, नाम);
+        यदि अव_नि_संघटनचिह्न(म, वृमूर्खग्रन्थिः(), अव_बाल(प्राचलाः[स], १)) {
+            नि.संघटनस्थानीयानि.योजय(नाम);
+        }
+        स += १;
+    }
+    अव_नि_कथनानि(नि, म, अव_बालसूची(गात्रम्, १));
+    अव_नि_उत्सर्जनम्(नि, "return", -१, [अव_तर्कशून्य()], वृमूर्खग्रन्थिः());
+    स्थापय क्षमता: सूची<अक्षरमाला> = [];
+    स्थापय कथनानि = अव_बालसूची(गात्रम्, १);
+    स = ०;
+    यावत् स < दैर्घ्य(कथनानि) {
+        यदि कथनानि[स].नाम == "CapabilityStmt" {
+            स्थापय नामानि = अव_अक्षरसूची(कथनानि[स], १);
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(नामानि) {
+                क्षमता.योजय(वृआन्तरिकम्(नामानि[त], म.सारणी));
+                त += १;
+            }
+        }
+        स += १;
+    }
+    प्रत्यानय अव_कार्यनिर्मितिः(अव_अक्षर(ग, ०), नि.निर्देशाः, नि.अग्ररजः, क्षमता);
+}
+// ---- optimiser (peacock.compiler.optimizer mirror) ---------------------
+
+कार्य अव_पूर्णसीमा() -> पूर्णाङ्क {
+    प्रत्यानय ९२२३३७२०३६८५४७७५८०७;
+}
+कार्य अव_पूर्णन्यून() -> पूर्णाङ्क {
+    प्रत्यानय ० - ९२२३३७२०३६८५४७७५८०७ - १;
+}
+
+कार्य अव_गुणनसुरक्षित(अ: पूर्णाङ्क, ब: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
+    यदि अ == ० वा ब == ० { प्रत्यानय [१, ०]; }
+    यदि (अ == -१ तथा ब == अव_पूर्णन्यून()) वा (ब == -१ तथा अ == अव_पूर्णन्यून()) {
+        प्रत्यानय [०, ०];
+    }
+    स्थापय फलम् = अ * ब;
+    यदि फलम् / अ != ब { प्रत्यानय [०, ०]; }
+    प्रत्यानय [१, फलम्];
+}
+
+कार्य अव_फलम्(सञ्चालकः: अक्षरमाला, अ: अव_मूल्यम्, ब: अव_मूल्यम्) -> अव_मूल्यम् {
+    स्थापय निष्फलम् = अव_मूल्यम्("none", ०, ०.०, "");
+    यदि (सञ्चालकः == "+" वा सञ्चालकः == "-" वा सञ्चालकः == "*" वा सञ्चालकः == "/" वा सञ्चालकः == "%" वा सञ्चालकः == "**") तथा ((अ.विधा == "int" वा अ.विधा == "bool") तथा (ब.विधा == "int" वा ब.विधा == "bool")) {
+        स्थापय क = अ.पूर्णः;
+        स्थापय ख = ब.पूर्णः;
+        यदि सञ्चालकः == "+" {
+            यदि (ख > ० तथा क > अव_पूर्णसीमा() - ख) वा (ख < ० तथा क < अव_पूर्णन्यून() - ख) { प्रत्यानय निष्फलम्; }
+            प्रत्यानय अव_मूल्यपूर्ण(क + ख);
+        } अन्यथा यदि सञ्चालकः == "-" {
+            यदि (ख < ० तथा क > अव_पूर्णसीमा() + ख) वा (ख > ० तथा क < अव_पूर्णन्यून() + ख) { प्रत्यानय निष्फलम्; }
+            प्रत्यानय अव_मूल्यपूर्ण(क - ख);
+        } अन्यथा यदि सञ्चालकः == "*" {
+            स्थापय परिणामः = अव_गुणनसुरक्षित(क, ख);
+            यदि परिणामः[०] == ० { प्रत्यानय निष्फलम्; }
+            प्रत्यानय अव_मूल्यपूर्ण(परिणामः[१]);
+        } अन्यथा यदि सञ्चालकः == "/" {
+            यदि ख == ० { प्रत्यानय निष्फलम्; }
+            यदि क == अव_पूर्णन्यून() तथा ख == -१ { प्रत्यानय निष्फलम्; }
+            प्रत्यानय अव_मूल्यपूर्ण(क / ख);
+        } अन्यथा यदि सञ्चालकः == "%" {
+            यदि ख == ० { प्रत्यानय निष्फलम्; }
+            यदि क == अव_पूर्णन्यून() तथा ख == -१ { प्रत्यानय अव_मूल्यपूर्ण(०); }
+            प्रत्यानय अव_मूल्यपूर्ण(क % ख);
+        } अन्यथा यदि सञ्चालकः == "**" {
+            यदि ख < ० वा ख > ६३ { प्रत्यानय निष्फलम्; }
+            स्थापय परिवर्तनीय फलम् = १;
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < ख {
+                स्थापय परिणामः = अव_गुणनसुरक्षित(फलम्, क);
+                यदि परिणामः[०] == ० { प्रत्यानय निष्फलम्; }
+                फलम् = परिणामः[१];
+                त += १;
+            }
+            प्रत्यानय अव_मूल्यपूर्ण(फलम्);
+        }
+    }
+    यदि (सञ्चालकः == "+" वा सञ्चालकः == "-" वा सञ्चालकः == "*" वा सञ्चालकः == "/") तथा अ.विधा == "float" तथा ब.विधा == "float" {
+        यदि सञ्चालकः == "+" { प्रत्यानय अव_मूल्यदशमलव(अ.दशमलवः + ब.दशमलवः); }
+        अन्यथा यदि सञ्चालकः == "-" { प्रत्यानय अव_मूल्यदशमलव(अ.दशमलवः - ब.दशमलवः); }
+        अन्यथा यदि सञ्चालकः == "*" { प्रत्यानय अव_मूल्यदशमलव(अ.दशमलवः * ब.दशमलवः); }
+        अन्यथा {
+            यदि ब.दशमलवः == ०.० { प्रत्यानय निष्फलम्; }
+            प्रत्यानय अव_मूल्यदशमलव(अ.दशमलवः / ब.दशमलवः);
+        }
+    }
+    यदि सञ्चालकः == "+" तथा अ.विधा == "str" तथा ब.विधा == "str" {
+        प्रत्यानय अव_मूल्यपाठ(अ.पाठः + ब.पाठः);
+    }
+    यदि सञ्चालकः == "==" {
+        यदि अ.विधा == ब.विधा {
+            प्रत्यानय अव_मूल्यसत्यता(अव_मूल्यतुल्य(अ, ब));
+        }
+        प्रत्यानय निष्फलम्;
+    } अन्यथा यदि सञ्चालकः == "!=" {
+        यदि अ.विधा == ब.विधा {
+            स्थापय परिवर्तनीय समम् = अव_मूल्यतुल्य(अ, ब);
+            प्रत्यानय अव_मूल्यसत्यता(समम् == असत्य);
+        }
+        प्रत्यानय निष्फलम्;
+    } अन्यथा यदि सञ्चालकः == "<" वा सञ्चालकः == "<=" वा सञ्चालकः == ">" वा सञ्चालकः == ">=" {
+        यदि अ.विधा == ब.विधा तथा (अ.विधा == "int" वा अ.विधा == "float" वा अ.विधा == "str" वा अ.विधा == "bool") {
+            स्थापय परिवर्तनीय फलम् = असत्य;
+            यदि अ.विधा == "int" वा अ.विधा == "bool" {
+                यदि सञ्चालकः == "<" { फलम् = अ.पूर्णः < ब.पूर्णः; }
+                अन्यथा यदि सञ्चालकः == "<=" { फलम् = अ.पूर्णः <= ब.पूर्णः; }
+                अन्यथा यदि सञ्चालकः == ">" { फलम् = अ.पूर्णः > ब.पूर्णः; }
+                अन्यथा { फलम् = अ.पूर्णः >= ब.पूर्णः; }
+            } अन्यथा यदि अ.विधा == "float" {
+                यदि सञ्चालकः == "<" { फलम् = अ.दशमलवः < ब.दशमलवः; }
+                अन्यथा यदि सञ्चालकः == "<=" { फलम् = अ.दशमलवः <= ब.दशमलवः; }
+                अन्यथा यदि सञ्चालकः == ">" { फलम् = अ.दशमलवः > ब.दशमलवः; }
+                अन्यथा { फलम् = अ.दशमलवः >= ब.दशमलवः; }
+            } अन्यथा {
+                यदि सञ्चालकः == "<" { फलम् = अ.पाठः < ब.पाठः; }
+                अन्यथा यदि सञ्चालकः == "<=" { फलम् = अ.पाठः <= ब.पाठः; }
+                अन्यथा यदि सञ्चालकः == ">" { फलम् = अ.पाठः > ब.पाठः; }
+                अन्यथा { फलम् = अ.पाठः >= ब.पाठः; }
+            }
+            प्रत्यानय अव_मूल्यसत्यता(फलम्);
+        }
+        प्रत्यानय निष्फलम्;
+    }
+    प्रत्यानय निष्फलम्;
+}
+
+कार्य अव_एकफलम्(सञ्चालकः: अक्षरमाला, अ: अव_मूल्यम्) -> अव_मूल्यम् {
+    स्थापय निष्फलम् = अव_मूल्यम्("none", ०, ०.०, "");
+    यदि सञ्चालकः == "-" तथा अ.विधा == "int" {
+        यदि अ.पूर्णः == अव_पूर्णन्यून() { प्रत्यानय निष्फलम्; }
+        प्रत्यानय अव_मूल्यपूर्ण(० - अ.पूर्णः);
+    } अन्यथा यदि सञ्चालकः == "-" तथा अ.विधा == "float" {
+        प्रत्यानय अव_मूल्यदशमलव(०.० - अ.दशमलवः);
+    } अन्यथा यदि सञ्चालकः == "not" तथा अ.विधा == "bool" {
+        यदि अ.पूर्णः != ० { प्रत्यानय अव_मूल्यसत्यता(असत्य); }
+        प्रत्यानय अव_मूल्यसत्यता(सत्य);
+    }
+    प्रत्यानय निष्फलम्;
+}
+
+कार्य अव_स्थिरखोज(रजाः: सूची<पूर्णाङ्क>, रजः: पूर्णाङ्क) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(रजाः) {
+        यदि रजाः[स] == रजः { प्रत्यानय स; }
+        स += १;
+    }
+    प्रत्यानय -१;
+}
+
+कार्य अव_स्थिरस्थापय(रजाः: सूची<पूर्णाङ्क>, मूल्यानि: सूची<अव_मूल्यम्>, रजः: पूर्णाङ्क, मूल्यम्: अव_मूल्यम्) -> एकक {
+    स्थापय स्थानम् = अव_स्थिरखोज(रजाः, रजः);
+    यदि स्थानम् >= ० {
+        मूल्यानि[स्थानम्] = मूल्यम्;
+    } अन्यथा {
+        रजाः.योजय(रजः);
+        मूल्यानि.योजय(मूल्यम्);
+    }
+}
+
+कार्य अव_स्थिरहरण(रजाः: सूची<पूर्णाङ्क>, मूल्यानि: सूची<अव_मूल्यम्>, रजः: पूर्णाङ्क) -> एकक {
+    स्थापय स्थानम् = अव_स्थिरखोज(रजाः, रजः);
+    यदि स्थानम् >= ० {
+        स्थापय परिवर्तनीय स = स्थानम्;
+        यावत् स < दैर्घ्य(रजाः) - १ {
+            रजाः[स] = रजाः[स + १];
+            मूल्यानि[स] = मूल्यानि[स + १];
+            स += १;
+        }
+        रजाः[दैर्घ्य(रजाः) - १] = -९९९९;
+    }
+}
+
+कार्य अव_अनु_स्थिरनियत(गणकः: अव_अनुकूलगणकः, निर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_निर्देशः> {
+    स्थापय परिवर्तनीय रजाः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय मूल्यानि: सूची<अव_मूल्यम्> = [];
+    स्थापय फलम्: सूची<अव_निर्देशः> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय परिवर्तनीय निर्देशः = निर्देशाः[स];
+        स्थापय क्रिया = निर्देशः.क्रिया;
+        यदि क्रिया == "label" वा क्रिया == "jump" वा क्रिया == "try_begin" वा क्रिया == "try_end" वा क्रिया == "catch" वा क्रिया == "finally_begin" वा क्रिया == "finally_end" वा क्रिया == "finally_resume" {
+            रजाः = [];
+            मूल्यानि = [];
+        }
+        यदि क्रिया == "const" तथा निर्देशः.गन्तव्यम् >= ० {
+            अव_स्थिरस्थापय(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्, निर्देशः.तर्काः[०].मूल्यम्);
+        } अन्यथा यदि क्रिया == "binop" {
+            स्थापय सञ्चालकः = निर्देशः.तर्काः[०].पाठः;
+            स्थापय स्थानम्१ = अव_स्थिरखोज(रजाः, निर्देशः.तर्काः[१].संख्या);
+            स्थापय स्थानम्२ = अव_स्थिरखोज(रजाः, निर्देशः.तर्काः[२].संख्या);
+            स्थापय परिवर्तनीय नियोजितम् = असत्य;
+            यदि स्थानम्१ >= ० तथा स्थानम्२ >= ० {
+                स्थापय फलितम् = अव_फलम्(सञ्चालकः, मूल्यानि[स्थानम्१], मूल्यानि[स्थानम्२]);
+                यदि फलितम्.विधा != "none" तथा निर्देशः.गन्तव्यम् >= ० {
+                    निर्देशः = अव_निर्देशः("const", निर्देशः.गन्तव्यम्, [अव_तर्कस्थिरम्(फलितम्)], निर्देशः.पङ्क्तिः, निर्देशः.स्तम्भः);
+                    अव_स्थिरस्थापय(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्, फलितम्);
+                    गणकः.स्थितनियत = गणकः.स्थितनियत + १;
+                    नियोजितम् = सत्य;
+                }
+            }
+            यदि नियोजितम् == असत्य {
+                यदि स्थानम्१ < ० वा स्थानम्२ < ० {
+                    यदि निर्देशः.गन्तव्यम् >= ० {
+                        अव_स्थिरहरण(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्);
+                    }
+                }
+            }
+        } अन्यथा यदि क्रिया == "unop" {
+            स्थापय सञ्चालकः = निर्देशः.तर्काः[०].पाठः;
+            स्थापय स्थानम् = अव_स्थिरखोज(रजाः, निर्देशः.तर्काः[१].संख्या);
+            स्थापय परिवर्तनीय नियोजितम् = असत्य;
+            यदि स्थानम् >= ० {
+                स्थापय फलितम् = अव_एकफलम्(सञ्चालकः, मूल्यानि[स्थानम्]);
+                यदि फलितम्.विधा != "none" तथा निर्देशः.गन्तव्यम् >= ० {
+                    निर्देशः = अव_निर्देशः("const", निर्देशः.गन्तव्यम्, [अव_तर्कस्थिरम्(फलितम्)], निर्देशः.पङ्क्तिः, निर्देशः.स्तम्भः);
+                    अव_स्थिरस्थापय(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्, फलितम्);
+                    गणकः.स्थितनियत = गणकः.स्थितनियत + १;
+                    नियोजितम् = सत्य;
+                }
+            }
+            यदि नियोजितम् == असत्य {
+                यदि स्थानम् < ० {
+                    यदि निर्देशः.गन्तव्यम् >= ० {
+                        अव_स्थिरहरण(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्);
+                    }
+                }
+            }
+        } अन्यथा यदि क्रिया == "branch" {
+            स्थापय स्थानम् = अव_स्थिरखोज(रजाः, निर्देशः.तर्काः[०].संख्या);
+            यदि स्थानम् >= ० {
+                स्थापय मूल्यम् = मूल्यानि[स्थानम्];
+                यदि मूल्यम्.विधा == "bool" {
+                    स्थापय परिवर्तनीय लक्ष्यम् = निर्देशः.तर्काः[२].पाठः;
+                    यदि मूल्यम्.पूर्णः != ० { लक्ष्यम् = निर्देशः.तर्काः[१].पाठः; }
+                    निर्देशः = अव_निर्देशः("jump", -१, [अव_तर्कपाठः("text", लक्ष्यम्)], निर्देशः.पङ्क्तिः, निर्देशः.स्तम्भः);
+                    गणकः.शाखानियत = गणकः.शाखानियत + १;
+                    रजाः = [];
+                    मूल्यानि = [];
+                }
+            }
+        } अन्यथा यदि निर्देशः.गन्तव्यम् >= ० {
+            अव_स्थिरहरण(रजाः, मूल्यानि, निर्देशः.गन्तव्यम्);
+        }
+        फलम्.योजय(निर्देशः);
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_लेबलखोज(नामानि: सूची<अक्षरमाला>, सूचकाः: सूची<पूर्णाङ्क>, नाम: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(नामानि) {
+        यदि नामानि[स] == नाम { प्रत्यानय सूचकाः[स]; }
+        स += १;
+    }
+    प्रत्यानय -१;
+}
+
+कार्य अव_कार्ययोजन(कार्यसूची: सूची<पूर्णाङ्क>, गणना: पूर्णाङ्क, मूल्यम्: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
+    यदि गणना < दैर्घ्य(कार्यसूची) {
+        कार्यसूची[गणना] = मूल्यम्;
+    } अन्यथा {
+        कार्यसूची.योजय(मूल्यम्);
+    }
+    प्रत्यानय कार्यसूची;
+}
+
+कार्य अव_अनु_अपहरण(गणकः: अव_अनुकूलगणकः, निर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_निर्देशः> {
+    यदि दैर्घ्य(निर्देशाः) == ० { प्रत्यानय निर्देशाः; }
+    स्थापय लेबलनामानि: सूची<अक्षरमाला> = [];
+    स्थापय लेबलसूचकाः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        यदि निर्देशाः[स].क्रिया == "label" {
+            स्थापय नाम = निर्देशाः[स].तर्काः[०].पाठः;
+            स्थापय स्थानम् = अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, नाम);
+            यदि स्थानम् >= ० {
+                स्थापय परिवर्तनीय त = ०;
+                यावत् त < दैर्घ्य(लेबलनामानि) {
+                    यदि लेबलनामानि[त] == नाम { लेबलसूचकाः[त] = स; }
+                    त += १;
+                }
+            } अन्यथा {
+                लेबलनामानि.योजय(नाम);
+                लेबलसूचकाः.योजय(स);
+            }
+        }
+        स += १;
+    }
+    स्थापय पहुँच्य: सूची<सत्यता> = [];
+    स्थापय परिवर्तनीय त = ०;
+    यावत् त < दैर्घ्य(निर्देशाः) { पहुँच्य.योजय(असत्य); त += १; }
+    स्थापय परिवर्तनीय कार्यसूची: सूची<पूर्णाङ्क> = [०];
+    स्थापय परिवर्तनीय कार्यगणना = १;
+    यावत् कार्यगणना > ० {
+        कार्यगणना -= १;
+        स्थापय सूचकः = कार्यसूची[कार्यगणना];
+        यदि सूचकः >= ० तथा सूचकः < दैर्घ्य(निर्देशाः) तथा पहुँच्य[सूचकः] == असत्य {
+            पहुँच्य[सूचकः] = सत्य;
+            स्थापय निर्देशः = निर्देशाः[सूचकः];
+            स्थापय क्रिया = निर्देशः.क्रिया;
+            यदि क्रिया == "jump" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[०].पाठः));
+                कार्यगणना += १;
+            } अन्यथा यदि क्रिया == "branch" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[१].पाठः));
+                कार्यगणना += १;
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[२].पाठः));
+                कार्यगणना += १;
+            } अन्यथा यदि क्रिया == "return" वा क्रिया == "throw" {
+            } अन्यथा यदि क्रिया == "try_begin" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[०].पाठः));
+                कार्यगणना += १;
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, सूचकः + १);
+                कार्यगणना += १;
+            } अन्यथा यदि क्रिया == "finally_begin" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[०].पाठः));
+                कार्यगणना += १;
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, सूचकः + १);
+                कार्यगणना += १;
+                स्थापय परिवर्तनीय गहिराई = ०;
+                स्थापय परिवर्तनीय दृष्टअन्त = असत्य;
+                स्थापय परिवर्तनीय क = सूचकः + १;
+                यावत् क < दैर्घ्य(निर्देशाः) {
+                    स्थापय उम्मेदवार = निर्देशाः[क];
+                    यदि उम्मेदवार.क्रिया == "finally_begin" {
+                        गहिराई += १;
+                    } अन्यथा यदि उम्मेदवार.क्रिया == "finally_end" {
+                        यदि गहिराई == ० तथा दृष्टअन्त == असत्य {
+                            दृष्टअन्त = सत्य;
+                            कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, क);
+                            कार्यगणना += १;
+                            कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, उम्मेदवार.तर्काः[०].पाठः));
+                            कार्यगणना += १;
+                        } अन्यथा यदि गहिराई > ० {
+                            गहिराई -= १;
+                        }
+                    } अन्यथा यदि उम्मेदवार.क्रिया == "finally_resume" तथा दृष्टअन्त तथा गहिराई == ० {
+                        कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, क);
+                        कार्यगणना += १;
+                        क = दैर्घ्य(निर्देशाः);
+                    }
+                    क += १;
+                }
+            } अन्यथा यदि क्रिया == "finally_end" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, निर्देशः.तर्काः[०].पाठः));
+                कार्यगणना += १;
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, सूचकः + १);
+                कार्यगणना += १;
+            } अन्यथा यदि क्रिया == "finally_resume" {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, सूचकः + १);
+                कार्यगणना += १;
+            } अन्यथा {
+                कार्यसूची = अव_कार्ययोजन(कार्यसूची, कार्यगणना, सूचकः + १);
+                कार्यगणना += १;
+            }
+        }
+    }
+    स्थापय ऐप्नामानि: सूची<अक्षरमाला> = [];
+    स्थापय ऐप्सूचकाः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय ऐप्गहराई = ०;
+    स्थापय आरम्भाः: सूची<पूर्णाङ्क> = [];
+    स्थापय अन्ताः: सूची<पूर्णाङ्क> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय क्रिया = निर्देशाः[स].क्रिया;
+        यदि क्रिया == "try_begin" वा क्रिया == "finally_begin" {
+            यदि ऐप्गहराई < दैर्घ्य(ऐप्नामानि) { ऐप्नामानि[ऐप्गहराई] = क्रिया; ऐप्सूचकाः[ऐप्गहराई] = स; } अन्यथा { ऐप्नामानि.योजय(क्रिया); ऐप्सूचकाः.योजय(स); }
+            ऐप्गहराई += १;
+        } अन्यथा यदि (क्रिया == "try_end" वा क्रिया == "finally_end") तथा ऐप्गहराई > ० {
+            ऐप्गहराई -= १;
+            स्थापय अग्रभागः = ऐप्नामानि[ऐप्गहराई];
+            स्थापय आरम्भसूचकः = ऐप्सूचकाः[ऐप्गहराई];
+            स्थापय परिवर्तनीय अपेक्षितम् = "finally_begin";
+            यदि क्रिया == "try_end" { अपेक्षितम् = "try_begin"; }
+            यदि अग्रभागः == अपेक्षितम् {
+                आरम्भाः.योजय(आरम्भसूचकः);
+                अन्ताः.योजय(स);
+            }
+        }
+        स += १;
+    }
+    स्थापय परिवर्तनीय ग = ०;
+    यावत् ग < दैर्घ्य(आरम्भाः) {
+        यदि पहुँच्य[आरम्भाः[ग]] वा पहुँच्य[अन्ताः[ग]] {
+            पहुँच्य[आरम्भाः[ग]] = सत्य;
+            पहुँच्य[अन्ताः[ग]] = सत्य;
+        }
+        ग += १;
+    }
+    स्थापय परिवर्तनीय पहुँचगणना = ०;
+    त = ०;
+    यावत् त < दैर्घ्य(निर्देशाः) {
+        यदि पहुँच्य[त] { पहुँचगणना += १; }
+        त += १;
+    }
+    यदि पहुँचगणना == दैर्घ्य(निर्देशाः) { प्रत्यानय निर्देशाः; }
+    गणकः.आपहृत = गणकः.आपहृत + दैर्घ्य(निर्देशाः) - पहुँचगणना;
+    स्थापय फलम्: सूची<अव_निर्देशः> = [];
+    त = ०;
+    यावत् त < दैर्घ्य(निर्देशाः) {
+        यदि पहुँच्य[त] { फलम्.योजय(निर्देशाः[त]); }
+        त += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_अनु_छिद्रम्(गणकः: अव_अनुकूलगणकः, निर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_निर्देशः> {
+    स्थापय मध्यवर्ती: सूची<अव_निर्देशः> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय निर्देशः = निर्देशाः[स];
+        स्थापय परिवर्तनीय त्याज्यम् = असत्य;
+        यदि निर्देशः.क्रिया == "jump" तथा स + १ < दैर्घ्य(निर्देशाः) तथा निर्देशाः[स + १].क्रिया == "label" {
+            यदि निर्देशाः[स + १].तर्काः[०].पाठः == निर्देशः.तर्काः[०].पाठः {
+                त्याज्यम् = सत्य;
+                गणकः.कूदहृत = गणकः.कूदहृत + १;
+            }
+        }
+        यदि त्याज्यम् == असत्य { मध्यवर्ती.योजय(निर्देशः); }
+        स += १;
+    }
+    स्थापय प्रयुक्तानि: सूची<अक्षरमाला> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(मध्यवर्ती) {
+        स्थापय निर्देशः = मध्यवर्ती[स];
+        यदि निर्देशः.क्रिया == "jump" वा निर्देशः.क्रिया == "try_begin" वा निर्देशः.क्रिया == "finally_begin" वा निर्देशः.क्रिया == "finally_end" {
+            यदि अव_सूचीपरीक्षा(प्रयुक्तानि, निर्देशः.तर्काः[०].पाठः) == असत्य {
+                प्रयुक्तानि.योजय(निर्देशः.तर्काः[०].पाठः);
+            }
+        } अन्यथा यदि निर्देशः.क्रिया == "branch" {
+            यदि अव_सूचीपरीक्षा(प्रयुक्तानि, निर्देशः.तर्काः[१].पाठः) == असत्य {
+                प्रयुक्तानि.योजय(निर्देशः.तर्काः[१].पाठः);
+            }
+            यदि अव_सूचीपरीक्षा(प्रयुक्तानि, निर्देशः.तर्काः[२].पाठः) == असत्य {
+                प्रयुक्तानि.योजय(निर्देशः.तर्काः[२].पाठः);
+            }
+        }
+        स += १;
+    }
+    स्थापय फलम्: सूची<अव_निर्देशः> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(मध्यवर्ती) {
+        स्थापय निर्देशः = मध्यवर्ती[स];
+        यदि निर्देशः.क्रिया == "label" तथा अव_सूचीपरीक्षा(प्रयुक्तानि, निर्देशः.तर्काः[०].पाठः) == असत्य {
+            गणकः.लेबलहृत = गणकः.लेबलहृत + १;
+        } अन्यथा {
+            फलम्.योजय(निर्देशः);
+        }
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_रजउपयोगपरिक्षा(उपयुक्ताः: सूची<पूर्णाङ्क>, रजः: पूर्णाङ्क) -> सत्यता {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(उपयुक्ताः) {
+        यदि उपयुक्ताः[स] == रजः { प्रत्यानय सत्य; }
+        स += १;
+    }
+    प्रत्यानय असत्य;
+}
+
+कार्य अव_अनु_मृतरजस(गणकः: अव_अनुकूलगणकः, निर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_निर्देशः> {
+    स्थापय उपयुक्ताः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय निर्देशः = निर्देशाः[स];
+        स्थापय क्रिया = निर्देशः.क्रिया;
+        स्थापय तर्काः = निर्देशः.तर्काः;
+        यदि क्रिया == "slot_set" {
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+        } अन्यथा यदि क्रिया == "binop" {
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+            उपयुक्ताः.योजय(तर्काः[२].संख्या);
+        } अन्यथा यदि क्रिया == "unop" {
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+        } अन्यथा यदि क्रिया == "len" वा क्रिया == "throw" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+        } अन्यथा यदि क्रिया == "index_get" {
+            यदि तर्काः[०].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[०].संख्या); }
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+        } अन्यथा यदि क्रिया == "field_get" {
+            यदि तर्काः[०].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[०].संख्या); }
+        } अन्यथा यदि क्रिया == "index_set" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+            उपयुक्ताः.योजय(तर्काः[२].संख्या);
+        } अन्यथा यदि क्रिया == "field_set" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+            उपयुक्ताः.योजय(तर्काः[२].संख्या);
+        } अन्यथा यदि क्रिया == "call" वा क्रिया == "call_native" वा क्रिया == "struct_new" वा क्रिया == "model_init" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(तर्काः) {
+                यदि तर्काः[त].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[त].संख्या); }
+                त += १;
+            }
+        } अन्यथा यदि क्रिया == "call_value" {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(तर्काः) {
+                यदि तर्काः[त].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[त].संख्या); }
+                त += १;
+            }
+        } अन्यथा यदि क्रिया == "method" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(तर्काः) {
+                यदि तर्काः[त].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[त].संख्या); }
+                त += १;
+            }
+        } अन्यथा यदि क्रिया == "training_method" {
+            स्थापय परिवर्तनीय त = २;
+            यावत् त < दैर्घ्य(तर्काः) {
+                यदि तर्काः[त].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[त].संख्या); }
+                त += १;
+            }
+        } अन्यथा यदि क्रिया == "make_list" {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(तर्काः) {
+                यदि तर्काः[त].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[त].संख्या); }
+                त += १;
+            }
+        } अन्यथा यदि क्रिया == "make_range" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+            उपयुक्ताः.योजय(तर्काः[१].संख्या);
+        } अन्यथा यदि क्रिया == "assert" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+            यदि तर्काः[१].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[१].संख्या); }
+        } अन्यथा यदि क्रिया == "branch" {
+            उपयुक्ताः.योजय(तर्काः[०].संख्या);
+        } अन्यथा यदि क्रिया == "return" {
+            यदि तर्काः[०].विधा == "reg" { उपयुक्ताः.योजय(तर्काः[०].संख्या); }
+        }
+        स += १;
+    }
+    स्थापय फलम्: सूची<अव_निर्देशः> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय निर्देशः = निर्देशाः[स];
+        स्थापय परिवर्तनीय शुद्धम् = असत्य;
+        यदि निर्देशः.क्रिया == "function" वा निर्देशः.क्रिया == "const" वा निर्देशः.क्रिया == "move" वा निर्देशः.क्रिया == "make_range" वा निर्देशः.क्रिया == "nop" {
+            शुद्धम् = सत्य;
+        }
+        यदि शुद्धम् तथा निर्देशः.गन्तव्यम् >= ० तथा अव_रजउपयोगपरिक्षा(उपयुक्ताः, निर्देशः.गन्तव्यम्) == असत्य {
+            गणकः.मृततापगणना = गणकः.मृततापगणना + १;
+        } अन्यथा {
+            फलम्.योजय(निर्देशः);
+        }
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_अनुकूलनम्(गणकः: अव_अनुकूलगणकः, मूलनिर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_निर्देशः> {
+    स्थापय परिवर्तनीय निर्देशाः = अव_अनु_स्थिरनियत(गणकः, मूलनिर्देशाः);
+    निर्देशाः = अव_अनु_अपहरण(गणकः, निर्देशाः);
+    निर्देशाः = अव_अनु_छिद्रम्(गणकः, निर्देशाः);
+    निर्देशाः = अव_अनु_मृतरजस(गणकः, निर्देशाः);
+    निर्देशाः = अव_अनु_छिद्रम्(गणकः, निर्देशाः);
+    प्रत्यानय निर्देशाः;
+}
+
+// ---- bytecode lowering (peacock.compiler.bytecode mirror) ---------------
+
+कार्य अव_बाइटखोज(नामानि: सूची<अक्षरमाला>, सूचकाः: सूची<पूर्णाङ्क>, नाम: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(नामानि) {
+        यदि नामानि[स] == नाम { प्रत्यानय सूचकाः[स]; }
+        स += १;
+    }
+    प्रत्यानय -१;
+}
+
+कार्य अव_बाइटनिर्देशबनाओ(क्रिया: अक्षरमाला, तर्काः: सूची<अव_मूल्यम्>, निर्देशः: अव_निर्देशः) -> अव_बाइटनिर्देशः {
+    प्रत्यानय अव_बाइटनिर्देशः(क्रिया, तर्काः, निर्देशः.पङ्क्तिः, निर्देशः.स्तम्भः);
+}
+
+कार्य अव_बाइटकरणम्(निर्देशाः: सूची<अव_निर्देशः>) -> सूची<अव_बाइटनिर्देशः> {
+    स्थापय कोडः: सूची<अव_बाइटनिर्देशः> = [];
+    स्थापय लेबलनामानि: सूची<अक्षरमाला> = [];
+    स्थापय लेबलसूचकाः: सूची<पूर्णाङ्क> = [];
+    स्थापय पैचसूचकाः: सूची<पूर्णाङ्क> = [];
+    स्थापय पैचतर्काः: सूची<पूर्णाङ्क> = [];
+    स्थापय पैचलेबलानि: सूची<अक्षरमाला> = [];
+    स्थापय यत्नढेरः: सूची<पूर्णाङ्क> = [];
+    स्थापय अन्तढेरः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय यत्नगहराई = ०;
+    स्थापय परिवर्तनीय अन्तगहराई = ०;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(निर्देशाः) {
+        स्थापय निर्देशः = निर्देशाः[स];
+        स्थापय क्रिया = निर्देशः.क्रिया;
+        स्थापय अ = निर्देशः.तर्काः;
+        यदि क्रिया == "label" {
+            स्थापय परिवर्तनीय त = ०;
+            स्थापय परिवर्तनीय मिला = असत्य;
+            यावत् त < दैर्घ्य(लेबलनामानि) {
+                यदि लेबलनामानि[त] == अ[०].पाठः { लेबलसूचकाः[त] = दैर्घ्य(कोडः); मिला = सत्य; }
+                त += १;
+            }
+            यदि मिला == असत्य { लेबलनामानि.योजय(अ[०].पाठः); लेबलसूचकाः.योजय(दैर्घ्य(कोडः)); }
+        } अन्यथा यदि क्रिया == "const" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_CONST", [अ[०].मूल्यम्], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "slot_get" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "slot_set" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+        } अन्यथा यदि क्रिया == "move" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "binop" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[२].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("BINOP", [अव_मूल्यपाठ(अ[०].पाठः)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "unop" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("UNOP", [अव_मूल्यपाठ(अ[०].पाठः)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "call" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("CALL", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "function" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_FUNCTION", [अव_मूल्यपाठ(अ[०].पाठः)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "call_value" {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("CALL_VALUE", [अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "call_native" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("CALL_NATIVE", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "method" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            स्थापय परिवर्तनीय त = २;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("METHOD", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "model_init" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("MODEL_INIT", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "training_method" {
+            स्थापय परिवर्तनीय त = २;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("TRAINING_METHOD", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपाठ(अ[१].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - २)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "struct_new" {
+            स्थापय परिवर्तनीय त = १;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STRUCT_NEW", [अव_मूल्यपाठ(अ[०].पाठः), अव_मूल्यपूर्ण(दैर्घ्य(अ) - १)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "field_get" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("FIELD_GET", [अव_मूल्यपाठ(अ[१].पाठः), अव_मूल्यपाठ(अ[२].पाठः)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "field_set" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[२].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("FIELD_SET", [अव_मूल्यपाठ(अ[१].पाठः)], निर्देशः));
+        } अन्यथा यदि क्रिया == "index_get" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("INDEX_GET", [], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "index_set" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[२].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("INDEX_SET", [], निर्देशः));
+        } अन्यथा यदि क्रिया == "make_list" {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(अ) { कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[त].संख्या)], निर्देशः)); त += १; }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("MAKE_LIST", [अव_मूल्यपूर्ण(दैर्घ्य(अ))], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "make_range" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("MAKE_RANGE", [], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "len" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("LEN", [], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "assert" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            यदि अ[१].विधा == "reg" {
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[१].संख्या)], निर्देशः));
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("ASSERT", [अव_मूल्यपूर्ण(१)], निर्देशः));
+            } अन्यथा {
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_CONST", [अव_मूल्यशून्य()], निर्देशः));
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("ASSERT", [अव_मूल्यपूर्ण(०)], निर्देशः));
+            }
+        } अन्यथा यदि क्रिया == "throw" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("THROW", [], निर्देशः));
+        } अन्यथा यदि क्रिया == "jump" {
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[०].पाठः);
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("JUMP", [अव_मूल्यपाठ("@")], निर्देशः));
+        } अन्यथा यदि क्रिया == "branch" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[२].पाठः);
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("JUMP_IF_FALSE", [अव_मूल्यपाठ("@")], निर्देशः));
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[१].पाठः);
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("JUMP", [अव_मूल्यपाठ("@")], निर्देशः));
+        } अन्यथा यदि क्रिया == "return" {
+            यदि अ[०].विधा == "reg" {
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("PUSH_SLOT", [अव_मूल्यपूर्ण(अ[०].संख्या)], निर्देशः));
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("RET", [अव_मूल्यपूर्ण(१)], निर्देशः));
+            } अन्यथा {
+                कोडः.योजय(अव_बाइटनिर्देशबनाओ("RET", [अव_मूल्यपूर्ण(०)], निर्देशः));
+            }
+        } अन्यथा यदि क्रिया == "try_begin" {
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[०].पाठः);
+            यदि यत्नगहराई < दैर्घ्य(यत्नढेरः) { यत्नढेरः[यत्नगहराई] = दैर्घ्य(कोडः); } अन्यथा { यत्नढेरः.योजय(दैर्घ्य(कोडः)); }
+            यत्नगहराई += १;
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("TRY_BEGIN", [अव_मूल्यपाठ("@"), अव_मूल्यपूर्ण(-१)], निर्देशः));
+        } अन्यथा यदि क्रिया == "try_end" {
+            यदि यत्नगहराई > ० {
+                यत्नगहराई -= १;
+                स्थापय आरम्भः = यत्नढेरः[यत्नगहराई];
+                स्थापय तर्कसूची = कोडः[आरम्भः].तर्काः;
+                तर्कसूची[१] = अव_मूल्यपूर्ण(दैर्घ्य(कोडः));
+            }
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("TRY_END", [], निर्देशः));
+        } अन्यथा यदि क्रिया == "catch" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("CATCH", [], निर्देशः));
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("STORE_SLOT", [अव_मूल्यपूर्ण(निर्देशः.गन्तव्यम्)], निर्देशः));
+        } अन्यथा यदि क्रिया == "finally_begin" {
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[०].पाठः);
+            यदि अन्तगहराई < दैर्घ्य(अन्तढेरः) { अन्तढेरः[अन्तगहराई] = दैर्घ्य(कोडः); } अन्यथा { अन्तढेरः.योजय(दैर्घ्य(कोडः)); }
+            अन्तगहराई += १;
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("FINALLY_BEGIN", [अव_मूल्यपाठ("@"), अव_मूल्यपूर्ण(-१)], निर्देशः));
+        } अन्यथा यदि क्रिया == "finally_end" {
+            यदि अन्तगहराई > ० {
+                अन्तगहराई -= १;
+                स्थापय आरम्भः = अन्तढेरः[अन्तगहराई];
+                स्थापय तर्कसूची = कोडः[आरम्भः].तर्काः;
+                तर्कसूची[१] = अव_मूल्यपूर्ण(दैर्घ्य(कोडः));
+            }
+            पैचसूचकाः.योजय(दैर्घ्य(कोडः));
+            पैचतर्काः.योजय(१);
+            पैचलेबलानि.योजय(अ[०].पाठः);
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("FINALLY_END", [अव_मूल्यपाठ("@")], निर्देशः));
+        } अन्यथा यदि क्रिया == "finally_resume" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("FINALLY_RESUME", [], निर्देशः));
+        } अन्यथा यदि क्रिया == "nop" {
+            कोडः.योजय(अव_बाइटनिर्देशबनाओ("NOP", [], निर्देशः));
+        }
+        स += १;
+    }
+    स्थापय परिवर्तनीय प = ०;
+    यावत् प < दैर्घ्य(पैचसूचकाः) {
+        स्थापय लक्ष्यम् = अव_बाइटखोज(लेबलनामानि, लेबलसूचकाः, पैचलेबलानि[प]);
+        यदि लक्ष्यम् >= ० {
+            स्थापय तर्कसूची = कोडः[पैचसूचकाः[प]].तर्काः;
+            तर्कसूची[पैचतर्काः[प] - १] = अव_मूल्यपूर्ण(लक्ष्यम्);
+        }
+        प += १;
+    }
+    यदि दैर्घ्य(कोडः) == ० {
+        कोडः.योजय(अव_बाइटनिर्देशः("RET", [अव_मूल्यपूर्ण(०)], ०, ०));
+    }
+    प्रत्यानय कोडः;
+}
+
+// ---- disassembly (peacock.runtime.disasm mirror) -------------------------
+
+कार्य अव_गद्दा(पाठः: अक्षरमाला, चौड़ाई: पूर्णाङ्क, वाम: सत्यता) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = पाठः;
+    यावत् दैर्घ्य(फलम्) < चौड़ाई {
+        यदि वाम { फलम् = " " + फलम्; } अन्यथा { फलम् += " "; }
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_आकृतिप्रतिनिधिः(आकृतिः: सूची<पूर्णाङ्क>) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "[";
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(आकृतिः) {
+        यदि स > ० { फलम् += ", "; }
+        फलम् += पाठ्यीकरण(आकृतिः[स]);
+        स += १;
+    }
+    फलम् += "]";
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_विसं_तर्कप्रतिनिधिः(सारणी: वृसारणी, निर्देशः: अव_बाइटनिर्देशः, सूचकः: पूर्णाङ्क, लेबलम्: अक्षरमाला) -> अक्षरमाला {
+    स्थापय मूल्यम् = निर्देशः.तर्काः[सूचकः - १];
+    यदि लेबलम् != "" { प्रत्यानय लेबलम्; }
+    स्थापय परिवर्तनीय प्रदर्शितम् = मूल्यम्;
+    यदि सूचकः == १ तथा (निर्देशः.क्रिया == "CALL" वा निर्देशः.क्रिया == "PUSH_FUNCTION") {
+        यदि मूल्यम्.विधा == "str" { प्रदर्शितम् = अव_मूल्यपाठ(अव_मूलनाम(मूल्यम्.पाठः)); }
+    } अन्यथा यदि सूचकः == १ तथा (निर्देशः.क्रिया == "CALL_NATIVE" वा निर्देशः.क्रिया == "METHOD") {
+        यदि मूल्यम्.विधा == "str" { प्रदर्शितम् = अव_मूल्यपाठ(अव_सतह(सारणी, मूल्यम्.पाठः)); }
+    } अन्यथा यदि सूचकः == १ तथा निर्देशः.क्रिया == "FIELD_GET" {
+        यदि दैर्घ्य(निर्देशः.तर्काः) > १ {
+            यदि निर्देशः.तर्काः[१].विधा == "str" तथा निर्देशः.तर्काः[१].पाठः != "struct_field" {
+                यदि मूल्यम्.विधा == "str" { प्रदर्शितम् = अव_मूल्यपाठ(अव_सतह(सारणी, मूल्यम्.पाठः)); }
+            }
+        }
+    } अन्यथा यदि सूचकः == २ तथा निर्देशः.क्रिया == "TRAINING_METHOD" {
+        यदि मूल्यम्.विधा == "str" { प्रदर्शितम् = अव_मूल्यपाठ(अव_सतह(सारणी, मूल्यम्.पाठः)); }
+    }
+    प्रत्यानय अव_मूल्यप्रतिनिधिः(प्रदर्शितम्);
+}
+
+कार्य अव_विसंहरणम्(छवि: अव_छविः, सारणी: वृसारणी) -> अक्षरमाला {
+    स्थापय पंक्तयः: सूची<अक्षरमाला> = [];
+    पंक्तयः.योजय("; PEACOCK bytecode 0.4 module=" + पायथनप्रतिनिधिः(छवि.मॉड्यूलनाम));
+    स्थापय शा = गूढलेख_षोडशपाठः(गूढलेख_सार२५६(गूढलेख_पाठाष्टकाः(छवि.स्रोतः)));
+    पंक्तयः.योजय("; source=" + छवि.पथम् + " sha256=" + उपपाठः(शा, ०, १६) + "...");
+    स्थापय प्रयुक्ताः = अव_छविकार्याणिक्रम(छवि.कार्याणि);
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क < दैर्घ्य(प्रयुक्ताः) {
+        स्थापय कृती = प्रयुक्ताः[क];
+        पंक्तयः.योजय("");
+        स्थापय परिवर्तनीय प्राचलपाठः = "";
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(कृती.प्राचलाः) {
+            यदि त > ० { प्राचलपाठः += ", "; }
+            प्राचलपाठः += कृती.प्राचलाः[त];
+            त += १;
+        }
+        स्थापय परिवर्तनीय क्षमतापाठः = "";
+        त = ०;
+        यावत् त < दैर्घ्य(कृती.क्षमता) {
+            यदि त > ० { क्षमतापाठः += ", "; }
+            क्षमतापाठः += अव_सतह(सारणी, कृती.क्षमता[त]);
+            त += १;
+        }
+        यदि क्षमतापाठः == "" { क्षमतापाठः = "none"; }
+        पंक्तयः.योजय("function " + अव_मूलनाम(कृती.मूलनाम) + "(" + प्राचलपाठः + ") -> " + अव_प्रकारसतह(सारणी, कृती.प्रत्यावर्तनप्रदर्शनम्));
+        पंक्तयः.योजय("  slots=" + पाठ्यीकरण(कृती.खण्डाः) + " capabilities=" + क्षमतापाठः);
+        स्थापय लेबलनामानि: सूची<अक्षरमाला> = [];
+        स्थापय लेबलसूचकाः: सूची<पूर्णाङ्क> = [];
+        स्थापय लेबलपाठाः: सूची<अक्षरमाला> = [];
+        स्थापय परिवर्तनीय इ = ०;
+        यावत् इ < दैर्घ्य(कृती.कोडः) {
+            स्थापय निधिः = कृती.कोडः[इ];
+            स्थापय परिवर्तनीय लक्ष्यम् = -१;
+            स्थापय परिवर्तनीय उपसर्गः = "";
+            यदि निधिः.क्रिया == "JUMP" वा निधिः.क्रिया == "JUMP_IF_FALSE" {
+                लक्ष्यम् = निधिः.तर्काः[०].पूर्णः;
+                उपसर्गः = "L_";
+            } अन्यथा यदि निधिः.क्रिया == "TRY_BEGIN" {
+                लक्ष्यम् = निधिः.तर्काः[०].पूर्णः;
+                उपसर्गः = "CATCH_";
+            } अन्यथा यदि निधिः.क्रिया == "FINALLY_BEGIN" {
+                लक्ष्यम् = निधिः.तर्काः[०].पूर्णः;
+                उपसर्गः = "FINALLY_";
+            } अन्यथा यदि निधिः.क्रिया == "FINALLY_END" {
+                लक्ष्यम् = निधिः.तर्काः[०].पूर्णः;
+                उपसर्गः = "END_FINALLY_";
+            }
+            यदि लक्ष्यम् >= ० {
+                यदि अव_लेबलखोज(लेबलनामानि, लेबलसूचकाः, पाठ्यीकरण(लक्ष्यम्)) < ० {
+                    लेबलनामानि.योजय(पाठ्यीकरण(लक्ष्यम्));
+                    लेबलसूचकाः.योजय(लक्ष्यम्);
+                    लेबलपाठाः.योजय(उपसर्गः + पाठ्यीकरण(लक्ष्यम्));
+                }
+            }
+            इ += १;
+        }
+        इ = ०;
+        यावत् इ < दैर्घ्य(कृती.कोडः) {
+            स्थापय निधिः = कृती.कोडः[इ];
+            स्थापय परिवर्तनीय लेबलपाठः = "";
+            स्थापय परिवर्तनीय ल = ०;
+            यावत् ल < दैर्घ्य(लेबलनामानि) {
+                यदि लेबलसूचकाः[ल] == इ { लेबलपाठः = लेबलपाठाः[ल]; }
+                ल += १;
+            }
+            यदि दैर्घ्य(लेबलपाठः) > ० { पंक्तयः.योजय(लेबलपाठः + ":"); }
+            स्थापय परिवर्तनीय रेण्डरः = निधिः.क्रिया;
+            यदि दैर्घ्य(निधिः.तर्काः) > ० {
+                स्थापय परिवर्तनीय तर्कपाठः = "";
+                स्थापय परिवर्तनीय म = १;
+                यावत् म <= दैर्घ्य(निधिः.तर्काः) {
+                    यदि म > १ { तर्कपाठः += ", "; }
+                    स्थापय परिवर्तनीय लेबलम् = "";
+                    यदि म == १ तथा (निधिः.क्रिया == "JUMP" वा निधिः.क्रिया == "JUMP_IF_FALSE" वा निधिः.क्रिया == "TRY_BEGIN" वा निधिः.क्रिया == "FINALLY_BEGIN" वा निधिः.क्रिया == "FINALLY_END") {
+                        स्थापय परिवर्तनीय लक्ष्यम् = निधिः.तर्काः[०].पूर्णः;
+                        स्थापय परिवर्तनीय प = ०;
+                        यावत् प < दैर्घ्य(लेबलनामानि) {
+                            यदि लेबलनामानि[प] == पाठ्यीकरण(लक्ष्यम्) { लेबलम् = लेबलपाठाः[प]; }
+                            प += १;
+                        }
+                        यदि लेबलम् == "" { लेबलम् = पाठ्यीकरण(लक्ष्यम्); }
+                    }
+                    तर्कपाठः += अव_विसं_तर्कप्रतिनिधिः(सारणी, निधिः, म, लेबलम्);
+                    म += १;
+                }
+                रेण्डरः += " " + तर्कपाठः;
+            }
+            पंक्तयः.योजय("  " + अव_गद्दा(पाठ्यीकरण(इ), ५, सत्य) + "  " + अव_गद्दा(पाठ्यीकरण(निधिः.पङ्क्तिः), ४, सत्य) + ":" + अव_गद्दा(पाठ्यीकरण(निधिः.स्तम्भः), ३, असत्य) + " " + रेण्डरः);
+            इ += १;
+        }
+        क += १;
+    }
+    पंक्तयः.योजय("");
+    यदि दैर्घ्य(छवि.प्रतिमानानि) > ० {
+        पंक्तयः.योजय("models:");
+        स्थापय क्रमितानि = अव_छविप्रतिमानक्रम(छवि.प्रतिमानानि);
+        स्थापय परिवर्तनीय स२ = ०;
+        यावत् स२ < दैर्घ्य(क्रमितानि) {
+            स्थापय प्रतिमानम् = क्रमितानि[स२];
+            पंक्तयः.योजय("  " + प्रतिमानम्.नाम + ": [" + अव_प्रकारसतह(सारणी, प्रतिमानम्.निवेशदत्तः) + अव_आकृतिप्रतिनिधिः(प्रतिमानम्.निवेशाकृतिः) + "] -> [" + अव_प्रकारसतह(सारणी, प्रतिमानम्.निर्गमदत्तः) + अव_आकृतिप्रतिनिधिः(प्रतिमानम्.निर्गमाकृतिः) + "] " + प्रतिमानम्.स्तरपाठः);
+            स२ += १;
+        }
+    }
+    यदि दैर्घ्य(छवि.अभ्यासाः) > ० {
+        पंक्तयः.योजय("training declarations:");
+        स्थापय क्रमितानि२ = अव_छव्यभ्यासक्रम(छवि.अभ्यासाः);
+        स्थापय परिवर्तनीय स३ = ०;
+        यावत् स३ < दैर्घ्य(क्रमितानि२) {
+            स्थापय अभ्यासः = क्रमितानि२[स३];
+            स्थापय परिवर्तनीय विकल्पपाठः = "";
+            स्थापय परिवर्तनीय त३ = ०;
+            यावत् त३ < दैर्घ्य(अभ्यासः.विकल्पाः) {
+                यदि त३ > ० { विकल्पपाठः += ", "; }
+                स्थापय कुञ्जी = अभ्यासः.विकल्पाः[त३];
+                स्थापय मूल्यम् = अभ्यासः.मूल्यानि[त३];
+                स्थापय परिवर्तनीय मूल्यपाठः = "";
+                यदि मूल्यम्.विधा == "str" {
+                    मूल्यपाठः = पायथनप्रतिनिधिः(अव_गणसतह(सारणी, मूल्यम्.पाठः));
+                } अन्यथा {
+                    मूल्यपाठः = अव_मूल्यप्रतिनिधिः(मूल्यम्);
+                }
+                विकल्पपाठः += अव_सतह(सारणी, कुञ्जी) + "=" + मूल्यपाठः;
+                त३ += १;
+            }
+            पंक्तयः.योजय("  " + अभ्यासः.नाम + ": " + विकल्पपाठः);
+            स३ += १;
+        }
+    }
+    यदि दैर्घ्य(छवि.उपयोगाः) > ० {
+        स्थापय परिवर्तनीय उपयोगपाठः = "";
+        स्थापय परिवर्तनीय स४ = ०;
+        यावत् स४ < दैर्घ्य(छवि.उपयोगाः) {
+            यदि स४ > ० { उपयोगपाठः += ", "; }
+            उपयोगपाठः += अव_सतह(सारणी, छवि.उपयोगाः[स४]);
+            स४ += १;
+        }
+        पंक्तयः.योजय("uses: " + उपयोगपाठः);
+    }
+    स्थापय परिवर्तनीय फलम् = "";
+    स्थापय परिवर्तनीय स५ = ०;
+    यावत् स५ < दैर्घ्य(पंक्तयः) {
+        यदि स५ > ० { फलम् += "\n"; }
+        फलम् += पंक्तयः[स५];
+        स५ += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_छविकार्याणिक्रम(सूची: सूची<अव_छविकार्यम्>) -> सूची<अव_छविकार्यम्> {
+    स्थापय फलम्: सूची<अव_छविकार्यम्> = [];
+    स्थापय प्रयुक्ताः: सूची<सत्यता> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सूची) { प्रयुक्ताः.योजय(असत्य); स += १; }
+    स = ०;
+    यावत् स < दैर्घ्य(सूची) {
+        यदि सूची[स].मूलनाम == "main" {
+            फलम्.योजय(सूची[स]);
+            प्रयुक्ताः[स] = सत्य;
+        }
+        स += १;
+    }
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क < दैर्घ्य(सूची) {
+        स्थापय परिवर्तनीय सर्वोत्तम = -१;
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(सूची) {
+            यदि प्रयुक्ताः[त] == असत्य {
+                यदि सर्वोत्तम < ० वा सूची[त].मूलनाम < सूची[सर्वोत्तम].मूलनाम { सर्वोत्तम = त; }
+            }
+            त += १;
+        }
+        यदि सर्वोत्तम >= ० {
+            फलम्.योजय(सूची[सर्वोत्तम]);
+            प्रयुक्ताः[सर्वोत्तम] = सत्य;
+        }
+        क += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_छविप्रतिमानक्रम(सूची: सूची<अव_छविप्रतिमानम्>) -> सूची<अव_छविप्रतिमानम्> {
+    स्थापय फलम्: सूची<अव_छविप्रतिमानम्> = [];
+    स्थापय प्रयुक्ताः: सूची<सत्यता> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सूची) { प्रयुक्ताः.योजय(असत्य); स += १; }
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क < दैर्घ्य(सूची) {
+        स्थापय परिवर्तनीय सर्वोत्तम = -१;
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(सूची) {
+            यदि प्रयुक्ताः[त] == असत्य {
+                यदि सर्वोत्तम < ० वा सूची[त].नाम < सूची[सर्वोत्तम].नाम { सर्वोत्तम = त; }
+            }
+            त += १;
+        }
+        फलम्.योजय(सूची[सर्वोत्तम]);
+        प्रयुक्ताः[सर्वोत्तम] = सत्य;
+        क += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य अव_छव्यभ्यासक्रम(सूची: सूची<अव_छव्यभ्यासः>) -> सूची<अव_छव्यभ्यासः> {
+    स्थापय फलम्: सूची<अव_छव्यभ्यासः> = [];
+    स्थापय प्रयुक्ताः: सूची<सत्यता> = [];
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(सूची) { प्रयुक्ताः.योजय(असत्य); स += १; }
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क < दैर्घ्य(सूची) {
+        स्थापय परिवर्तनीय सर्वोत्तम = -१;
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(सूची) {
+            यदि प्रयुक्ताः[त] == असत्य {
+                यदि सर्वोत्तम < ० वा सूची[त].नाम < सूची[सर्वोत्तम].नाम { सर्वोत्तम = त; }
+            }
+            त += १;
+        }
+        फलम्.योजय(सूची[सर्वोत्तम]);
+        प्रयुक्ताः[सर्वोत्तम] = सत्य;
+        क += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+// ---- module image assembly (peacock.compiler.ir._module_ir mirror) ----
+
+कार्य अव_स्थिरमूल्यम्(सारणी: वृसारणी, ग: ग्रन्थिः) -> अव_मूल्यम् {
+    यदि ग.नाम == "IntLit" {
+        प्रत्यानय अव_मूल्यपूर्ण(अव_पूर्ण(ग, १));
+    } अन्यथा यदि ग.नाम == "FloatLit" {
+        स्थापय पाठः = अव_अक्षर(ग, १);
+        स्थापय परिणामः = वृदशमलववर्गः(पाठः, सारणी.अङ्कारम्भाः);
+        यदि परिणामः[०] == १ { प्रत्यानय अव_मूल्यदशमलव(वृदशमलवमानम्(परिणामः[१], परिणामः[२])); }
+        अन्यथा यदि परिणामः[०] == २ { प्रत्यानय अव_मूल्यदशमलव(वृदशमलवमानम्(९००७१९९२५४७४०९९१, ९७१) * २.०); }
+        प्रत्यानय अव_मूल्यदशमलव(०.०);
+    } अन्यथा यदि ग.नाम == "StringLit" {
+        प्रत्यानय अव_मूल्यपाठ(अव_अक्षर(ग, १));
+    } अन्यथा यदि ग.नाम == "BoolLit" {
+        यदि अव_पूर्ण(ग, १) != ० { प्रत्यानय अव_मूल्यसत्यता(सत्य); }
+        प्रत्यानय अव_मूल्यसत्यता(असत्य);
+    } अन्यथा यदि ग.नाम == "Unary" तथा अव_अक्षर(ग, १) == "-" {
+        स्थापय पदानम् = अव_बाल(ग, २);
+        स्थापय आन्तरिकम् = अव_स्थिरमूल्यम्(सारणी, पदानम्);
+        यदि आन्तरिकम्.विधा == "int" { प्रत्यानय अव_मूल्यपूर्ण(० - आन्तरिकम्.पूर्णः); }
+        अन्यथा यदि आन्तरिकम्.विधा == "float" { प्रत्यानय अव_मूल्यदशमलव(०.० - आन्तरिकम्.दशमलवः); }
+        प्रत्यानय अव_मूल्यशून्य();
+    }
+    प्रत्यानय अव_मूल्यशून्य();
+}
+
+कार्य अव_स्तरपूर्णाङ्क(तर्काः: सूची<ग्रन्थिः>, नाम: अक्षरमाला) -> सूची<पूर्णाङ्क> {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(तर्काः) {
+        यदि अव_अक्षर(तर्काः[स], ०) == नाम {
+            स्थापय मूल्यग्रन्थिः = अव_बाल(तर्काः[स], १);
+            यदि मूल्यग्रन्थिः.नाम == "IntLit" { प्रत्यानय [१, अव_पूर्ण(मूल्यग्रन्थिः, १)]; }
+            प्रत्यानय [१, ०];
+        }
+        स += १;
+    }
+    प्रत्यानय [०, ०];
+}
+
+कार्य अव_स्तरसत्यता(तर्काः: सूची<ग्रन्थिः>, नाम: अक्षरमाला) -> सत्यता {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(तर्काः) {
+        यदि अव_अक्षर(तर्काः[स], ०) == नाम {
+            स्थापय मूल्यग्रन्थिः = अव_बाल(तर्काः[स], १);
+            यदि मूल्यग्रन्थिः.नाम == "BoolLit" {
+                यदि अव_पूर्ण(मूल्यग्रन्थिः, १) != ० { प्रत्यानय सत्य; }
+                प्रत्यानय असत्य;
+            }
+            प्रत्यानय असत्य;
+        }
+        स += १;
+    }
+    प्रत्यानय असत्य;
+}
+
+कार्य अव_पूर्णपाठः(जोडी: सूची<पूर्णाङ्क>) -> अक्षरमाला {
+    यदि जोडी[०] == ० { प्रत्यानय "None"; }
+    प्रत्यानय पाठ्यीकरण(जोडी[१]);
+}
+
+कार्य अव_स्तरपाठबनाओ(सारणी: वृसारणी, स्तरग्रन्थिः: ग्रन्थिः) -> सूची<अक्षरमाला> {
+    स्थापय प्रकारः = अव_अक्षर(स्तरग्रन्थिः, ०);
+    स्थापय तर्काः = अव_बालसूची(स्तरग्रन्थिः, १);
+    स्थापय इकाइयः = अव_स्तरपूर्णाङ्क(तर्काः, "units");
+    स्थापय परिवर्तनीय सक्रियणम् = "linear";
+    स्थापय सामान्यमानम् = अव_स्तरपूर्णाङ्क(तर्काः, "normalized_dim");
+    स्थापय प्रारूपविस्तारः = अव_स्तरपूर्णाङ्क(तर्काः, "d_model");
+    स्थापय शीर्षसंख्या = अव_स्तरपूर्णाङ्क(तर्काः, "num_heads");
+    स्थापय अग्रविस्तारः = अव_स्तरपूर्णाङ्क(तर्काः, "d_ff");
+    स्थापय निवेशविस्तारः = अव_स्तरपूर्णाङ्क(तर्काः, "input_dim");
+    स्थापय सन्दर्भविस्तारः = अव_स्तरपूर्णाङ्क(तर्काः, "context_dim");
+    स्थापय कारणबद्धम् = अव_स्तरसत्यता(तर्काः, "is_causal");
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(तर्काः) {
+        यदि अव_अक्षर(तर्काः[स], ०) == "activation" {
+            स्थापय चिह्नम् = अव_अक्षर(तर्काः[स], ३);
+            यदि चिह्नम् != वृशून्यचिह्नम्() {
+                सक्रियणम् = अव_गणआन्तरिक(सारणी, चिह्नम्);
+            } अन्यथा {
+                स्थापय मूल्यग्रन्थिः = अव_बाल(तर्काः[स], १);
+                यदि मूल्यग्रन्थिः.नाम == "StringLit" {
+                    सक्रियणम् = अव_गणआन्तरिक(सारणी, अव_अक्षर(मूल्यग्रन्थिः, १));
+                }
+            }
+        }
+        स += १;
+    }
+    स्थापय परिवर्तनीय सहिष्णुता = अव_मूल्यदशमलव(०.००००१);
+    स = ०;
+    यावत् स < दैर्घ्य(तर्काः) {
+        यदि अव_अक्षर(तर्काः[स], ०) == "eps" {
+            स्थापय स्थिरम् = अव_स्थिरमूल्यम्(सारणी, अव_बाल(तर्काः[स], १));
+            यदि स्थिरम्.विधा == "float" { सहिष्णुता = स्थिरम्; }
+            अन्यथा यदि स्थिरम्.विधा == "int" { सहिष्णुता = अव_मूल्यदशमलव(पूर्णाङ्कदशमलवम्(स्थिरम्.पूर्णः)); }
+        }
+        स += १;
+    }
+    यदि प्रकारः == "LayerNorm" {
+        प्रत्यानय [अव_सतह(सारणी, "LayerNorm") + "(" + अव_पूर्णपाठः(सामान्यमानम्) + ")", "{'type': 'layernorm', 'normalized_dim': " + अव_पूर्णपाठः(सामान्यमानम्) + ", 'eps': " + अव_मूल्यप्रतिनिधिः(सहिष्णुता) + "}"];
+    } अन्यथा यदि प्रकारः == "Attention" {
+        स्थापय परिवर्तनीय कारणपाठः = "";
+        यदि कारणबद्धम् { कारणपाठः = ",causal"; }
+        स्थापय परिवर्तनीय प्रतिनिधिः = "{'type': 'attention', 'input_dim': " + अव_पूर्णपाठः(निवेशविस्तारः) + ", 'd_model': " + अव_पूर्णपाठः(प्रारूपविस्तारः) + ", 'num_heads': " + अव_पूर्णपाठः(शीर्षसंख्या);
+        यदि कारणबद्धम् { प्रतिनिधिः += ", 'is_causal': True"; }
+        प्रतिनिधिः += "}";
+        प्रत्यानय [अव_सतह(सारणी, "Attention") + "(" + अव_पूर्णपाठः(प्रारूपविस्तारः) + "," + अव_पूर्णपाठः(शीर्षसंख्या) + कारणपाठः + ")", प्रतिनिधिः];
+    } अन्यथा यदि प्रकारः == "Transformer" {
+        स्थापय परिवर्तनीय प्रतिनिधिः = "{'type': 'transformer', 'd_model': " + अव_पूर्णपाठः(प्रारूपविस्तारः) + ", 'num_heads': " + अव_पूर्णपाठः(शीर्षसंख्या);
+        यदि अग्रविस्तारः[०] != ० { प्रतिनिधिः += ", 'd_ff': " + पाठ्यीकरण(अग्रविस्तारः[१]); }
+        प्रतिनिधिः += "}";
+        प्रत्यानय [अव_सतह(सारणी, "Transformer") + "(" + अव_पूर्णपाठः(प्रारूपविस्तारः) + "," + अव_पूर्णपाठः(शीर्षसंख्या) + ")", प्रतिनिधिः];
+    } अन्यथा यदि प्रकारः == "CrossAttention" {
+        प्रत्यानय [अव_सतह(सारणी, "CrossAttention") + "(" + अव_पूर्णपाठः(प्रारूपविस्तारः) + "," + अव_पूर्णपाठः(शीर्षसंख्या) + ")", "{'type': 'cross_attention', 'input_dim': " + अव_पूर्णपाठः(निवेशविस्तारः) + ", 'context_dim': " + अव_पूर्णपाठः(सन्दर्भविस्तारः) + ", 'd_model': " + अव_पूर्णपाठः(प्रारूपविस्तारः) + ", 'num_heads': " + अव_पूर्णपाठः(शीर्षसंख्या) + "}"];
+    } अन्यथा यदि प्रकारः == "Decoder" {
+        स्थापय परिवर्तनीय प्रतिनिधिः = "{'type': 'decoder', 'd_model': " + अव_पूर्णपाठः(प्रारूपविस्तारः) + ", 'num_heads': " + अव_पूर्णपाठः(शीर्षसंख्या);
+        यदि अग्रविस्तारः[०] != ० { प्रतिनिधिः += ", 'd_ff': " + पाठ्यीकरण(अग्रविस्तारः[१]); }
+        प्रतिनिधिः += "}";
+        प्रत्यानय [अव_सतह(सारणी, "Decoder") + "(" + अव_पूर्णपाठः(प्रारूपविस्तारः) + "," + अव_पूर्णपाठः(शीर्षसंख्या) + ")", प्रतिनिधिः];
+    }
+    प्रत्यानय [अव_सतह(सारणी, "Dense") + "(" + अव_पूर्णपाठः(इकाइयः) + "," + अव_गणसतह(सारणी, सक्रियणम्) + ")", "{'type': 'dense', 'units': " + अव_पूर्णपाठः(इकाइयः) + ", 'activation': " + पायथनप्रतिनिधिः(सक्रियणम्) + "}"];
+}
+
+
+कार्य अव_प्रतिमानप्रकारग्रन्थिः(ग: ग्रन्थिः) -> ग्रन्थिः {
+    यदि ग.नाम == "TensorTypeExpr" { प्रत्यानय ग; }
+    प्रत्यानय अव_बाल(ग, १);
+}
+
+कार्य अव_प्रतिमानबनाओ(म: अवमण्डलम्, ग: ग्रन्थिः) -> अव_छविप्रतिमानम् {
+    स्थापय नाम = अव_अक्षर(ग, ०);
+    स्थापय निवेशाः = अव_बालसूची(ग, १);
+    स्थापय निर्गमाः = अव_बालसूची(ग, २);
+    स्थापय स्तराः = अव_बालसूची(ग, ३);
+    स्थापय परिवर्तनीय इनदत्तः = "";
+    स्थापय परिवर्तनीय इनआकृतिः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय इनउपस्थितिः = असत्य;
+    यदि दैर्घ्य(निवेशाः) > ० तथा अव_प्रतिमानप्रकारग्रन्थिः(निवेशाः[०]).नाम == "TensorTypeExpr" {
+        इनदत्तः = अव_अक्षर(अव_प्रतिमानप्रकारग्रन्थिः(निवेशाः[०]), १);
+        इनआकृतिः = अव_आकृतिसूची(अव_प्रतिमानप्रकारग्रन्थिः(निवेशाः[०]));
+        इनउपस्थितिः = सत्य;
+    }
+    स्थापय परिवर्तनीय आउटदत्तः = "";
+    स्थापय परिवर्तनीय आउटआकृतिः: सूची<पूर्णाङ्क> = [];
+    स्थापय परिवर्तनीय आउटउपस्थितिः = असत्य;
+    यदि दैर्घ्य(निर्गमाः) > ० तथा अव_प्रतिमानप्रकारग्रन्थिः(निर्गमाः[०]).नाम == "TensorTypeExpr" {
+        आउटदत्तः = अव_अक्षर(अव_प्रतिमानप्रकारग्रन्थिः(निर्गमाः[०]), १);
+        आउटआकृतिः = अव_आकृतिसूची(अव_प्रतिमानप्रकारग्रन्थिः(निर्गमाः[०]));
+        आउटउपस्थितिः = सत्य;
+    }
+    स्थापय परिवर्तनीय स्तरपाठः = "";
+    स्थापय परिवर्तनीय स्तरप्रतिनिधिः = "[";
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(स्तराः) {
+        स्थापय जोडी = अव_स्तरपाठबनाओ(म.सारणी, स्तराः[स]);
+        यदि स > ० { स्तरपाठः += " -> "; स्तरप्रतिनिधिः += ", "; }
+        स्तरपाठः += जोडी[०];
+        स्तरप्रतिनिधिः += जोडी[१];
+        स += १;
+    }
+    स्तरप्रतिनिधिः += "]";
+    प्रत्यानय अव_छविप्रतिमानम्(नाम, इनदत्तः, इनआकृतिः, इनउपस्थितिः, आउटदत्तः, आउटआकृतिः, आउटउपस्थितिः, स्तरपाठः, स्तरप्रतिनिधिः);
+}
+
+कार्य अव_अभ्यासबनाओ(सारणी: वृसारणी, ग: ग्रन्थिः) -> अव_छव्यभ्यासः {
+    स्थापय नाम = अव_अक्षर(ग, ०);
+    स्थापय कुञ्जिकाः = ["objective", "optimiser", "epochs", "learning_rate", "batch_size", "seed"];
+    स्थापय मूल्यानि: सूची<अव_मूल्यम्> = [अव_मूल्यपाठ("cross_entropy"), अव_मूल्यपाठ("adam"), अव_मूल्यपूर्ण(१०), अव_मूल्यदशमलव(०.०१), अव_मूल्यपूर्ण(१६), अव_मूल्यपूर्ण(०)];
+    स्थापय क्षेत्राणि = अव_बालसूची(ग, १);
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(क्षेत्राणि) {
+        स्थापय क्षेत्रनाम = अव_अक्षर(क्षेत्राणि[स], ०);
+        स्थापय मूल्यम् = अव_स्थिरमूल्यम्(सारणी, अव_बाल(क्षेत्राणि[स], १));
+        यदि मूल्यम्.विधा != "none" {
+            स्थापय परिवर्तनीय त = ०;
+            यावत् त < दैर्घ्य(कुञ्जिकाः) {
+                यदि कुञ्जिकाः[त] == क्षेत्रनाम { मूल्यानि[त] = मूल्यम्; }
+                त += १;
+            }
+        }
+        स += १;
+    }
+    यदि मूल्यानि[०].विधा == "str" { मूल्यानि[०] = अव_मूल्यपाठ(अव_गणआन्तरिक(सारणी, मूल्यानि[०].पाठः)); }
+    यदि मूल्यानि[१].विधा == "str" { मूल्यानि[१] = अव_मूल्यपाठ(अव_गणआन्तरिक(सारणी, मूल्यानि[१].पाठः)); }
+    स्थापय परिवर्तनीय विन्यासः = "{";
+    स = ०;
+    यावत् स < दैर्घ्य(कुञ्जिकाः) {
+        यदि स > ० { विन्यासः += ", "; }
+        विन्यासः += पायथनप्रतिनिधिः(कुञ्जिकाः[स]) + ": " + अव_मूल्यप्रतिनिधिः(मूल्यानि[स]);
+        स += १;
+    }
+    विन्यासः += "}";
+    स्थापय क्रमितकुञ्जिकाः = क्रमीकरणम्(कुञ्जिकाः);
+    स्थापय क्रमितमूल्यानि: सूची<अव_मूल्यम्> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(क्रमितकुञ्जिकाः) {
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(कुञ्जिकाः) {
+            यदि कुञ्जिकाः[त] == क्रमितकुञ्जिकाः[स] { क्रमितमूल्यानि.योजय(मूल्यानि[त]); }
+            त += १;
+        }
+        स += १;
+    }
+    प्रत्यानय अव_छव्यभ्यासः(नाम, क्रमितकुञ्जिकाः, क्रमितमूल्यानि, विन्यासः);
+}
+
+कार्य अव_छविसंयोजनम्(म: अवमण्डलम्, कार्यग्रन्थयः: सूची<ग्रन्थिः>, संघटनग्रन्थयः: सूची<ग्रन्थिः>, प्रतिमानग्रन्थयः: सूची<ग्रन्थिः>, अभ्यासग्रन्थयः: सूची<ग्रन्थिः>, मॉड्यूलनाम: अक्षरमाला, मॉड्यूलउपस्थितिः: सत्यता, पथम्: अक्षरमाला, स्रोतः: अक्षरमाला, अनुकूलकरः: सत्यता, गणकः: अव_अनुकूलगणकः) -> अव_छविः {
+    स्थापय कार्याणि: सूची<अव_छविकार्यम्> = [];
+    स्थापय परिवर्तनीय निर्देशगणना = ०;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(कार्यग्रन्थयः) {
+        स्थापय कार्यग्रन्थिः = कार्यग्रन्थयः[स];
+        स्थापय निर्मितिः = अव_नि_कार्यनिर्माण(म, कार्यग्रन्थयः, कार्यग्रन्थिः);
+        स्थापय परिवर्तनीय निर्देशाः = निर्मितिः.निर्देशाः;
+        यदि अनुकूलकरः { निर्देशाः = अव_अनुकूलनम्(गणकः, निर्देशाः); }
+        स्थापय कोडः = अव_बाइटकरणम्(निर्देशाः);
+        निर्देशगणना += दैर्घ्य(कोडः);
+        स्थापय प्रत्यावर्तनग्रन्थिः = अव_बाल(कार्यग्रन्थिः, २);
+        स्थापय परिवर्तनीय प्रदर्शनम् = "एकक";
+        स्थापय परिवर्तनीय प्रतिनिधिः = "PrimitiveType(name='Unit')";
+        यदि प्रत्यावर्तनग्रन्थिः.नाम != "" {
+            स्थापय हलम् = अव_प्रकारहल(म, प्रत्यावर्तनग्रन्थिः);
+            प्रदर्शनम् = हलम्[०];
+            प्रतिनिधिः = हलम्[१];
+        }
+        कार्याणि.योजय(अव_छविकार्यम्(निर्मितिः.मूलनाम, अव_सम्बन्धनाम(निर्मितिः.मूलनाम), अव_कार्यप्राचलाः(कार्यग्रन्थिः), हलम्_क्षमता(निर्मितिः.क्षमता), प्रदर्शनम्, प्रतिनिधिः, निर्मितिः.खण्डगणना, कोडः, निर्देशाः));
+        स += १;
+    }
+    स्थापय संघटनानि: सूची<अव_छविसंघटनम्> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(संघटनग्रन्थयः) {
+        स्थापय क्षेत्राणि: सूची<अक्षरमाला> = [];
+        स्थापय क्षेत्रग्रन्थयः = अव_बालसूची(संघटनग्रन्थयः[स], १);
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(क्षेत्रग्रन्थयः) { क्षेत्राणि.योजय(अव_अक्षर(क्षेत्रग्रन्थयः[त], ०)); त += १; }
+        संघटनानि.योजय(अव_छविसंघटनम्(अव_अक्षर(संघटनग्रन्थयः[स], ०), क्षेत्राणि));
+        स += १;
+    }
+    स्थापय प्रतिमानानि: सूची<अव_छविप्रतिमानम्> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(प्रतिमानग्रन्थयः) {
+        प्रतिमानानि.योजय(अव_प्रतिमानबनाओ(म, प्रतिमानग्रन्थयः[स]));
+        स += १;
+    }
+    स्थापय अभ्यासाः: सूची<अव_छव्यभ्यासः> = [];
+    स = ०;
+    यावत् स < दैर्घ्य(अभ्यासग्रन्थयः) {
+        अभ्यासाः.योजय(अव_अभ्यासबनाओ(म.सारणी, अभ्यासग्रन्थयः[स]));
+        स += १;
+    }
+    प्रत्यानय अव_छविः(मॉड्यूलनाम, मॉड्यूलउपस्थितिः, पथम्, स्रोतः, क्रमीकरणम्(म.उपयोगाः), कार्याणि, प्रतिमानानि, अभ्यासाः, संघटनानि, निर्देशगणना);
+}
+
+कार्य हलम्_क्षमता(क्षमता: सूची<अक्षरमाला>) -> सूची<अक्षरमाला> {
+    प्रत्यानय अव_क्रमाद्वितीयम्(क्षमता);
+}
+
+कार्य अव_दोषगणना(दोषाः: सूची<अक्षरमाला>) -> सूची<पूर्णाङ्क> {
+    स्थापय विभाजकम् = पाठ्य.सङ्ख्याक्षर(१);
+    स्थापय परिवर्तनीय त्रुटयः = ०;
+    स्थापय परिवर्तनीय चेतावन्यः = ०;
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(दोषाः) {
+        स्थापय खण्डाः = सीमितखण्डाः(दोषाः[स], विभाजकम्, २);
+        यदि खण्डाः[०] == "PE3100" वा खण्डाः[०] == "PE3102" {
+            चेतावन्यः += १;
+        } अन्यथा {
+            त्रुटयः += १;
+        }
+        स += १;
+    }
+    प्रत्यानय [त्रुटयः, चेतावन्यः];
+}
+
+कार्य अव_आइआरपाठः(छवि: अव_छविः) -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "IRModule(name=";
+    यदि छवि.मॉड्यूलउपस्थितिः { फलम् += पायथनप्रतिनिधिः(छवि.मॉड्यूलनाम); } अन्यथा { फलम् += "None"; }
+    फलम् += ", functions=[";
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(छवि.कार्याणि) {
+        यदि स > ० { फलम् += ", "; }
+        फलम् += पायथनप्रतिनिधिः(छवि.कार्याणि[स].मूलनाम);
+        स += १;
+    }
+    फलम् += "], structs=" + पाठ्यीकरण(दैर्घ्य(छवि.संघटनानि)) + ", models=" + पाठ्यीकरण(दैर्घ्य(छवि.प्रतिमानानि)) + ", trainings=" + पाठ्यीकरण(दैर्घ्य(छवि.अभ्यासाः)) + ")";
+    स = ०;
+    यावत् स < दैर्घ्य(छवि.कार्याणि) {
+        फलम् += "\n" + छवि.कार्याणि[स].मूलनाम + " slots=" + पाठ्यीकरण(छवि.कार्याणि[स].खण्डाः) + ":";
+        स्थापय परिवर्तनीय त = ०;
+        यावत् त < दैर्घ्य(छवि.कार्याणि[स].निर्देशाः) {
+            फलम् += "\n  " + अव_निर्देशप्रतिनिधिः(छवि.कार्याणि[स].निर्देशाः[त]);
+            त += १;
+        }
+        स += १;
+    }
+    प्रत्यानय फलम्;
+}
+
+कार्य आदेशदोषनिरीक्षणम्(तर्काः: सूची<अक्षरमाला>) -> पूर्णाङ्क {
+    अधिकार सञ्चय;
+    स्थापय परिवर्तनीय सञ्चिका = "";
+    स्थापय परिवर्तनीय अनुकूलनम् = सत्य;
+    स्थापय परिवर्तनीय आइआर = असत्य;
+    स्थापय परिवर्तनीय बाइटकोडः = असत्य;
+    स्थापय परिवर्तनीय दोषः = "";
+    स्थापय परिवर्तनीय सूचकः = ०;
+    यावत् सूचकः < दैर्घ्य(तर्काः) {
+        स्थापय वर्तमानम् = तर्काः[सूचकः];
+        यदि वर्तमानम् == "--no-opt" { अनुकूलनम् = असत्य; }
+        अन्यथा यदि वर्तमानम् == "--show-ir" { आइआर = सत्य; }
+        अन्यथा यदि वर्तमानम् == "--show-bytecode" { बाइटकोडः = सत्य; }
+        अन्यथा यदि ध्वजपरीक्षा(वर्तमानम्) { दोषः = "unrecognized argument: " + वर्तमानम्; }
+        अन्यथा यदि दैर्घ्य(सञ्चिका) == ० { सञ्चिका = वर्तमानम्; }
+        अन्यथा { दोषः = "unexpected argument: " + वर्तमानम्; }
+        सूचकः += १;
+    }
+    यदि दैर्घ्य(दोषः) > ० { त्रुटिः(दोषः); प्रत्यानय २; }
+    यदि दैर्घ्य(सञ्चिका) == ० { त्रुटिः("debug requires a .सूत्र file"); प्रत्यानय २; }
+    यदि अन्त्यपरीक्षा(सञ्चिका, ".सूत्र") == असत्य {
+        त्रुटिः(विस्तारदोषः(सञ्चिका));
+        प्रत्यानय २;
+    }
+    स्थापय प्रकारः = सञ्चय.प्रकारः(सञ्चिका);
+    यदि प्रकारः != १ {
+        यदि प्रकारः == २ {
+            त्रुटिः("cannot read '" + सञ्चिका + "': [Errno 21] Is a directory: '" + सञ्चिका + "'");
+        } अन्यथा {
+            त्रुटिः("cannot read '" + सञ्चिका + "': [Errno 2] No such file or directory: '" + सञ्चिका + "'");
+        }
+        प्रत्यानय २;
+    }
+    स्थापय बाइटाः = सञ्चय.अष्टकपठन(सञ्चिका);
+    स्थापय उपदोषः = बाइटपरीक्षा(बाइटाः);
+    यदि दैर्घ्य(उपदोषः) > ० {
+        स्थापय खण्डाः = विभाजनम्(उपदोषः, "|");
+        त्रुटिः("'" + सञ्चिका + "' is not valid UTF-8: 'utf-8' codec can't decode byte 0x" + खण्डाः[०] + " in position " + खण्डाः[१] + ": " + खण्डाः[२]);
+        प्रत्यानय २;
+    }
+    स्थापय स्रोतः = सञ्चय.पाठ्यपठन(सञ्चिका);
+    स्थापय टोकनानि: सूची<अक्षरमाला> = [];
+    स्थापय दोषाः: सूची<अक्षरमाला> = [];
+    पदविभागः(स्रोतः, टोकनानि, दोषाः);
+    स्थापय परिवर्तनीय टोकनगणना = दैर्घ्य(टोकनानि) - १;
+    यदि टोकनगणना < ० { टोकनगणना = ०; }
+    यदि दैर्घ्य(दोषाः) > ० {
+        स्थापय गणना = अव_दोषगणना(दोषाः);
+        अव_दोषप्रदर्शनम्(स्रोतः, दोषाः);
+        यदि गणना[०] > ० { प्रत्यानय १; }
+    }
+    स्थापय सारणी = वृसारणीनिर्माणम्();
+    स्थापय विश्लेषकः = वृविश्लेषकनिर्माणम्(स्रोतः, टोकनानि, सारणी);
+    स्थापय मॉड्यूल = वृप्रकरणपठनम्(विश्लेषकः);
+    यदि दैर्घ्य(विश्लेषकः.दोषाः) > ० {
+        स्थापय गणना२ = अव_दोषगणना(विश्लेषकः.दोषाः);
+        अव_दोषप्रदर्शनम्(स्रोतः, विश्लेषकः.दोषाः);
+        यदि गणना२[०] > ० { प्रत्यानय १; }
+    }
+    स्थापय समेकः = अवसमेकः([], [], [], [], [], [], [], [], [], [], [], ०, सारणी);
+    समेकः.भ्रमणानि.योजय(सञ्चिका);
+    अव_आयातप्रक्रिया(समेकः, मॉड्यूल, अव_निर्देशिका(सञ्चिका), सत्य);
+    स्थापय कार्याणि: सूची<अक्षरमाला> = [];
+    स्थापय कदापिकार्याणि: सूची<अक्षरमाला> = [];
+    स्थापय संघटनानि: सूची<अक्षरमाला> = [];
+    स्थापय परिवर्तनीय प्रतिमानानि: सूची<अक्षरमाला> = [];
+    स्थापय परिवर्तनीय अभ्यासाः: सूची<अक्षरमाला> = [];
+    स्थापय परिवर्तनीय उपयोगाः: सूची<अक्षरमाला> = समेकः.उपयोगाः;
+    स्थापय कार्यग्रन्थयः = समेकः.कार्यग्रन्थयः;
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क < दैर्घ्य(कार्यग्रन्थयः) {
+        स्थापय नाम = अव_अक्षर(कार्यग्रन्थयः[क], ०);
+        कार्याणि.योजय(नाम);
+        स्थापय प्रत्यानयप्रकारः = अव_बाल(कार्यग्रन्थयः[क], २);
+        यदि प्रत्यानयप्रकारः.नाम == "NamedTypeExpr" {
+            यदि वृआन्तरिकम्(अव_अक्षर(प्रत्यानयप्रकारः, १), सारणी) == "Never" {
+                कदापिकार्याणि.योजय(नाम);
+            }
+        }
+        क += १;
+    }
+    स्थापय संघटनग्रन्थयः = समेकः.संघटनग्रन्थयः;
+    क = ०;
+    यावत् क < दैर्घ्य(संघटनग्रन्थयः) {
+        संघटनानि.योजय(अव_अक्षर(संघटनग्रन्थयः[क], ०));
+        क += १;
+    }
+    स्थापय प्रतिमानग्रन्थयः = समेकः.प्रतिमानग्रन्थयः;
+    क = ०;
+    यावत् क < दैर्घ्य(प्रतिमानग्रन्थयः) {
+        प्रतिमानानि.योजय(अव_अक्षर(प्रतिमानग्रन्थयः[क], ०));
+        क += १;
+    }
+    स्थापय अभ्यासग्रन्थयः = समेकः.अभ्यासग्रन्थयः;
+    क = ०;
+    यावत् क < दैर्घ्य(अभ्यासग्रन्थयः) {
+        अभ्यासाः.योजय(अव_अक्षर(अभ्यासग्रन्थयः[क], ०));
+        क += १;
+    }
+    स्थापय मण्डलम् = अवमण्डलम्(कार्याणि, कदापिकार्याणि, संघटनानि, प्रतिमानानि, अभ्यासाः, समेकः.उपनामकुञ्चिकाः, समेकः.उपनामअर्थाः, उपयोगाः, समेकः.आयातानि, समेकः.आयातप्रकटनामानि, समेकः.आयातसदस्याः, सारणी);
+    स्थापय गणकः = अव_अनुकूलगणकः(०, ०, ०, ०, ०, ०, []);
+    स्थापय परिवर्तनीय मॉड्यूलनाम = अव_अक्षर(मॉड्यूल, ०);
+    स्थापय परिवर्तनीय मॉड्यूलउपस्थितिः = सत्य;
+    यदि मॉड्यूलनाम == "" वा मॉड्यूलनाम == वृशून्यचिह्नम्() {
+        मॉड्यूलनाम = "";
+        मॉड्यूलउपस्थितिः = असत्य;
+    }
+    स्थापय छवि = अव_छविसंयोजनम्(मण्डलम्, कार्यग्रन्थयः, संघटनग्रन्थयः, प्रतिमानग्रन्थयः, अभ्यासग्रन्थयः, मॉड्यूलनाम, मॉड्यूलउपस्थितिः, सञ्चिका, स्रोतः, अनुकूलनम्, गणकः);
+    स्थापय परिवर्तनीय मॉड्यूलप्रतिनिधिः = "None";
+    यदि छवि.मॉड्यूलउपस्थितिः { मॉड्यूलप्रतिनिधिः = पायथनप्रतिनिधिः(छवि.मॉड्यूलनाम); }
+    मुद्रय("module " + मॉड्यूलप्रतिनिधिः + " ok: " + पाठ्यीकरण(दैर्घ्य(छवि.कार्याणि)) + " fn, " + पाठ्यीकरण(छवि.निर्देशगणना) + " instr");
+    यदि आइआर { मुद्रय(अव_आइआरपाठः(छवि)); }
+    यदि बाइटकोडः { मुद्रय(अव_विसंहरणम्(छवि, सारणी)); }
+    स्थापय पंक्तयः: सूची<अक्षरमाला> = ["stats: {"];
+    पंक्तयः.योजय("  \"tokens\": " + पाठ्यीकरण(टोकनगणना) + ",");
+    पंक्तयः.योजय("  \"lex_ms\": 0.0,");
+    पंक्तयः.योजय("  \"parse_ms\": 0.0,");
+    यदि समेकः.आयातगणना > ० { पंक्तयः.योजय("  \"modules_loaded\": " + पाठ्यीकरण(समेकः.आयातगणना) + ","); }
+    पंक्तयः.योजय("  \"semantic_ms\": 0.0,");
+    पंक्तयः.योजय("  \"ir_ms\": 0.0,");
+    यदि अनुकूलनम् {
+        पंक्तयः.योजय("  \"optimizer\": {");
+        पंक्तयः.योजय("    \"constants_folded\": " + पाठ्यीकरण(गणकः.स्थितनियत) + ",");
+        पंक्तयः.योजय("    \"branches_folded\": " + पाठ्यीकरण(गणकः.शाखानियत) + ",");
+        पंक्तयः.योजय("    \"unreachable_removed\": " + पाठ्यीकरण(गणकः.आपहृत) + ",");
+        पंक्तयः.योजय("    \"dead_temps_removed\": " + पाठ्यीकरण(गणकः.मृततापगणना) + ",");
+        पंक्तयः.योजय("    \"jumps_removed\": " + पाठ्यीकरण(गणकः.कूदहृत) + ",");
+        पंक्तयः.योजय("    \"labels_removed\": " + पाठ्यीकरण(गणकः.लेबलहृत));
+        पंक्तयः.योजय("  },");
+    }
+    पंक्तयः.योजय("  \"bytecode_ms\": 0.0,");
+    पंक्तयः.योजय("  \"instructions\": " + पाठ्यीकरण(छवि.निर्देशगणना) + ",");
+    पंक्तयः.योजय("  \"functions\": " + पाठ्यीकरण(दैर्घ्य(छवि.कार्याणि)) + ",");
+    पंक्तयः.योजय("  \"total_ms\": 0.0");
+    पंक्तयः.योजय("}");
+    मुद्रय(संयोजनम्(पंक्तयः, "\n"));
+    प्रत्यानय ०;
+}
+
 कार्य अव_आकृतिपाठः(ग: ग्रन्थिः) -> अक्षरमाला {
     स्थापय परिवर्तनीय पूर्णसूचकः = ०;
     स्थापय परिवर्तनीय स = ०;
@@ -5950,6 +8799,8 @@
     उपनामअर्थाः: सूची<अक्षरमाला>
     उपयोगाः: सूची<अक्षरमाला>
     आयातानि: सूची<अक्षरमाला>
+    आयातप्रकटनामानि: सूची<अक्षरमाला>
+    आयातसदस्याः: सूची<अक्षरमाला>
     सारणी: वृसारणी
 }
 
@@ -6662,7 +9513,10 @@
     उपनामकुञ्चिकाः: सूची<अक्षरमाला>
     उपनामअर्थाः: सूची<अक्षरमाला>
     आयातानि: सूची<अक्षरमाला>
+    आयातप्रकटनामानि: सूची<अक्षरमाला>
+    आयातसदस्याः: सूची<अक्षरमाला>
     भ्रमणानि: सूची<अक्षरमाला>
+    आयातगणना: पूर्णाङ्क
     सारणी: वृसारणी
 }
 
@@ -6761,6 +9615,45 @@
     सूची.योजय(ग्रन्थिः);
 }
 
+कार्य अव_आयातसदस्यपञ्जीकरणम्(समेकः: अवसमेकः, प्रभावनाम: अक्षरमाला, मॉड्यूलः: ग्रन्थिः) -> एकक {
+    स्थापय विभाजकम् = पाठ्य.सङ्ख्याक्षर(१);
+    स्थापय कार्याणि = अव_बालसूची(मॉड्यूलः, २);
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(कार्याणि) {
+        समेकः.आयातसदस्याः.योजय(प्रभावनाम + विभाजकम् + "F" + विभाजकम् + अव_अक्षर(कार्याणि[स], ०));
+        स += १;
+    }
+    स्थापय संघटनानि = अव_बालसूची(मॉड्यूलः, ३);
+    स = ०;
+    यावत् स < दैर्घ्य(संघटनानि) {
+        समेकः.आयातसदस्याः.योजय(प्रभावनाम + विभाजकम् + "S" + विभाजकम् + अव_अक्षर(संघटनानि[स], ०));
+        स += १;
+    }
+}
+
+कार्य अव_आयातप्रकटनाम(म: अवमण्डलम्, प्रभावनाम: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय स = ०;
+    यावत् स < दैर्घ्य(म.आयातानि) {
+        यदि म.आयातानि[स] == प्रभावनाम {
+            यदि स < दैर्घ्य(म.आयातप्रकटनामानि) {
+                यदि म.आयातप्रकटनामानि[स] != "" { प्रत्यानय म.आयातप्रकटनामानि[स]; }
+            }
+            प्रत्यानय प्रभावनाम;
+        }
+        स += १;
+    }
+    प्रत्यानय प्रभावनाम;
+}
+
+कार्य अव_आयातहलम्(म: अवमण्डलम्, प्रभावनाम: अक्षरमाला, सदस्यः: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय विभाजकम् = पाठ्य.सङ्ख्याक्षर(१);
+    यदि अव_सूचीपरीक्षा(म.आयातसदस्याः, प्रभावनाम + विभाजकम् + "F" + विभाजकम् + सदस्यः) { प्रत्यानय [सदस्यः, "function"]; }
+    स्थापय उपसर्गितम् = अव_आयातप्रकटनाम(म, प्रभावनाम) + "_" + सदस्यः;
+    यदि अव_सूचीपरीक्षा(म.आयातसदस्याः, प्रभावनाम + विभाजकम् + "F" + विभाजकम् + उपसर्गितम्) { प्रत्यानय [उपसर्गितम्, "function"]; }
+    यदि अव_सूचीपरीक्षा(म.आयातसदस्याः, प्रभावनाम + विभाजकम् + "S" + विभाजकम् + सदस्यः) { प्रत्यानय [सदस्यः, "struct"]; }
+    प्रत्यानय [उपसर्गितम्, "function"];
+}
+
 कार्य अव_आयातप्रक्रिया(समेकः: अवसमेकः, मॉड्यूलः: ग्रन्थिः, आधारः: अक्षरमाला, मूलम्: सत्यता) -> एकक {
     स्थापय कार्याणि = अव_बालसूची(मॉड्यूलः, २);
     स्थापय परिवर्तनीय स = ०;
@@ -6811,13 +9704,19 @@
                 यदि मूलम् { समेकः.उपयोगाः.योजय(प्रभावनाम); }
                 स्थापय प्राप्तः = अव_आयातखोजः(आधारः, मार्गः, समेकः.सारणी);
                 यदि दैर्घ्य(प्राप्तः) > ० {
-                    यदि न अव_सूचीपरीक्षा(समेकः.आयातानि, प्रभावनाम) {
-                        समेकः.आयातानि.योजय(प्रभावनाम);
-                    }
+                    समेकः.आयातगणना = समेकः.आयातगणना + १;
+                    स्थापय परिवर्तनीय प्रकटनाम = "";
                     यदि न अव_सूचीपरीक्षा(समेकः.भ्रमणानि, प्राप्तः) {
                         समेकः.भ्रमणानि.योजय(प्राप्तः);
                         स्थापय आयातमॉड्यूलम् = अव_सञ्चिकाप्रकरणम्(प्राप्तः, समेकः.सारणी);
+                        प्रकटनाम = अव_अक्षर(आयातमॉड्यूलम्, ०);
+                        यदि प्रकटनाम == वृशून्यचिह्नम्() { प्रकटनाम = ""; }
+                        अव_आयातसदस्यपञ्जीकरणम्(समेकः, प्रभावनाम, आयातमॉड्यूलम्);
                         अव_आयातप्रक्रिया(समेकः, आयातमॉड्यूलम्, अव_निर्देशिका(प्राप्तः), असत्य);
+                    }
+                    यदि न अव_सूचीपरीक्षा(समेकः.आयातानि, प्रभावनाम) {
+                        समेकः.आयातानि.योजय(प्रभावनाम);
+                        समेकः.आयातप्रकटनामानि.योजय(प्रकटनाम);
                     }
                 }
             }
@@ -6897,7 +9796,7 @@
     स्थापय विश्लेषकः = वृविश्लेषकनिर्माणम्(स्रोतः, टोकनानि, सारणी);
     स्थापय मॉड्यूल = वृप्रकरणपठनम्(विश्लेषकः);
     यदि दैर्घ्य(विश्लेषकः.दोषाः) > ० { अव_दोषप्रदर्शनम्(स्रोतः, विश्लेषकः.दोषाः); प्रत्यानय १; }
-    स्थापय समेकः = अवसमेकः([], [], [], [], [], [], [], [], [], सारणी);
+    स्थापय समेकः = अवसमेकः([], [], [], [], [], [], [], [], [], [], [], ०, सारणी);
     समेकः.भ्रमणानि.योजय(सञ्चिका);
     अव_आयातप्रक्रिया(समेकः, मॉड्यूल, अव_निर्देशिका(सञ्चिका), सत्य);
     स्थापय कार्याणि: सूची<अक्षरमाला> = [];
@@ -6937,7 +9836,7 @@
         अभ्यासाः.योजय(अव_अक्षर(अभ्यासग्रन्थयः[क], ०));
         क += १;
     }
-    स्थापय परिवर्तनीय मण्डलम् = अवमण्डलम्(कार्याणि, कदापिकार्याणि, संघटनानि, प्रतिमानानि, अभ्यासाः, समेकः.उपनामकुञ्चिकाः, समेकः.उपनामअर्थाः, उपयोगाः, समेकः.आयातानि, सारणी);
+    स्थापय परिवर्तनीय मण्डलम् = अवमण्डलम्(कार्याणि, कदापिकार्याणि, संघटनानि, प्रतिमानानि, अभ्यासाः, समेकः.उपनामकुञ्चिकाः, समेकः.उपनामअर्थाः, उपयोगाः, समेकः.आयातानि, समेकः.आयातप्रकटनामानि, समेकः.आयातसदस्याः, सारणी);
     स्थापय परिवर्तनीय मूलदेहानि: सूची<अक्षरमाला> = [];
     स्थापय परिवर्तनीय विधिनामानि: सूची<अक्षरमाला> = [];
     स्थापय परिवर्तनीय प्रयुक्तक्षमताः: सूची<अक्षरमाला> = [];
@@ -8287,11 +11186,13 @@
         कोडः = आदेशपरीक्षणम्(शेषतर्काः(शेषाः, १), संकलकस्पष्टः);
     } अन्यथा यदि शेषाः[०] == "व्याकरण" {
         कोडः = आदेशव्याकरणम्(शेषतर्काः(शेषाः, १));
+    } अन्यथा यदि शेषाः[०] == "debug" {
+        कोडः = आदेशदोषनिरीक्षणम्(शेषतर्काः(शेषाः, १));
     } अन्यथा यदि शेषाः[०] == "doc" {
         कोडः = आदेशलेखनम्(शेषतर्काः(शेषाः, १));
         } अन्यथा यदि शेषाः[०] == "audit" {
         कोडः = आदेशलेखापरीक्षा(शेषतर्काः(शेषाः, १));
-    } अन्यथा यदि शेषाः[०] == "doc" वा शेषाः[०] == "debug" वा शेषाः[०] == "bench" वा शेषाः[०] == "fuzz" {
+    } अन्यथा यदि शेषाः[०] == "doc" वा शेषाः[०] == "bench" वा शेषाः[०] == "fuzz" {
         कोडः = आदेशविलम्बितम्(शेषाः[०]);
     } अन्यथा {
         प्रक्रिया.त्रुटिलेखनम्("unknown command '" + शेषाः[०] + "'\n");
