@@ -2077,7 +2077,12 @@
     // bInheritHandles = TRUE (literal 1): only handles the runtime marked
     // inheritable pass to the child — the standard-stream files opened for
     // redirection, mirroring fork inheritance on Unix targets.
-    उ_विन्डोआह्वानम्_स्थित(उ, ३१, [१, २, ७, ७, ८, ७, ७, ७, ४, ३]);
+    // lpApplicationName is NULL (descriptor 7 = constant 0): with an
+    // explicit application name CreateProcessW never searches PATH, so a
+    // bare program name ("git") could never start.  NULL makes the first
+    // command-line token drive the usual search (current directory,
+    // system dirs, PATH).
+    उ_विन्डोआह्वानम्_स्थित(उ, ३१, [७, २, ७, ७, ८, ७, ७, ७, ४, ३]);
     उ_विन्डोबूल्(उ);
 }
 
