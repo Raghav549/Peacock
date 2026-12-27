@@ -944,6 +944,38 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr))
         self.assertEqual(nr.returncode, 2)
 
+    def test_run_beej_portable_embedding(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "prog.सूत्र"
+        src.write_text(
+            'प्रकरण परीक्षणम्\n\n'
+            'उपयोग रङ्ग\nउपयोग गति\nउपयोग व्याकरण\n\n'
+            'कार्य मुख्य() -> एकक {\n'
+            '    स्थापय वर्णः = रङ्ग.षोडशात्("#3366cc");\n'
+            '    मुद्रय("वर्ण: " + रङ्ग.शैलीपाठ्य(वर्णः));\n'
+            '    स्थापय विस्तृतवर्णः = रङ्ग.ओकएलसीएच(०.७, ०.५, ३०.०);\n'
+            '    मुद्रय("सीमा: " + रङ्ग.शैलीपाठ्य(रङ्ग.वर्णक्षेत्रीकरण(विस्तृतवर्णः)));\n'
+            '    मुद्रय("गतिः: " + पाठ्यीकरण(गति.गतिशैली("आरम्भान्तत्रिघात", ०.५)));\n'
+            '    मुद्रय("संधिः: " + व्याकरण.संधि("राम", "ईशः"));\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        art = d / "prog.बीज"
+        r = self._python_build(["build", str(src), "-o", str(art)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        nr = _run(self.cli, self.backend_args() + ["run", str(art)], d)
+        pr = self._python_build(["run", str(art)], d)
+        self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr))
+        self.assertEqual(nr.stdout, "वर्ण: rgb(51 102 204)\nसीमा: rgb(255 101 81)\nगतिः: 0.5\nसंधिः: रामेशः\n")
+        # embedding agrees with the native source run of the same program
+        sr = _run(self.cli, self.backend_args() + ["run", str(src)], d)
+        self.assertEqual((sr.returncode, sr.stdout), (nr.returncode, nr.stdout))
+        # stub temporaries are cleaned up
+        for litter in (".pkcli-बीज.pkb", ".pkcli-बीजपुस्तकालय.सूत्र", ".pkcli-बीजपुस्तकालय.pkb"):
+            self.assertFalse((d / litter).exists(), litter)
+
     def test_run_json_and_report(self) -> None:
         if not self.have_backends:
             self.skipTest("build/native backends absent (run make verify)")
