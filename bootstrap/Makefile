@@ -38,7 +38,7 @@ STAGE0_MODULES = पदविभाग विस्तारः विन्य�
 BUNDLE_MODULES = आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः
 
 .PHONY: tools
-tools: $(OUT)/peacockvm $(OUT)/peacock-sahayak
+tools: $(OUT)/peacockvm $(OUT)/peacock-sahayak $(OUT)/peacock
 $(OUT)/seed-stage: bootstrap/seed.c $(RUNTIME) | $(OUT)
 	$(CC) $(BOOTFLAGS) bootstrap/seed.c $(RUNTIME) -lm -o $@
 $(OUT)/stage-peacockc.c: $(OUT)/seed-stage bootstrap/compiler.सूत्र
@@ -63,3 +63,5 @@ $(OUT)/assistant-data.inc: $(OUT)/assistant-pack assistant/weights.inc assistant
 	$< $@ assistant/weights.inc assistant/head.inc assistant/model.tsv
 $(OUT)/peacock-sahayak: सङ्कलक/सहायक.सूत्र $(OUT)/assistant-data.inc $(OUT)/sankalak
 	$(OUT)/sankalak --library $(OUT)/assistant-data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $< -o $@
+$(OUT)/peacock: tools/peacock.सूत्र bootstrap/library.inc $(OUT)/sankalak
+	$(OUT)/sankalak --library bootstrap/library.inc $< -o $@

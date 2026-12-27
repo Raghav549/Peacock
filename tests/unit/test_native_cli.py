@@ -1,0 +1,220 @@
+"""Tests for the native PEACOCK CLI (tools/peacock.सूत्र).
+
+The CLI binary is seed-built into a temp directory; backend-needing
+tests use build/native/{sankalak,peacockvm} when present (make verify /
+make tools produce them) and skip otherwise.  These tests retire with
+the Python suite; the run.सूत्र section arrives with the `test` slice.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SEED_GZ = ROOT / "bootstrap" / "native" / "sankalak-linux-x86_64.gz"
+HELLO = ROOT / "examples" / "hello.सूत्र"
+
+
+def _run(binary: Path, args: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [str(binary), *args],
+        cwd=str(cwd),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=120,
+    )
+
+
+class NativeCliTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        if sys.platform.startswith("win") or not SEED_GZ.exists():
+            raise unittest.SkipTest("native CLI tests need the Linux x86-64 seed")
+        cls.tmp = Path(tempfile.mkdtemp(prefix="pk-native-cli-"))
+        seed = cls.tmp / "seed"
+        seed.write_bytes(gzip.decompress(SEED_GZ.read_bytes()))
+        seed.chmod(0o755)
+        cls.cli = cls.tmp / "peacock"
+        built = subprocess.run(
+            [str(seed), "--library", str(ROOT / "bootstrap" / "library.inc"),
+             str(ROOT / "tools" / "peacock.सूत्र"), "-o", str(cls.cli)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300,
+        )
+        if built.returncode != 0:
+            raise unittest.SkipTest(f"seed CLI build failed: {built.stderr}")
+        cls.sankalak = ROOT / "build" / "native" / "sankalak"
+        cls.vm = ROOT / "build" / "native" / "peacockvm"
+        cls.have_backends = cls.sankalak.exists() and cls.vm.exists()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def workdir(self) -> Path:
+        d = Path(tempfile.mkdtemp(dir=self.tmp))
+        return d
+
+    def backend_args(self) -> list[str]:
+        return ["--sankalak", str(self.sankalak), "--vm", str(self.vm)]
+
+    # -- surface ---------------------------------------------------------
+    def test_usage_and_version(self) -> None:
+        r = _run(self.cli, [], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PEACOCK native toolchain", r.stdout)
+        r = _run(self.cli, ["--version"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("0.16.0", r.stdout)
+        self.assertIn("native toolchain", r.stdout)
+
+    def test_unknown_command(self) -> None:
+        r = _run(self.cli, ["frobnicate"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown command 'frobnicate'", r.stderr)
+
+    def test_deferred_command_is_explicit(self) -> None:
+        r = _run(self.cli, ["tokens", "x.सूत्र"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("not yet available in the native CLI", r.stderr)
+
+    def test_missing_backend_message(self) -> None:
+        r = _run(self.cli, ["check", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("sankalak not found", r.stderr)
+
+    # -- check ------------------------------------------------------------
+    def test_check(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        args = self.backend_args() + ["check", str(HELLO)]
+        r = _run(self.cli, args, ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("OK ", r.stdout)
+        bad = self.workdir() / "bad.सूत्र"
+        bad.write_text("कार्य मुख्य() -> एकक { स्थापय क = ; }\n", encoding="utf-8")
+        r = _run(self.cli, self.backend_args() + ["check", str(bad)], ROOT)
+        self.assertEqual(r.returncode, 1)
+        r = _run(self.cli, self.backend_args() + ["check", "README.md"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("canonical PEACOCK source extension", r.stderr)
+
+    # -- keygen ------------------------------------------------------------
+    def test_keygen(self) -> None:
+        d = self.workdir()
+        key = d / "k.json"
+        r = _run(self.cli, ["keygen", str(key)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(key.exists())
+        if os.name == "posix":
+            self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+        doc = json.loads(key.read_text(encoding="utf-8"))
+        self.assertEqual(doc["type"], "peacock-ed25519-v1")
+        self.assertEqual(len(doc["public"]), 64)
+        sys.path.insert(0, str(ROOT))
+        from peacock.security.keyfile import load_keyfile
+
+        loaded = load_keyfile(str(key), require_private=True)
+        self.assertEqual(loaded["keyid"], doc["keyid"])
+        r = _run(self.cli, ["keygen", str(key)], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refusing to overwrite", r.stderr)
+
+    # -- scaffolding parity with the Python driver --------------------------
+    def _tree(self, base: Path) -> dict[str, str]:
+        out = {}
+        for p in sorted(base.rglob("*")):
+            if p.is_file():
+                out[str(p.relative_to(base))] = p.read_text(encoding="utf-8")
+        return out
+
+    def test_new_parity(self) -> None:
+        d = self.workdir()
+        r = _run(self.cli, ["new", "demo"], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        native = self._tree(d / "demo")
+        py = d / "py"
+        py.mkdir()
+        env = dict(os.environ, PYTHONPATH=str(ROOT))
+        subprocess.run(
+            [sys.executable, "-m", "peacock.cli", "new", "demo"],
+            cwd=str(py), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, timeout=120, check=True,
+        )
+        self.assertEqual(native, self._tree(py / "demo"))
+
+    def test_init_dot_parity(self) -> None:
+        d = self.workdir()
+        nat = d / "nat"; nat.mkdir()
+        r = _run(self.cli, ["init"], nat)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        native = self._tree(nat)
+        py = d / "py"; py.mkdir()
+        env = dict(os.environ, PYTHONPATH=str(ROOT))
+        subprocess.run(
+            [sys.executable, "-m", "peacock.cli", "init"],
+            cwd=str(py), env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, timeout=120, check=True,
+        )
+        self.assertEqual(native, self._tree(py))
+
+    # -- VM-backed commands ---------------------------------------------------
+    def test_run_build_disasm(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        a = self.backend_args()
+        r = _run(self.cli, a + ["run", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("नमस्ते", r.stdout)
+        r = _run(self.cli, a + ["run", str(src), "--capability", "bogus"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown grant(s): bogus; known Sanskrit grants: गणना, सञ्चय, दृश्य, सञ्जाल", r.stderr)
+        r = _run(self.cli, a + ["build", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        pkb = d / "hi.pkb"
+        self.assertTrue(pkb.exists() and pkb.stat().st_size > 0)
+        r = _run(self.cli, a + ["run", str(pkb)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("नमस्ते", r.stdout)
+        r = _run(self.cli, a + ["disasm", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PKB 1", r.stdout)
+        r = _run(self.cli, a + ["disasm", str(pkb)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PKB 1", r.stdout)
+
+    def test_fmt_and_lint(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "f.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\nमुद्रय( "नमस्ते" );\n}\n', encoding="utf-8")
+        a = self.backend_args()
+        r = _run(self.cli, a + ["fmt", "--check", str(src)], d)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("would format:", r.stdout)
+        r = _run(self.cli, a + ["lint", str(src)], d)
+        self.assertEqual(r.returncode, 1)
+        r = _run(self.cli, a + ["fmt", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("formatted:", r.stdout)
+        r = _run(self.cli, a + ["fmt", str(src)], d)
+        self.assertIn("ok:", r.stdout)
+        r = _run(self.cli, a + ["lint", str(src)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("lint ok:", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

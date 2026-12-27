@@ -22,8 +22,8 @@
       "lines": 5967
     },
     "peacock_sources_total": {
-      "files": 181,
-      "lines": 62933
+      "files": 182,
+      "lines": 63980
     },
     "peacock_sources_website": {
       "files": 2,
@@ -34,15 +34,15 @@
       "lines": 30190
     },
     "tests_python": {
-      "files": 87,
-      "lines": 14249
+      "files": 88,
+      "lines": 14469
     },
     "tools_python": {
       "files": 2,
       "lines": 648
     }
   },
-  "bytes_total": 35059436,
+  "bytes_total": 35325817,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
@@ -63,7 +63,7 @@
   ],
   "extensions": {
     "(none)": {
-      "bytes": 44963,
+      "bytes": 45120,
       "files": 7
     },
     ".beej": {
@@ -119,7 +119,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1261667,
+      "bytes": 1264000,
       "files": 98
     },
     ".plist": {
@@ -131,12 +131,12 @@
       "files": 33
     },
     ".ps1": {
-      "bytes": 15021,
+      "bytes": 15270,
       "files": 3
     },
     ".py": {
-      "bytes": 2018394,
-      "files": 185
+      "bytes": 2027985,
+      "files": 186
     },
     ".sh": {
       "bytes": 15533,
@@ -155,11 +155,11 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 11685041,
+      "bytes": 11850889,
       "files": 1
     },
     ".txt": {
-      "bytes": 248518,
+      "bytes": 248564,
       "files": 6
     },
     ".xml": {
@@ -175,11 +175,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 7193246,
-      "files": 181
+      "bytes": 7281403,
+      "files": 182
     }
   },
-  "files_total": 593,
+  "files_total": 595,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1327,
@@ -310,7 +310,7 @@
         "tools/evidence/elfrun.py"
       ]
     },
-    "total_import_statements": 1228
+    "total_import_statements": 1239
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,
@@ -406,8 +406,8 @@
       "win32": 1
     },
     "static_skip_decorators": 28,
-    "test_files": 87,
-    "test_methods": 1024
+    "test_files": 88,
+    "test_methods": 1034
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

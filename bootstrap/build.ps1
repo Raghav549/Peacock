@@ -123,6 +123,8 @@ if ($Rebuild -or !$Source -or !(Test-Path -LiteralPath $compiler)) {
         if ($LASTEXITCODE -ne 0) { throw "assistant data pack failed ($LASTEXITCODE)" }
         & $stageSankalak '--library' $dataInc '--library' (Join-Path $PSScriptRoot 'library.inc') '--library' (Join-Path $PSScriptRoot 'grammar.inc') (Join-Path $root 'सङ्कलक/सहायक.सूत्र') '-o' (Join-Path $dir 'peacock-sahayak.exe')
         if ($LASTEXITCODE -ne 0) { throw "peacock-sahayak build failed ($LASTEXITCODE)" }
+        & $stageSankalak '--library' (Join-Path $PSScriptRoot 'library.inc') (Join-Path $root 'tools/peacock.सूत्र') '-o' (Join-Path $dir 'peacock.exe')
+        if ($LASTEXITCODE -ne 0) { throw "peacock CLI build failed ($LASTEXITCODE)" }
         Write-Host 'peacock-sahayak built from the native bootstrap route'
     }
     Write-Output "Verified native compiler $compiler"
