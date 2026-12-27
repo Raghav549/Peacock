@@ -42,7 +42,7 @@
       "lines": 648
     }
   },
-  "bytes_total": 39376505,
+  "bytes_total": 39384039,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [],
@@ -62,7 +62,7 @@
   "extensions": {
     "(none)": {
       "bytes": 47645,
-      "files": 7
+      "files": 8
     },
     ".beej": {
       "bytes": 2790,
@@ -117,7 +117,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1350409,
+      "bytes": 1351218,
       "files": 98
     },
     ".plist": {
@@ -149,7 +149,7 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 15738213,
+      "bytes": 15740967,
       "files": 1
     },
     ".txt": {
@@ -161,7 +161,7 @@
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 20189,
+      "bytes": 20198,
       "files": 7
     },
     ".zip": {
@@ -169,11 +169,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 9360575,
+      "bytes": 9364537,
       "files": 182
     }
   },
-  "files_total": 410,
+  "files_total": 411,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1153,
