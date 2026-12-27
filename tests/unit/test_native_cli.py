@@ -47,6 +47,7 @@ class NativeCliTests(unittest.TestCase):
         cls.cli = cls.tmp / "peacock"
         built = subprocess.run(
             [str(seed), "--library", str(ROOT / "bootstrap" / "library.inc"),
+             "--library", str(ROOT / "bootstrap" / "grammar.inc"),
              str(ROOT / "tools" / "peacock.सूत्र"), "-o", str(cls.cli)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300,
         )
@@ -86,6 +87,56 @@ class NativeCliTests(unittest.TestCase):
         r = _run(self.cli, ["audit", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
         self.assertIn("not yet available in the native CLI", r.stderr)
+
+    # -- vyakarana --------------------------------------------------------
+    def test_vyakarana_sutra(self) -> None:
+        r = _run(self.cli, ["व्याकरण", "सूत्र", "1.1.1"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "1.1.1 वृद्धिरादैच्\n")
+        r = _run(self.cli, ["व्याकरण", "सूत्र", "9.9.9"], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stderr, "error: unknown Aṣṭādhyāyī sūtra '9.9.9'\n")
+
+    def test_vyakarana_coverage(self) -> None:
+        r = _run(self.cli, ["व्याकरण", "आच्छादन"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines[0], "sūtra texts: 3983")
+        self.assertTrue(lines[1].startswith("executable rules: 20 (6.1.101,"))
+        self.assertIn("executable 46", lines[2])
+        self.assertIn("paribhasha 5 sapada 3688 tripadi 295", lines[2])
+
+    def test_vyakarana_sandhi(self) -> None:
+        r = _run(self.cli, ["व्याकरण", "संधि", "रामः", "अत्र"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "रामोऽत्र — 6.1.113 अतः रोरप्लुतादप्लुते\n")
+        r = _run(self.cli, ["व्याकरण", "संधि", "रामः", "ख"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "रामस्ख — 8.3.34 विसर्जनीयस्य सः\n")
+
+    def test_vyakarana_forms_and_errors(self) -> None:
+        r = _run(self.cli, ["व्याकरण", "विभक्तिरूप", "राम", "प्रथमा", "एकवचनम्"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "रामः\n")
+        r = _run(self.cli, ["व्याकरण", "विभक्तिरूप", "राम", "foo", "1"], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("अज्ञाता विभक्तिः 'foo'", r.stderr)
+        r = _run(self.cli, ["व्याकरण", "प्रत्याहार", "अक्"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.split(), ["अ", "इ", "उ", "ऋ", "ऌ"])
+
+    def test_vyakarana_rule_application(self) -> None:
+        r = _run(self.cli, ["व्याकरण", "नियमप्रयोग", "रामः", "1.1.1,9.9.9"], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("प्रारम्भः: रामः", r.stdout)
+        self.assertIn("conflicts: [{'error': 'unknown rule 9.9.9'}]", r.stdout)
+
+    def test_vyakarana_usage(self) -> None:
+        r = _run(self.cli, ["--help"], self.workdir())
+        self.assertIn("व्याकरण <operation>", r.stdout)
+        self.assertNotIn("fuzz, व्याकरण", r.stdout)
+        r = _run(self.cli, ["व्याकरण"], self.workdir())
+        self.assertEqual(r.returncode, 2)
 
     def test_missing_backend_message(self) -> None:
         r = _run(self.cli, ["check", str(HELLO)], self.workdir())

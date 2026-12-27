@@ -63,5 +63,5 @@ $(OUT)/assistant-data.inc: $(OUT)/assistant-pack assistant/weights.inc assistant
 	$< $@ assistant/weights.inc assistant/head.inc assistant/model.tsv
 $(OUT)/peacock-sahayak: सङ्कलक/सहायक.सूत्र $(OUT)/assistant-data.inc $(OUT)/sankalak
 	$(OUT)/sankalak --library $(OUT)/assistant-data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $< -o $@
-$(OUT)/peacock: tools/peacock.सूत्र bootstrap/library.inc $(OUT)/sankalak
-	$(OUT)/sankalak --library bootstrap/library.inc $< -o $@
+$(OUT)/peacock: tools/peacock.सूत्र bootstrap/library.inc bootstrap/grammar.inc $(OUT)/sankalak
+	$(OUT)/sankalak --library bootstrap/library.inc --library bootstrap/grammar.inc $< -o $@
