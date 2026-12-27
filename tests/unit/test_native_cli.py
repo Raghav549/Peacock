@@ -83,11 +83,6 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
-    def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["fuzz"], self.workdir())
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("'fuzz' is not yet available in the native CLI", r.stderr)
-
     # -- doc -------------------------------------------------------------
     def test_doc_hello(self) -> None:
         r = _run(self.cli, ["doc", str(HELLO)], self.workdir())
@@ -494,6 +489,64 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("error: unrecognized argument: --bogus\n", r.stderr)
         r = _run(self.cli, ["bench", "extra"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: unexpected argument: extra\n", r.stderr)
+
+    # -- fuzz ------------------------------------------------------------
+
+    def test_fuzz_text_counts(self) -> None:
+        r = _run(self.cli, ["fuzz", "--iterations", "12", "--seed", "1"], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            "lexer      OK       handled=   12 crashes=0\n"
+            "parser     OK       handled=   12 crashes=0\n"
+            "artifact   OK       handled=   12 crashes=0\n"
+            "model      OK       handled=   50 crashes=0\n",
+        )
+        r = _run(self.cli, ["fuzz", "--iterations=0", "--seed=3"], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            "lexer      OK       handled=    0 crashes=0\n"
+            "parser     OK       handled=    0 crashes=0\n"
+            "artifact   OK       handled=    0 crashes=0\n"
+            "model      OK       handled=   50 crashes=0\n",
+        )
+
+    def test_fuzz_json_matches_python(self) -> None:
+        out = self.workdir() / "deep" / "fuzz.json"
+        r = _run(
+            self.cli,
+            ["fuzz", "--iterations", "25", "--seed", "7", "--json", str(out)],
+            ROOT,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [d["target"] for d in data], ["lexer", "parser", "artifact", "model"]
+        )
+        self.assertEqual([d["iterations"] for d in data], [25, 25, 25, 50])
+        self.assertEqual([d["seed"] for d in data], [7, 8, 9, 10])
+        self.assertEqual([d["handled"] for d in data], [25, 25, 25, 50])
+        self.assertTrue(all(d["ok"] and d["crashes"] == [] for d in data))
+        from peacock.fuzzing import run_all
+
+        self.assertEqual(data, [rep.to_dict() for rep in run_all(25, 7)])
+
+    def test_fuzz_errors(self) -> None:
+        r = _run(self.cli, ["fuzz", "--iterations"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: --iterations requires a value\n", r.stderr)
+        r = _run(self.cli, ["fuzz", "--iterations=abc"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn(
+            "error: argument --iterations: invalid int value: 'abc'\n", r.stderr
+        )
+        r = _run(self.cli, ["fuzz", "--bogus"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: unrecognized argument: --bogus\n", r.stderr)
+        r = _run(self.cli, ["fuzz", "extra"], ROOT)
         self.assertEqual(r.returncode, 2)
         self.assertIn("error: unexpected argument: extra\n", r.stderr)
 
