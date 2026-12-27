@@ -147,8 +147,8 @@ jobs:
             "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
-            deaths=$(grep -a 'spawn rc=\|failed' "$out/console.log" | tail -8 | tail -c 1200 | tr '\r\n' '  ' | sed 's/%/%25/g')
-            diagnostic=$(tail -c 1000 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
+            deaths=$(grep -a 'spawn rc=\|failed\|== cli\|cliout<<' "$out/console.log" | tail -4 | tail -c 400 | tr '\r\n' '  ' | sed 's/%/%25/g')
+            diagnostic=$(tail -c 600 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
             echo "::error::native execution failed for $TARGET (exit $rc) deaths: $deaths :: $diagnostic"
             exit "$rc"
           fi

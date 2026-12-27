@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 39): slice 38 proved the driver compiles on Windows (the `== peacock driver built` marker prints) and dies on a driver invocation (`spawn rc=1`, then `चक्रम् failed`); its annotation still lost the log's end to GitHub's message cap. The suite's CLI section now echoes `== cli <step> rc=<code>` and the captured driver output after every invocation, and the workflow diagnostic budget shrinks again (4 death lines / 400 B + 600 B tail), so the exact failing step and the driver's own output survive truncation. Assistant model retrained; full suite green locally.
+
 - CI repair (slice 38): the slice-37 diagnostic works (the death lines now name the fatal spawn sequence in the CLI section) but the 2400-byte tail still overran the annotation cap and lost the log's end. The tail shrinks to 1000 bytes — just the suite-output ending, which now carries the `== peacock driver built` marker — and the death-lines window widens to 8, so one annotation shows both the exact fatal spawn and how far the suite got. Diagnostic-only.
 
 - CI repair (slice 37): slice 36's wider tail backfired — GitHub truncates long annotation messages head-first, so the 16000-byte diagnostic lost the end it was meant to show. The failure diagnostic now leads with the log's death signatures (the last `spawn rc=` / `failed` lines, which name the exact stage and code) followed by a 2400-byte tail for context, keeping the whole message inside the annotation limit. Diagnostic-only change; the suite code is unchanged since slice 36.
