@@ -36,7 +36,7 @@
 
 ## सङ्कलक: self-hosted native compiler (Linux, Windows and macOS; x86-64 and ARM64)
 
-[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that rebuilds itself byte for byte on Linux x86-64 and emits executables for six targets: Linux, Windows and macOS, each on x86-64 and ARM64 (`--target`). The native regression runner `tests/native/run.sh` passed on hosted hardware for all six (workflow `Native self-hosted`, run 51904912642, commit `436cfdf`). It builds from a native seed without C or Python. It does not cover the whole language, and most of the toolchain around it is still Python; see [what is missing](docs/sankalak.md#not-supported-yet) and the [migration matrix](research/native-migration-matrix.md).
+[सङ्कलक](docs/sankalak.md) is a compiler written in PEACOCK that rebuilds itself byte for byte on Linux x86-64 and emits executables for six targets: Linux, Windows and macOS, each on x86-64 and ARM64 (`--target`). The native regression runner `tests/native/run.सूत्र` passed on hosted hardware for all six (workflow `Native self-hosted`, run 51904912642, commit `436cfdf`). It builds from a native seed without C or Python. It does not cover the whole language, and most of the toolchain around it is still Python; see [what is missing](docs/sankalak.md#not-supported-yet) and the [migration matrix](research/native-migration-matrix.md).
 
 ```sh
 gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed

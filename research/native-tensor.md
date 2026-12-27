@@ -72,7 +72,7 @@ cmp /tmp/peacock-current-native-fixed/sankalak \
 /tmp/peacock-audit-forward-tensor
 # सङ्ख्यमात्रिकापरीक्षा: सिद्धम्
 
-bash tests/native/run.sh /tmp/peacock-current-native-fixed/sankalak \
+./run /tmp/peacock-current-native-fixed/sankalak \
   /tmp/peacock-current-full-native
 ```
 

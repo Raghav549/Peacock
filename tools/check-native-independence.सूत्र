@@ -9,7 +9,7 @@
 //     pass. Shrinking the frozen list is how legacy retirement lands.
 //   The native test runner must never invoke Python.
 // This cannot detect renamed foreign code inside a .सूत्र file; acceptance
-// remains executable behaviour (tests/native/run.sh on a C-seed-built
+// remains executable behaviour (tests/native/run.सूत्र on a C-seed-built
 // sankalak), with this guard as the cheap tripwire.
 //
 // Native replacement for tools/check-native-independence.sh.  The
@@ -334,14 +334,14 @@
     // The native runner executes only sankalak-built programs.
     स्थापय परिवर्तनीय धावकः = "";
     यत्न {
-        धावकः = सञ्चय.पाठ्यपठन(मूल + "/tests/native/run.sh");
+        धावकः = सञ्चय.पाठ्यपठन(मूल + "/tests/native/run.सूत्र");
     } गृह्ण (द) {
         धावकः = "";
     }
     यदि दैर्घ्य(धावकः) > ० {
         प्रति पङ्क्तिः मध्ये पङ्क्तयः(धावकः) {
             यदि पङ्क्तौपायथन(पङ्क्तिः) {
-                प्रक्रिया.त्रुटिलेखनम्("native runner violation: tests/native/run.sh invokes Python\n");
+                प्रक्रिया.त्रुटिलेखनम्("native runner violation: tests/native/run.सूत्र invokes Python\n");
                 विफलम् = सत्य;
             }
         }

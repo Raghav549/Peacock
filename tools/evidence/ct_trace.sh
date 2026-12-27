@@ -19,7 +19,7 @@
 #     nor about caches, speculation or power.  It is not a constant-time proof.
 #
 # Evidence tooling: needs python3 with the `unicorn` package.  Not part of the
-# build or of tests/native/run.sh.
+# build or of tests/native/run.सूत्र.
 #
 # usage: tools/evidence/ct_trace.sh SANKALAK OUT-DIR [--mem] [--div] [--target linux-aarch64] [--only OP]
 set -euo pipefail

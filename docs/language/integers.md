@@ -4,7 +4,7 @@ This page specifies how the native compiler `सङ्कलक` treats `पू�
 
 These features exist in `सङ्कलक` only. The Python reference implementation and the C VM do not have them and will not get them; programs that use them compile only with `सङ्कलक`.
 
-Everything below is checked by `tests/native/bitwise.सूत्र` and `tests/native/integer.सूत्र` (2,765 checks whose expected values are computed by `tests/fixtures/integer/generate.py`, seed 20261226). Both run in `tests/native/run.sh` on every target of the CI matrix.
+Everything below is checked by `tests/native/bitwise.सूत्र` and `tests/native/integer.सूत्र` (2,765 checks whose expected values are computed by `tests/fixtures/integer/generate.py`, seed 20261226). Both run in `tests/native/run.सूत्र` on every target of the CI matrix.
 
 ## Representation
 

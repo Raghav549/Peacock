@@ -20,7 +20,7 @@ output lengths, and HKDF-Expand keys shorter than the 32-byte SHA-256 digest.
 
 ## Native regression coverage
 
-`tests/native/security.सूत्र` is run by `tests/native/run.sh` and checks:
+`tests/native/security.सूत्र` is run by `tests/native/run.सूत्र` and checks:
 
 - SHA-256 of the empty byte string and `abc`;
 - the FIPS 180-4 56-byte `abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq`
@@ -86,7 +86,7 @@ Design decisions that matter for safety:
 
 ### What was verified
 
-`tests/native/cryptography.सूत्र` (run by `tests/native/run.sh`) checks **95**
+`tests/native/cryptography.सूत्र` (run by `tests/native/run.सूत्र`) checks **95**
 known answers and fault cases: FIPS 180-4 examples and padding boundaries for
 both hashes; RFC 4231 cases 1, 2 and 6; RFC 5869 A.1; RFC 7914 §11 PBKDF2
 vectors, including 4096 iterations; RFC 8439 §2.3.2, §2.4.2, §2.5.2 and §2.8.2;
@@ -96,7 +96,7 @@ signature; non-canonical and off-curve public keys; a low-order X25519 point;
 malformed hex, UTF-8 and keyfiles; and that an existing keyfile is not
 overwritten and keeps mode 0600.
 
-`tests/native/differential.सूत्र` (also run by `tests/native/run.sh`) checks
+`tests/native/differential.सूत्र` (also run by `tests/native/run.सूत्र`) checks
 **452** seeded cases from `tests/fixtures/crypto/differential.txt`. The expected
 values were computed by OpenSSL through `hashlib` and the `cryptography`
 package (`tests/fixtures/crypto/generate.py`, seed 20261227); the test itself
@@ -229,7 +229,7 @@ now touches all sixteen digits before the first marker.
   measurement, and it is not an independent review.
 
 The tools need Python with `unicorn`, `capstone` and `cryptography`. They are
-not part of the build or of `tests/native/run.sh`.
+not part of the build or of `tests/native/run.सूत्र`.
 
 ```bash
 python3 -m venv /tmp/venv && /tmp/venv/bin/pip install unicorn capstone cryptography
@@ -346,7 +346,7 @@ native registry, neural, binary64/resume, exact-rational, tensor, security, bitw
 Command:
 
 ```bash
-tests/native/run.sh /tmp/peacock-current-native-fixed/sankalak \
+./run /tmp/peacock-current-native-fixed/sankalak \
   /tmp/peacock-current-full-native
 ```
 

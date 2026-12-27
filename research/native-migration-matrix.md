@@ -8,7 +8,7 @@ This file tracks the move from the Python reference and the C seed to code writt
 
 ## How to read the tables
 
-- **Status**: *done* means a native implementation exists and a test in `tests/native/run.sh` covers it. *partial* means a native implementation exists with the gap named under Blocker. *open* means there is no native implementation.
+- **Status**: *done* means a native implementation exists and a test in `tests/native/run.सूत्र` covers it. *partial* means a native implementation exists with the gap named under Blocker. *open* means there is no native implementation.
 - **Platform result**: "six targets" means the hosted workflow `Native self-hosted` executed the test on Linux x86-64, Linux AArch64, Windows x86-64, Windows ARM64, macOS x86-64 and macOS ARM64 hardware, in the run named. "x86-64 local" means it ran only in the development sandbox. "emulator" means supplementary evidence from `tools/evidence/`, never a hardware result.
 - **Commit**: the commit that introduced the native replacement.
 
@@ -18,7 +18,7 @@ This file tracks the move from the Python reference and the C seed to code writt
 |---|---|---|---|---|---|---|
 | Container v1/v2 read and write | `peacock/runtime/artifact.py` | `bootstrap/portable/बीजकोश.सूत्र` | `tests/native/artifact.सूत्र` (byte-identical fixtures) | six targets, run 51895489601 | `e4583be` | done |
 | Container v3 (PBKDF2 stretching, key commitment, per-record AEAD bound to position, name and sequence, Ed25519 signature) | none (new) | `बीजकोश.सूत्र`; format in `docs/security/beej-native.md` | same; 60 rejection cases; independent reference `tests/fixtures/beej/reference.py` | six targets, run 51895489601 | `e4583be`, `ae7d2b1` | done |
-| Artifact CLI | `peacock build --sign/--encrypt`, `peacock run` | `tools/beej.सूत्र` | `beej` session in `tests/native/run.sh` | six targets, run 51895489601 | `e4583be` | done for sealing and opening bytes; build and run are the next row |
+| Artifact CLI | `peacock build --sign/--encrypt`, `peacock run` | `tools/beej.सूत्र` | `beej` session in `tests/native/run.सूत्र` | six targets, run 51895489601 | `e4583be` | done for sealing and opening bytes; build and run are the next row |
 | Build and run of protected source | `peacock build`, `peacock run`, `peacock/runtime/artifact.py`, `peacock/compiler/pipeline.py` | `सङ्कलक/मयूरः.सूत्र` (`mayura build`, `verify`, `compile`, `run`): compiler and container in one executable, source authenticated and decrypted in memory, local modules sealed with the entry | `mayura` session in `run.sh`: 3-module build, 11 refusals, compile, run with exit status, no temporary file left | six targets, run 51921758072 (`run` executed on the four Linux and macOS targets; refused as designed on the two Windows targets) | `ca98281`, `19d9ff4`, `c62ae96` | `run` works on the Windows targets too (CreateProcessW path in `प्रक्रिया.धावनम्`; executed on all six targets in run 51964388612). The `peacock` command is still Python. Artifacts from `peacock build` hold compiled JSON and are refused (PE5017) |
 | Migration of version 1 and 2 artifacts | — | `beej migrate`: authenticate, then re-seal as version 3 without writing the payload; encryption never dropped silently | `run.sh` (v1 fixture migrated, signed, reopened, payload equal; encrypted v2 without a new passphrase refused) | six targets, run 51921758072 | `ca98281` | done for the container. A migrated legacy payload is still compiled JSON and not runnable natively |
 | Key generation, signing, verification | `peacock keygen`, `peacock/security/` | `tools/kunchika.सूत्र` | `kunchika` session in `run.sh` | six targets, run 51895489601 | `a625e2d` | done |
@@ -78,11 +78,11 @@ This file tracks the move from the Python reference and the C seed to code writt
 | 174 original catalogued functions | `peacock/runtime/` | `bootstrap/portable/*.सूत्र` | native registry regression | six targets | earlier | done |
 | Exact rationals, flat tensors, dense networks, resume | `peacock/intelligence/` (part) | `भिन्नाङ्क`, `सङ्ख्यमात्रिका`, `तन्त्रजाल` | `fractions`, `tensor`, `neural_roundtrip`, `resume` | six targets | earlier | partial: see next row |
 | General tensor engine, autodiff, optimizers, layers, attention, checkpoints, training | `peacock/intelligence/` (14 files) | — | — | — | — | open. No gradient-check or convergence test exists for a native general engine |
-| Assistant frequency model | `assistant/train.py` (Python) | `tools/assistant-train.सूत्र` (native; byte-identical output verified against the Python trainer before retirement) | `tests/native/run.sh` assistant-train section: reproduces checked-in `assistant/model.inc` (143 files, 48,168 entries) | Linux x86-64 local; release workflow builds it via `--c-seed` on all three OSes | `4eeeb2f` | training done natively; inference (`assistant/assist.c` suggest/fix/neural modes, `fit.c`, `mcp.c`) still C — open |
+| Assistant frequency model | `assistant/train.py` (Python) | `tools/assistant-train.सूत्र` (native; byte-identical output verified against the Python trainer before retirement) | `tests/native/run.सूत्र` assistant-train section: reproduces checked-in `assistant/model.inc` (143 files, 48,168 entries) | Linux x86-64 local; release workflow builds it via `--c-seed` on all three OSes | `4eeeb2f` | training done natively; inference (`assistant/assist.c` suggest/fix/neural modes, `fit.c`, `mcp.c`) still C — open |
 | 1,153 expanded catalogue commands | `peacock/math/` | — | — | — | — | open: Python reference only |
-| Formatter | `peacock/tools/formatter.py` | embedded `bootstrap/formatter.inc` | `run.sh` | six targets | earlier | done |
+| Formatter | `peacock/tools/formatter.py` | embedded `bootstrap/formatter.inc` | `tests/native/run.सूत्र` | six targets | earlier | done |
 | Debugger, profiler, package manager, linter, build system, language server, notebook | `peacock/tools/`, JavaScript | — | — | — | — | open |
-| Test suite | `tests/**/*.py` (1,018 tests) | `tests/native/run.sh` (17 test programs and the `kunchika`, `beej` and `mayura` sessions) | — | six targets | — | partial: the native runner covers the rows marked done; everything else is tested only through Python. The runner itself is a bash script |
+| Test suite | `tests/**/*.py` (1,018 tests) | `tests/native/run.सूत्र` (17 test programs and the `kunchika`, `beej` and `mayura` sessions) | — | six targets | — | partial: the native runner covers the rows marked done; everything else is tested only through Python. The runner itself is native PEACOCK, seed-built |
 
 ## 7. Continuous integration
 
@@ -112,7 +112,7 @@ These parts of the migration have no native implementation yet. Each needs compi
 | Assistant inference (`assist` suggest/fix/neural, `fit`, MCP server) | native replacement for `assistant/assist.c`, `assistant/fit.c`, `assistant/mcp.c`; training already native (`tools/assistant-train.सूत्र`) |
 | 1,153 expanded catalogue commands | native implementations; today Python only |
 | Debugger, profiler, package manager, linter, build system, language server, notebook, test runner | native tools |
-| Test suite without bash or Python | a native runner; `tests/native/run.sh` is a bash script |
+| Test suite without bash or Python | a native runner; `tests/native/run.सूत्र` is seed-built PEACOCK (retiring the Python suite remains) |
 | Removal of `bootstrap/seed.c`, `peacock/native/*.c`, the C VM and the Python package | everything above |
 | Independent security review of `गूढलेख` and `बीजकोश` | an external reviewer; cannot be done from inside the project |
 | Constant-time evidence on hardware | measurements on physical processors; only emulator traces exist |

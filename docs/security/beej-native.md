@@ -225,7 +225,7 @@ What this buys compared with version 2:
 
 ## Evidence
 
-`tests/native/run.sh` compiles and runs `tests/native/artifact.सूत्र`, an
+`tests/native/run.सूत्र` compiles and runs `tests/native/artifact.सूत्र`, an
 end-to-end `beej` session and an end-to-end `mayura` session (build with local
 modules, refusals, compile, run, stored replay state, migration). The test checks byte equality with the eight
 fixtures, round trips with random salts, an empty payload and a 5000-byte

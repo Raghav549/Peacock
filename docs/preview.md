@@ -16,7 +16,7 @@ The release gates are:
 
 - `tools/independence_audit.सूत्र --check` (built with the checked-in seed compiler)
 - the native compiler builder `tools/native-compiler.सूत्र` (seed-built) with `--from <baseline-compiler>` for fixed-point comparisons
-- `bash tests/native/run.sh <compiler> <test-output-dir> linux-x86_64` for registry, JSON parity, arguments, and neural regressions
+- seed-build `tests/native/run.सूत्र`, then `run <compiler> <test-output-dir> linux-x86_64` for registry, JSON parity, arguments, neural regressions, and the remaining native suites
 - the Python package tests and lint workflow
 - extracted archive replay on each native target
 
