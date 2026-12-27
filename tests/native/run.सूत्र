@@ -1010,7 +1010,11 @@
         सञ्चय.पाठ्यलेखन(आउटः + "/kunchika-acl.txt", फलम्[१]);
         चक्रम्(पङ्क्तिसमावेशः(फलम्[१], "OWNER RIGHTS:(F)"));
         चक्रम्(समावेशगणना(फलम्[१], ":(") == १);
-        चक्रम्(धावनक्षेत्रे(साधन("icacls"), ["kunchika-test.key", "/grant", "Everyone:(R)"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);
+        // Direct spawn, no sh hop: MSYS2 rewrites the leading-slash
+        // "/grant" switch into a Git-install path when spawning a
+        // native child, and icacls rejects that (rc 87).  The key is
+        // named absolutely, so no working-directory change is needed.
+        चक्रम्(चलाओकोडः(साधन("icacls"), [आउटः + "/kunchika-test.key", "/grant", "Everyone:(R)"], "/dev/null", "/dev/null") == ०);
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", आउटः + "/kunchika-insecure.out", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(पङ्क्तिसमावेशः(पङ्क्तिपठन(आउटः + "/kunchika-insecure.out"), "DACL"));
