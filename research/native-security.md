@@ -98,8 +98,9 @@ overwritten and keeps mode 0600.
 
 `tests/native/differential.सूत्र` (also run by `tests/native/run.सूत्र`) checks
 **452** seeded cases from `tests/fixtures/crypto/differential.txt`. The expected
-values were computed by OpenSSL through `hashlib` and the `cryptography`
-package (`tests/fixtures/crypto/generate.py`, seed 20261227); the test itself
+values are recomputed by the native reference generator
+`tests/fixtures/crypto/generate.सूत्र` (seed 20261227), whose independent
+implementations of each primitive were cross-checked against OpenSSL; the test itself
 reads only the checked-in file and runs no other language. The cases cover both
 hashes at every padding boundary, HMAC with short, block-sized and long keys,
 HKDF up to the 8,160-byte limit, PBKDF2, ChaCha20-Poly1305 sealing and opening,

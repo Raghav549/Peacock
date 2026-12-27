@@ -8,9 +8,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **594** (34,575,344 bytes)
-- Python files: **187**
-- PEACOCK `.सूत्र` files: **179**
+- Files scanned: **594** (34,908,427 bytes)
+- Python files: **186**
+- PEACOCK `.सूत्र` files: **180**
 - C/C++ header/source files: **14**
 - Markdown files: **98**
 - JSON data files: **16**
@@ -20,9 +20,9 @@ repository, and `--check` in CI to detect drift.
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
-| `tests_python` | 89 | 14,554 |
+| `tests_python` | 88 | 14,366 |
 | `tools_python` | 2 | 648 |
-| `peacock_sources_total` | 179 | 60,322 |
+| `peacock_sources_total` | 180 | 61,796 |
 | `peacock_sources_portable` | 29 | 13,334 |
 | `peacock_sources_selfhost` | 18 | 5,967 |
 | `peacock_sources_sankalak` | 23 | 13,077 |
@@ -125,14 +125,14 @@ repository, and `--check` in CI to detect drift.
 - Build-system requirements: **['setuptools>=61']**
 - Third-party Python imports found by AST scan: **3**
   - `capstone` in `tools/evidence/elfrun.py`
-  - `cryptography` in `tests/fixtures/crypto/generate.py`, `tools/evidence/wipe_patterns.py`
+  - `cryptography` in `tools/evidence/wipe_patterns.py`
   - `unicorn` in `tools/evidence/elfrun.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (132,889 bytes)
 - सङ्कलक source: **23 files, 13,077 lines**
 
 ## Test inventory (static)
 
-- Test files: **89**; test methods: **1024**
+- Test files: **88**; test methods: **1024**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
