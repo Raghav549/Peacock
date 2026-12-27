@@ -926,9 +926,68 @@ class NativeCliTests(unittest.TestCase):
         r = _run(self.cli, a + ["run", str(src), "--llm-url", "http://x", "--llm-model", "m", "--llm-key-env", "PK_NOPE_VAR"], d)
         self.assertEqual(r.returncode, 2)
         self.assertIn("LLM key environment variable 'PK_NOPE_VAR' is not set", r.stderr)
-        r = _run(self.cli, a + ["run", str(src), "--present", "x"], d)
+        r = _run(self.cli, a + ["run", str(src), "--serve", "8000"], d)
         self.assertEqual(r.returncode, 2)
-        self.assertIn("run --present is not yet available in the native CLI", r.stderr)
+        self.assertIn("run --serve is not yet available in the native CLI", r.stderr)
+
+    # -- run --present static web backend (slice 18) ---------------------------
+    def test_run_present_static_web(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        a = self.backend_args()
+        # zero presented frames: only manifest.json (frames: []), like Python
+        hello = d / "hi.सूत्र"
+        hello.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        ndir, pdir = d / "npres", d / "ppres"
+        r = _run(self.cli, a + ["run", str(hello), "--present", str(ndir)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self._python_build(["run", str(hello), "--present", str(pdir)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((ndir / "manifest.json").read_bytes(), (pdir / "manifest.json").read_bytes())
+        self.assertTrue((ndir / "frames").is_dir())
+        self.assertFalse((ndir / "index.html").exists())
+        # two presented frames: manifest + index byte-identical; PNG bytes
+        # are the VM encoder's and differ from the carrier's (documented)
+        pres = d / "pres.सूत्र"
+        pres.write_text(
+            'प्रकरण प्रस्तुतिपरीक्षणम्\n\nउपयोग रङ्ग\nउपयोग चित्र\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार दृश्य;\n'
+            '    स्थापय पट = चित्र.चित्रपट्ट(६४, ४८);\n'
+            '    चित्र.पूरय(पट, रङ्ग.ओकएलसीएच(०.५, ०.१, २५०.०));\n'
+            '    चित्र.प्रदर्शय(पट);\n'
+            '    चित्र.वृत्त(पट, ३२.०, २४.०, १०.०, रङ्ग.ओकएलसीएच(०.८, ०.१, ३०.०));\n'
+            '    चित्र.प्रदर्शय(पट);\n}\n',
+            encoding="utf-8",
+        )
+        ndir, pdir = d / "npres2", d / "ppres2"
+        r = _run(self.cli, a + ["run", str(pres), "--present", str(ndir)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self._python_build(["run", str(pres), "--grant", "दृश्य", "--present", str(pdir)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((ndir / "manifest.json").read_bytes(), (pdir / "manifest.json").read_bytes())
+        self.assertEqual((ndir / "index.html").read_bytes(), (pdir / "index.html").read_bytes())
+        for name in ("frame_0000.png", "frame_0001.png", "latest.png"):
+            self.assertTrue((ndir / "frames" / name).is_file() if name != "latest.png" else (ndir / name).is_file(), name)
+        self.assertEqual((ndir / "latest.png").read_bytes(), (ndir / "frames" / "frame_0001.png").read_bytes())
+        # a saved (not presented) frame still yields an empty manifest
+        save = d / "save.सूत्र"
+        save.write_text(
+            'प्रकरण रक्षणम्\n\nउपयोग रङ्ग\nउपयोग चित्र\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार सञ्चय;\n'
+            '    स्थापय पट = चित्र.चित्रपट्ट(१६, १२);\n'
+            '    चित्र.पूरय(पट, रङ्ग.ओकएलसीएच(०.५, ०.१, २५०.०));\n'
+            '    चित्र.रक्ष(पट, "saved.png");\n}\n',
+            encoding="utf-8",
+        )
+        ndir = d / "npres3"
+        r = _run(self.cli, a + ["run", str(save), "--present", str(ndir)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"frames": []', (ndir / "manifest.json").read_text(encoding="utf-8"))
+        # linger validation matches the carrier's float parse rejection
+        r = _run(self.cli, a + ["run", str(hello), "--present", str(d / "npres4"), "--linger", "abc"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("invalid --linger value: 'abc'", r.stderr)
 
     # -- bin/peacock shim (slice 16) -------------------------------------------
     def test_bin_peacock_grant_spelling(self) -> None:

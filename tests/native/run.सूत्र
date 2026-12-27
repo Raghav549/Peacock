@@ -1273,5 +1273,11 @@
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "run", आउटः + "/cli-junk.बीज"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ३);
 
+    // run --present: zero-frame presentation writes the manifest (slice 18).
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "run", आउटः + "/cli-run.सूत्र", "--present", आउटः + "/cli-pres"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
+    चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
+
     प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }
