@@ -1,1 +1,0 @@
-"""PEACOCK frontend tests."""

@@ -13,7 +13,7 @@
   <a href="https://github.com/Raghav549/Peacock/actions/workflows/native-preview.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/native-preview.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: native regression workflow" /></a>
   <img src="https://img.shields.io/badge/version-0.16.0-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.16.0" />
   <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
-  <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/toolchain-native-b42340?labelColor=b42340" alt="Native toolchain" />
 
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-PPL%201.0-b42340?labelColor=b42340" alt="PEACOCK Public License 1.0" /></a>
   <a href="https://github.com/Raghav549/Peacock/releases/latest"><img src="https://img.shields.io/github/v/release/Raghav549/Peacock?label=release&amp;labelColor=b42340&amp;color=b42340" alt="Latest release" /></a>
@@ -174,16 +174,13 @@ The solid coral mark is `#ff485a`; blush and white are the presentation surfaces
 ```bash
 git clone https://github.com/Raghav549/Peacock.git
 cd Peacock
-python3 --version          # requires Python 3.11+
-./bin/peacock version      # native driver (builds automatically on first use; Python not required)
+${CC:-cc} --version        # a C compiler for the bootstrap seed + mayura VM
+./bin/peacock version      # native driver (builds automatically on first use)
 ```
 
-Or install the package into your environment:
-
-```bash
-pip install git+https://github.com/Raghav549/Peacock.git
-peacock version
-```
+There is no Python package to install: the toolchain is the native driver
+(`tools/peacock.सूत्र`) over sankalak + the mayura VM, built from the
+checked-in seed in `bootstrap/`.
 
 ### Hello, world
 
@@ -211,7 +208,7 @@ Run it:
 ./bin/peacock run examples/xor.सूत्र --grant गणना   # train a neural net
 ./bin/peacock run examples/aurora.सूत्र --grant सञ्चय  # render a PNG
 ./bin/peacock check examples/vyakarana.सूत्र     # Sanskrit grammar engine
-python -m pytest                               # current regression suite (requires pytest)
+./bin/peacock test                             # native regression suite
 ```
 
 > **Grants.** PEACOCK is capability-sandboxed. `--grant गणना` (compute),
@@ -380,7 +377,7 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 
 **Correctness evidence (same day):**
 
-- Use [Actions](https://github.com/Raghav549/Peacock/actions) for per-commit verification and `python -m pytest -ra` for local skip reasons.
+- Use [Actions](https://github.com/Raghav549/Peacock/actions) for per-commit verification and `./bin/peacock test` for the local native regression suite.
 - `./bin/peacock fuzz --iterations 200 --seed 1` → lexer/parser/artifact/model: **0 crashes**
 - Autodiff vs closed-form gradient: **max abs difference 0.0** (`examples/tensors.सूत्र`)
 - All **24 examples** pass `./bin/peacock check`

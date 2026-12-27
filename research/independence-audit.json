@@ -30,24 +30,22 @@
       "lines": 658
     },
     "reference_python_compiler_runtime_frontend": {
-      "files": 95,
-      "lines": 30190
+      "files": 0,
+      "lines": 0
     },
     "tests_python": {
-      "files": 88,
-      "lines": 15988
+      "files": 0,
+      "lines": 0
     },
     "tools_python": {
       "files": 2,
       "lines": 648
     }
   },
-  "bytes_total": 41411221,
+  "bytes_total": 39311865,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
-    "pyproject_build_requires": [
-      "setuptools>=61"
-    ],
+    "pyproject_build_requires": [],
     "pyproject_runtime_dependencies": [],
     "sankalak_native_seed_bytes": 136101,
     "sankalak_native_seed_present": true,
@@ -119,7 +117,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1321698,
+      "bytes": 1324281,
       "files": 98
     },
     ".plist": {
@@ -135,8 +133,8 @@
       "files": 3
     },
     ".py": {
-      "bytes": 2119482,
-      "files": 186
+      "bytes": 27583,
+      "files": 2
     },
     ".sh": {
       "bytes": 15533,
@@ -150,16 +148,12 @@
       "bytes": 2945,
       "files": 1
     },
-    ".toml": {
-      "bytes": 2007,
-      "files": 1
-    },
     ".tsv": {
       "bytes": 15714513,
       "files": 1
     },
     ".txt": {
-      "bytes": 248566,
+      "bytes": 240533,
       "files": 6
     },
     ".xml": {
@@ -179,10 +173,10 @@
       "files": 182
     }
   },
-  "files_total": 595,
+  "files_total": 410,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
-    "documented_natives": 1327,
+    "documented_natives": 1153,
     "expanded_catalog_commands": 1153,
     "expanded_families": {
       "factorials": 149,
@@ -193,27 +187,12 @@
     },
     "missing_docs": [],
     "namespaces": {
-      "(global)": 10,
-      "agent": 10,
       "anka": 897,
-      "colour": 20,
-      "fs": 3,
-      "gpu": 6,
-      "graphics": 11,
-      "math": 17,
-      "motion": 2,
-      "nn": 15,
-      "process": 1,
-      "scene3d": 11,
-      "server": 5,
-      "tarka": 256,
-      "text": 9,
-      "ui": 21,
-      "vyakarana": 33
+      "tarka": 256
     },
-    "natives_total": 1327,
-    "original_catalog_natives": 174,
-    "signatures_total": 1330
+    "natives_total": 1153,
+    "original_catalog_natives": 0,
+    "signatures_total": 1153
   },
   "portable_library": {
     "embedded_module_count": 25,
@@ -310,7 +289,7 @@
         "tools/evidence/elfrun.py"
       ]
     },
-    "total_import_statements": 1251
+    "total_import_statements": 19
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,
@@ -396,18 +375,10 @@
     "unique_sanskrit_definitions": 2185
   },
   "tests_static": {
-    "skip_gate_markers": {
-      "CC": 7,
-      "DISPLAY": 2,
-      "LINUX_X86_64": 13,
-      "cc": 2,
-      "opencl": 2,
-      "pwsh": 1,
-      "win32": 1
-    },
-    "static_skip_decorators": 28,
-    "test_files": 88,
-    "test_methods": 1089
+    "skip_gate_markers": {},
+    "static_skip_decorators": 0,
+    "test_files": 0,
+    "test_methods": 0
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

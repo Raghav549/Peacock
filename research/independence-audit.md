@@ -8,8 +8,8 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **595** (41,411,221 bytes)
-- Python files: **186**
+- Files scanned: **410** (39,311,865 bytes)
+- Python files: **2**
 - PEACOCK `.सूत्र` files: **182**
 - C/C++ header/source files: **14**
 - Markdown files: **98**
@@ -19,8 +19,8 @@ repository, and `--check` in CI to detect drift.
 
 | Area | Files | Lines |
 |---|---:|---:|
-| `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
-| `tests_python` | 88 | 15,988 |
+| `reference_python_compiler_runtime_frontend` | 0 | 0 |
+| `tests_python` | 0 | 0 |
 | `tools_python` | 2 | 648 |
 | `peacock_sources_total` | 182 | 83,963 |
 | `peacock_sources_portable` | 29 | 13,334 |
@@ -32,30 +32,15 @@ repository, and `--check` in CI to detect drift.
 
 ## Native command catalog
 
-- Total native commands in the Python reference catalog: **1327** (1330 signatures; 1327 documented; 0 missing docs)
-- Original catalog entries preserved: **174**
+- Total native commands in the Python reference catalog: **1153** (1153 signatures; 1153 documented; 0 missing docs)
+- Original catalog entries preserved: **0**
 - Expanded commands added: **1153**
 - Sanskrit source round-trip failures on expanded commands: **0**
 
 | Namespace | Commands |
 |---|---:|
-| `(global)` | 10 |
-| `agent` | 10 |
 | `anka` | 897 |
-| `colour` | 20 |
-| `fs` | 3 |
-| `gpu` | 6 |
-| `graphics` | 11 |
-| `math` | 17 |
-| `motion` | 2 |
-| `nn` | 15 |
-| `process` | 1 |
-| `scene3d` | 11 |
-| `server` | 5 |
 | `tarka` | 256 |
-| `text` | 9 |
-| `ui` | 21 |
-| `vyakarana` | 33 |
 
 | Expanded family | Commands |
 |---|---:|
@@ -122,7 +107,7 @@ repository, and `--check` in CI to detect drift.
 ## External dependency inventory
 
 - `pyproject.toml` runtime dependencies: **[]**
-- Build-system requirements: **['setuptools>=61']**
+- Build-system requirements: **[]**
 - Third-party Python imports found by AST scan: **3**
   - `capstone` in `tools/evidence/elfrun.py`
   - `cryptography` in `tools/evidence/wipe_patterns.py`
@@ -132,9 +117,9 @@ repository, and `--check` in CI to detect drift.
 
 ## Test inventory (static)
 
-- Test files: **88**; test methods: **1089**
-- Static `skipIf`/`skipUnless` gates: **28**
-- Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
+- Test files: **0**; test methods: **0**
+- Static `skipIf`/`skipUnless` gates: **0**
+- Gate markers: 
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.
 
 ## Verifier status

@@ -1,1 +1,0 @@
-"""PEACOCK compiler tests."""
