@@ -708,6 +708,106 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("PKB 1", r.stdout)
 
+    # -- build --sign/--encrypt (slice 13) ----------------------------------
+    def _fixed_keyfile(self, d: Path) -> Path:
+        from peacock.security import ed25519
+        from peacock.security.keyfile import keyid_for
+
+        seed = bytes(range(32))
+        public = ed25519.public_key(seed)
+        doc = {
+            "type": "peacock-ed25519-v1",
+            "keyid": keyid_for(public),
+            "public": public.hex(),
+            "private": seed.hex(),
+        }
+        key = d / "test.key"
+        key.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+        key.chmod(0o600)
+        return key
+
+    def _run_env(self, binary, args, cwd, extra):
+        env = dict(os.environ, **extra)
+        return subprocess.run(
+            [str(binary), *args], cwd=str(cwd), env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120,
+        )
+
+    def _python_build(self, args, cwd, extra=None):
+        env = dict(os.environ, PYTHONPATH=str(ROOT), **(extra or {}))
+        return subprocess.run(
+            [sys.executable, "-m", "peacock.cli", *args], cwd=str(cwd), env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120,
+        )
+
+    def test_build_sign_encrypt_parity(self) -> None:
+        d = self.workdir()
+        src_text = 'प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n'
+        nat = d / "nat"; nat.mkdir()
+        py = d / "py"; py.mkdir()
+        (nat / "hi.सूत्र").write_text(src_text, encoding="utf-8")
+        (py / "hi.सूत्र").write_text(src_text, encoding="utf-8")
+        key = self._fixed_keyfile(d)
+        passphrase = {"PKPASS": "गुप्तवाक्यांशः १२३"}
+        cases = [
+            (["--sign", str(key)], {}),
+            (["--encrypt", "--passphrase-env", "PKPASS"], passphrase),
+            (["--sign", str(key), "--encrypt", "--passphrase-env", "PKPASS"], passphrase),
+            (["--sign", str(key), "--no-opt"], {}),
+        ]
+        for extra_args, extra_env in cases:
+            n = self._run_env(self.cli, ["build", "hi.सूत्र", *extra_args, "-o", "out.बीज"], nat, extra_env)
+            self.assertEqual(n.returncode, 0, n.stderr)
+            p = self._python_build(["build", "hi.सूत्र", *extra_args, "-o", "out.बीज"], py, extra_env)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(n.stdout, p.stdout, extra_args)
+            self.assertEqual((nat / "out.बीज").read_bytes(), (py / "out.बीज").read_bytes(), extra_args)
+
+    def test_build_signed_artifact_loads_in_python(self) -> None:
+        from peacock.runtime.artifact import image_from_bytes
+        from peacock.security import ed25519
+
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        key = self._fixed_keyfile(d)
+        env = {"PKPASS": "गुप्तवाक्यांशः १२३"}
+        r = self._run_env(
+            self.cli,
+            ["build", str(src), "--sign", str(key), "--encrypt", "--passphrase-env", "PKPASS", "-o", str(d / "sealed.बीज")],
+            d, env,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        image = image_from_bytes(
+            (d / "sealed.बीज").read_bytes(),
+            passphrase="गुप्तवाक्यांशः १२३".encode("utf-8"),
+            verify_public=ed25519.public_key(bytes(range(32))),
+            require_signature=True,
+        )
+        self.assertEqual(image["module"], "नमस्ते")
+        self.assertEqual(list(image["functions"]), ["main"])
+
+    def test_build_crypto_errors(self) -> None:
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        r = _run(self.cli, ["build", str(src), "--encrypt"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--encrypt requires --passphrase-env VAR", r.stderr)
+        r = _run(self.cli, ["build", str(src), "--passphrase-env", "PKPASS"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--passphrase-env requires --encrypt", r.stderr)
+        r = _run(self.cli, ["build", str(src), "--encrypt", "--passphrase-env", "PK_NOPE_VAR"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("environment variable 'PK_NOPE_VAR' is not set or empty", r.stderr)
+        missing = d / "missing.key"
+        r = _run(self.cli, ["build", str(src), "--sign", str(missing)], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn(f"cannot read keyfile {missing}: [Errno 2] No such file or directory: '{missing}'", r.stderr)
+        r = _run(self.cli, ["build", str(src), "--sign"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--sign requires a value", r.stderr)
+
     def test_fmt_and_lint(self) -> None:
         if not self.have_backends:
             self.skipTest("build/native backends absent (run make verify)")
