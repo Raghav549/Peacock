@@ -829,6 +829,107 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("lint ok:", r.stdout)
 
+    # -- run .बीज validation, --json, --report (slice 17) ----------------------
+    def _other_keyfile(self, d: Path) -> Path:
+        from peacock.security import ed25519
+        from peacock.security.keyfile import keyid_for
+
+        seed = bytes(range(32, 64))
+        public = ed25519.public_key(seed)
+        doc = {
+            "type": "peacock-ed25519-v1",
+            "keyid": keyid_for(public),
+            "public": public.hex(),
+            "private": seed.hex(),
+        }
+        key = d / "other.key"
+        key.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+        key.chmod(0o600)
+        return key
+
+    def test_run_beej_validation_parity(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        key = self._fixed_keyfile(d)
+        other = self._other_keyfile(d)
+        sealed = d / "sealed.बीज"
+        enc = d / "enc.बीज"
+        env = {"PKPASS": "गुप्तवाक्यांशः १२३"}
+        for out, extra in ((sealed, ["--sign", str(key)]), (enc, ["--encrypt", "--passphrase-env", "PKPASS"])):
+            r = self._run_env(self.cli, ["build", str(src), *extra, "-o", str(out)], d, env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+        def both(args, extra=None):
+            nr = self._run_env(self.cli, self.backend_args() + ["run", *args], d, extra or {})
+            pr = self._python_build(["run", *args], d, extra)
+            self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr), args)
+
+        both([str(sealed), "--trust-root", str(other)])
+        both([str(enc)])
+        both([str(enc), "--passphrase-env", "PKPASS"], {"PKPASS": "wrong"})
+        both([str(enc), "--passphrase-env", "PK_NOPE_VAR"])
+        both([str(src), "--trust-root", str(key)])
+        both([str(src), "--passphrase-env", "PKPASS"], env)
+        both([str(sealed), "--trust-root", str(d / "missing.key")])
+        junk = d / "junk.बीज"
+        junk.write_bytes(b"not an artifact at all........")
+        both([str(junk)])
+        # valid artifacts pass native validation; execution is pending
+        for args, extra in (([str(sealed), "--trust-root", str(key)], {}),
+                            ([str(enc), "--passphrase-env", "PKPASS"], env)):
+            r = self._run_env(self.cli, self.backend_args() + ["run", *args], d, extra)
+            self.assertEqual(r.returncode, 2, args)
+            self.assertIn("cannot execute them yet", r.stderr)
+
+    def test_run_json_and_report(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    अधिकार सञ्चय;\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        a = self.backend_args()
+        r = _run(self.cli, a + ["run", str(src), "--json", "--capability", "सञ्चय,गणना"], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        payload = json.loads(r.stdout)
+        self.assertEqual(payload["ok"], True)
+        self.assertEqual(payload["output"], "नमस्ते\n")
+        self.assertEqual(payload["grants"], ["compute", "fs"])
+        self.assertEqual(payload["frames_presented"], 0)
+        self.assertEqual(payload["ui_presented"], 0)
+        self.assertEqual(payload["steps"], 0)
+        self.assertEqual(payload["compiler"], {})
+        r = _run(self.cli, a + ["run", str(src), "--report", str(d / "rep.json")], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("नमस्ते", r.stdout)
+        self.assertIn("warning: --report requested but the program produced no training report", r.stderr)
+        self.assertFalse((d / "rep.json").exists())
+
+    def test_run_flag_validation(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "hi.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        a = self.backend_args()
+        r = _run(self.cli, a + ["run", str(src), "--present", "x", "--serve", "8000"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--present, --serve, --ui-serve and --window are mutually exclusive; choose one backend", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--llm-url", "http://x"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--llm-url and --llm-model must be supplied together", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--llm-key-env", "PK_NOPE_VAR"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--llm-key-env requires --llm-url and --llm-model", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--llm-url", "http://x", "--llm-model", "m", "--llm-key-env", "PK_NOPE_VAR"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("LLM key environment variable 'PK_NOPE_VAR' is not set", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--present", "x"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("run --present is not yet available in the native CLI", r.stderr)
+
     # -- bin/peacock shim (slice 16) -------------------------------------------
     def test_bin_peacock_grant_spelling(self) -> None:
         if not self.have_backends:
