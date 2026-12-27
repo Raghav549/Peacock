@@ -829,6 +829,45 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("lint ok:", r.stdout)
 
+    # -- lint --json (slice 14) ----------------------------------------------
+    def test_lint_json_parity(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        cases = {
+            "clean": 'प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n',
+            "messy": 'प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\nमुद्रय( "नमस्ते" );\n}\n',
+            "warn": 'प्रकरण परीक्षणम्\n\nकार्य मुख्य() -> एकक {\n    स्थापय क = १;\n    मुद्रय("अस्ति");\n}\n',
+            "typeerr": 'प्रकरण परीक्षणम्\n\nकार्य मुख्य() -> एकक {\n    स्थापय क = १ + "क";\n    मुद्रय(पाठ्यीकरण(क));\n}\n',
+        }
+        for name, text in cases.items():
+            src = d / f"{name}.सूत्र"
+            src.write_text(text, encoding="utf-8")
+            a = self.backend_args()
+            nat = _run(self.cli, a + ["lint", "--json", str(src)], d)
+            py = self._python_cli(["lint", "--json", str(src)], d)
+            self.assertEqual(nat.returncode, py.returncode, (name, nat.stderr, py.stderr))
+            npayload = json.loads(nat.stdout)
+            ppayload = json.loads(py.stdout)
+            self.assertEqual(npayload["check_ok"], ppayload["check_ok"], name)
+            self.assertEqual(npayload["diagnostics"], ppayload["diagnostics"], name)
+            self.assertEqual(nat.stdout.endswith("\n"), py.stdout.endswith("\n"), name)
+            if name != "typeerr":
+                # fmt_ok follows the mayura formatter natively; the
+                # Python formatter disagrees on the type-error source
+                # (formatter unification is a later slice).
+                self.assertEqual(npayload["fmt_ok"], ppayload["fmt_ok"], name)
+                self.assertEqual(nat.stdout, py.stdout, name)
+
+    def test_lint_json_errors(self) -> None:
+        r = _run(self.cli, ["lint", "--json"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("lint requires a .सूत्र file", r.stderr)
+        r = _run(self.cli, ["lint", "--json", "missing.सूत्र"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[Errno 2] No such file or directory", r.stderr)
+        self.assertEqual(r.stdout, "")
+
     # -- colour parity with the Python driver -------------------------------
     def _python_cli(self, args: list[str], cwd: Path) -> subprocess.CompletedProcess:
         env = dict(os.environ, PYTHONPATH=str(ROOT))
