@@ -84,9 +84,92 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["doc", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["debug", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
         self.assertIn("not yet available in the native CLI", r.stderr)
+
+    # -- doc -------------------------------------------------------------
+    def test_doc_hello(self) -> None:
+        r = _run(self.cli, ["doc", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            f"# hello\n\nSource: `{HELLO}`\n\nप्रकरण: `अभिवादनम्`\n\n## कार्य `मुख्य() -> एकक`\n\n",
+        )
+
+    def test_doc_rich(self) -> None:
+        src_text = (
+            "प्रकरण परीक्षणम्\n\nसंघटन बिन्दुः {\n    क्ष: पूर्णाङ्क,\n"
+            "    य: पूर्णाङ्क\n}\n\nप्रतिमान मप्रतिमान {\n"
+            "    निवेश क्ष: पूर्णाङ्क\n    निर्गम य: पूर्णाङ्क\n    क्रम {\n"
+            "    }\n}\n\nअभ्यास माभ्यास {\n    नाम: \"त\";\n}\n\n"
+            "उपयोग सञ्चय रूपेण सञ्च;\nउपयोग पाठ्यीकरणक;\n"
+            "उपयोग सूक्ष्माङ्क.परिशिष्ट रूपेण परिशिष्ट;\n\n"
+            "कार्य योग(a: पूर्णाङ्क, b: सूची<पूर्णाङ्क>, "
+            "c: अक्षरमाला, d: सूची<सूची<पूर्णाङ्क>>) -> पूर्णाङ्क {\n"
+            "    अधिकार सञ्चय;\n"
+            "    प्रत्यानय a;\n}\n\n"
+            "कार्य प्रकारद्वय(x: कार्य(पूर्णाङ्क) -> पूर्णाङ्क) -> एकक {\n"
+            "    मुद्रय(१);\n}\n\n"
+            "कार्य टेन्सरप्रकार(x: आयाम<दशमलव, [३, ४]>, "
+            "y: आयाम<पूर्णाङ्क>) -> एकक {\n    मुद्रय(१);\n}\n"
+        )
+        work = self.workdir()
+        f = work / "richdoc.सूत्र"
+        f.write_text(src_text, encoding="utf-8")
+        r = _run(self.cli, ["doc", str(f)], work)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            "# richdoc\n"
+            "\n"
+            f"Source: `{f}`\n"
+            "\n"
+            "प्रकरण: `परीक्षणम्`\n"
+            "\n"
+            "- उपयोग `सञ्चय रूपेण सञ्च`\n"
+            "- उपयोग `पाठ्यीकरणक`\n"
+            "- उपयोग `सूक्ष्माङ्क.परिशिष्ट रूपेण परिशिष्ट`\n"
+            "\n"
+            "## कार्य `योग(a: पूर्णाङ्क, b: सूची<पूर्णाङ्क>, "
+            "c: अक्षरमाला, d: सूची<सूची<पूर्णाङ्क>>) -> पूर्णाङ्क`\n"
+            "\n"
+            "अधिकार: सञ्चय\n"
+            "\n"
+            "## कार्य `प्रकारद्वय(x: कार्य(पूर्णाङ्क) -> पूर्णाङ्क) -> एकक`\n"
+            "\n"
+            "## कार्य `टेन्सरप्रकार(x: आयाम<दशमलव, [3, 4]>, "
+            "y: आयाम<पूर्णाङ्क>) -> एकक`\n"
+            "\n"
+            "## संघटन `बिन्दुः`\n"
+            "- `क्ष: पूर्णाङ्क`\n"
+            "- `य: पूर्णाङ्क`\n"
+            "\n"
+            "## प्रतिमान `मप्रतिमान`\n"
+            "\n"
+            "## अभ्यास `माभ्यास`\n"
+            "\n",
+        )
+
+    def test_doc_output_file(self) -> None:
+        work = self.workdir()
+        out = work / "doc.md"
+        r = _run(self.cli, ["doc", str(HELLO), "-o", str(out)], work)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, f"wrote {out}\n")
+        self.assertEqual(
+            out.read_text(encoding="utf-8"),
+            f"# hello\n\nSource: `{HELLO}`\n\nप्रकरण: `अभिवादनम्`\n\n## कार्य `मुख्य() -> एकक`\n",
+        )
+
+    def test_doc_errors(self) -> None:
+        r = _run(self.cli, ["doc"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        r = _run(self.cli, ["doc", str(self.workdir() / "ghost.सूत्र")], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[Errno 2]", r.stderr)
+        r = _run(self.cli, ["doc", str(HELLO), "extra"], self.workdir())
+        self.assertEqual(r.returncode, 2)
 
     # -- audit -----------------------------------------------------------
     def test_audit_hello(self) -> None:
