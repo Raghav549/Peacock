@@ -42,7 +42,7 @@
       "lines": 648
     }
   },
-  "bytes_total": 39334604,
+  "bytes_total": 39335786,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [],
@@ -117,7 +117,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1336952,
+      "bytes": 1338591,
       "files": 98
     },
     ".plist": {
@@ -149,7 +149,7 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 15721917,
+      "bytes": 15721353,
       "files": 1
     },
     ".txt": {
@@ -169,7 +169,7 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 9348851,
+      "bytes": 9348958,
       "files": 182
     }
   },
