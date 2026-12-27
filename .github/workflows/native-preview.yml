@@ -119,12 +119,9 @@ jobs:
           path: |
             Peacock-*.zip
             Peacock-*.json
-  tagged-python:
-    if: github.ref_type == 'tag'
-    uses: ./.github/workflows/python-package.yml
   publish:
     if: github.ref_type == 'tag'
-    needs: [test, tagged-python]
+    needs: [test]
     permissions:
       contents: write
     runs-on: ubuntu-latest

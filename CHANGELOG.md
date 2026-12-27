@@ -2,6 +2,8 @@
 
 ## Unreleased — 2026-12-25
 
+- `.github/workflows/python-package.yml` retired: the flake8+pytest workflow is deleted, and `native-preview.yml`'s tag gate `tagged-python` goes with it (`publish` now needs only the native `test` matrix, which builds the toolchain and runs the native regression suite on Linux, macOS and Windows). The Python unittest suite still runs locally during the migration; CI is native.
+
 - `tests/fixtures/beej/reference.py` replaced by the native `tests/fixtures/beej/generate.सूत्र` (seed-built): the independent generator of the ten checked-in `.बीज` fixtures (payload.json, source.txt and the v1/v2/v3 binaries) now recomputes them natively — the legacy v1/v2 artifact layout and the v3 specification (PBKDF2-HMAC-SHA256, HKDF labels, per-record ChaCha20-Poly1305, trailing SHA-256, optional PKSIG1/PKSIG3 Ed25519 signatures) over the same independently written crypto primitives as the crypto fixture generator, still sharing no code with the `बीजकोश` library under test. All ten outputs (and the printed digest lines) are byte-identical to the Python generator's; regenerate by seed-building `generate.सूत्र` and passing the fixtures directory.
 
 - `bootstrap/Makefile`'s `tools` target and `bootstrap/build.ps1` no longer build the retired C assistant (`assist.c`/`mcp.c`/`fit.c`/cJSON, deleted earlier): both now step the sanctioned bootstrap route (C seed → `peacockc` → stage0 → stage1 sankalak), build the native `tools/assistant-pack.सूत्र` and produce `peacock-sahayak` from `सङ्कलक/सहायक.सूत्र` with its embedded model data; `make -f bootstrap/Makefile tools` builds end to end and the VS Code editor handler tests pass against the result.

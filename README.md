@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Raghav549/Peacock/actions/workflows/python-package.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/python-package.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: regression workflow" /></a>
+  <a href="https://github.com/Raghav549/Peacock/actions/workflows/native-preview.yml"><img src="https://img.shields.io/github/actions/workflow/status/Raghav549/Peacock/native-preview.yml?branch=main&amp;label=CI&amp;labelColor=b42340&amp;color=b42340" alt="CI: native regression workflow" /></a>
   <img src="https://img.shields.io/badge/version-0.16.0-b42340?labelColor=b42340&amp;logoColor=white" alt="Version 0.16.0" />
   <img src="https://img.shields.io/badge/language-0.4-b42340?labelColor=b42340" alt="Language version 0.4" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-b42340?labelColor=b42340&amp;logo=python&amp;logoColor=white" alt="Python 3.11+" />
@@ -410,8 +410,8 @@ CPython 3.11.2, Linux x86_64, 2 CPUs / 3.8 GiB RAM. Raw report:
 for f in examples/*.सूत्र; do ./bin/peacock check "$f" || exit 1; done
 ```
 
-CI runs flake8 + pytest on every push — see
-[.github/workflows/python-package.yml](.github/workflows/python-package.yml).
+CI builds the native toolchain and runs the native regression suite on every
+push — see [.github/workflows/native-preview.yml](.github/workflows/native-preview.yml).
 
 Contributions welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) (evidence-first rules —
 spec, tests, diagnostics, docs and status must agree), and open a design issue before
