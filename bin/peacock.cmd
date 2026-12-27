@@ -41,5 +41,12 @@ for %%A in (%*) do (
 if "!ARGS!"=="--sankalak" (set "HASSANK=1")
 echo !ARGS! | findstr /C:"--sankalak" >nul || set "ARGS= "--sankalak" "%ROOT%\build\native\sankalak.exe"!ARGS!"
 echo !ARGS! | findstr /C:"--vm" >nul || set "ARGS= "--vm" "%ROOT%\build\native\peacockvm.exe"!ARGS!"
+rem The runtime enables loopback servers only with --listen in argv.
+set "SERVING="
+for %%A in (%*) do (
+    if /I "%%~A"=="--serve" set "SERVING=1"
+    if /I "%%~A"=="--ui-serve" set "SERVING=1"
+)
+if defined SERVING set "ARGS= "--listen"!ARGS!"
 "%BIN%" !ARGS!
 exit /b %ERRORLEVEL%

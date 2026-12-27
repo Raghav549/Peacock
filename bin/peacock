@@ -65,4 +65,19 @@ fi
 if [ "$have_vm" = false ]; then
     set -- --vm "$ROOT/build/native/peacockvm" "$@"
 fi
+# The compiled runtime only enables its loopback server natives when
+# --listen is present in argv (the driver consumes and discards the
+# token); the run-command --serve/--ui-serve backends need it.
+if [ "$cmd" = "run" ]; then
+    serving=false
+    for a in "$@"; do
+        if [ "$a" = "--" ]; then break; fi
+        case "$a" in
+            --serve|--ui-serve|--serve=*|--ui-serve=*) serving=true ;;
+        esac
+    done
+    if [ "$serving" = true ]; then
+        set -- --listen "$@"
+    fi
+fi
 exec "$BIN" "$@"

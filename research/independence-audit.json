@@ -3,7 +3,7 @@
   "areas": {
     "c_and_h_sources": {
       "files": 14,
-      "lines": 8110
+      "lines": 8123
     },
     "peacock_sources_examples": {
       "files": 33,
@@ -15,7 +15,7 @@
     },
     "peacock_sources_sankalak": {
       "files": 23,
-      "lines": 13077
+      "lines": 13087
     },
     "peacock_sources_selfhost": {
       "files": 18,
@@ -23,7 +23,7 @@
     },
     "peacock_sources_total": {
       "files": 182,
-      "lines": 80325
+      "lines": 81621
     },
     "peacock_sources_website": {
       "files": 2,
@@ -35,24 +35,24 @@
     },
     "tests_python": {
       "files": 88,
-      "lines": 15575
+      "lines": 15802
     },
     "tools_python": {
       "files": 2,
       "lines": 648
     }
   },
-  "bytes_total": 40248758,
+  "bytes_total": 40629070,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [
       "setuptools>=61"
     ],
     "pyproject_runtime_dependencies": [],
-    "sankalak_native_seed_bytes": 132889,
+    "sankalak_native_seed_bytes": 136101,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 23,
-    "sankalak_source_lines": 13077
+    "sankalak_source_lines": 13087
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -63,7 +63,7 @@
   ],
   "extensions": {
     "(none)": {
-      "bytes": 47146,
+      "bytes": 47645,
       "files": 7
     },
     ".beej": {
@@ -75,11 +75,11 @@
       "files": 1
     },
     ".c/.h": {
-      "bytes": 171979,
+      "bytes": 172503,
       "files": 14
     },
     ".cmd": {
-      "bytes": 1600,
+      "bytes": 1846,
       "files": 1
     },
     ".gif": {
@@ -91,7 +91,7 @@
       "files": 3
     },
     ".gz": {
-      "bytes": 132889,
+      "bytes": 136101,
       "files": 1
     },
     ".html": {
@@ -99,7 +99,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 4917991,
+      "bytes": 4917973,
       "files": 7
     },
     ".java": {
@@ -119,7 +119,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1298618,
+      "bytes": 1305061,
       "files": 98
     },
     ".plist": {
@@ -135,7 +135,7 @@
       "files": 3
     },
     ".py": {
-      "bytes": 2092579,
+      "bytes": 2106432,
       "files": 186
     },
     ".sh": {
@@ -155,7 +155,7 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 14953518,
+      "bytes": 15193307,
       "files": 1
     },
     ".txt": {
@@ -175,7 +175,7 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 8997298,
+      "bytes": 9113062,
       "files": 182
     }
   },
@@ -244,7 +244,7 @@
       "अष्टकक्रम",
       "रूपान्तरकः"
     ],
-    "library_inc_bytes": 2677267,
+    "library_inc_bytes": 2677249,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -310,7 +310,7 @@
         "tools/evidence/elfrun.py"
       ]
     },
-    "total_import_statements": 1247
+    "total_import_statements": 1251
   },
   "sankalak_native_catalog": {
     "all_expanded_families_wired": true,
@@ -407,7 +407,7 @@
     },
     "static_skip_decorators": 28,
     "test_files": 88,
-    "test_methods": 1082
+    "test_methods": 1085
   },
   "verifier_checks": {
     "command_catalog_generator_current": true,

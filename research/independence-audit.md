@@ -8,7 +8,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **595** (40,248,758 bytes)
+- Files scanned: **595** (40,629,070 bytes)
 - Python files: **186**
 - PEACOCK `.सूत्र` files: **182**
 - C/C++ header/source files: **14**
@@ -20,15 +20,15 @@ repository, and `--check` in CI to detect drift.
 | Area | Files | Lines |
 |---|---:|---:|
 | `reference_python_compiler_runtime_frontend` | 95 | 30,190 |
-| `tests_python` | 88 | 15,575 |
+| `tests_python` | 88 | 15,802 |
 | `tools_python` | 2 | 648 |
-| `peacock_sources_total` | 182 | 80,325 |
+| `peacock_sources_total` | 182 | 81,621 |
 | `peacock_sources_portable` | 29 | 13,334 |
 | `peacock_sources_selfhost` | 18 | 6,006 |
-| `peacock_sources_sankalak` | 23 | 13,077 |
+| `peacock_sources_sankalak` | 23 | 13,087 |
 | `peacock_sources_examples` | 33 | 1,087 |
 | `peacock_sources_website` | 2 | 658 |
-| `c_and_h_sources` | 14 | 8,110 |
+| `c_and_h_sources` | 14 | 8,123 |
 
 ## Native command catalog
 
@@ -117,7 +117,7 @@ repository, and `--check` in CI to detect drift.
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,677,267 bytes**
+- `bootstrap/library.inc` size: **2,677,249 bytes**
 
 ## External dependency inventory
 
@@ -127,12 +127,12 @@ repository, and `--check` in CI to detect drift.
   - `capstone` in `tools/evidence/elfrun.py`
   - `cryptography` in `tools/evidence/wipe_patterns.py`
   - `unicorn` in `tools/evidence/elfrun.py`
-- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (132,889 bytes)
-- सङ्कलक source: **23 files, 13,077 lines**
+- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (136,101 bytes)
+- सङ्कलक source: **23 files, 13,087 lines**
 
 ## Test inventory (static)
 
-- Test files: **88**; test methods: **1082**
+- Test files: **88**; test methods: **1085**
 - Static `skipIf`/`skipUnless` gates: **28**
 - Gate markers: `CC`=7, `DISPLAY`=2, `LINUX_X86_64`=13, `cc`=2, `opencl`=2, `pwsh`=1, `win32`=1
 - Actual executed/skipped counts depend on the host (C compiler, OpenCL device, X11 display, PowerShell); they are reported in test runs, not inferred here.

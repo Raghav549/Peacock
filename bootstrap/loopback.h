@@ -49,7 +49,13 @@ static PValue receive_text(int length) {
 
 static PValue loopback(const char *name,int argc,PValue *args) {
     if (!allow_listen) p_fail("PE4002","loopback server requires --listen");
-    if (!strcmp(name,"net.listen") && argc==0 && listener==CLOSED) {
+    if (!strcmp(name,"net.listen") && (argc==0 || argc==1) && listener==CLOSED) {
+        int listen_port=0;
+        if (argc==1) {
+            int64_t want=p_require_int(args[0],"port");
+            if (want<0 || want>65535) p_fail("PE4002","invalid port");
+            listen_port=(int)want;
+        }
 #ifdef _WIN32
         WSADATA data;
         if (WSAStartup(MAKEWORD(2,2),&data)) p_fail("PE4002","Winsock initialization failed");
@@ -58,12 +64,17 @@ static PValue loopback(const char *name,int argc,PValue *args) {
 #endif
         struct sockaddr_in address={0};
         address.sin_family=AF_INET;
+        address.sin_port=htons((uint16_t)listen_port);
         address.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
         AddrSize n=sizeof address;
         listener=socket(AF_INET,SOCK_STREAM,0);
-        if (listener==CLOSED || bind(listener,(struct sockaddr *)&address,n) ||
-            listen(listener,1) || getsockname(listener,(struct sockaddr *)&address,&n))
-            p_fail("PE4002","cannot listen on loopback");
+        if (listener==CLOSED) p_fail("PE4002","cannot listen on loopback");
+        if (bind(listener,(struct sockaddr *)&address,n) || listen(listener,1) ||
+            getsockname(listener,(struct sockaddr *)&address,&n)) {
+            char listen_msg[128];
+            snprintf(listen_msg,sizeof listen_msg,"cannot listen on loopback (errno %d)",errno);
+            p_fail("PE4002",listen_msg);
+        }
         return p_int(ntohs(address.sin_port));
     }
     if (!strcmp(name,"net.accept") && argc==1 && listener!=CLOSED && peer==CLOSED) {

@@ -13,10 +13,14 @@ import gzip
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -926,9 +930,18 @@ class NativeCliTests(unittest.TestCase):
         r = _run(self.cli, a + ["run", str(src), "--llm-url", "http://x", "--llm-model", "m", "--llm-key-env", "PK_NOPE_VAR"], d)
         self.assertEqual(r.returncode, 2)
         self.assertIn("LLM key environment variable 'PK_NOPE_VAR' is not set", r.stderr)
-        r = _run(self.cli, a + ["run", str(src), "--serve", "8000"], d)
+        r = _run(self.cli, ["--listen"] + a + ["run", str(src), "--serve", "abc"], d)
         self.assertEqual(r.returncode, 2)
-        self.assertIn("run --serve is not yet available in the native CLI", r.stderr)
+        self.assertIn("invalid --serve value: 'abc'", r.stderr)
+        r = _run(self.cli, ["--listen"] + a + ["run", str(src), "--serve", "99999"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("cannot serve on 127.0.0.1:99999: bind(): port must be 0-65535", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--llm-url", "ftp://x/v1", "--llm-model", "m"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("LLM base URL must be an http(s) URL without userinfo", r.stderr)
+        r = _run(self.cli, a + ["run", str(src), "--llm-url", "http://example.com/v1", "--llm-model", "m"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("plain HTTP LLM endpoints are limited to loopback; use HTTPS remotely", r.stderr)
 
     # -- run --present static web backend (slice 18) ---------------------------
     def test_run_present_static_web(self) -> None:
@@ -940,7 +953,7 @@ class NativeCliTests(unittest.TestCase):
         hello = d / "hi.सूत्र"
         hello.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
         ndir, pdir = d / "npres", d / "ppres"
-        r = _run(self.cli, a + ["run", str(hello), "--present", str(ndir)], d)
+        r = _run(self.cli, a + ["run", str(hello), "--capability", "दृश्य", "--present", str(ndir)], d)
         self.assertEqual(r.returncode, 0, r.stderr)
         r = self._python_build(["run", str(hello), "--present", str(pdir)], d)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -961,7 +974,7 @@ class NativeCliTests(unittest.TestCase):
             encoding="utf-8",
         )
         ndir, pdir = d / "npres2", d / "ppres2"
-        r = _run(self.cli, a + ["run", str(pres), "--present", str(ndir)], d)
+        r = _run(self.cli, a + ["run", str(pres), "--capability", "दृश्य", "--present", str(ndir)], d)
         self.assertEqual(r.returncode, 0, r.stderr)
         r = self._python_build(["run", str(pres), "--grant", "दृश्य", "--present", str(pdir)], d)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -981,13 +994,227 @@ class NativeCliTests(unittest.TestCase):
             encoding="utf-8",
         )
         ndir = d / "npres3"
-        r = _run(self.cli, a + ["run", str(save), "--present", str(ndir)], d)
+        r = _run(self.cli, a + ["run", str(save), "--capability", "दृश्य", "--present", str(ndir)], d)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('"frames": []', (ndir / "manifest.json").read_text(encoding="utf-8"))
         # linger validation matches the carrier's float parse rejection
         r = _run(self.cli, a + ["run", str(hello), "--present", str(d / "npres4"), "--linger", "abc"], d)
         self.assertEqual(r.returncode, 2)
         self.assertIn("invalid --linger value: 'abc'", r.stderr)
+
+    # -- run --serve/--ui-serve/--window backends (slice 18b) ----------------
+    def _free_port(self) -> int:
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        sock.close()
+        return port
+
+    def _http_get(self, port: int, path: str, timeout: float = 30.0):
+        deadline = time.time() + timeout
+        last = None
+        while time.time() < deadline:
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=3) as resp:
+                    return resp.status, resp.read()
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read()
+            except OSError as exc:
+                last = exc
+                time.sleep(0.2)
+        raise AssertionError(f"GET {path} never answered: {last}")
+
+    def _http_post_event(self, port: int, payload: dict):
+        body = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/event", data=body,
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read()
+
+    def _spawn_server(self, args, cwd):
+        return subprocess.Popen(
+            [str(self.cli), "--listen", *self.backend_args(), *args],
+            cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+
+    def test_run_serve_backend(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        pres = d / "pres.सूत्र"
+        pres.write_text(
+            'प्रकरण प्रस्तुतिपरीक्षणम्\n\nउपयोग रङ्ग\nउपयोग चित्र\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार दृश्य;\n'
+            '    स्थापय पट = चित्र.चित्रपट्ट(६४, ४८);\n'
+            '    चित्र.पूरय(पट, रङ्ग.ओकएलसीएच(०.५, ०.१, २५०.०));\n'
+            '    चित्र.प्रदर्शय(पट);\n'
+            '    चित्र.वृत्त(पट, ३२.०, २४.०, १०.०, रङ्ग.ओकएलसीएच(०.८, ०.१, ३०.०));\n'
+            '    चित्र.प्रदर्शय(पट);\n'
+            '    मुद्रय("presented 2 frames");\n}\n',
+            encoding="utf-8",
+        )
+        # presented frames: manifest/frame/page routes follow the carrier
+        port = self._free_port()
+        proc = self._spawn_server(
+            ["run", str(pres), "--capability", "दृश्य", "--serve", str(port), "--linger", "6"], d)
+        try:
+            status, body = self._http_get(port, "/healthz")
+            self.assertEqual((status, body), (200, b"ok\n"))
+            deadline = time.time() + 30
+            manifest = None
+            while time.time() < deadline:
+                status, body = self._http_get(port, "/manifest.json", timeout=5)
+                manifest = json.loads(body)
+                if manifest["frames_presented"] >= 2:
+                    break
+                time.sleep(0.3)
+            self.assertEqual(manifest["format"], "peacock-server-frame")
+            self.assertEqual(manifest["frames_presented"], 2)
+            self.assertEqual(manifest["latest"], {"sequence": 1, "width": 64, "height": 48})
+            status, body = self._http_get(port, "/frame.png")
+            self.assertEqual(status, 200)
+            # the native transport expands frame bytes to UTF-8 text; the
+            # unexpanded payload is the VM encoder's PNG
+            raw = bytes(ord(ch) for ch in body.decode("utf-8"))
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+            status, body = self._http_get(port, "/")
+            self.assertEqual(status, 200)
+            self.assertIn(b"latest.png", body)
+            status, body = self._http_get(port, "/nope")
+            self.assertEqual((status, body), (404, b"not found\n"))
+        finally:
+            # let the linger expire so the driver's buffered stdout flushes
+            out, _err = proc.communicate(timeout=60)
+        self.assertIn("presented 2 frames", out)
+        # no frames ever: pre-frame routes answer like the carrier
+        hello = d / "hi.सूत्र"
+        hello.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        port = self._free_port()
+        proc = self._spawn_server(
+            ["run", str(hello), "--capability", "दृश्य", "--serve", str(port), "--linger", "8"], d)
+        try:
+            status, body = self._http_get(port, "/")
+            self.assertEqual((status, body), (503, b"no frame presented yet\n"))
+            status, body = self._http_get(port, "/frame.png")
+            self.assertEqual((status, body), (404, b"no frame presented yet\n"))
+            status, body = self._http_get(port, "/manifest.json")
+            self.assertIsNone(json.loads(body)["latest"])
+        finally:
+            proc.communicate(timeout=60)
+
+    def test_run_ui_serve_backend(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        ui = d / "ui.सूत्र"
+        ui.write_text(
+            'प्रकरण उइपरीक्षणम्\n\nउपयोग रङ्ग\nउपयोग दृश्य\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार दृश्य;\n'
+            '    स्थापय पृष्ठ = रङ्ग.षोडशात्("#fff5f6");\n'
+            '    स्थापय अग्र = रङ्ग.षोडशात्("#48202a");\n'
+            '    स्थापय श्वेत = रङ्ग.षोडशात्("#ffffff");\n'
+            '    स्थापय प्रभा = रङ्ग.षोडशात्("#b42340");\n'
+            '    स्थापय रचना = दृश्य.सृज("उइ परीक्षण", ३६०, २४०, पृष्ठ);\n'
+            '    स्थापय पटल = दृश्य.पटल(रचना, ०, १०.०, १०.०, ३४०.०, २२०.०, पृष्ठ);\n'
+            '    स्थापय पाठ्य = दृश्य.पाठ्य(रचना, पटल, "क्लिक: ०", २०.०, १५.०, ३००.०, ६४.०, अग्र, २६.०);\n'
+            '    स्थापय नोदक = दृश्य.नोदक(रचना, पटल, "एकं योजयतु", २०.०, ९५.०, २२०.०, ५६.०, प्रभा, श्वेत);\n'
+            '    दृश्य.बन्धन(रचना, नोदक, "स्पर्श", "वृद्धि");\n'
+            '    दृश्य.प्रदर्शय(रचना);\n'
+            '    स्थापय परिवर्तनीय क = ०;\n'
+            '    यावत् क < ३०००००० { क += १; }\n'
+            '    मुद्रय("UI done");\n}\n',
+            encoding="utf-8",
+        )
+        port = self._free_port()
+        proc = self._spawn_server(
+            ["run", str(ui), "--capability", "दृश्य", "--ui-serve", str(port), "--linger", "3"], d)
+        try:
+            status, body = self._http_get(port, "/")
+            self.assertEqual(status, 200)
+            self.assertIn(b'data-node="3"', body)
+            status, body = self._http_get(port, "/healthz")
+            health = json.loads(body)
+            self.assertTrue(health["ok"])
+            self.assertGreaterEqual(health["revision"], 1)
+            self.assertEqual(health["pending"], 0)
+            status, body = self._http_post_event(port, {"kind": "click", "node": 3, "x": 50, "y": 60})
+            self.assertEqual(status, 202)
+            self.assertEqual(json.loads(body), {"ok": True, "id": 1})
+            status, body = self._http_post_event(port, {"kind": "click", "node": 9})
+            self.assertEqual(status, 400)
+            self.assertIn("unknown UI node 9", body.decode("utf-8"))
+            status, body = self._http_post_event(port, {"kind": "bogus"})
+            self.assertEqual(status, 400)
+            self.assertIn("unsupported UI event kind", body.decode("utf-8"))
+        finally:
+            proc.terminate()
+            proc.wait(timeout=30)
+
+    def test_run_window_and_grant_matrix(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        a = self.backend_args()
+        pres = d / "pres.सूत्र"
+        pres.write_text(
+            'प्रकरण प्रस्तुतिपरीक्षणम्\n\nउपयोग रङ्ग\nउपयोग चित्र\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार दृश्य;\n'
+            '    स्थापय पट = चित्र.चित्रपट्ट(६४, ४८);\n'
+            '    चित्र.पूरय(पट, रङ्ग.ओकएलसीएच(०.५, ०.१, २५०.०));\n'
+            '    चित्र.प्रदर्शय(पट);\n}\n',
+            encoding="utf-8",
+        )
+        banner = "native X11 window will open on first दृश्य.प्रदर्शय"
+        r = _run(self.cli, a + ["run", str(pres), "--window"], d)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn(banner, r.stderr)
+        self.assertIn("PE4001: host has not granted capability 'दृश्य' required by native function 'चित्र.प्रदर्शय'", r.stderr)
+        r = _run(self.cli, a + ["run", str(pres), "--capability", "दृश्य", "--window"], d)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("PE4006: no presentation backend is attached; run with --present DIR or attach one from an embedding host", r.stderr)
+        # grantless --present: backend constructed but PE4001 at first frame
+        pdir = d / "grantless"
+        r = _run(self.cli, a + ["run", str(pres), "--present", str(pdir)], d)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("PE4001: host has not granted capability 'दृश्य'", r.stderr)
+        self.assertIn('"frames": []', (pdir / "manifest.json").read_text(encoding="utf-8"))
+        self.assertFalse((pdir / "index.html").exists())
+        # grantless --serve: banner, then PE4001 at the first frame
+        r = _run(self.cli, ["--listen"] + a + ["run", str(pres), "--serve", "0"], d)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("serving at http://127.0.0.1:", r.stderr)
+        self.assertIn("PE4001: host has not granted capability 'दृश्य'", r.stderr)
+        # serve on a held port fails like the carrier's OSError text
+        held = socket.socket()
+        held.bind(("127.0.0.1", 0))
+        held.listen(1)
+        try:
+            r = _run(self.cli, ["--listen"] + a + ["run", str(pres), "--serve", str(held.getsockname()[1])], d)
+        finally:
+            held.close()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[Errno 98] Address already in use", r.stderr)
+        if os.environ.get("DISPLAY"):
+            self.skipTest("DISPLAY present: window would open")
+        ui = d / "ui.सूत्र"
+        ui.write_text(
+            'प्रकरण उइपरीक्षणम्\n\nउपयोग रङ्ग\nउपयोग दृश्य\n\nकार्य मुख्य() -> एकक {\n'
+            '    अधिकार दृश्य;\n'
+            '    स्थापय पृष्ठ = रङ्ग.षोडशात्("#fff5f6");\n'
+            '    स्थापय रचना = दृश्य.सृज("उइ परीक्षण", ३६०, २४०, पृष्ठ);\n'
+            '    स्थापय पटल = दृश्य.पटल(रचना, ०, १०.०, १०.०, ३४०.०, २२०.०, पृष्ठ);\n'
+            '    दृश्य.प्रदर्शय(रचना);\n}\n',
+            encoding="utf-8",
+        )
+        r = _run(self.cli, a + ["run", str(ui), "--capability", "दृश्य", "--window"], d)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("PE5003: interactive UI backend failed: native windows require a working X11 DISPLAY; no display could be opened", r.stderr)
+
 
     # -- bin/peacock shim (slice 16) -------------------------------------------
     def test_bin_peacock_grant_spelling(self) -> None:
