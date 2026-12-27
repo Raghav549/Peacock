@@ -84,9 +84,81 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["audit", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["doc", "x.सूत्र"], self.workdir())
         self.assertEqual(r.returncode, 2)
         self.assertIn("not yet available in the native CLI", r.stderr)
+
+    # -- audit -----------------------------------------------------------
+    def test_audit_hello(self) -> None:
+        r = _run(self.cli, ["audit", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout,
+            f"capability audit for {HELLO}\n"
+            "declared capabilities: none\n"
+            "imports: none\n"
+            "  कार्य मुख्य: declared=none; privileged calls=none\n",
+        )
+        r = _run(self.cli, ["audit", "--json", str(HELLO)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data["module"], "अभिवादनम्")
+        self.assertEqual(data["uses"], [])
+        self.assertEqual(data["functions"]["main"]["slots"], 2)
+        self.assertEqual(data["natives"], ["print"])
+        self.assertEqual(data["capabilities_used"], [])
+
+    def test_audit_capability_program(self) -> None:
+        src = self.workdir() / "probe.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n"
+            "उपयोग सञ्चय\n\n"
+            "कार्य मुख्य() -> एकक {\n"
+            "    अधिकार सञ्चय;\n"
+            "    मुद्रय(सञ्चय.पाठ्यपठन(\"x\"));\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["audit", str(src)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("declared capabilities: सञ्चय\n", r.stdout)
+        self.assertIn("imports: सञ्चय\n", r.stdout)
+        self.assertIn(
+            "  कार्य मुख्य: declared=सञ्चय; privileged calls=सञ्चय.पाठ्यपठन(सञ्चय)\n",
+            r.stdout,
+        )
+        r = _run(self.cli, ["audit", "--json", str(src)], self.workdir())
+        data = json.loads(r.stdout)
+        self.assertEqual(data["uses"], ["fs"])
+        self.assertEqual(data["capabilities_used"], ["fs"])
+        self.assertEqual(data["functions"]["main"]["slots"], 3)
+        self.assertEqual(
+            data["functions"]["main"]["capability_calls"],
+            [{"kind": "native", "name": "fs.read_text", "capability": "fs"}],
+        )
+
+    def test_audit_file_imports_are_merged(self) -> None:
+        # examples/historical_math.सूत्र imports two library modules; the
+        # merged declarations are audited like the Python driver's image.
+        target = ROOT / "examples" / "historical_math.सूत्र"
+        r = _run(self.cli, ["audit", "--json", str(target)], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(len(data["functions"]), 98)
+        self.assertIn("महासङ्ख्या", data["uses"])
+        self.assertIn("प्राचीनगणितम्", data["uses"])
+
+    def test_audit_errors(self) -> None:
+        r = _run(self.cli, ["audit"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        r = _run(self.cli, ["audit", "missing.सूत्र"], self.workdir())
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[Errno 2] No such file or directory", r.stderr)
+        broken = self.workdir() / "broken.सूत्र"
+        broken.write_text("प्रकरण परीक्षणम्\nकार्य मुख्य( -> एकक {\n}\n", encoding="utf-8")
+        r = _run(self.cli, ["audit", str(broken)], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("error(s), 0 warning(s)", r.stderr)
 
     # -- vyakarana --------------------------------------------------------
     def test_vyakarana_sutra(self) -> None:
