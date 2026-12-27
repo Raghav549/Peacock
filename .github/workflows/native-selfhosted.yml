@@ -147,8 +147,9 @@ jobs:
             "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
-            diagnostic=$(tail -c 16000 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
-            echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
+            deaths=$(grep -a 'spawn rc=\|failed' "$out/console.log" | tail -6 | tail -c 1200 | tr '\r\n' '  ' | sed 's/%/%25/g')
+            diagnostic=$(tail -c 2400 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
+            echo "::error::native execution failed for $TARGET (exit $rc) deaths: $deaths :: $diagnostic"
             exit "$rc"
           fi
       - uses: actions/upload-artifact@v6
