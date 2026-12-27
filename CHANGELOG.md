@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 41): `doc` passes now; the next failure is `debug examples/modules/main.सूत्र` exiting 1 on Windows. Same separator blind spot, next helper: the driver's import directory `अव_निर्देशिका` split on `/` only, so a backslash path had no directory and `सहायक` was sought at the repo root. It now treats `\` as a separator too (matching slice 40's stem helpers). The suite's CLI step tags now also name the second argument literal inside path expressions, so a future failure names its exact step. Assistant model retrained; full suite green locally.
+
 - CI repair (slice 40): slice 39's instrumentation named the exact failure — the driver's `doc` command titled its page with the whole Windows path (`# D:\a\Peacock\Peacock\examples\hello`) instead of the file stem, failing the suite's `# hello` check. Cause: `अव_पथप्रदर्शनम्`/`अव_काण्डनाम` split paths on `/` only, so a backslash path never split. Both helpers now treat `\` as a separator (the display form normalises `\`→`/` first). Verified locally against a literal backslash path. Assistant model retrained; full suite green locally.
 
 - CI repair (slice 39): slice 38 proved the driver compiles on Windows (the `== peacock driver built` marker prints) and dies on a driver invocation (`spawn rc=1`, then `चक्रम् failed`); its annotation still lost the log's end to GitHub's message cap. The suite's CLI section now echoes `== cli <step> rc=<code>` and the captured driver output after every invocation, and the workflow diagnostic budget shrinks again (4 death lines / 400 B + 600 B tail), so the exact failing step and the driver's own output survive truncation. Assistant model retrained; full suite green locally.
