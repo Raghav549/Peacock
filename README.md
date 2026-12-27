@@ -76,7 +76,7 @@ All [24 top-level examples](STATUS.md) have native source and bytecode paths wit
 
 Try `./peacockvm --run < xor.pkb` after extracting the archive on Linux or macOS. The two-class model trains locally. PEACOCK now handles bytecode linking and the execution loop. A C backend still executes value operations and provides host services.
 
-The portable library now includes rectangular matrix multiplication, masked attention and depth-tested triangles. The native VM can rebuild the compiler bytecode using compiler.pkb. The runtime still uses C and the full reference toolchain still uses Python. A small trained transformer ranks lines from the project corpus. The standalone peacock-mcp server and local inference run without Node.js or Python. Semicolon repairs use separate rules.
+The portable library now includes rectangular matrix multiplication, masked attention and depth-tested triangles. The native VM can rebuild the compiler bytecode using compiler.pkb. The runtime still uses C and the full reference toolchain still uses Python. A small trained transformer ranks lines from the project corpus. The native peacock-sahayak assistant (including its MCP mode) and local inference run without Node.js or Python. Semicolon repairs use separate rules.
 
 ## 🦚 What is PEACOCK?
 
