@@ -3,7 +3,7 @@
 # evidence         2 files     648 lines
 # generated        1 files    5773 lines
 # legacy         107 files   32797 lines
-# legacy-test     88 files   15940 lines
+# legacy-test     88 files   15987 lines
 # platform         8 files     366 lines
 202 legacy benchmarks/differential.py
 83 legacy bin/peacock
@@ -204,7 +204,7 @@
 101 legacy-test tests/unit/test_diagnostics.py
 144 legacy-test tests/unit/test_documentation.py
 70 legacy-test tests/unit/test_independence_audit.py
-1688 legacy-test tests/unit/test_native_cli.py
+1735 legacy-test tests/unit/test_native_cli.py
 107 legacy-test tests/unit/test_symbol_registry.py
 66 legacy-test tests/unit/test_version.py
 272 legacy-test tests/unit/test_vyakarana.py

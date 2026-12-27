@@ -1027,6 +1027,53 @@ class NativeCliTests(unittest.TestCase):
         for litter in (".pkcli-बीज.pkb", ".pkcli-बीजपुस्तकालय.सूत्र", ".pkcli-बीजपुस्तकालय.pkb"):
             self.assertFalse((d / litter).exists(), litter)
 
+    def test_run_beej_model_embedding(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "mprog.सूत्र"
+        src.write_text(
+            'प्रकरण विषमयोगः\n\n'
+            'उपयोग तन्त्रजाल\n\n'
+            'प्रतिमान विषमयोगजालम् {\n'
+            '    निवेश क्ष: आयाम<दशमलव३२, [२]>\n'
+            '    निर्गम य: आयाम<दशमलव३२, [२]>\n'
+            '    क्रम {\n'
+            '        सघन(एककानि: ८, सक्रियण: धनाङ्क)\n'
+            '        सघन(एककानि: २)\n'
+            '    }\n'
+            '}\n\n'
+            'अभ्यास विषमयोगाभ्यासः {\n'
+            '    उद्देश्य: "अन्तरएन्ट्रॉपी"\n'
+            '    अनुकूलक: "आदम"\n'
+            '    आवृत्ति: ४००\n'
+            '    अधिगमदर: ०.०५\n'
+            '    समूहमान: ४\n'
+            '    बीज: ७\n'
+            '}\n\n'
+            'कार्य मुख्य() -> एकक {\n'
+            '    अधिकार गणना;\n'
+            '    स्थापय दत्त = तन्त्रजाल.असमानयोग();\n'
+            '    स्थापय जालम् = विषमयोगजालम्.प्रारम्भ(बीज: ७);\n'
+            '    स्थापय हानयः = विषमयोगाभ्यासः.चलाय(जालम्, दत्त);\n'
+            '    स्थापय शुद्धता = विषमयोगाभ्यासः.मूल्याङ्कय(जालम्, दत्त);\n'
+            '    मुद्रय("epochs: " + पाठ्यीकरण(दैर्घ्य(हानयः)));\n'
+            '    मुद्रय("final loss: " + पाठ्यीकरण(तन्त्रजाल.दोष(जालम्, दत्त, दोष: "अन्तरएन्ट्रॉपी")));\n'
+            '    मुद्रय("accuracy: " + पाठ्यीकरण(शुद्धता));\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        art = d / "mprog.बीज"
+        r = self._python_build(["build", str(src), "-o", str(art)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        nr = _run(self.cli, self.backend_args() + ["run", str(art)], d)
+        self.assertEqual(nr.returncode, 0, nr.stderr)
+        self.assertIn("epochs: 400\n", nr.stdout)
+        self.assertTrue(any(line.startswith("final loss: ") for line in nr.stdout.splitlines()))
+        self.assertIn("accuracy: 1.0\n", nr.stdout)
+        for litter in (".pkcli-बीज.pkb", ".pkcli-बीजपुस्तकालय.सूत्र", ".pkcli-बीजपुस्तकालय.pkb"):
+            self.assertFalse((d / litter).exists(), litter)
+
     def test_run_json_and_report(self) -> None:
         if not self.have_backends:
             self.skipTest("build/native backends absent (run make verify)")
