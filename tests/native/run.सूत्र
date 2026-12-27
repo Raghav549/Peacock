@@ -278,8 +278,8 @@
     प्रत्यानय असत्य;
 }
 
-// Spawn one program, through the pwsh launcher when विधा (Windows
-// ARM64) is set, directly otherwise; returns the exit code.
+// Spawn one program, through the pwsh launcher when विधा (Windows)
+// is set, directly otherwise; returns the exit code.
 कार्य चलाओमूलम्(कार्यक्रमः: अक्षरमाला, तर्काः: सूची<अक्षरमाला>, निवेशः: अक्षरमाला, निर्गमः: अक्षरमाला, मूलः: अक्षरमाला, विधा: सत्यता) -> पूर्णाङ्क {
     अधिकार सञ्चय;
     यदि न विधा { प्रत्यानय चलाओकोडः(कार्यक्रमः, तर्काः, निवेशः, निर्गमः); }
@@ -485,7 +485,7 @@
 
 // cmp, dying with status 1 on mismatch.
 कार्य तुलनचक्रम्(कः: अक्षरमाला, खः: अक्षरमाला, कम्: अक्षरमाला, खम्: अक्षरमाला) -> एकक {
-    यदि न तुलनम्(कः, खः, कम्, खम्) { प्रक्रिया.निर्गमनम्(१); }
+    यदि न तुलनम्(कः, खः, कम्, खम्) { प्रक्रिया.त्रुटिलेखनम्("तुलनचक्रम् failed\n"); प्रक्रिया.निर्गमनम्(१); }
 }
 
 // Silent test-style assertion: exit 1 when the condition fails.
@@ -517,7 +517,7 @@
 
 // Run a program inside क्षेत्रम् (the shell subshells' `cd`), stdout
 // to निर्गमः, stderr inherited.  Through sh -c, or through
-// sh -> pwsh -> native-exec.ps1 on Windows ARM64 (विधा).
+// sh -> pwsh -> native-exec.ps1 on Windows (विधा).
 कार्य धावनक्षेत्रे(कार्यक्रमः: अक्षरमाला, तर्काः: सूची<अक्षरमाला>, क्षेत्रम्: अक्षरमाला, निवेशः: अक्षरमाला, निर्गमः: अक्षरमाला, मूलः: अक्षरमाला, विधा: सत्यता) -> पूर्णाङ्क {
     स्थापय परिवर्तनीय तर्काःख: सूची<अक्षरमाला> = [];
     यदि विधा {
@@ -891,8 +891,11 @@
     }
     स्थापय परिवर्तनीय विस्तारः = "";
     यदि उपसर्गः(लक्ष्यम्, "windows-") { विस्तारः = ".exe"; }
-    // On Windows ARM64 every stage runs through the pwsh launcher.
-    स्थापय विधा = लक्ष्यम् == "windows-arm64";
+    // On Windows every stage runs through the pwsh launcher: Git
+    // Bash's exec of a native PE is unreliable on the hosted runners
+    // (the sh -c hop died with rc 87), while the launcher starts the
+    // PE directly and preserves its exit status.
+    स्थापय विधा = लक्ष्यम् == "windows-arm64" वा लक्ष्यम् == "windows-x86_64";
 
 
     // 1. the symbol registry: build, run, and the published dumps

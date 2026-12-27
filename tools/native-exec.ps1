@@ -38,7 +38,11 @@ try {
     Set-Location -LiteralPath $base
 
     $nativeExecutable = Convert-MSYSPath $Executable
-    if (-not [System.IO.Path]::IsPathRooted($nativeExecutable)) {
+    # Only relative paths are resolved against the working directory.
+    # A bare name (icacls, pwsh, ...) must reach PATH search instead:
+    # cwd-joining it would look for a same-named file in the test dir.
+    $hasSeparator = $nativeExecutable.Contains('/') -or $nativeExecutable.Contains('\')
+    if ($hasSeparator -and -not [System.IO.Path]::IsPathRooted($nativeExecutable)) {
         $nativeExecutable = [System.IO.Path]::GetFullPath($nativeExecutable, $base)
     }
     $nativeArguments = @(
