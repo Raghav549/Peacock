@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 43): `bench --quick` still exits 3 on Windows with no output at all — not an uncaught throw (that prints to stderr and exits 3, verified locally), and the slice-42 catch-all never printed, so the death is process-level inside bench's Windows-only operations (host-tool spawns, repo-root resolution, the tokenizer pipeline). Bench now emits `benchphase` markers to stderr at entry, root resolution, each host spawn, each results file and the report print; the workflow annotation is deaths-only (last 6 rc/failed/cli/benchphase lines) so the marker trail survives GitHub's message cap. Local suite green.
+
 - CI repair (slice 42): all `debug` steps pass on Windows now; `bench --quick` exits 3 silently (its helpers all degrade gracefully, so the death is an uncaught throw whose message the annotation cap ate — the `cliout<<` dumps flooded the deaths window). The bench body now runs under a catch-all that prints `bench failed: <exception>` to stderr and returns 3, and the workflow deaths grep drops the dump lines (5 short lines now). Local suite green.
 
 - CI repair (slice 41): `doc` passes now; the next failure is `debug examples/modules/main.सूत्र` exiting 1 on Windows. Same separator blind spot, next helper: the driver's import directory `अव_निर्देशिका` split on `/` only, so a backslash path had no directory and `सहायक` was sought at the repo root. It now treats `\` as a separator too (matching slice 40's stem helpers). The suite's CLI step tags now also name the second argument literal inside path expressions, so a future failure names its exact step. Assistant model retrained; full suite green locally.
