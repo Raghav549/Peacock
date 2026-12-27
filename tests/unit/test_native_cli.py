@@ -360,6 +360,60 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("error(s), 0 warning(s)", r.stderr)
 
+    def test_debug_semantic_type_error(self) -> None:
+        src = self.workdir() / "typeerr.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n\n"
+            "कार्य मुख्य() {\n"
+            "    स्थापय क = १ + \"क\";\n"
+            "    मुद्रय(पाठ्यीकरण(क));\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["debug", str(src)], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, "")
+        self.assertIn(
+            "PE3003: error: operator '+' is not defined for पूर्णाङ्क and अक्षरमाला; "
+            "use str(...) to build strings\n",
+            r.stderr,
+        )
+        self.assertIn("  --> line 4, column 16\n", r.stderr)
+        self.assertIn("1 error(s), 0 warning(s)\n", r.stderr)
+
+    def test_debug_semantic_dup_fn(self) -> None:
+        src = self.workdir() / "dupfn.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n\n"
+            "कार्य f() -> पूर्णाङ्क { प्रत्यानय १; }\n"
+            "कार्य f() -> पूर्णाङ्क { प्रत्यानय २; }\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["debug", str(src)], self.workdir())
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("PE3001: error: 'f' is already declared\n", r.stderr)
+        self.assertIn("  --> line 4, column 7\n", r.stderr)
+        self.assertIn("1 error(s), 0 warning(s)\n", r.stderr)
+
+    def test_debug_semantic_warning_only(self) -> None:
+        src = self.workdir() / "unused.सूत्र"
+        src.write_text(
+            "प्रकरण परीक्षणम्\n\n"
+            "कार्य मुख्य() {\n"
+            "    स्थापय क = १;\n"
+            "    मुद्रय(\"अस्ति\");\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        r = _run(self.cli, ["debug", str(src)], self.workdir())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("ok:", r.stdout)
+        self.assertIn("PE3100: warning: unused variable 'क'\n", r.stderr)
+        self.assertIn("= hint: prefix with '_' if intentional\n", r.stderr)
+        self.assertIn("1 warning(s)\n", r.stderr)
+        self.assertNotIn("error(s)", r.stderr)
+
     # -- vyakarana --------------------------------------------------------
     def test_vyakarana_sutra(self) -> None:
         r = _run(self.cli, ["व्याकरण", "सूत्र", "1.1.1"], self.workdir())
