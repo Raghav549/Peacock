@@ -84,9 +84,9 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("unknown command 'frobnicate'", r.stderr)
 
     def test_deferred_command_is_explicit(self) -> None:
-        r = _run(self.cli, ["bench", "x.सूत्र"], self.workdir())
+        r = _run(self.cli, ["fuzz"], self.workdir())
         self.assertEqual(r.returncode, 2)
-        self.assertIn("'bench' is not yet available in the native CLI", r.stderr)
+        self.assertIn("'fuzz' is not yet available in the native CLI", r.stderr)
 
     # -- doc -------------------------------------------------------------
     def test_doc_hello(self) -> None:
@@ -413,6 +413,89 @@ class NativeCliTests(unittest.TestCase):
         self.assertIn("= hint: prefix with '_' if intentional\n", r.stderr)
         self.assertIn("1 warning(s)\n", r.stderr)
         self.assertNotIn("error(s)", r.stderr)
+
+    # -- bench -------------------------------------------------------------
+    def test_bench_quick_report(self) -> None:
+        r = _run(self.cli, ["bench", "--quick"], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PEACOCK benchmark results (native bootstrap engine)\n", r.stdout)
+        self.assertIn("=" * 78 + "\n", r.stdout)
+        self.assertIn("platform       ", r.stdout)
+        self.assertIn("cpu_count      ", r.stdout)
+        self.assertIn("[compiler]\n", r.stdout)
+        self.assertIn("compile_hello", r.stdout)
+        self.assertIn("0.000 ms  (6 lines -> 6 instructions)", r.stdout)
+        self.assertIn("compile_tour", r.stdout)
+        self.assertIn("(63 lines -> 477 instructions)", r.stdout)
+        self.assertIn("(235 lines -> 1934 instructions)", r.stdout)
+        self.assertIn("(13948 bytes, 206 lines)", r.stdout)
+        self.assertIn("[runtime]\n", r.stdout)
+        self.assertIn("[intelligence]\n", r.stdout)
+        self.assertIn("[frontend]\n", r.stdout)
+        self.assertIn("[motion]\n", r.stdout)
+        self.assertIn("(2000 substeps)", r.stdout)
+        self.assertIn(
+            "note: All measurements are deterministic workload counts on the machine listed in environment; "
+            "the native VM has no clock, so wall-clock results report 0.0.\n",
+            r.stdout,
+        )
+
+    def test_bench_json_schema(self) -> None:
+        out = self.workdir() / "deep" / "report.json"
+        r = _run(self.cli, ["bench", "--quick", "--json", str(out)], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.endswith(f"\nwrote {out}\n"))
+        data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(list(data), ["schema", "generated_at", "environment", "results", "notes"])
+        self.assertEqual(data["schema"], 1)
+        self.assertIn("T", data["generated_at"])
+        self.assertTrue(data["generated_at"].endswith("+00:00"))
+        env = data["environment"]
+        self.assertEqual(env["implementation"], "native")
+        self.assertNotIn("python", env)
+        self.assertGreater(env["cpu_count"], 0)
+        self.assertIn("total_ram_bytes", env)
+        results = data["results"]
+        self.assertEqual(len(results), 21)
+        self.assertEqual(
+            [r["name"] for r in results],
+            [
+                "compile_hello", "compile_tour", "compile_selfhost-tokenizer",
+                "compile_200_functions", "compile_throughput", "compile_peak_memory_tokenizer",
+                "vm_loop_execution", "vm_steps_per_second", "startup_hello",
+                "matmul_48x48", "matmul_mflops", "softmax_128x128", "mlp_train_step",
+                "train_xor_100_epochs", "inference_latency_single",
+                "gradient_320x180", "aurora_160x90", "png_encode_320x180", "ui_frame_512x512",
+                "spring_simulation", "easing_calls",
+            ],
+        )
+        self.assertEqual(
+            [r["samples"] for r in results],
+            [3, 3, 3, 3, 3, 1, 1, 1, 3, 3, 3, 3, 3, 1, 200, 3, 3, 3, 1, 1, 1],
+        )
+        self.assertTrue(all(r["value"] == 0.0 for r in results))
+        self.assertEqual(results[0]["note"], "6 lines -> 6 instructions")
+        self.assertEqual(results[2]["note"], "235 lines -> 1934 instructions")
+        self.assertEqual(results[3]["note"], "13948 bytes, 206 lines")
+        self.assertEqual(len(data["notes"]), 4)
+        # Full mode: five samples, 10000 spring substeps.
+        out2 = self.workdir() / "full.json"
+        r = _run(self.cli, ["bench", "--json=" + str(out2)], ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        full = json.loads(out2.read_text(encoding="utf-8"))
+        self.assertEqual(full["results"][0]["samples"], 5)
+        self.assertEqual(full["results"][19]["note"], "10000 substeps")
+
+    def test_bench_errors(self) -> None:
+        r = _run(self.cli, ["bench", "--json"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: --json requires a value\n", r.stderr)
+        r = _run(self.cli, ["bench", "--bogus"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: unrecognized argument: --bogus\n", r.stderr)
+        r = _run(self.cli, ["bench", "extra"], ROOT)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error: unexpected argument: extra\n", r.stderr)
 
     # -- vyakarana --------------------------------------------------------
     def test_vyakarana_sutra(self) -> None:
