@@ -175,7 +175,7 @@ The solid coral mark is `#ff485a`; blush and white are the presentation surfaces
 git clone https://github.com/Raghav549/Peacock.git
 cd Peacock
 python3 --version          # requires Python 3.11+
-./bin/peacock version      # no pip install needed — zero dependencies
+./bin/peacock version      # native driver (builds automatically on first use; Python not required)
 ```
 
 Or install the package into your environment:

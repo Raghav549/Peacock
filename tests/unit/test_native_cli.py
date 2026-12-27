@@ -829,6 +829,21 @@ class NativeCliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("lint ok:", r.stdout)
 
+    # -- bin/peacock shim (slice 16) -------------------------------------------
+    def test_bin_peacock_grant_spelling(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "h.सूत्र"
+        src.write_text('प्रकरण नमस्ते\n\nकार्य मुख्य() -> एकक {\n    अधिकार सञ्चय;\n    मुद्रय("नमस्ते");\n}\n', encoding="utf-8")
+        shim = ROOT / "bin" / "peacock"
+        r = _run(shim, ["run", str(src), "--grant", "सञ्चय"], d)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("नमस्ते", r.stdout)
+        r = _run(shim, ["run", str(src), "--grant=bogus"], d)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown grant(s): bogus", r.stderr)
+
     # -- formatter unification (slice 15) --------------------------------------
     def test_fmt_braces_in_strings_and_comments(self) -> None:
         if not self.have_backends:

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import platform
 import shutil
 import socket
@@ -683,9 +684,12 @@ class SankalakTests(unittest.TestCase):
             roots[side] = root
         exe = self.compile(REPO_ROOT / "website" / "site.सूत्र", "site")
         native = self.run_binary(exe, cwd=roots["native"])
-        reference = subprocess.run([str(REPO_ROOT / "bin" / "peacock"), "run", "website/site.सूत्र",
+        # bin/peacock is the native driver now; the Python implementation
+        # is invoked directly as the reference oracle.
+        env = dict(os.environ, PYTHONPATH=str(REPO_ROOT))
+        reference = subprocess.run([sys.executable, "-m", "peacock.cli", "run", "website/site.सूत्र",
                                     "--grant", "सञ्चय", "--max-steps", "500000000"],
-                                   cwd=roots["python"], capture_output=True, timeout=300)
+                                   cwd=roots["python"], capture_output=True, timeout=300, env=env)
         self.assertEqual(native.returncode, 0, native.stderr)
         self.assertEqual(reference.returncode, 0, reference.stderr)
         self.assertEqual(native.stdout, reference.stdout)

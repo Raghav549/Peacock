@@ -1252,5 +1252,11 @@
     चक्रम्(पङ्क्तिसमावेशः(स्वरूपितम्, "    मुद्रय(\"{\");"));
     चक्रम्(पङ्क्तिसमावेशः(स्वरूपितम्, "    मुद्रय(\"साधारणम्\");"));
 
+    // bin/peacock: the shim translates --grant to --capability and
+    // injects backend paths, so it works from any directory.
+    फलम् = धावनक्षेत्रसाङ्गः(मूलः + "/bin/peacock", ["run", आउटः + "/cli-fmt.सूत्र", "--grant", "सञ्चय"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(पङ्क्तिसमावेशः(फलम्[१], "साधारणम्"));
+
     प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }
