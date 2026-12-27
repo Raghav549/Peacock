@@ -147,7 +147,7 @@ jobs:
             "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
-            diagnostic=$(tail -c 4000 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
+            diagnostic=$(tail -c 16000 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
             echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
             exit "$rc"
           fi
