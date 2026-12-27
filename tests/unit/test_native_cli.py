@@ -881,12 +881,68 @@ class NativeCliTests(unittest.TestCase):
         junk = d / "junk.बीज"
         junk.write_bytes(b"not an artifact at all........")
         both([str(junk)])
-        # valid artifacts pass native validation; execution is pending
-        for args, extra in (([str(sealed), "--trust-root", str(key)], {}),
-                            ([str(enc), "--passphrase-env", "PKPASS"], env)):
-            r = self._run_env(self.cli, self.backend_args() + ["run", *args], d, extra)
-            self.assertEqual(r.returncode, 2, args)
-            self.assertIn("cannot execute them yet", r.stderr)
+        # valid artifacts execute natively with full parity
+        both([str(sealed), "--trust-root", str(key)])
+        both([str(enc), "--passphrase-env", "PKPASS"], env)
+
+
+    def test_run_beej_execution(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "prog.सूत्र"
+        src.write_text(
+            'प्रकरण परीक्षणम्\n\n'
+            'कार्य द्विगुणम्(संख्या: पूर्णाङ्क) -> पूर्णाङ्क {\n'
+            '    यदि संख्या < ० {\n'
+            '        क्षिप "ऋणात्मकः";\n'
+            '    }\n'
+            '    प्रत्यानय संख्या * २;\n'
+            '}\n\n'
+            'कार्य मुख्य() -> एकक {\n'
+            '    स्थापय परिवर्तनीय योग = ०;\n'
+            '    प्रति अंश मध्ये ०..५ {\n'
+            '        योग = योग + द्विगुणम्(अंश);\n'
+            '    }\n'
+            '    मुद्रय("योग: " + पाठ्यीकरण(योग));\n'
+            '    यत्न {\n'
+            '        स्थापय दोषः = द्विगुणम्(-१);\n'
+            '    } गृह्ण (द) {\n'
+            '        मुद्रय("पकड्यम्: " + द);\n'
+            '    }\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        art = d / "prog.बीज"
+        r = self._python_build(["build", str(src), "-o", str(art)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        nr = _run(self.cli, self.backend_args() + ["run", str(art)], d)
+        pr = self._python_build(["run", str(art)], d)
+        self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr))
+        self.assertEqual(nr.stdout, "योग: 20\nपकड्यम्: ऋणात्मकः\n")
+        # the temporary PKB is removed after the run
+        self.assertFalse((d / ".pkcli-बीज.pkb").exists())
+        # --json envelope over a .बीज artifact
+        nr = _run(self.cli, self.backend_args() + ["run", "--json", str(art)], d)
+        self.assertEqual(nr.returncode, 0, nr.stderr)
+        payload = json.loads(nr.stdout)
+        self.assertEqual(payload["ok"], True)
+        self.assertEqual(payload["output"], "योग: 20\nपकड्यम्: ऋणात्मकः\n")
+        # tampered container: identical integrity failure on both carriers
+        raw = bytearray(art.read_bytes())
+        raw[-1] ^= 1
+        bad = d / "bad.बीज"
+        bad.write_bytes(bytes(raw))
+        nr = _run(self.cli, self.backend_args() + ["run", str(bad)], d)
+        pr = self._python_build(["run", str(bad)], d)
+        self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr))
+        self.assertEqual(nr.returncode, 3)
+        self.assertFalse((d / ".pkcli-बीज.pkb").exists())
+        # train requires a .सूत्र source on both carriers
+        nr = _run(self.cli, self.backend_args() + ["train", str(art)], d)
+        pr = self._python_build(["train", str(art)], d)
+        self.assertEqual((nr.returncode, nr.stdout, nr.stderr), (pr.returncode, pr.stdout, pr.stderr))
+        self.assertEqual(nr.returncode, 2)
 
     def test_run_json_and_report(self) -> None:
         if not self.have_backends:
