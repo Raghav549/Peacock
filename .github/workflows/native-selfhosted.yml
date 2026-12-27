@@ -103,6 +103,7 @@ jobs:
           COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
+          find build/native-cross -type f -exec chmod +x {} +
           test "$(git rev-parse HEAD)" = "$COMMIT"
           grep -Fx "commit=$COMMIT" build/native-cross/provenance.txt
           cd build/native-cross
@@ -126,6 +127,7 @@ jobs:
           ext=""
           case "$TARGET" in windows-*) ext=.exe ;; esac
           "$PWD/build/native-cross/$COMPILER" tools/native-target.सूत्र -o "$out/native-target$ext"
+          chmod +x "$out/native-target$ext"
           rc=0
           "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
             "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
