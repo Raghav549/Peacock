@@ -976,6 +976,57 @@ class NativeCliTests(unittest.TestCase):
         for litter in (".pkcli-बीज.pkb", ".pkcli-बीजपुस्तकालय.सूत्र", ".pkcli-बीजपुस्तकालय.pkb"):
             self.assertFalse((d / litter).exists(), litter)
 
+    def test_run_beej_tensor_embedding(self) -> None:
+        if not self.have_backends:
+            self.skipTest("build/native backends absent (run make verify)")
+        d = self.workdir()
+        src = d / "tprog.सूत्र"
+        src.write_text(
+            'प्रकरण परीक्षणम्\n\n'
+            'उपयोग तन्त्रजाल\n\n'
+            'कार्य मुख्य() -> एकक {\n'
+            '    अधिकार गणना;\n'
+            '    स्थापय क = आयामीकरण([[१.०, २.०], [३.०, ४.०]]);\n'
+            '    स्थापय ख = आयामीकरण([[०.५], [१.५]]);\n'
+            '    मुद्रय("गुणनम्: " + पाठ्यीकरण(क.आव्यूहगुणन(ख)));\n'
+            '    मुद्रय("आकृतिः: " + पाठ्यीकरण(क.आकृति));\n'
+            '    मुद्रय("कोमलम्: " + पाठ्यीकरण(आयामीकरण([[१.०, २.०, ३.०]]).कोमलाधिकतम()));\n'
+            '    स्थापय व = तन्त्रजाल.प्राचल([[१.०, २.०], [३.०, ४.०]]);\n'
+            '    स्थापय हानिः = तन्त्रजाल.माध्यवर्गदोष(व.आव्यूहगुणन(ख), आयामीकरण([[४.०], [७.०]]));\n'
+            '    मुद्रय("हानिः: " + पाठ्यीकरण(हानिः.अवयव()));\n'
+            '    हानिः.पश्चप्रसार();\n'
+            '    मुद्रय("अवकलः: " + पाठ्यीकरण(व.अवकल));\n'
+            '    स्थापय अन्तरम् = क - आयामीकरण([[१.०, २.०], [३.०, ४.०]]);\n'
+            '    मुद्रय("शून्यम्: " + पाठ्यीकरण(अन्तरम्));\n'
+            '    मुद्रय("द्विगुणम्: " + पाठ्यीकरण(ख * २.०));\n'
+            '    मुद्रय("व्यस्तम्: " + पाठ्यीकरण(२.० * ख));\n'
+            '    मुद्रय("योगः: " + पाठ्यीकरण(ख + ख));\n'
+            '    मुद्रय("अधिकतमम्: " + पाठ्यीकरण(तन्त्रजाल.अधिकतमनिरपेक्षान्तर(व.अवकल, आयामीकरण([[२.१, ०.३], [२.७, ०.६]]))));\n'
+            '}\n',
+            encoding="utf-8",
+        )
+        art = d / "tprog.बीज"
+        r = self._python_build(["build", str(src), "-o", str(art)], d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        nr = _run(self.cli, self.backend_args() + ["run", str(art)], d)
+        self.assertEqual(nr.returncode, 0, nr.stderr)
+        expected = (
+            "गुणनम्: आयाम(दशमलव[2, 1], [[3.5], [7.5]])\n"
+            "आकृतिः: [2, 2]\n"
+            "कोमलम्: आयाम(दशमलव[1, 3], [[0.09003057317038046, 0.24472847105479764, 0.6652409557748218]])\n"
+        )
+        for line in expected.splitlines():
+            self.assertIn(line, nr.stdout)
+        self.assertIn("हानिः: 0.25\n", nr.stdout)
+        self.assertIn("अवकलः: [[-0.25, -0.75], [0.25, 0.75]]\n", nr.stdout)
+        self.assertIn("शून्यम्: आयाम(दशमलव[2, 2], [[0.0, 0.0], [0.0, 0.0]])\n", nr.stdout)
+        self.assertIn("द्विगुणम्: आयाम(दशमलव[2, 1], [[1.0], [3.0]])\n", nr.stdout)
+        self.assertIn("व्यस्तम्: आयाम(दशमलव[2, 1], [[1.0], [3.0]])\n", nr.stdout)
+        self.assertIn("योगः: आयाम(दशमलव[2, 1], [[1.0], [3.0]])\n", nr.stdout)
+        self.assertIn("अधिकतमम्: 2.45\n", nr.stdout)
+        for litter in (".pkcli-बीज.pkb", ".pkcli-बीजपुस्तकालय.सूत्र", ".pkcli-बीजपुस्तकालय.pkb"):
+            self.assertFalse((d / litter).exists(), litter)
+
     def test_run_json_and_report(self) -> None:
         if not self.have_backends:
             self.skipTest("build/native backends absent (run make verify)")
