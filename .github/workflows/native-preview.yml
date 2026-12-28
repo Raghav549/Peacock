@@ -71,11 +71,9 @@ jobs:
           (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र $TGTARG -o ../native-bootstrap/mayura)
           native-bootstrap/sankalak tools/native-compiler.सूत्र $TGTARG -o "native/native-compiler$EXT"
           "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak$EXT" --target "$STARGET" 2>nc.err || { echo "::error title=native-compiler::$(head -c 400 nc.err | tr '\n' ' ')"; exit 1; }
-          echo "::notice title=stage::P5-nativebuild-ok"
           native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc $TGTARG -o "native/preview$EXT"
           tag=$("./native/preview$EXT")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
-          echo "::notice title=stage::P6-tag-ok"
           native-build/sankalak tools/assistant-train.सूत्र $TGTARG -o "native/assistant-train$EXT"
           sutra_files=()
           while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <(git ls-files -z -- '*.सूत्र')
@@ -88,11 +86,14 @@ jobs:
           echo "::notice title=stage::P7-retrain-diff-ok"
           native-build/sankalak tools/assistant-pack.सूत्र $TGTARG -o "native/assistant-pack$EXT"
           "native/assistant-pack$EXT" assistant/data.inc assistant/weights.inc assistant/head.inc assistant/model.tsv
+          echo "::notice title=stage::P7b-pack-ran"
           native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $TGTARG -o "native/peacock-sahayak$EXT"
+          echo "::notice title=stage::P7c-sahayak-ok"
           native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc $TGTARG -o "fit$EXT"
+          echo "::notice title=stage::P7d-fit-ok"
           NET=""
           if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt"; fi
-          "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT"
+          "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT" 2>cc.err || { echo "::error title=peacockvm-cc::$(head -c 350 cc.err | tr '\n' ' ')"; exit 1; }
           echo "::notice title=stage::P8-vmbuild-ok"
           if [ "$RUNNER_OS" = Linux ]; then
             export LC_ALL=C
