@@ -8,11 +8,11 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **410** (39,419,236 bytes)
+- Files scanned: **440** (39,706,757 bytes)
 - Python files: **2**
-- PEACOCK `.सूत्र` files: **182**
+- PEACOCK `.सूत्र` files: **209**
 - C/C++ header/source files: **14**
-- Markdown files: **98**
+- Markdown files: **118**
 - JSON data files: **16**
 
 ### Source areas
@@ -22,13 +22,13 @@ repository, and `--check` in CI to detect drift.
 | `reference_python_compiler_runtime_frontend` | 0 | 0 |
 | `tests_python` | 0 | 0 |
 | `tools_python` | 2 | 648 |
-| `peacock_sources_total` | 182 | 84,176 |
-| `peacock_sources_portable` | 29 | 13,334 |
+| `peacock_sources_total` | 209 | 89,863 |
+| `peacock_sources_portable` | 40 | 17,120 |
 | `peacock_sources_selfhost` | 18 | 6,006 |
-| `peacock_sources_sankalak` | 23 | 13,118 |
-| `peacock_sources_examples` | 33 | 1,087 |
+| `peacock_sources_sankalak` | 23 | 13,132 |
+| `peacock_sources_examples` | 37 | 1,236 |
 | `peacock_sources_website` | 2 | 658 |
-| `c_and_h_sources` | 14 | 8,123 |
+| `c_and_h_sources` | 14 | 8,375 |
 
 ## Native command catalog
 
@@ -97,12 +97,12 @@ repository, and `--check` in CI to detect drift.
 
 ## Portable PEACOCK library audit
 
-- `bootstrap/portable` files: **29**
-- Modules embedded by `tools/embed_native.सूत्र`: **25**
+- `bootstrap/portable` files: **40**
+- Modules embedded by `tools/embed_native.सूत्र`: **36**
 - Portable files not embedded: **4** `attention`, `depth`, `render`, `train`
 - Standalone entry/demo programs among those files: **4** `attention`, `depth`, `render`, `train`
 - Importable portable modules not embedded: **0** none
-- `bootstrap/library.inc` size: **2,677,249 bytes**
+- `bootstrap/library.inc` size: **3,023,719 bytes**
 
 ## External dependency inventory
 
@@ -113,7 +113,7 @@ repository, and `--check` in CI to detect drift.
   - `cryptography` in `tools/evidence/wipe_patterns.py`
   - `unicorn` in `tools/evidence/elfrun.py`
 - Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (133,389 bytes)
-- सङ्कलक source: **23 files, 13,118 lines**
+- सङ्कलक source: **23 files, 13,132 lines**
 
 ## Test inventory (static)
 
