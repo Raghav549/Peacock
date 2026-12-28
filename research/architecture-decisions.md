@@ -545,10 +545,13 @@ numeric-literal policy.
 
 **Decision.**
 
-1. `peacock/sanskrit.py` is the single auditable inventory for reserved source
-   words, native types/functions, capabilities, model/training options, and
-   algorithm enumeration values. Sanskrit source is canonicalised once in the
-   lexer to stable internal identifiers.
+1. The auditable inventory for reserved source words, native types/functions,
+   capabilities, model/training options, and algorithm enumeration values lives
+   in the compiler sources themselves: `bootstrap/compiler.सूत्र` for the C-seed
+   profile and `सङ्कलक/विन्यास.सूत्र` + `सङ्कलक/अर्थ.सूत्र` for the native one.
+   Sanskrit source is canonicalised once in the lexer to stable internal
+   identifiers. *(Superseded detail: this ADR named the Python module
+   `peacock/sanskrit.py`, retired with the language migration.)*
 2. Source identifiers use NFC and Unicode letters, decimal digits, and combining
    marks. Decimal literals accept Unicode decimal digits, including Devanagari;
    punctuation and radix prefixes stay explicit and deterministic.

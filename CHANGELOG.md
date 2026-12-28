@@ -33,6 +33,187 @@ Stable release. Language specification remains **0.4**; `.pkb` format remains PK
 - Program arguments after `--` unsupported by the native `run` backend.
 - Cryptography experimental and unaudited; release archives unsigned. See [SECURITY.md](SECURITY.md).
 
+## 0.17.0 post-release audit fixes — 2026-12-28
+
+Four defects closed in the 0.17.0 audit window, plus two new native libraries.
+Each fix is a source change with a regression that is asserted in
+`tests/native/run.सूत्र`; nothing here was resolved by editing an expectation.
+
+- **Builtin divergence between the two profiles (finding C) — fixed.** The C
+  seed compiler registered only part of the documented `गणित`/global builtin
+  set: `गणित.स्पर्शज्या`, `गणित.द्विलघुगणक`, `गणित.पूर्णीत`,
+  `गणित.न्यूनतम`, `गणित.अधिकतम`, `गणित.सीमित`, `गणित.घात`,
+  `गणित.वृत्तानुपात`, `गणित.घाताधार`, `निरपेक्ष`, `पूर्णीकरण` and `परिसर`
+  raised `अज्ञातकार्यम्` under `peacockc` while `sankalak` resolved all of them.
+  `bootstrap/support.h` gained the missing runtime entries with the native
+  profile's error classes (PE4002 domain/range, PE4004 integer conversion,
+  half-away-from-zero rounding), `bootstrap/compiler.सूत्र` gained the registry
+  entries, the `परिसर(आ, अ)` → `RANGE` special form and an integer loop-variable
+  binding for `प्रति … मध्ये <सीमा>`. Seed regenerated at the fixed point:
+  `bootstrap/seed.c` is 83,012 bytes, SHA-256 `d877b14dc49b7c4435b3797f1d26b80c673f33465bcb195b378dbee24dd82449`,
+  byte-identical to `build/native/one.c` (`make -f bootstrap/Makefile verify`).
+  Regression: `tests/native/builtins.सूत्र` (39 values) compiled by both profiles
+  and required to print the identical transcript —
+  `make -f bootstrap/Makefile builtins-parity` → *C-seed and native profiles
+  agree line for line*; `tests/native/run.सूत्र` asserts 24 of the lines
+  individually.
+- **Rounding names disambiguated.** `पूर्णीकरण` truncates toward zero;
+  `गणित.पूर्णीत` rounds to nearest with halves away from zero (−2.5 → −3).
+  SPECIFICATION §4.1, §8.1 and §8.2 now state this, name every builtin with its
+  required `गणित.` qualifier, give the tie rule and the `परिसर` end-exclusive
+  semantics, and state that both profiles implement the same domains.
+- **Minimum-integer literal (finding B) — documented, not silently accepted.**
+  A `पूर्णाङ्क` literal is bounded by 2^63−1 in both profiles, so
+  `९२२३३७२०३६८५४७७५८०८` is rejected (`पूर्णाङ्कसीमा` / `पूर्णाङ्कसीमा
+  अतिक्रान्ता`) and the minimum integer is written `- ९२२३३७२०३६८५४७७५८०७ - १`.
+  SPECIFICATION §4.1 records the rule; `tests/native/builtins.सूत्र` prints the
+  sanctioned spelling (`न्यूनतमपूर्णाङ्क=-9223372036854775808` in both profiles)
+  and `tests/native/run.सूत्र` asserts that the bare literal fails to compile
+  and leaves no artifact.
+- **New library module `छन्दस्` (prosody).** Syllable weights (laghu/guru) by
+  Unicode class, the Piṅgala gaṇa pāṭha, a ten-metre attested vṛtta table with
+  per-entry provenance, अनुष्टुभ् and आर्या (mātrā) checks, and synthetic
+  `G/L` constructors for line-independent tests. Registered in
+  `tools/embed_native.सूत्र`; `bootstrap/library.inc` regenerated
+  (2,749,025 bytes, SHA-256 `7287c04b…f924`). Regression
+  `tests/native/छन्दस्.सूत्र`; research note `research/chandas.md` separates
+  attested notation from PEACOCK-original segmentation.
+- **New library module `ज्योतिः` (astronomy).** Julian day (Gregorian/Julian
+  switch), GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, a
+  linear Lahiri ayanāṃśa, tithi/nakshatra/yoga/karana/vāra, ascendant and
+  sunrise/sunset, with a machine-readable disclosure block. Mean elements only:
+  no equation of centre, nodes, nutation or dṛk-gaṇita, and the calendrical
+  names are computational definitions with no predictive claim.
+  `tests/native/ज्योतिः.सूत्र` pins 60+ identities (JD anchors, GMST/L₀ at
+  J2000.0, ayanāṃśa, tithi/karana boundaries, vāra, ascendant at two
+  latitudes, equinox sunrise, polar no-rise). Research note
+  `research/jyotisha.md`.
+- **New library module `मन्त्रः` (mantra-shaped symbolic algebra).** Akṣara
+  states from the prosody module (`(mātrā−1)·2 + guru`), a canonical silence
+  code (`"3-0"`), per-akṣara `अन्तर्ध्वनिः` triples, and the map
+  T(x) = (3x+1) mod 7 over Z/7 with its proved inverse T⁻¹(y) = 5(y−1).
+  7 is prime and 3·5 ≡ 1, so T is a bijection with the unique fixed point 3
+  and cycles of period 1 or 6. Every name is newly coined and the module's own
+  header and `मन्त्र_प्रतिवेदनम्()` say so; there is no audio analysis, no
+  health claim and no supernatural claim. Regression `tests/native/मन्त्रः.सूत्र`
+  (also run as block `3d`); research note `research/mantra.md`.
+- **New library module `पाण्डुलिपिः` (manuscript collation).** Parses a
+  documented plain-text transcription convention (`@पत्रम् N`, per-folio line
+  numbering, blank-line skip), flags a line containing `?` as an uncertain
+  reading while preserving every character, reports variants per code point
+  (including virāma and space), and prints citations with `स्रोतः, पत्रम् N,
+  पङ्क्तिः M: text`. It refuses to guess a folio number (`@पत्रम्` without
+  digits is an error) and never normalises. No OCR, no script identification,
+  no authentication — `पाण्डुलिपि_प्रतिवेदनम्()` states all three in the
+  program's own output. Regression `tests/native/पाण्डुलिपिः.सूत्र` (block `3e`);
+  research note `research/manuscripts.md`.
+- **New library module `न्यायः` (logic and checkable inference).** A
+  propositional core over DIMACS-style CNF (flat, because nested generic
+  parameter types do not parse): structural validation, unit-propagating
+  complete search, models, total evaluation, and entailment by refutation, so
+  excluded middle, modus ponens, a two-step chain and non-entailment are all
+  asserted. Plus a five-membered inference (प्रतिज्ञा, हेतु, उदाहरण, उपनय,
+  निगमन) checker — traditional members, PEACOCK-original checking rules — and a
+  finite-model pervasion check that reports counterexamples instead of claiming
+  proof. Regression `tests/native/न्यायः.सूत्र` (block `3f`); research note
+  `research/nyaya.md`. Two defects were found while writing it and fixed: a
+  batch unit-propagation pass that could assign `x` and `¬x` in one sweep, and
+  an empty premise set wrongly rejected (a tautology check needs it).
+- **New library module `खगोलः` (orbital mechanics).** Kepler-equation solver
+  (Newton, convergence enforced), element↔state conversion, analytic
+  propagation over an ellipse, velocity-Verlet and RK4 integrators with their
+  drift *measured* against specific energy and angular momentum, plus
+  ecliptic→equatorial→horizon transformations. Units are the caller's and `μ`
+  must match them — stated in the module, not only in prose. Two defects were
+  found by the new tests and fixed: the ecliptic→equatorial declination and the
+  horizon altitude were computed with arccos instead of arcsin (an inverse-trig
+  mix-up that the analemma test exposed), and the azimuth formula's sign
+  convention put a meridian transit at 0° instead of 180°. Regression
+  `tests/native/खगोलः.सूत्र` (block `3g`); research note
+  `research/space-mechanics.md`. No perturbations, no ephemerides, no
+  dṛk-gaṇita claim; hyperbolic/parabolic propagation is explicitly refused and
+  the integrators handle those cases instead.
+- **New library module `सांख्यिकी` (statistics, uncertainty, probability).**
+  Mean/median/range, population *and* sample variance, Tukey quartiles,
+  Pearson correlation, ordinary least squares with R², first-order error
+  propagation for sum/product/quotient/power, inverse-variance weighted mean,
+  nCr/nPr, binomial mass and a Bayes update. Every convention that texts
+  disagree on (median-of-halves vs interpolation, ÷n vs ÷n−1) is stated in the
+  header and pinned by an assertion. Descriptive only: no distribution tests,
+  no p-values, no confidence claims — asserted in the module's disclosure lines.
+  Regression `tests/native/सांख्यिकी.सूत्र` (50+ assertions, twelve error
+  paths); block `3h`; research note `research/statistics.md`. One naming defect
+  surfaced during the work: `न` is a reserved word, so it cannot be a variable
+  name — the audit report records it as a language trap worth knowing.
+- **New library module `अङ्कशास्त्रम्` (number theory).** Euclid and extended
+  gcd, non-negative residues, overflow-safe modular multiplication (Russian
+  peasant doubling) and exponentiation, modular inverse, deterministic
+  Miller–Rabin with twelve bases (decides every 64-bit integer), sieve and π(n),
+  trial-division factorisation, Euler's totient, CRT, continued fractions and
+  primitive Pythagorean triples. The overflow claim is tested on operands whose
+  true product exceeds 2⁶³, and primality is tested on Carmichael numbers and the
+  strong pseudoprimes 25326001 / 3215031751 as well as on 2⁶¹−1. Regression
+  `tests/native/अङ्कशास्त्रम्.सूत्र` (60+ assertions, twelve error paths), block
+  `3i`, research note `research/number-theory.md`. The classical kuṭṭaka and
+  cakravāla remain in `प्राचीनगणितम्` and are explicitly not replaced.
+- **New library module `बीजगणितम्` (exact algebra).** Polynomial arithmetic
+  over ℚ, long division and monic Euclidean gcd, formal derivative and
+  antiderivative, canonical text form, square-free part and Sturm's theorem for
+  counting *distinct real roots* exactly, exact quadratic roots when the
+  discriminant is a perfect square of a rational (irrational roots raise rather
+  than being approximated), dense linear algebra with exact Gaussian
+  elimination — determinant, rank, inverse, unique-solution solver with
+  inconsistency and under-determination detected — and the characteristic
+  polynomial by Faddeev–LeVerrier with an exact count of real eigenvalues over
+  the Cauchy bound. Regression `tests/native/बीजगणितम्.सूत्र` (60+ assertions,
+  sixteen error paths), block `3j`, research note `research/algebra.md`. One real
+  defect surfaced and is recorded: `भिन्नाङ्क_विपरीतम्` is the reciprocal, not the
+  negation, so negation is now `बीज_उलटम्` and the formatter assertion pins it.
+- **New library module `क्षेत्रगणितम्` (geometry).** Planar geometry entirely in
+  exact rationals — distances, orientation, triangle/shoelace areas, exact line
+  intersection (parallel and identical lines reported separately), squared
+  point–line distance, convexity, point-in-convex-polygon, monotone-chain convex
+  hull, circumcircle, and both vertex and area centroids — plus a spherical layer
+  with haversine distance and initial bearing. Because the runtime has no inverse
+  trigonometry, the module implements `atan` (argument halving + Taylor),
+  `asin`, `acos` and `atan2`, verified against angles known exactly
+  (`atan 1 = 45°`, `4·atan(1) = π` within 1e-12). Regression
+  `tests/native/क्षेत्रगणितम्.सूत्र` (60+ assertions, sixteen error paths), block
+  `3k`, research note `research/geometry.md`. Two bugs found and fixed while
+  writing it: the area-centroid denominator was 3A instead of 6A (giving `(1,1)`
+  for a unit square), and a hull chain used a dummy call as a `break` substitute.
+- **New library module `कलनम्` (numerical calculus).** Analytic polynomial
+  calculus (derivative and antiderivative coefficient lists, exact definite
+  integrals), finite differences, composite trapezoid and Simpson quadrature with
+  a measured error estimate, bisection (only with a proven sign change) and
+  Newton (zero-derivative and convergence guards), golden-section minimisation,
+  Lagrange interpolation, and Euler/RK4 for `y′ = p(y)`. The suite asserts the
+  *leading truncation terms* — `h²f″/12` for trapezoid, `h²f‴/6` for the central
+  difference, Simpson's exactness on cubics — instead of loose tolerances, and
+  pins RK4 against Euler on `y′=y` (2.718281828234404 vs 2.704813829421526).
+  Regression `tests/native/कलनम्.सूत्र` (40+ assertions, nineteen error paths),
+  block `3l`, research note `research/calculus.md`. Because the language has no
+  first-class functions, a "function" is a coefficient list or a point table; the
+  module says so in its disclosure lines rather than pretending otherwise.
+- **`bootstrap/library.inc` regenerated** with all six new modules (मन्त्रः,
+  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्, बीजगणितम्, क्षेत्रगणितम्, कलनम्): 3,023,719 bytes,
+  SHA-256 `e36cdcd5…`. The C seed is unchanged (byte-identical fixed point,
+  SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
+  not in emitted programs.
+- **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
+  files, 94,766 frequency entries; the suite's self-training regression
+  reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी`, `अङ्कशास्त्रम्`, `बीजगणितम्`, `क्षेत्रगणितम्` and `कलनम्` modules: 199 tracked `.सूत्र`
+  files, 99,623 entries.)
+
+Verification for this section (`/home/user/Peacock`, Linux x86-64):
+`make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
+builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
+`./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
+· full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, numerical-calculus, builtin-parity* · `./bin/peacock
+test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
+
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
 - CI repair (slice 62): slice 61's linux-aarch64 run regressed to `spawn rc=127` on the freshly compiled stage1 (execve failure in nt's spawn child), even though every locally checkable link — seed fixed point, ELF structure, the dup3/fchmod emission, the compiled branch code — verified correct. The fchmod→fchmodat lowering added in slice 61 is also a no-op in practice (`fchmodat(fd, NULL, …)` returns EINVAL on Linux; the file already gets 0755 from its open mode), so it is reverted to the slice-60-proven generic lowering, keeping the dup3 fix. nt now also chmods stage1 before spawning it and prints its size/ELF magic to stderr (`== cli stage1 …`), so any remaining execve failure names itself in the deaths window. Seed regenerated at the fixed point; only AArch64 Linux codegen changes (dup3).
 

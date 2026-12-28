@@ -76,7 +76,14 @@ line/column tracking. It never uses regular expressions. Tokens carry `kind`,
 Numbers are validated for radix, underscores and 64-bit range. Errors recover and
 continue so one run can report several lexical problems.
 
-`peacock/sanskrit.py` is the single source-vocabulary boundary. The lexer applies
+The source vocabulary lives in the native tree, in one place per profile: the
+token and syntax tables of `सङ्कलक/पदविभाग.सूत्र` and `सङ्कलक/विन्यास.सूत्र` for
+the native compiler, `bootstrap/compiler.सूत्र` for the C seed compiler, the
+builtin registries in `सङ्कलक/अर्थ.सूत्र` and `bootstrap/compiler.सूत्र`, the
+canonical formatter in `bootstrap/formatter.inc`, and the editor grammar in
+`editors/vscode/syntaxes/peacock.tmLanguage.json`. (The Python module that once
+held this inventory, `peacock/sanskrit.py`, was retired with the language
+migration and is no longer in the tree.) The lexer applies
 Unicode NFC to identifiers, accepts combining marks and Unicode decimal digits,
 and canonicalises Sanskrit reserved words to stable internal IDs before parsing.
 It rejects withdrawn English reserved spellings with PE1007 rather than building

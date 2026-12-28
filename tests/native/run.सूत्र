@@ -990,6 +990,119 @@
         चक्रम्(पङ्क्त्यारम्भः(फलम्[१], "-rw-------"));
     }
 
+    // 3b. the prosody (छन्दस्) and astronomy (ज्योतिः) libraries: each
+    //     is compiled from its own module in bootstrap/portable and must
+    //     run green on its own expectations.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/छन्दस्.सूत्र", आउटः + "/chandas" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/chandas" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/ज्योतिः.सूत्र", आउटः + "/jyotisha" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/jyotisha" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3d. the mantra symbolic module (मन्त्रः): cycle arithmetic, silence
+    //     codes and the non-mystical disclosure report.  Deterministic only.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/मन्त्रः.सूत्र", आउटः + "/mantra" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/mantra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3e. the manuscript collation module (पाण्डुलिपिः): folio indexing
+    //     under the documented `@पत्रम्` convention, per-code-point variant
+    //     reports, and the refusal to smooth over uncertain readings.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/पाण्डुलिपिः.सूत्र", आउटः + "/manuscript" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/manuscript" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3f. the logic module (न्यायः): propositional CNF satisfaction, models,
+    //     entailment by refutation, the five-membered inference of the Nyāya
+    //     tradition and a finite-model pervasion check.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/न्यायः.सूत्र", आउटः + "/nyaya" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/nyaya" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3g. the orbital-mechanics module (खगोलः): Kepler's third law, vis-viva,
+    //     element/state round trips, propagation, integrator drift against the
+    //     conserved energy and angular momentum, and frame transformations.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/खगोलः.सूत्र", आउटः + "/khagola" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/khagola" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3h. the statistics module (सांख्यिकी): descriptive statistics with the
+    //     conventions pinned, first-order error propagation, combinatorics,
+    //     binomial mass and Bayes updates.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/सांख्यिकी.सूत्र", आउटः + "/sankhyiki" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/sankhyiki" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3i. the number-theory module (अङ्कशास्त्रम्): gcd/extended gcd, overflow-
+    //     safe modular multiplication, Miller–Rabin on both sides of the
+    //     boundary, sieve, factorisation, totient, CRT and continued fractions.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/अङ्कशास्त्रम्.सूत्र", आउटः + "/ankashastra" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/ankashastra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3j. exact rational algebra (बीजगणितम्): polynomial arithmetic, long
+    //     division and gcd over ℚ, formal derivative/integral, Sturm counting,
+    //     rational roots, Gaussian elimination, inverse, rank, characteristic
+    //     polynomial and real-eigenvalue counts.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/बीजगणितम्.सूत्र", आउटः + "/bijaganita" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/bijaganita" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3k. geometry (क्षेत्रगणितम्): exact planar geometry over ℚ — distances,
+    //     areas, orientation, hulls, circumcircles, centroids, line intersection,
+    //     point-in-convex-polygon — plus bounded spherical distance/bearing and
+    //     the inverse-trig routines they rest on.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/क्षेत्रगणितम्.सूत्र", आउटः + "/kshetraganita" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/kshetraganita" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3l. numerical calculus (कलनम्): analytic polynomial calculus, finite
+    //     differences with their truncation term asserted, trapezoid/Simpson
+    //     quadrature with a measured error estimate, bisection/Newton root
+    //     finding, golden-section minimisation, interpolation and RK4.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/कलनम्.सूत्र", आउटः + "/kalana" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/kalana" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3c. builtin parity: the same source must print the same transcript
+    //     under the C-seed profile (peacockc, libm) and the native bytecode
+    //     profile (sankalak, Sūtra fdlibm port).  The ASSERTED lines below
+    //     pin the documented semantics; the byte-equality check pins the
+    //     profiles to each other.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/builtins.सूत्र", आउटः + "/builtins" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, []) == ०);
+    फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/builtins" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    स्थापय सूत्रलेखः = फलम्[१];
+    प्रति अपेक्षितः मध्ये [
+        "वृत्तानुपात=3.141592653589793",
+        "घाताधार=2.718281828459045",
+        "द्विलघुगणक8=3.0",
+        "पूर्णीत-२.७=-3",
+        "पूर्णीत२.५=3",
+        "पूर्णीत-२.५=-3",
+        "न्यूनतम=2.0",
+        "अधिकतम=3.0",
+        "न्यूनतमसम=5.0",
+        "सीमित-उच्च=3.0",
+        "सीमित-निम्न=0.0",
+        "घात=1024.0",
+        "घातअर्ध=3.0",
+        "निरपेक्ष-५=5",
+        "निरपेक्ष-२.५=2.5",
+        "पूर्णीकरण१.५=1",
+        "पूर्णीकरण-१.५=-1",
+        "पूर्णीकरण७=7",
+        "दशमलवीकरण३=3.0",
+        "अधोमूल्य-२.३=-3",
+        "परिसर०-५=10",
+        "परिसररिक्त=0",
+        "परिसरऋण=-3",
+        "न्यूनतमपूर्णाङ्क=-9223372036854775808"
+    ] { चक्रम्(पङ्क्तिसमः(सूत्रलेखः, अपेक्षितः)); }
+    // An out-of-range integer literal is a compile-time error in both
+    // profiles and must not produce an artifact.  (The documented spelling of
+    // the minimum integer, `- ९२२३३७२०३६८५४७७५८०७ - १`, is asserted above.)
+    सञ्चय.पाठ्यलेखन(आउटः + "/int-min-literal.सूत्र", "प्रकरण सीमापरीक्षा\n\nकार्य मुख्य() -> एकक {\n    मुद्रय(पाठ्यीकरण(९२२३३७२०३६८५४७७५८०८));\n}\n");
+    फलम् = चलाओसाङ्गः(संकलकः, [आउटः + "/int-min-literal.सूत्र", "-o", आउटः + "/int-min-literal"], "/dev/null", आउटः);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) != ०);
+    चक्रम्(सञ्चय.प्रकारः(आउटः + "/int-min-literal") == ०);
+    // The cross-profile half of this check lives in the build system:
+    // `make -f bootstrap/Makefile builtins-parity` compiles the same source
+    // with the C seed compiler (bootstrap/seed.c) and with sankalak, runs
+    // both, and requires identical transcripts.  It needs a C toolchain with
+    // a working PATH, which the suite's sandboxed spawn does not provide.
+
     // 4. the signing tool end to end: keygen, sign (the signature is
     //    the stdout), verify, public extraction, tamper refusal,
     //    keygen-overwrite refusal, and the POSIX / Windows key-file
@@ -1395,5 +1508,5 @@
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
     }
-    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
+    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, numerical-calculus, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }

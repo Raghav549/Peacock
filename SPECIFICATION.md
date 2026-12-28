@@ -244,6 +244,12 @@ There is **no implicit numeric conversion**. `1 + 2.0` is a type error; write
 `दशमलवीकरण(1) + 2.0` or use matching types. `पूर्णीकरण(x)` truncates toward zero;
 `दशमलवीकरण(x)` widens.
 
+A `पूर्णाङ्क` literal is bounded by `2^63 − 1`; the minimum integer has no
+literal spelling because the negation sign is a unary operator applied to the
+positive magnitude. Write it as `- ९२२३३७२०३६८५४७७५८०७ - १`; a bare
+`९२२३३७२०३६८५४७७५८०८` is rejected by both profiles (`पूर्णाङ्कसीमा` in the
+seed profile, `पूर्णाङ्कसीमा अतिक्रान्ता` in the native one).
+
 ### 4.2 Lists
 
 `सूची<T>` is an ordered, mutable sequence with reference semantics. Literals must
@@ -417,20 +423,37 @@ The default CLI grants nothing. Use `--grant गणना`, `--grant सञ्�
 ## 8. Standard library (natives)
 
 All natives are implemented in the bootstrap runtime, are visible only after the
-matching `उपयोग`, and carry static signatures checked by the compiler. The full
-list with signatures is in `peacock/compiler/builtins.py`; documentation is in
-`NATIVE_DOCS`. Summary:
+matching `उपयोग`, and carry static signatures checked by the compiler. Both
+compilation profiles (C seed and native) implement the same set with the same
+domains: `make -f bootstrap/Makefile builtins-parity` compiles
+`tests/native/builtins.सूत्र` under each and requires identical transcripts.
+Numeric results may differ in the last few ulp where the C profile uses the
+platform libm; the native profile uses the Sūtra port of fdlibm described in
+`सङ्कलक/आधारगणितम्.सूत्र`. The authoritative signatures are the two compiler
+registries (`bootstrap/compiler.सूत्र` for the seed profile,
+`सङ्कलक/अर्थ.सूत्र` for the native one). Summary:
 
 ### 8.1 Global
 
 `मुद्रय(मूल्य)`, `पाठ्यीकरण(मूल्य)`, `दैर्घ्य(मूल्य)`, `प्रकारनाम(मूल्य)`, `विह्वल(सन्देश)`,
 `आयामीकरण(nested_list)`, `परिसर(आरम्भ, अन्त)`, `पूर्णीकरण(x)`, `दशमलवीकरण(x)`, `निरपेक्ष(x)`.
 
+`परिसर(आ, अ)` builds the range `[आ, अ)` — the end is excluded, and an empty
+range (`आ >= अ`) is legal and iterates zero times. `पूर्णीकरण` truncates toward
+zero and returns `पूर्णाङ्क`; on a `पूर्णाङ्क` argument it is the identity.
+`निरपेक्ष` keeps its argument's type (`पूर्णाङ्क` → `पूर्णाङ्क`, `दशमलव` →
+`दशमलव`); the integer form raises PE4004 on the minimum integer.
+
 ### 8.2 `गणित`
 
-`वृत्तानुपात()`, `घाताधार()`, `वर्गमूल(क्ष)`, `घात(आधार, घाताङ्कः)`, `घाताङ्क(क्ष)`, `लघुगणक(क्ष)`, `द्विलघुगणक(क्ष)`, `ज्या(क्ष)`,
-`कोटिज्या(क्ष)`, `स्पर्शज्या(क्ष)`, `द्विस्पर्शज्या(य, क्ष)`, `अधोमूल्य(क्ष)`, `ऊर्ध्वमूल्य(क्ष)`, `पूर्णीत(क्ष)`, `न्यूनतम(अ, ब)`,
-`अधिकतम(अ, ब)`, `सीमित(क्ष, अधः, ऊर्ध्व)`. Domain errors are runtime faults.
+`गणित.वृत्तानुपात()`, `गणित.घाताधार()`, `गणित.वर्गमूल(क्ष)`, `गणित.घात(आधार, घाताङ्कः)`, `गणित.घाताङ्क(क्ष)`, `गणित.लघुगणक(क्ष)`,
+`गणित.द्विलघुगणक(क्ष)`, `गणित.ज्या(क्ष)`, `गणित.कोटिज्या(क्ष)`, `गणित.स्पर्शज्या(क्ष)`, `गणित.द्विस्पर्शज्या(य, क्ष)`,
+`गणित.अधोमूल्य(क्ष)`, `गणित.ऊर्ध्वमूल्य(क्ष)`, `गणित.पूर्णीत(क्ष)`, `गणित.न्यूनतम(अ, ब)`, `गणित.अधिकतम(अ, ब)`,
+`गणित.सीमित(क्ष, अधः, ऊर्ध्व)`. The `गणित.` prefix is part of the name. Domain
+errors are runtime faults (PE4002). `गणित.पूर्णीत` rounds to the nearest integer
+and takes halves away from zero (`-2.5 → -3`), unlike `पूर्णीकरण`, which
+truncates. `गणित.न्यूनतम`/`गणित.अधिकतम` take two `दशमलव` arguments and return
+the first when the two compare equal.
 
 ### 8.3 `पाठ्य`
 

@@ -27,6 +27,20 @@ $(OUT)/%.c: examples/%.सूत्र $(OUT)/peacockc
 $(OUT)/%: $(OUT)/%.c $(HEADERS) $(RUNTIME)
 	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
 
+# Cross-profile builtin parity: tests/native/builtins.सूत्र is compiled by the
+# C seed compiler and by the native compiler; both artifacts must print the
+# same transcript (tests/native/run.सूत्र asserts the expected lines, this
+# target asserts the two profiles agree with each other).
+.PHONY: builtins-parity
+builtins-parity: $(OUT)/peacockc $(OUT)/sankalak
+	$(OUT)/peacockc < tests/native/builtins.सूत्र > $(OUT)/builtins-seed.c
+	$(CC) $(FLAGS) $(OUT)/builtins-seed.c $(RUNTIME) -lm -o $(OUT)/builtins-seed
+	$(OUT)/sankalak --library bootstrap/library.inc tests/native/builtins.सूत्र -o $(OUT)/builtins-native
+	$(OUT)/builtins-seed > $(OUT)/builtins-seed.txt
+	$(OUT)/builtins-native > $(OUT)/builtins-native.txt
+	cmp $(OUT)/builtins-seed.txt $(OUT)/builtins-native.txt
+	@echo "builtins-parity: C-seed and native profiles agree line for line"
+
 # Native tools (assistant-pack, peacock-sahayak) need a full sankalak; the
 # C-seed tokenizer alone cannot build them (libraries embed from files and
 # the sources exceed its input limit).  Step the sanctioned bootstrap

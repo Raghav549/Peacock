@@ -111,8 +111,10 @@ not an implementation claim.
 Algorithm values are native words too: activations include `रैखिक`,
 `धनाङ्क`, `वक्रसीमा`, `अतिस्पर्शज्या`, and `कोमलाधिकतम`; losses include
 `माध्यवर्गदोष` and `अन्तरएन्ट्रॉपी`; optimisers include
-`यादृच्छिकअवरोह` and `आदम`. The motion enumeration is listed centrally in
-`peacock/sanskrit.py` and generated into the editor grammars.
+`यादृच्छिकअवरोह` and `आदम`. Host-value and algorithm enumerations are spelled by
+the native runtime modules (`bootstrap/portable/`, `सङ्कलक/आधार*.सूत्र`) and
+mirrored in the editor grammar
+(`editors/vscode/syntaxes/peacock.tmLanguage.json`).
 
 ## 3. Unicode lexical rules
 
@@ -152,11 +154,16 @@ to a precisely identified collection. The relevant lesson is not the phonologica
 operation; it is that a technical vocabulary must have an exact denotation
 [panini1x1x1].
 
-PEACOCK therefore keeps one canonical vocabulary in `peacock/sanskrit.py`.
-Keyword tokens, native signatures, type display, semantic options, editor
-syntax, and documentation derive from that inventory. A Sanskrit word is not
-chosen as a decorative label for several unrelated operations, and collisions
-in the reverse map are rejected at import time.
+PEACOCK therefore keeps one canonical vocabulary per compilation profile:
+reserved words and type syntax in `bootstrap/compiler.सूत्र` (C seed) and
+`सङ्कलक/विन्यास.सूत्र` (native), token classes in `सङ्कलक/पदविभाग.सूत्र`, builtin
+names and signatures in the two registries (`bootstrap/compiler.सूत्र`,
+`सङ्कलक/अर्थ.सूत्र`), and the canonical formatter in `bootstrap/formatter.inc`.
+The editor grammar mirrors the same words. A Sanskrit word is not chosen as a
+decorative label for several unrelated operations, and the two profiles are held
+to the same names by `tests/native/builtins.सूत्र` and
+`make -f bootstrap/Makefile builtins-parity`. (The Python module that once held
+this inventory, `peacock/sanskrit.py`, was retired with the migration.)
 
 ### 4.2 उपदेश and इत् — separate metalanguage from object language
 
@@ -302,8 +309,10 @@ capability, and PEACOCK does not claim one.
 
 ## 8. Maintenance rules
 
-1. Add or change a reserved word only in `peacock/sanskrit.py`, then update the
-   normative specification, generated grammars, examples, and tests together.
+1. Add or change a reserved word in both profiles (`bootstrap/compiler.सूत्र`
+   and `सङ्कलक/विन्यास.सूत्र`, plus the tokenizer where the class changes),
+   regenerate the seed at the fixed point, then update the normative
+   specification, editor grammar, examples and tests together.
 2. Preserve deterministic, total lexical behaviour. Do not add probabilistic
    tokenisation to the compiler.
 3. Test decomposed versus precomposed Unicode, combining marks, Devanagari

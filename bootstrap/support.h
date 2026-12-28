@@ -433,6 +433,49 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
     if (count==2 && !strcmp(name,"math.atan2"))
         return p_float(atan2(p_require_float(args[0],"expected decimal"),
                              p_require_float(args[1],"expected decimal")));
+    // The seed profile's arithmetic contract, matching the Sūtra runtime
+    // (सङ्कलक/आधारगणितम्.सूत्र): same domains, same error classes, same
+    // rounding rule.  Results come from the platform libm, so the last few
+    // bits may differ from the fdlibm port used by the native bytecode
+    // profile; the documented tolerance is a few ulp.
+    if (count==0 && !strcmp(name,"math.pi")) return p_float(3.141592653589793);
+    if (count==0 && !strcmp(name,"math.e"))  return p_float(2.718281828459045);
+    if (count==2 && (!strcmp(name,"math.fmin") || !strcmp(name,"math.fmax"))) {
+        double a=p_require_float(args[0],"expected decimal");
+        double b=p_require_float(args[1],"expected decimal");
+        if (!strcmp(name,"math.fmin")) return p_float(b < a ? b : a);
+        return p_float(b > a ? b : a);
+    }
+    if (count==3 && !strcmp(name,"math.clamp")) {
+        double x=p_require_float(args[0],"expected decimal");
+        double low=p_require_float(args[1],"expected decimal");
+        double high=p_require_float(args[2],"expected decimal");
+        double y = x < high ? x : high;
+        return p_float(y > low ? y : low);
+    }
+    if (count==2 && !strcmp(name,"math.pow")) {
+        double x=p_require_float(args[0],"expected decimal");
+        double y=p_require_float(args[1],"expected decimal");
+        if (x == 0.0 && y < 0.0) p_fail("PE4002","math domain error");
+        if (x < 0.0 && isfinite(y) && floor(y) != y) p_fail("PE4002","math domain error");
+        double r=pow(x,y);
+        if (isinf(r) && isfinite(x) && isfinite(y)) p_fail("PE4002","math range error");
+        return p_float(r);
+    }
+    if (count==1 && (!strcmp(name,"math.round") || !strcmp(name,"math.trunc"))) {
+        double x=p_require_float(args[0],"expected decimal");
+        if (x != x) p_fail("PE4004","cannot convert NaN to पूर्णाङ्क");
+        double y = !strcmp(name,"math.trunc") ? trunc(x) : (x < 0.0 ? ceil(x - 0.5) : floor(x + 0.5));
+        if (!(y >= -0x1p63 && y < 0x1p63)) p_fail("PE4004","integer conversion overflow");
+        return p_int((int64_t)y);
+    }
+    if (count==1 && !strcmp(name,"math.round_int"))
+        return p_int(p_require_int(args[0],"expected integer"));
+    if (count==1 && !strcmp(name,"math.abs_int")) {
+        int64_t v=p_require_int(args[0],"expected integer");
+        if (v == INT64_MIN) p_fail("PE4004","integer overflow in abs()");
+        return p_int(v < 0 ? -v : v);
+    }
     if (count == 1 && !strcmp(name,"integer")) {
         double x=p_require_float(args[0],"expected decimal");
         if (!(x >= -0x1p63 && x < 0x1p63)) p_fail("PE4002","integer out of range");
@@ -447,6 +490,9 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
             if (!(y>=-0x1p63 && y<0x1p63)) p_fail("PE4002","integer out of range");
             return p_int((int64_t)y);
         }
+        if (!strcmp(name,"math.fabs")) return p_float(fabs(x));
+        if (!strcmp(name,"math.tan")) { if (!isfinite(x)) p_fail("PE4002","math domain error"); return p_float(tan(x)); }
+        if (!strcmp(name,"math.log2") && x>0) return p_float(log2(x));
         if (!strcmp(name,"math.sqrt") && x>=0) return p_float(sqrt(x));
         if (!strcmp(name,"math.log") && x>0) return p_float(log(x));
         if (!strcmp(name,"math.sin")) return p_float(sin(x));

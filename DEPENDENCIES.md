@@ -34,11 +34,15 @@ dependency. The only third-party Python import found by the audit's AST scan is
 `torch` in `assistant/neural.py`, an optional assistant dependency not required
 by the core package.
 
-The expanded 1,153-command catalog and 2,185-symbol registry are implemented in
-the Python reference toolchain (`peacock/math/`, `peacock/compiler/builtins.py`,
-`peacock/runtime/native.py`). The standalone सङ्कलक compiler resolves the 1,153
-expanded commands natively; its portable library implements the original 174
-catalogued natives. The registry remains Python-authoritative; a separate native PEACOCK CLI emits JSON that is checked byte-for-byte against it, rather than embedding a wholesale registry replacement in the सङ्कलक binary or C VM.
+The expanded 1,153-command catalog is computed by the native generator
+`tools/generate_command_catalog.सूत्र` (whose `--check` mode gates staleness) and
+consumed natively: सङ्कलक resolves all 1,153 expanded commands, and its portable
+library (`bootstrap/portable/`) implements the original 174 catalogued natives.
+The 2,185-symbol registry remains repository data
+(`peacock/math/data/symbols.json`); it is not embedded wholesale in the सङ्कलक
+binary or the C VM. The Python toolchain that once dispatched these entries
+(`peacock/compiler/builtins.py`, `peacock/runtime/native.py`) was retired with
+the language migration and no longer exists in this tree.
 
 ## Current migration state
 
