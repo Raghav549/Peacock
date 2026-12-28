@@ -268,13 +268,18 @@
 }
 
 // Resolve a bare program name against the standard bin directories;
-// "" when absent (the spawn primitive never searches PATH).
+// when absent there, return the bare name unchanged so the spawn
+// primitive's own PATH search finds it (CreateProcess on Windows —
+// where pwd/git live outside the Unix dirs — and execvp elsewhere).
+// A genuinely missing tool then fails at spawn, which callers treat
+// exactly like an unresolved path.
 कार्य साधनपाठः(नामः: अक्षरमाला) -> अक्षरमाला {
     अधिकार सञ्चय;
     प्रति निर्द मध्ये ["/usr/local/bin/", "/usr/bin/", "/bin/", "/opt/homebrew/bin/"] {
         यदि सञ्चय.अस्ति(निर्द + नामः) { प्रत्यानय निर्द + नामः; }
+        यदि सञ्चय.अस्ति(निर्द + नामः + ".exe") { प्रत्यानय निर्द + नामः + ".exe"; }
     }
-    प्रत्यानय "";
+    प्रत्यानय नामः;
 }
 
 // Run a host utility, capture its stdout file, return that text.
@@ -307,6 +312,13 @@
             यदि अन्तः > ० { प्रत्यानय उपपाठः(पाठः, ०, अन्तः); }
         }
     }
+    // Windows fallback: Git-Bash pwd need not be on PATH; git is
+    // (and native-target already relies on it there).
+    स्थापय गपथः = साधनपाठः("git");
+    स्थापय गपाठः = चलाओपाठः(गपथः, ["rev-parse", "--show-toplevel"], कार्यनिर्देशिका);
+    स्थापय परिवर्तनीय गअन्तः = दैर्घ्य(गपाठः);
+    यावत् गअन्तः > ० तथा (गपाठः[गअन्तः - १] == "\n" वा गपाठः[गअन्तः - १] == "\r") { गअन्तः -= १; }
+    यदि गअन्तः > ० { प्रत्यानय उपपाठः(गपाठः, ०, गअन्तः); }
     प्रत्यानय "";
 }
 

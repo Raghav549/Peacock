@@ -54,7 +54,6 @@ jobs:
           "$CC" $BOOTFLAGS bootstrap/seed.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/seed
           ./native-bootstrap/seed < bootstrap/compiler.सूत्र > native-bootstrap/peacockc.c
           "$CC" $BOOTFLAGS native-bootstrap/peacockc.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/peacockc
-          echo "::notice title=stage::P1-Cseed-ok"
           { printf 'प्रकरण बीज\n'; for module in पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः बीज; do grep -v -E '^(प्रकरण|उपयोग) ' "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/stage0.सूत्र
           ./native-bootstrap/peacockc < native-bootstrap/stage0.सूत्र > native-bootstrap/stage0.c
           "$CC" $BOOTFLAGS native-bootstrap/stage0.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/stage0
@@ -62,19 +61,15 @@ jobs:
           { printf '@target %s\n' "$STARGET"; cat native-bootstrap/bundle; } > native-bootstrap/bundle.h && mv native-bootstrap/bundle.h native-bootstrap/bundle
           ./native-bootstrap/stage0 < native-bootstrap/bundle > native-bootstrap/stage1.hex
           tr -d '\n' < native-bootstrap/stage1.hex | perl -0777 -ne 'binmode STDOUT; print pack("H*", $_)' > native-bootstrap/stage1
-          echo "::notice title=stage::P2-stage1-decoded $(file native-bootstrap/stage1 2>/dev/null || echo file-cmd-missing) $(wc -c < native-bootstrap/stage1) bytes"
           chmod +x native-bootstrap/stage1
           (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage1-self)
           cmp native-bootstrap/stage1 native-bootstrap/stage1-self
-          echo "::notice title=stage::P3-stage1-selfcompare-ok"
           (cd सङ्कलक && ../native-bootstrap/stage1 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage2)
           (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage3)
           cmp native-bootstrap/stage2 native-bootstrap/stage3
-          echo "::notice title=stage::P4-fixedpoint-ok"
           cp native-bootstrap/stage3 native-bootstrap/sankalak; if [ -n "$EXT" ]; then cp native-bootstrap/stage3 "native-bootstrap/sankalak$EXT"; fi
           (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र $TGTARG -o ../native-bootstrap/mayura)
           native-bootstrap/sankalak tools/native-compiler.सूत्र $TGTARG -o "native/native-compiler$EXT"
-          echo "::notice title=stage::P4b-native-compiler-built"
           "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak$EXT" --target "$STARGET" 2>nc.err || { echo "::error title=native-compiler::$(head -c 400 nc.err | tr '\n' ' ')"; exit 1; }
           echo "::notice title=stage::P5-nativebuild-ok"
           native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc $TGTARG -o "native/preview$EXT"
@@ -106,13 +101,17 @@ jobs:
           fi
           node --check editors/vscode/extension.js
           node tools/test_native_editor.cjs native
+          echo "::notice title=stage::P8b-editor-ok"
           native-build/sankalak"$EXT" tools/direct.सूत्र $TGTARG -o "native/direct$EXT"
+          echo "::notice title=stage::P8c-direct-built"
           "./native/direct$EXT" "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT"
           cp direct-build/{direct,linux,windows}.pkb native/
+          echo "::notice title=stage::P8d-direct-ran"
           archive="Peacock-$tag-${{ matrix.label }}.zip"
           native-build/sankalak tools/native_package.सूत्र $TGTARG -o "native/native-package$EXT"
           "native/native-package$EXT" native "$archive" --listen
           "./native/preview$EXT" --archive "$archive" --compiler "$CC"
+          echo "::notice title=stage::P8e-package-ok"
           mkdir extracted
           "./native/preview$EXT" --extract "$archive" extracted
           cd extracted
