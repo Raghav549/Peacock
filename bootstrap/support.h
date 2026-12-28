@@ -20,6 +20,10 @@ long syscall(long number, ...);
 #endif
 #include <windows.h>
 #include <bcrypt.h>
+#include <sddl.h>
+#ifndef SDDL_REVISION_1
+#define SDDL_REVISION_1 1
+#endif
 #include <wchar.h>
 #ifdef _MSC_VER
 #pragma comment(lib, "bcrypt.lib")
