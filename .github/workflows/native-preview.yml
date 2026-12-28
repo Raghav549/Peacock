@@ -71,11 +71,11 @@ jobs:
           (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage3)
           cmp native-bootstrap/stage2 native-bootstrap/stage3
           echo "::notice title=stage::P4-fixedpoint-ok"
-          cp native-bootstrap/stage3 native-bootstrap/sankalak
+          cp native-bootstrap/stage3 native-bootstrap/sankalak; if [ -n "$EXT" ]; then cp native-bootstrap/stage3 "native-bootstrap/sankalak$EXT"; fi
           (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र $TGTARG -o ../native-bootstrap/mayura)
           native-bootstrap/sankalak tools/native-compiler.सूत्र $TGTARG -o "native/native-compiler$EXT"
           echo "::notice title=stage::P4b-native-compiler-built"
-          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak" --target "$STARGET" 2>nc.err || { echo "::error title=native-compiler::$(head -c 400 nc.err | tr '\n' ' ')"; exit 1; }
+          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak$EXT" --target "$STARGET" 2>nc.err || { echo "::error title=native-compiler::$(head -c 400 nc.err | tr '\n' ' ')"; exit 1; }
           echo "::notice title=stage::P5-nativebuild-ok"
           native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc $TGTARG -o "native/preview$EXT"
           tag=$("./native/preview$EXT")
