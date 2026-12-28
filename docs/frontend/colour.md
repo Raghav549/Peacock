@@ -2,7 +2,7 @@
 
 The [spectral capture](../gallery.md) exercises native colour conversion. The C bootstrap maps द्विस्पर्शज्या to atan2 with the vertical coordinate first. Rounding operations reject results outside signed 64-bit range.
 
-Compare the historical [spectral bands](../assets/screenshots/spectral_colour.png) with examples/colour_spectral.सूत्र. The reference run reported rgb(255 0 0) at 650 nm and rgb(255 247 253) at 6500 K. These inputs use different physical units.
+Compare the historical spectral bands (historical capture retired in 0.17.0) with examples/colour_spectral.सूत्र. The reference run reported rgb(255 0 0) at 650 nm and rgb(255 247 253) at 6500 K. These inputs use different physical units.
 
 `peacock/frontend/colour.py` stores unbounded linear-light sRGB plus straight
 alpha and converts on demand. No third-party colour library is used.
@@ -139,7 +139,7 @@ preview generation, not a spectral path tracer.
 # prints: 650 nm: rgb(255 0 0) / 6500 K: rgb(255 247 253)
 ```
 
-![Spectral colour bands](../assets/screenshots/spectral_colour.png)
+![PEACOCK 0.17.0 aurora colour demo](../assets/showcase/demo-art.png)
 
 Tests live in `tests/frontend/test_spectral.py` (16 tests): CMF fit against CIE
 reference values, red-tail ratio, Planck Wien-peak and ratio checks,

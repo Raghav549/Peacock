@@ -24,3 +24,8 @@
 - [FAQ](FAQ.md)
 - [Roadmap & Status](Roadmap-and-Status.md)
 - [Release History](Release-History.md)
+
+### Explore
+- [Visual Showcase](Showcase.md)
+- [Unique Discoveries](Unique-Discoveries.md)
+- [Development History](Development-History.md)

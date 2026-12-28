@@ -1,6 +1,6 @@
 # PEACOCK Roadmap
 
-The 0.16.0 stable release requires Python verification, native packaging and extracted replay on all three target hosts. Track release blockers separately from longer-term language work in the [0.16.0 notes](docs/preview.md).
+PEACOCK 0.17.0 is the current stable release: the native toolchain (sankalak + mayura VM + PEACOCK CLI) is verified by the six-target native CI matrix and the full native regression suite (`./bin/peacock test`). Release history lives in [CHANGELOG.md](CHANGELOG.md); current verified status is in [STATUS.md](STATUS.md).
 
 ## Independence audit
 
@@ -195,6 +195,8 @@ integration with a real frame scheduler.
 
 ## Phase 7 — Platform hosts — **partial**
 
+> **0.17.0 update (2026-12-28):** six-target cross-build green in CI; native execution verified on Linux x86-64, Linux AArch64, Windows x86-64 and Windows ARM64 (run `52251193755`). Both macOS jobs in that run were cancelled before a verdict — macOS execution remains **pending re-verification**. Phase stays *partial* until macOS execution concludes.
+
 Delivered: platform-neutral `Frame`/`Backend` contract; headless PNG host;
 static web viewer; stdlib HTTP frame server; interactive retained-UI browser
 host; native X11 window host; PEACOCK-owned bounded synchronous HTTP servers;
@@ -254,6 +256,8 @@ Acceptance criteria for completion:
   privileged operations rejected before C compilation.
 
 ## Phase 9 — Self-hosting — **partial**
+
+> **0.17.0 update (2026-12-28):** compiler fixed point verified in CI (seed SHA-256 `2a3b8373…89ac`; compiler 5,025,684 bytes, SHA-256 `9092865b…`); CLI and tools are native PEACOCK. Remaining partiality is profile-subset coverage ([`docs/sankalak.md`](docs/sankalak.md)), not the bootstrap chain.
 
 Delivered: `selfhost/tokenizer.सूत्र` with token parity, and
 `selfhost/parser.सूत्र` covering the full 0.4 grammar, including

@@ -1,6 +1,6 @@
 # Runtime execution model
 
-This guide describes the reference runtime. In the C bootstrap, compute permission flows into child calls and expires on return. See the [scope regression](../../tests/integration/test_bootstrap_compiler.py).
+This guide describes the reference runtime. In the C bootstrap, compute permission flows into child calls and expires on return. See the scope regression (Python-era test retired in slice 22).
 
 Native executables link peacock/native/runtime.c and execute outside the interpreter. The step limits and bytecode checks below apply to VM execution. Use the [native guide](../../bootstrap/README.md) for compiled examples.
 

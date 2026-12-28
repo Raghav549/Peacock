@@ -1,6 +1,38 @@
 # Changelog
 
-## Unreleased — 2026-12-26
+## 0.17.0 — 2026-12-28
+
+Stable release. Language specification remains **0.4**; `.pkb` format remains PKB 1. The GitHub Release is published by the native release workflow from [`docs/preview.md`](docs/preview.md); per-version record: [`docs/release-notes/v0.17.0.md`](docs/release-notes/v0.17.0.md).
+
+### Headline changes
+
+- **Six-target native matrix green (4 of 6 executed, 2 pending).** CI repair slices 53–62 (detailed entries below) took Linux AArch64 from a first-spawn hang to a full-suite pass and finished the Windows targets. Run `52251193755`: Ubuntu cross-build ✓, foreign-code guard ✓, linux-x86_64 ✓, linux-aarch64 ✓, windows-x86_64 ✓, windows-arm64 ✓. Both macOS jobs were cancelled before a verdict (infra-side / >10 min in progress) and are recorded as *pending re-verification*, not passed.
+- **Linux AArch64 syscall-lowering audit fixes:** ppoll timespec pointer (slice 58); getcwd abstract 79 → 79, not 17/prctl (60); dup2 abstract 33 → dup3 nr 24, not dup nr 23 (61); slice 61's fchmod→fchmodat lowering reverted after kernel proof that `fchmodat(fd, NULL, …)` is an EINVAL no-op and the open mode already yields 0755 (62). Only AArch64 Linux codegen changed across 58–62; seed regenerated at the fixed point each time.
+- **Seed refreshed at the fixed point** (5,025,684-byte compiler, SHA-256 `9092865b…`; seed archive `2a3b8373…`, 133,389 bytes). Slice 58 also cured seed *drift*: the checked-in seed had fallen behind the sources' fixed point.
+- **Command catalog regenerated at 0.17.0** — 1,327 native commands (174 original + 1,153 expanded) with `compiler_version` 0.17.0 in `research/commands.json`; byte-identical regeneration gated in tests.
+- **Release version source unified:** `tools/preview.सूत्र` now resolves the release tag from the root `VERSION` file (the Python `pyproject.toml` was retired with the Python implementation in slice 22). This repairs tag publication, which the deleted `pyproject.toml` would otherwise have broken.
+- **Assistant model retrained** on 176 tracked `.सूत्र` files (93,201 frequency entries). The suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte; forgetting to retrain after editing tracked sources fails the build (observed live during the 0.17.0 audit and fixed by retraining).
+- **CLI/build version identity bumped to 0.17.0** in `tools/peacock.सूत्र` (banner + bytecode `compiler_version`), the native test expectation, the catalog generator, the VS Code manifest (`editors/vscode/package.json`) and the issue template. `./bin/peacock version` prints `PEACOCK AI 0.17.0 (native toolchain)`.
+- **Documentation reconstructed** from the verified implementation: README, SECURITY, STATUS/AUDIT headers, SPECIFICATION/ARCHITECTURE/ROADMAP version pointers, `docs/showcase.md`, `DISCOVERIES.md`, `docs/development-history.md`, and the Wiki (synced to the published `.wiki` repo). Stale "Python reference" claims corrected; the Python implementation itself was retired in slice 22 (see below).
+
+### Verification
+
+- `./bin/peacock test` green 2026-12-28 at 0.17.0: registry/JSON parity, neural, binary64/resume, exact-rational, tensor, key-derivation, bitwise, integer (2,765), serialization (4,000 round-trips), cryptography (111 known answers), memory wipe, differential (452), signing-tool, artifact, digest parity, process, assistant, native CLI, protected-source driver.
+- Authentic showcase renders produced by PEACOCK programs (10,428-triangle still life; 4,236-triangle orbital studio; 588-triangle primitives; 2D aurora; 345,600-pixel Mandelbrot) plus captured terminal output — see [`docs/showcase.md`](docs/showcase.md). Pre-0.17 screenshots under `docs/assets/screenshots/current/` retired.
+
+### Compatibility and migration
+
+- No language or format breaks. Rebuild `.pkb` artifacts to stamp `compiler_version` 0.17.0.
+- `python -m peacock` remains retired (slice 22); use `./bin/peacock`.
+- Windows `mayura run` process-start refusal (PE5016) is by design and unchanged.
+
+### Known limitations carried into 0.17.0
+
+- macOS native-execution evidence pending a complete matrix run (see above); historical macos-x86_64 stalls (>30 min spawn looping reported since run `52145293328`) remain open with stderr death markers in place to name the stall on the next full run.
+- Program arguments after `--` unsupported by the native `run` backend.
+- Cryptography experimental and unaudited; release archives unsigned. See [SECURITY.md](SECURITY.md).
+
+## 0.17.0 development — native-migration CI repairs (slices 53–62)
 - CI repair (slice 62): slice 61's linux-aarch64 run regressed to `spawn rc=127` on the freshly compiled stage1 (execve failure in nt's spawn child), even though every locally checkable link — seed fixed point, ELF structure, the dup3/fchmod emission, the compiled branch code — verified correct. The fchmod→fchmodat lowering added in slice 61 is also a no-op in practice (`fchmodat(fd, NULL, …)` returns EINVAL on Linux; the file already gets 0755 from its open mode), so it is reverted to the slice-60-proven generic lowering, keeping the dup3 fix. nt now also chmods stage1 before spawning it and prints its size/ELF magic to stderr (`== cli stage1 …`), so any remaining execve failure names itself in the deaths window. Seed regenerated at the fixed point; only AArch64 Linux codegen changes (dup3).
 
 - CI repair (slice 61): the linux-aarch64 suite died at the registry `count` capture assertion (spawn rc was 0, captured text empty). Auditing the emitted spawn path found the root cause in the asm-generic table: abstract dup2 (33) mapped to 23, which is `dup()` — it returns the lowest free fd instead of redirecting to 0/1, so on AArch64 Linux every spawned child's stdout bypassed the capture file (compile sections passed because they assert on codes and output files, not stdout). Fixed to 24 (`dup3(old, new, 0)`; both runtime callers already pass flags 0) and re-audited every other mapping and AT_FDCWD lowering entry by entry — all correct, including clone/220, execve/221, wait4/260, ppoll/73 and the slice-60 getcwd/79. Also routed fchmod (91) through `fchmodat(fd, NULL, mode, 0)` on AArch64 Linux, whose table has no fchmod. Emitted spawn code re-verified by disassembly; seed regenerated at the fixed point (only AArch64 Linux codegen changes); assistant retrained; full native suite green locally.

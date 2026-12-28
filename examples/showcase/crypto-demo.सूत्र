@@ -1,0 +1,23 @@
+// PEACOCK native cryptography, exercised end-to-end in Sanskrit source:
+//   * SHA-256 (गूढलेख_सार२५६) of "abc" — the FIPS 180-4 known answer
+//     ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+//   * Ed25519 signing (गूढलेख_हस्ताक्षरम्, RFC 8032) and verification
+//     (गूढलेख_हस्ताक्षरपरीक्षा) using a fixed throwaway demo seed.
+//     Never use a fixed seed for real keys — use `peacock keygen`.
+// Run: ./bin/peacock run examples/showcase/crypto-demo.सूत्र
+प्रकरण गूढप्रदर्शनम्
+
+उपयोग गूढलेख
+
+कार्य मुख्य() -> एकक {
+    स्थापय सारः = गूढलेख_षोडशपाठः(गूढलेख_सार२५६(गूढलेख_पाठाष्टकाः("abc")));
+    मुद्रय("SHA-256(abc) = " + सारः);
+    स्थापय बीजम् = गूढलेख_सार२५६(गूढलेख_पाठाष्टकाः("peacock-demo-seed"));
+    स्थापय सार्वजनिका = गूढलेख_हस्ताक्षर_सार्वजनिका(बीजम्);
+    स्थापय सन्देशः = गूढलेख_पाठाष्टकाः("PEACOCK v0.17.0 release");
+    स्थापय हस्ताक्षरम् = गूढलेख_हस्ताक्षरम्(बीजम्, सन्देशः);
+    मुद्रय("public key   = " + गूढलेख_षोडशपाठः(सार्वजनिका));
+    मुद्रय("signature    = " + गूढलेख_षोडशपाठः(हस्ताक्षरम्));
+    मुद्रय("verify good  = " + पाठ्यीकरण(गूढलेख_हस्ताक्षरपरीक्षा(सार्वजनिका, सन्देशः, हस्ताक्षरम्)));
+    मुद्रय("verify bad   = " + पाठ्यीकरण(गूढलेख_हस्ताक्षरपरीक्षा(सार्वजनिका, गूढलेख_पाठाष्टकाः("tampered message"), हस्ताक्षरम्)));
+}

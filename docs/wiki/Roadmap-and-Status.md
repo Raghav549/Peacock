@@ -1,8 +1,8 @@
 # Roadmap & Status
 
-The native and Python package workflows are independent gates; the tagged publisher requires both. See [Release History](Release-History.md) for distinction between source release, candidate and published artifacts.
+The native workflows (self-hosted six-target matrix + release publisher) are the release gates; there is no Python package workflow any more — the Python implementation was retired in slice 22. See [Release History](Release-History.md) for distinction between source release, candidate and published artifacts.
 
-The [0.16.0 notes](../preview.md) record the packaging changes and release verification. Check [published releases](https://github.com/Raghav549/Peacock/releases) for available binaries.
+The [0.17.0 notes](../preview.md) record the packaging changes and release verification. Check [published releases](https://github.com/Raghav549/Peacock/releases) for available binaries.
 
 [Home](Home.md) · [Contributing](Contributing.md) · [Troubleshooting](Troubleshooting.md)
 
@@ -11,6 +11,21 @@ Authoritative, living documents:
 [`ROADMAP.md`](https://github.com/Raghav549/Peacock/blob/main/ROADMAP.md) ·
 [`AUDIT.md`](https://github.com/Raghav549/Peacock/blob/main/AUDIT.md) ·
 [`CHANGELOG.md`](https://github.com/Raghav549/Peacock/blob/main/CHANGELOG.md)
+
+## 0.17.0
+
+### ✅ Verified working
+
+- **Full native suite green** (`./bin/peacock test`, 2026-12-28): registry/JSON parity, neural, binary64/resume, exact-rational, tensor, key-derivation, integer (2,765), serialization (4,000), cryptography (111 known answers), memory wipe, differential (452), signing-tool, artifact, digest parity, process, assistant self-training, native CLI, protected-source driver.
+- **Six-target matrix run `52251193755`:** Ubuntu cross-build ✓ · foreign-code guard ✓ · linux-x86_64 ✓ · linux-aarch64 ✓ · windows-x86_64 ✓ · windows-arm64 ✓.
+- **Seed fixed point:** 5,025,684-byte compiler, byte-identical self-rebuild; seed archive SHA-256 `2a3b8373…89ac`.
+- **Showcase:** PEACOCK-rendered still life / orbital studio / primitives / aurora / Mandelbrot — see [Visual Showcase](Showcase.md).
+
+### ⚠️ Pending / experimental
+
+- **macOS execution evidence pending:** both macOS jobs in run `52251193755` were cancelled before a verdict; cross-build output is produced and inspected, execution is *not* claimed verified.
+- **Cryptography experimental and unaudited** (known-answer tested only; no constant-time claims). See [Security](Security.md).
+- Program arguments after `--` unsupported by the native `run` backend.
 
 ## 0.16.0
 

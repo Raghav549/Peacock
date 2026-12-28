@@ -8,7 +8,7 @@ PEACOCK provides three distinct execution paths: the Python reference toolchain,
 (`.सूत्र`), a verified bytecode compiler (`.बीज`), a capability-sandboxed VM, its own
 tensor/autodiff/transformer engine, and a CPU graphics stack. The reference CLI requires Python 3.11+ and its standard library. Native builds, editor tools and optional training have [separate dependencies](../../DEPENDENCIES.md).
 
-> **Status:** toolchain 0.16.0, language 0.4. The current release is **`v0.16.0`**; see [Release History](Release-History.md) for published assets. The Python reference toolchain now carries a 2,185-symbol Sanskrit math registry and 1,327 native commands (174 original + 1,153 expanded). The [native subset](../../bootstrap/README.md) compiles itself and [सङ्कलक](../sankalak.md) rebuilds standalone on Linux x86-64 and emits inspected Linux AArch64 binaries (`--target linux-aarch64`; current execution remains unverified) with the original 174 natives and the 1,153 expanded commands; the 2,185-symbol registry remains Python-authoritative, with native JSON parity coverage. See [Roadmap & Status](Roadmap-and-Status.md).
+> **Status:** toolchain 0.17.0, language 0.4. The current release is **`v0.17.0`**; see [Release History](Release-History.md) for published assets. The native toolchain carries a 2,185-symbol Sanskrit math registry (JSON data with native parity coverage) and 1,327 native commands (174 original + 1,153 expanded). The [native subset](../../bootstrap/README.md) compiles itself and [सङ्कलक](../sankalak.md) rebuilds standalone on Linux x86-64 and emits Linux AArch64 binaries (`--target linux-aarch64`; native execution verified green in the six-target CI matrix) with the original 174 natives and the 1,153 expanded commands; the 2,185-symbol registry remains Python-authoritative, with native JSON parity coverage. See [Roadmap & Status](Roadmap-and-Status.md).
 
 **License:** [PEACOCK Public License 1.0](../../LICENSE.md), custom license framework; [legacy and third-party notices](../../licenses/README.md) preserved.
 
@@ -62,9 +62,9 @@ git clone https://github.com/Raghav549/Peacock.git && cd Peacock
 
 ## 🖼️ See it running
 
-Real captured output lives in the [gallery](../gallery.md). The current reference renderer produced the 17,392-triangle burger model in assembled and exploded views; this is a procedural CPU scene, not a photograph. [Current CLI output](../assets/screenshots/current/terminal.png) demonstrates the current checkout; earlier Windows CLI and native screenshots remain historical evidence.
+Real captured output lives in the [Visual Showcase](Showcase.md). The 0.17.0 showcase renders below were produced by PEACOCK programs on 2026-12-28 (10,428 / 4,236 / 588 triangles; 2D aurora; a 345,600-pixel Mandelbrot set) — procedural CPU scenes, not photographs. The [captured terminal session](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/terminal.txt) shows version, tokens, signing, Devanagari Fibonacci and SHA-256/Ed25519 from the current checkout; earlier screenshots remain historical evidence in git history.
 
-![Current PEACOCK render: assembled burger](../assets/screenshots/current/burger-assembled.png)
+![PEACOCK 0.17.0 still life: gold torus, teal sphere, orange checker cube](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/peacock3d-gallery.png)
 
 The 13-page static export is regenerated and source-level route checks are tested. The historical browser captures are in the [gallery](../gallery.md).
 

@@ -1,6 +1,6 @@
 # API Reference
 
-For 0.16.0 (language 0.4), catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
+For 0.17.0 (language 0.4), catalog counts are reference lookup keys, not a native portability guarantee: 1,327 keys include 174 original entries (with aliases) and 1,153 expanded commands. See [Standard Library](Standard-Library.md) and the [native profile differences](../sankalak.md).
 
 The reference command inventory and signatures are checked by the native `tools/verify_command_catalog.सूत्र` (seed-built, run with `--compiler` pointing at the seed compiler). See the [generated registry](../../research/commands.md).
 
@@ -25,7 +25,7 @@ peacock/
   tools/            # bench, fuzz, bootstrap, package
 ```
 
-## Mathematics (0.16.0, Python reference)
+## Mathematics (0.17.0, native JSON registry)
 
 ```python
 from peacock.math import symbols
@@ -101,7 +101,7 @@ offline. Provenance and licences: `peacock/vyakarana/data/PROVENANCE.md`.
 
 ## Versioning contract
 
-- Package version: `peacock.__version__` (currently `0.16.0`).
+- Package version: printed by `./bin/peacock version` (currently `0.17.0`).
 - Language version: `peacock.LANGUAGE_VERSION` (`"0.4"`).
 - Bytecode images carry `compiler_version` + `language_version`; the verifier
   rejects mismatches.

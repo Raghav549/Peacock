@@ -2,16 +2,26 @@
 
 ## Current release and implementation profiles
 
-The [0.16.0](https://github.com/Raghav549/Peacock/releases/tag/v0.16.0) release and current source are separate evidence targets. The [0.16.0](docs/preview.md) release notes cover native registry JSON parity and stable release-tag support; the historical preview evidence for all 24 native-example checks and the completed `linux-aarch64` target remains separately identified. No archive is treated as published until the exact tagged workflows pass.
+**PEACOCK 0.17.0 is the current release** (2026-12-28); see the [0.17.0 notes](docs/preview.md) and [release record](docs/release-notes/v0.17.0.md). The [0.16.0](https://github.com/Raghav549/Peacock/releases/tag/v0.16.0) release remains available as the previous stable. No archive is treated as published until the exact tagged workflows pass.
 
 | Profile | Current boundary |
 | --- | --- |
-| Python reference | Full reference-language implementation, expanded mathematical symbols and commands, richer graphics, static-site export and test/build tooling. |
+| Native toolchain (current) | सङ्कलक compiler + मयूर VM + PEACOCK CLI (`tools/peacock.सूत्र`), all native; 1,327 commands and the 2,185-symbol registry resolved natively. The Python reference implementation was **retired in slice 22** (`4ec7c4c`); only `tools/evidence/*.py` remain Python. `./bin/peacock version` → `PEACOCK AI 0.17.0 (native toolchain)`, language 0.4. |
 | C-backed native VM | PEACOCK guest compiler and VM control loop with C value operations and host I/O; packaged execution on Linux x64, Windows x64 and macOS ARM64; headless graphics. |
 | Direct PKB compiler | Reproducible experimental PKB compiler and bounded standalone integer/list/text executables for Windows and Linux x64; compiler runs on the C-backed VM. |
-| सङ्कलक | Self-reproducing static Linux compiler (x86-64 default, AArch64 via `--target linux-aarch64`) and portable runtime in PEACOCK. Not yet a full cross-platform or reference-language replacement. |
+| सङ्कलक | Self-reproducing static compiler (Linux x86-64/AArch64, Windows PE and macOS Mach-O cross-output) and portable runtime in PEACOCK. Not yet a full reference-language replacement: profile subset boundaries in [`docs/sankalak.md`](docs/sankalak.md). Fixed point at 0.17.0: 5,025,684 bytes (SHA-256 `9092865b…`). |
 
 See [dependency boundaries](DEPENDENCIES.md), [security profiles](SECURITY.md) and the [independence audit](research/independence-audit.md). The older milestones below are historical evidence rather than current release guarantees.
+
+## 0.17.0 recheck — 2026-12-28
+
+Full audit and documentation reconstruction for the 0.17.0 release (see [`AUDIT.md`](AUDIT.md) addendum, [`DISCOVERIES.md`](DISCOVERIES.md), [`docs/development-history.md`](docs/development-history.md)).
+
+- **Native suite green:** `./bin/peacock test` passed 2026-12-28 at 0.17.0 — registry/JSON parity, neural, binary64/resume, exact-rational, tensor, key-derivation, integer (2,765 checks), serialization (4,000 round-trips), cryptography (111 known answers), memory wipe, differential (452), signing-tool, artifact, digest parity, process, assistant self-training (176 files, 93,201 entries), native CLI, protected-source driver.
+- **Six-target CI run `52251193755`:** Ubuntu cross-build ✓, foreign-code guard ✓, linux-x86_64 ✓, linux-aarch64 ✓, windows-x86_64 ✓, windows-arm64 ✓. macos-arm64 cancelled infra-side and macos-x86_64 cancelled after >10 min in progress — both **pending re-verification**, recorded as such wherever platform status is claimed. (Slice 59 evidence: green jobs finish in 3–11 min; a historical macos-x86_64 stall pattern >30 min remains an open incident with death markers in place.)
+- **Version of record:** toolchain 0.17.0 (root `VERSION` file; CLI banner + bytecode `compiler_version`), language 0.4, catalog regenerated at 0.17.0 (1,327 commands; one named parity exception — क्रमगुणन decimal text vs bigint).
+- **Cryptography:** experimental, known-answer-tested, **not independently audited**, no constant-time claims. See [`SECURITY.md`](SECURITY.md).
+- **Showcase:** 0.17.0 renders produced by PEACOCK itself (10,428 / 4,236 / 588 triangles; 2D aurora; 345,600-pixel Mandelbrot) with reproduction commands in [`docs/showcase.md`](docs/showcase.md). Pre-0.17 screenshots retired.
 
 ## 0.16.0 release: Sanskrit mathematics and command expansion
 
@@ -77,7 +87,7 @@ The native package exercises all 23 top-level examples from unchanged source and
 
 The native implementation covers the example paths. Full reference semantics, live UI and general LLM-backed agents remain separate work. Control flow, linking and the VM execution loop are written in PEACOCK. C is still required for bootstrapping, byte decoding, primitive instruction execution, memory and host I/O. Python remains in the reference toolchain, tests and table generation. Training the original base model still uses PyTorch. The native ZIP requires none of those development tools to run.
 
-![PEACOCK software rasterizer output](docs/assets/screenshots/native-spectral-012.png)
+![PEACOCK 0.17.0 software rasterizer output](docs/assets/showcase/peacock3d-gallery.png)
 
 ## Earlier native VM checkpoint (continued)
 

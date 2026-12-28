@@ -2,7 +2,7 @@
 
 Do not interpret toy XOR, spiral or perceptron results as general intelligence. The native VM exercises the example paths; full transformer training remains reference-authoritative.
 
-Use the [historical reference run](../assets/screenshots/terminal.png) to check XOR output. The C bootstrap runs XOR and selected dense training examples. The standalone Linux compiler also implements the documented portable training/evaluation/convolution functions. Use the reference runtime for the complete API.
+Use the [captured terminal session](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/terminal.txt) to check XOR output. The C bootstrap runs XOR and selected dense training examples. The standalone Linux compiler also implements the documented portable training/evaluation/convolution functions. Use the reference runtime for the complete API.
 
 [Home](Home.md) · [Transformers](Transformers.md) · [Runtime](Runtime.md)
 

@@ -3,7 +3,7 @@
 - [PEACOCK Public License 1.0](../LICENSE.md): reusable custom license text and current project licensing framework.
 - [Plain-text distribution license](../LICENSE): complete terms and retained historical notice.
 - [Original project permission notice](legacy-project-license.txt): preserved for previously licensed material.
-- [cJSON notice](../assistant/json/LICENSE) and [grammatical data provenance](../peacock/vyakarana/data/PROVENANCE.md): third-party terms are not replaced.
+- cJSON notice (file retired; terms preserved in git history) and [grammatical data provenance](../peacock/vyakarana/data/PROVENANCE.md): third-party terms are not replaced.
 
 ## Adopting PPL-1.0 for a different project
 

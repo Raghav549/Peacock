@@ -1,6 +1,6 @@
 # सङ्कलक: self-hosted native compiler
 
-The [integration suite](../tests/integration/test_sankalak.py) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
+The integration suite (Python-era tests retired in slice 22; their checks now live in the native suite) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
 
 `सङ्कलक/` compiles `.सूत्र` programs straight to static Linux executables (x86-64 by default; AArch64 with `--target linux-aarch64`, alias `linux-arm64`). The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
 

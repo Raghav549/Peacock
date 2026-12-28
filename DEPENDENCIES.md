@@ -28,7 +28,7 @@ core workflow.
 React, Flutter, downloaded model or external training dataset is required by the
 current core. The attributed Aṣṭādhyāyī sūtra corpus is vendored package data,
 not a runtime download; its provenance is recorded under `peacock/vyakarana/data/`.
-The 0.16.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
+The 0.17.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
 repository data and is shipped through `pyproject.toml` package data; it adds no
 dependency. The only third-party Python import found by the audit's AST scan is
 `torch` in `assistant/neural.py`, an optional assistant dependency not required
@@ -129,7 +129,7 @@ into a standalone executable whose output matched the VM. This validates the
 local wheel path, not a published release or every platform. No lockfile is applicable
 while runtime dependencies are empty. Platform-specific dependencies must not be
 added to the core requirement set unless the implementation genuinely imports
-them and has tests/build coverage. For 0.16.0, `pyproject.toml` package data
+them and has tests/build coverage. For 0.17.0, `pyproject.toml` package data
 includes `peacock.math` JSON/Markdown and `examples/math`; no wheel was built in
 this environment.
 

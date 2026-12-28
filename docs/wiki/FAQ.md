@@ -8,7 +8,7 @@ The reference CLI requires Python 3.11 or later. The C-backed native VM runs sel
 
 ## Why are there two version numbers?
 
-Toolchain 0.16.0 implements language specification 0.4. A preview counter distinguishes package candidates when `preview > 0`; stable 0.16.0 uses `preview = 0` and `v0.16.0`, not a new language grammar. Run `python -m peacock version` and check [Release History](Release-History.md).
+Toolchain 0.17.0 implements language specification 0.4. A preview counter distinguishes package candidates when `preview > 0`; stable 0.17.0 uses `preview = 0` and `v0.17.0`, not a new language grammar. Run `./bin/peacock version` and check [Release History](Release-History.md).
 
 ## Are all 1,327 command entries native?
 

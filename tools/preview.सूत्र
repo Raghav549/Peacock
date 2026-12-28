@@ -3,9 +3,9 @@
 //   preview [--archive ZIP] [--compiler CC]
 //   preview --extract ZIP DIRECTORY
 //
-// Without --archive it prints the release tag resolved from
-// pyproject.toml ([project] version + [tool.peacock] preview) exactly as
-// the Python tool did.  With --archive it writes the sibling manifest
+// Without --archive it prints the release tag resolved from the root
+// VERSION file (falling back to a legacy pyproject.toml when present).
+// With --archive it writes the sibling manifest
 // JSON: tag, git commit, compiler --version line, archive SHA-256 and
 // per-member SHA-256 (members sorted by name), byte-identical to the
 // Python json.dumps(indent=2, ensure_ascii=False) output.  Archive
@@ -615,18 +615,26 @@
             ज़िपनिष्कासनम्(निष्कासनदत्तम्, निष्कासनमूलम्);
             प्रत्यानय;
         }
-        स्थापय ग्रन्थः = सञ्चय.पाठ्यपठन("pyproject.toml");
-        स्थापय परिवर्तनीय संस्करणम् = टॉम्लमूल्य(ग्रन्थः, "project", "version");
-        यदि दैर्घ्य(संस्करणम्) >= २ {
-            यदि संस्करणम्.आरम्भयुक्त("\"") {
-                यदि संस्करणम्.अन्तयुक्त("\"") {
-                    संस्करणम् = पाठखण्डः(संस्करणम्, १, दैर्घ्य(संस्करणम्) - २);
+        स्थापय परिवर्तनीय संस्करणम् = "";
+        स्थापय परिवर्तनीय पूर्वावलोकनम् = ०;
+        यदि सञ्चय.अस्ति("pyproject.toml") {
+            स्थापय ग्रन्थः = सञ्चय.पाठ्यपठन("pyproject.toml");
+            संस्करणम् = टॉम्लमूल्य(ग्रन्थः, "project", "version");
+            यदि दैर्घ्य(संस्करणम्) >= २ {
+                यदि संस्करणम्.आरम्भयुक्त("\"") {
+                    यदि संस्करणम्.अन्तयुक्त("\"") {
+                        संस्करणम् = पाठखण्डः(संस्करणम्, १, दैर्घ्य(संस्करणम्) - २);
+                    }
                 }
             }
+            स्थापय पूमूल्यम् = टॉम्लमूल्य(ग्रन्थः, "tool.peacock", "preview");
+            यदि पूमूल्यम् != "" { पूर्वावलोकनम् = अङ्कपठनम्(पूमूल्यम्); }
+        } अन्यथा {
+            // The Python package was retired in the native migration
+            // (slice 22); the root VERSION file is now the single
+            // source of the release version ("0.17.0", or "0.17.0-preview.1").
+            संस्करणम् = सञ्चय.पाठ्यपठन("VERSION").शोधय();
         }
-        स्थापय परिवर्तनीय पूर्वावलोकनम् = ०;
-        स्थापय पूमूल्यम् = टॉम्लमूल्य(ग्रन्थः, "tool.peacock", "preview");
-        यदि पूमूल्यम् != "" { पूर्वावलोकनम् = अङ्कपठनम्(पूमूल्यम्); }
         स्थापय परिवर्तनीय टैग = "v" + संस्करणम्;
         यदि पूर्वावलोकनम् > ० { टैग += "-preview." + पाठ्यीकरण(पूर्वावलोकनम्); }
         यदि अभिलेखः == "" {

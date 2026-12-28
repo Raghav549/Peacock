@@ -119,7 +119,7 @@ prints `3/2`. The executable regression is `tests/native/fractions.सूत्�
 - The library states what a text's rule computes. It makes no claim about priority over other traditions.
 - `नष्टम्`, `उद्दिष्टम्` and `वृत्तसङ्ख्या` amount to binary conversion and fast doubling. The texts speak of metres, not of binary numbers.
 
-## Symbol registry and expanded commands (0.16.0, Python reference)
+## Symbol registry and expanded commands (0.17.0, Python reference)
 
 Two Python-reference components extend the mathematics programme beyond the
 PEACOCK library modules above:

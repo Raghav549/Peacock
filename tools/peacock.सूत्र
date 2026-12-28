@@ -227,7 +227,7 @@
         त्रुटिः("version takes no arguments");
         प्रत्यानय २;
     }
-    प्रक्रिया.लेखनम्("PEACOCK AI 0.16.0 (native toolchain)\n");
+    प्रक्रिया.लेखनम्("PEACOCK AI 0.17.0 (native toolchain)\n");
     प्रक्रिया.लेखनम्("language version: 0.4\n");
     प्रक्रिया.लेखनम्("source extension: .सूत्र\n");
     प्रक्रिया.लेखनम्("artifact extension: .बीज\n");
@@ -5109,7 +5109,7 @@
     स्थापय शा = गूढलेख_षोडशपाठः(गूढलेख_सार२५६(गूढलेख_पाठाष्टकाः(छवि.स्रोतः)));
     स्थापय परिवर्तनीय मॉड्यूलपाठः = "";
     यदि छवि.मॉड्यूलउपस्थितिः { मॉड्यूलपाठः = छवि.मॉड्यूलनाम; }
-    प्रत्यानय "{\"compiler_version\":\"0.16.0\",\"format\":\"peacock-bytecode\",\"format_version\":1,\"functions\":" + कार्यपाठः + ",\"language_version\":\"0.4\",\"models\":" + मॉडलपाठः + ",\"module\":\"" + जेसनपलायनम्(मॉड्यूलपाठः) + "\",\"source_path\":\"" + जेसनपलायनम्(छवि.पथम्) + "\",\"source_sha256\":\"" + शा + "\",\"structs\":" + संरचनापाठः + ",\"trainings\":" + अभ्यासपाठः + ",\"uses\":" + निर्माण_पाठसूचीजेसनम्(छवि.उपयोगाः) + "}";
+    प्रत्यानय "{\"compiler_version\":\"0.17.0\",\"format\":\"peacock-bytecode\",\"format_version\":1,\"functions\":" + कार्यपाठः + ",\"language_version\":\"0.4\",\"models\":" + मॉडलपाठः + ",\"module\":\"" + जेसनपलायनम्(मॉड्यूलपाठः) + "\",\"source_path\":\"" + जेसनपलायनम्(छवि.पथम्) + "\",\"source_sha256\":\"" + शा + "\",\"structs\":" + संरचनापाठः + ",\"trainings\":" + अभ्यासपाठः + ",\"uses\":" + निर्माण_पाठसूचीजेसनम्(छवि.उपयोगाः) + "}";
 }
 
 कार्य निर्माण_शीर्षरचना(संस्करणम्: पूर्णाङ्क, ध्वजाः: पूर्णाङ्क, लम्बः: पूर्णाङ्क) -> सूची<पूर्णाङ्क> {
@@ -20124,7 +20124,7 @@
 }
 
 कार्य उत्पीडछविबीजम्() -> सूची<पूर्णाङ्क> {
-    स्थापय भारः = गूढलेख_पाठाष्टकाः("{\"compiler_version\":\"0.16.0\",\"format\":\"peacock-bytecode\",\"format_version\":1,\"functions\":{\"main\":{\"arity\":0,\"caps\":[],\"code\":[[\"PUSH_CONST\",\"ok\"],[\"STORE_SLOT\",0],[\"PUSH_SLOT\",0],[\"CALL_NATIVE\",\"print\",1],[\"STORE_SLOT\",1],[\"RET\",0]],\"lines\":[[2,31],[2,31],[2,24],[2,24],[2,24],[0,0]],\"params\":[],\"return_type\":\"एकक\",\"slots\":2}},\"language_version\":\"0.4\",\"models\":{},\"module\":\"fuzz\",\"source_path\":\"fuzz.सूत्र\",\"source_sha256\":\"a9fa770f05312300b0dd7be5c929fcb37b17ce05f2745a5d05babb0b4097e9ab\",\"structs\":{},\"trainings\":{},\"uses\":[]}");
+    स्थापय भारः = गूढलेख_पाठाष्टकाः("{\"compiler_version\":\"0.17.0\",\"format\":\"peacock-bytecode\",\"format_version\":1,\"functions\":{\"main\":{\"arity\":0,\"caps\":[],\"code\":[[\"PUSH_CONST\",\"ok\"],[\"STORE_SLOT\",0],[\"PUSH_SLOT\",0],[\"CALL_NATIVE\",\"print\",1],[\"STORE_SLOT\",1],[\"RET\",0]],\"lines\":[[2,31],[2,31],[2,24],[2,24],[2,24],[0,0]],\"params\":[],\"return_type\":\"एकक\",\"slots\":2}},\"language_version\":\"0.4\",\"models\":{},\"module\":\"fuzz\",\"source_path\":\"fuzz.सूत्र\",\"source_sha256\":\"a9fa770f05312300b0dd7be5c929fcb37b17ce05f2745a5d05babb0b4097e9ab\",\"structs\":{},\"trainings\":{},\"uses\":[]}");
     स्थापय परिवर्तनीय शीर्षम्: सूची<पूर्णाङ्क> = [८०, ६९, ६५, ६७, ७९, ६७, ७५, २६];
     शीर्षम् = गूढलेख_संयोगः(शीर्षम्, उत्पीडउ१६रचना(१));
     शीर्षम् = गूढलेख_संयोगः(शीर्षम्, उत्पीडउ१६रचना(०));
