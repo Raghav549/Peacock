@@ -182,23 +182,36 @@ Each fix is a source change with a regression that is asserted in
   `3k`, research note `research/geometry.md`. Two bugs found and fixed while
   writing it: the area-centroid denominator was 3A instead of 6A (giving `(1,1)`
   for a unit square), and a hull chain used a dummy call as a `break` substitute.
+- **New library module `कलनम्` (numerical calculus).** Analytic polynomial
+  calculus (derivative and antiderivative coefficient lists, exact definite
+  integrals), finite differences, composite trapezoid and Simpson quadrature with
+  a measured error estimate, bisection (only with a proven sign change) and
+  Newton (zero-derivative and convergence guards), golden-section minimisation,
+  Lagrange interpolation, and Euler/RK4 for `y′ = p(y)`. The suite asserts the
+  *leading truncation terms* — `h²f″/12` for trapezoid, `h²f‴/6` for the central
+  difference, Simpson's exactness on cubics — instead of loose tolerances, and
+  pins RK4 against Euler on `y′=y` (2.718281828234404 vs 2.704813829421526).
+  Regression `tests/native/कलनम्.सूत्र` (40+ assertions, nineteen error paths),
+  block `3l`, research note `research/calculus.md`. Because the language has no
+  first-class functions, a "function" is a coefficient list or a point table; the
+  module says so in its disclosure lines rather than pretending otherwise.
 - **`bootstrap/library.inc` regenerated** with all six new modules (मन्त्रः,
-  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्, बीजगणितम्, क्षेत्रगणितम्):
-  2,997,583 bytes, SHA-256 `8acb16a6…`. The C seed is unchanged (byte-identical fixed point,
+  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्, बीजगणितम्, क्षेत्रगणितम्, कलनम्): 3,023,719 bytes,
+  SHA-256 `e36cdcd5…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
   not in emitted programs.
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी`, `अङ्कशास्त्रम्`, `बीजगणितम्` and `क्षेत्रगणितम्` modules: 197 tracked
-  `.सूत्र` files, 99,148 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी`, `अङ्कशास्त्रम्`, `बीजगणितम्`, `क्षेत्रगणितम्` and `कलनम्` modules: 199 tracked `.सूत्र`
+  files, 99,623 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, numerical-calculus, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
