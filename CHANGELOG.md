@@ -145,22 +145,34 @@ Each fix is a source change with a regression that is asserted in
   paths); block `3h`; research note `research/statistics.md`. One naming defect
   surfaced during the work: `न` is a reserved word, so it cannot be a variable
   name — the audit report records it as a language trap worth knowing.
-- **`bootstrap/library.inc` regenerated** with both modules: 2,776,841 bytes,
-  SHA-256 `8db93993…`. The C seed is unchanged (byte-identical fixed point,
+- **New library module `अङ्कशास्त्रम्` (number theory).** Euclid and extended
+  gcd, non-negative residues, overflow-safe modular multiplication (Russian
+  peasant doubling) and exponentiation, modular inverse, deterministic
+  Miller–Rabin with twelve bases (decides every 64-bit integer), sieve and π(n),
+  trial-division factorisation, Euler's totient, CRT, continued fractions and
+  primitive Pythagorean triples. The overflow claim is tested on operands whose
+  true product exceeds 2⁶³, and primality is tested on Carmichael numbers and the
+  strong pseudoprimes 25326001 / 3215031751 as well as on 2⁶¹−1. Regression
+  `tests/native/अङ्कशास्त्रम्.सूत्र` (60+ assertions, twelve error paths), block
+  `3i`, research note `research/number-theory.md`. The classical kuṭṭaka and
+  cakravāla remain in `प्राचीनगणितम्` and are explicitly not replaced.
+- **`bootstrap/library.inc` regenerated** with all six new modules (मन्त्रः,
+  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्): 2,891,315 bytes,
+  SHA-256 `407664c9…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
   not in emitted programs.
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः` and `सांख्यिकी` modules: 191 tracked
-  `.सूत्र` files, 96,692 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी` and `अङ्कशास्त्रम्`
+  modules: 193 tracked `.सूत्र` files, 97,256 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
