@@ -3,27 +3,27 @@
   "areas": {
     "c_and_h_sources": {
       "files": 14,
-      "lines": 8123
+      "lines": 8375
     },
     "peacock_sources_examples": {
-      "files": 33,
-      "lines": 1087
+      "files": 37,
+      "lines": 1236
     },
     "peacock_sources_portable": {
-      "files": 29,
-      "lines": 13334
+      "files": 40,
+      "lines": 17120
     },
     "peacock_sources_sankalak": {
       "files": 23,
-      "lines": 13118
+      "lines": 13132
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 6006
     },
     "peacock_sources_total": {
-      "files": 182,
-      "lines": 84176
+      "files": 209,
+      "lines": 89863
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,7 +42,7 @@
       "lines": 648
     }
   },
-  "bytes_total": 39419236,
+  "bytes_total": 39706757,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [],
@@ -50,7 +50,7 @@
     "sankalak_native_seed_bytes": 133389,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 23,
-    "sankalak_source_lines": 13118
+    "sankalak_source_lines": 13132
   },
   "documented_boundaries": [
     "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
@@ -61,8 +61,8 @@
   ],
   "extensions": {
     "(none)": {
-      "bytes": 47645,
-      "files": 7
+      "bytes": 53789,
+      "files": 9
     },
     ".beej": {
       "bytes": 2790,
@@ -73,15 +73,11 @@
       "files": 1
     },
     ".c/.h": {
-      "bytes": 172503,
+      "bytes": 178742,
       "files": 14
     },
     ".cmd": {
       "bytes": 1846,
-      "files": 1
-    },
-    ".gif": {
-      "bytes": 43605,
       "files": 1
     },
     ".gradle": {
@@ -97,7 +93,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 4917973,
+      "bytes": 5264443,
       "files": 7
     },
     ".java": {
@@ -117,16 +113,16 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1368394,
-      "files": 98
+      "bytes": 1522087,
+      "files": 118
     },
     ".plist": {
       "bytes": 1284,
       "files": 1
     },
     ".png": {
-      "bytes": 2703243,
-      "files": 33
+      "bytes": 751468,
+      "files": 16
     },
     ".ps1": {
       "bytes": 15636,
@@ -141,19 +137,19 @@
       "files": 6
     },
     ".svg": {
-      "bytes": 6870,
-      "files": 4
+      "bytes": 4886,
+      "files": 3
     },
     ".swift": {
       "bytes": 2945,
       "files": 1
     },
     ".tsv": {
-      "bytes": 15751824,
+      "bytes": 16963088,
       "files": 1
     },
     ".txt": {
-      "bytes": 240533,
+      "bytes": 241693,
       "files": 6
     },
     ".xml": {
@@ -161,7 +157,7 @@
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 22178,
+      "bytes": 23817,
       "files": 7
     },
     ".zip": {
@@ -169,11 +165,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 9369717,
-      "files": 182
+      "bytes": 9927993,
+      "files": 209
     }
   },
-  "files_total": 410,
+  "files_total": 440,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1153,
@@ -195,7 +191,7 @@
     "signatures_total": 1153
   },
   "portable_library": {
-    "embedded_module_count": 25,
+    "embedded_module_count": 36,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -221,9 +217,20 @@
       "बीजकोश",
       "सूक्ष्माङ्क",
       "अष्टकक्रम",
-      "रूपान्तरकः"
+      "रूपान्तरकः",
+      "छन्दस्",
+      "ज्योतिः",
+      "मन्त्रः",
+      "पाण्डुलिपिः",
+      "न्यायः",
+      "खगोलः",
+      "सांख्यिकी",
+      "अङ्कशास्त्रम्",
+      "बीजगणितम्",
+      "क्षेत्रगणितम्",
+      "कलनम्"
     ],
-    "library_inc_bytes": 2677249,
+    "library_inc_bytes": 3023719,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -237,26 +244,36 @@
       "train"
     ],
     "portable_missing_importable_modules": [],
-    "portable_module_count": 29,
+    "portable_module_count": 40,
     "portable_modules": [
       "attention",
       "depth",
       "render",
       "train",
+      "अङ्कशास्त्रम्",
       "अभिकर्तृ",
       "अष्टकक्रम",
       "आलेखम्",
+      "कलनम्",
+      "क्षेत्रगणितम्",
+      "खगोलः",
       "गणनयन्त्र",
       "गति",
       "गूढलेख",
       "चित्र",
+      "छन्दस्",
+      "ज्योतिः",
       "तन्त्रजाल",
       "त्रिअयाम",
       "दृश्य",
       "ध्यानम्",
+      "न्यायः",
+      "पाण्डुलिपिः",
       "प्राचीनगणितम्",
       "बीजकोश",
+      "बीजगणितम्",
       "भिन्नाङ्क",
+      "मन्त्रः",
       "महासङ्ख्या",
       "मात्रिकाः",
       "रक्षासङ्केत",
@@ -266,6 +283,7 @@
       "शिक्षणम्",
       "सङ्केतसूची",
       "सङ्ख्यमात्रिका",
+      "सांख्यिकी",
       "सूक्ष्माङ्क",
       "सेवक"
     ],
