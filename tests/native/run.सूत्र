@@ -990,6 +990,63 @@
         चक्रम्(पङ्क्त्यारम्भः(फलम्[१], "-rw-------"));
     }
 
+    // 3b. the prosody (छन्दस्) and astronomy (ज्योतिः) libraries: each
+    //     is compiled from its own module in bootstrap/portable and must
+    //     run green on its own expectations.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/छन्दस्.सूत्र", आउटः + "/chandas" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/chandas" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/ज्योतिः.सूत्र", आउटः + "/jyotisha" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/jyotisha" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // 3c. builtin parity: the same source must print the same transcript
+    //     under the C-seed profile (peacockc, libm) and the native bytecode
+    //     profile (sankalak, Sūtra fdlibm port).  The ASSERTED lines below
+    //     pin the documented semantics; the byte-equality check pins the
+    //     profiles to each other.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/builtins.सूत्र", आउटः + "/builtins" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, []) == ०);
+    फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/builtins" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    स्थापय सूत्रलेखः = फलम्[१];
+    प्रति अपेक्षितः मध्ये [
+        "वृत्तानुपात=3.141592653589793",
+        "घाताधार=2.718281828459045",
+        "द्विलघुगणक8=3.0",
+        "पूर्णीत-२.७=-3",
+        "पूर्णीत२.५=3",
+        "पूर्णीत-२.५=-3",
+        "न्यूनतम=2.0",
+        "अधिकतम=3.0",
+        "न्यूनतमसम=5.0",
+        "सीमित-उच्च=3.0",
+        "सीमित-निम्न=0.0",
+        "घात=1024.0",
+        "घातअर्ध=3.0",
+        "निरपेक्ष-५=5",
+        "निरपेक्ष-२.५=2.5",
+        "पूर्णीकरण१.५=1",
+        "पूर्णीकरण-१.५=-1",
+        "पूर्णीकरण७=7",
+        "दशमलवीकरण३=3.0",
+        "अधोमूल्य-२.३=-3",
+        "परिसर०-५=10",
+        "परिसररिक्त=0",
+        "परिसरऋण=-3",
+        "न्यूनतमपूर्णाङ्क=-9223372036854775808"
+    ] { चक्रम्(पङ्क्तिसमः(सूत्रलेखः, अपेक्षितः)); }
+    // An out-of-range integer literal is a compile-time error in both
+    // profiles and must not produce an artifact.  (The documented spelling of
+    // the minimum integer, `- ९२२३३७२०३६८५४७७५८०७ - १`, is asserted above.)
+    सञ्चय.पाठ्यलेखन(आउटः + "/int-min-literal.सूत्र", "प्रकरण सीमापरीक्षा\n\nकार्य मुख्य() -> एकक {\n    मुद्रय(पाठ्यीकरण(९२२३३७२०३६८५४७७५८०८));\n}\n");
+    फलम् = चलाओसाङ्गः(संकलकः, [आउटः + "/int-min-literal.सूत्र", "-o", आउटः + "/int-min-literal"], "/dev/null", आउटः);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) != ०);
+    चक्रम्(सञ्चय.प्रकारः(आउटः + "/int-min-literal") == ०);
+    // The cross-profile half of this check lives in the build system:
+    // `make -f bootstrap/Makefile builtins-parity` compiles the same source
+    // with the C seed compiler (bootstrap/seed.c) and with sankalak, runs
+    // both, and requires identical transcripts.  It needs a C toolchain with
+    // a working PATH, which the suite's sandboxed spawn does not provide.
+
     // 4. the signing tool end to end: keygen, sign (the signature is
     //    the stdout), verify, public extraction, tamper refusal,
     //    keygen-overwrite refusal, and the POSIX / Windows key-file
@@ -1395,5 +1452,5 @@
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
     }
-    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
+    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }

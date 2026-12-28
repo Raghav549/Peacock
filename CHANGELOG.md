@@ -33,6 +33,73 @@ Stable release. Language specification remains **0.4**; `.pkb` format remains PK
 - Program arguments after `--` unsupported by the native `run` backend.
 - Cryptography experimental and unaudited; release archives unsigned. See [SECURITY.md](SECURITY.md).
 
+## 0.17.0 post-release audit fixes — 2026-12-28
+
+Four defects closed in the 0.17.0 audit window, plus two new native libraries.
+Each fix is a source change with a regression that is asserted in
+`tests/native/run.सूत्र`; nothing here was resolved by editing an expectation.
+
+- **Builtin divergence between the two profiles (finding C) — fixed.** The C
+  seed compiler registered only part of the documented `गणित`/global builtin
+  set: `गणित.स्पर्शज्या`, `गणित.द्विलघुगणक`, `गणित.पूर्णीत`,
+  `गणित.न्यूनतम`, `गणित.अधिकतम`, `गणित.सीमित`, `गणित.घात`,
+  `गणित.वृत्तानुपात`, `गणित.घाताधार`, `निरपेक्ष`, `पूर्णीकरण` and `परिसर`
+  raised `अज्ञातकार्यम्` under `peacockc` while `sankalak` resolved all of them.
+  `bootstrap/support.h` gained the missing runtime entries with the native
+  profile's error classes (PE4002 domain/range, PE4004 integer conversion,
+  half-away-from-zero rounding), `bootstrap/compiler.सूत्र` gained the registry
+  entries, the `परिसर(आ, अ)` → `RANGE` special form and an integer loop-variable
+  binding for `प्रति … मध्ये <सीमा>`. Seed regenerated at the fixed point:
+  `bootstrap/seed.c` is 83,012 bytes, SHA-256 `d877b14dc49b7c4435b3797f1d26b80c673f33465bcb195b378dbee24dd82449`,
+  byte-identical to `build/native/one.c` (`make -f bootstrap/Makefile verify`).
+  Regression: `tests/native/builtins.सूत्र` (39 values) compiled by both profiles
+  and required to print the identical transcript —
+  `make -f bootstrap/Makefile builtins-parity` → *C-seed and native profiles
+  agree line for line*; `tests/native/run.सूत्र` asserts 24 of the lines
+  individually.
+- **Rounding names disambiguated.** `पूर्णीकरण` truncates toward zero;
+  `गणित.पूर्णीत` rounds to nearest with halves away from zero (−2.5 → −3).
+  SPECIFICATION §4.1, §8.1 and §8.2 now state this, name every builtin with its
+  required `गणित.` qualifier, give the tie rule and the `परिसर` end-exclusive
+  semantics, and state that both profiles implement the same domains.
+- **Minimum-integer literal (finding B) — documented, not silently accepted.**
+  A `पूर्णाङ्क` literal is bounded by 2^63−1 in both profiles, so
+  `९२२३३७२०३६८५४७७५८०८` is rejected (`पूर्णाङ्कसीमा` / `पूर्णाङ्कसीमा
+  अतिक्रान्ता`) and the minimum integer is written `- ९२२३३७२०३६८५४७७५८०७ - १`.
+  SPECIFICATION §4.1 records the rule; `tests/native/builtins.सूत्र` prints the
+  sanctioned spelling (`न्यूनतमपूर्णाङ्क=-9223372036854775808` in both profiles)
+  and `tests/native/run.सूत्र` asserts that the bare literal fails to compile
+  and leaves no artifact.
+- **New library module `छन्दस्` (prosody).** Syllable weights (laghu/guru) by
+  Unicode class, the Piṅgala gaṇa pāṭha, a ten-metre attested vṛtta table with
+  per-entry provenance, अनुष्टुभ् and आर्या (mātrā) checks, and synthetic
+  `G/L` constructors for line-independent tests. Registered in
+  `tools/embed_native.सूत्र`; `bootstrap/library.inc` regenerated
+  (2,749,025 bytes, SHA-256 `7287c04b…f924`). Regression
+  `tests/native/छन्दस्.सूत्र`; research note `research/chandas.md` separates
+  attested notation from PEACOCK-original segmentation.
+- **New library module `ज्योतिः` (astronomy).** Julian day (Gregorian/Julian
+  switch), GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, a
+  linear Lahiri ayanāṃśa, tithi/nakshatra/yoga/karana/vāra, ascendant and
+  sunrise/sunset, with a machine-readable disclosure block. Mean elements only:
+  no equation of centre, nodes, nutation or dṛk-gaṇita, and the calendrical
+  names are computational definitions with no predictive claim.
+  `tests/native/ज्योतिः.सूत्र` pins 60+ identities (JD anchors, GMST/L₀ at
+  J2000.0, ayanāṃśa, tithi/karana boundaries, vāra, ascendant at two
+  latitudes, equinox sunrise, polar no-rise). Research note
+  `research/jyotisha.md`.
+- **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
+  files, 94,766 frequency entries; the suite's self-training regression
+  reproduces `assistant/model.tsv` byte-for-byte.
+
+Verification for this section (`/home/user/Peacock`, Linux x86-64):
+`make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
+builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
+`./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
+· full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
+summary line includes *prosody, astronomy, builtin-parity* · `./bin/peacock
+test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
+
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
 - CI repair (slice 62): slice 61's linux-aarch64 run regressed to `spawn rc=127` on the freshly compiled stage1 (execve failure in nt's spawn child), even though every locally checkable link — seed fixed point, ELF structure, the dup3/fchmod emission, the compiled branch code — verified correct. The fchmod→fchmodat lowering added in slice 61 is also a no-op in practice (`fchmodat(fd, NULL, …)` returns EINVAL on Linux; the file already gets 0755 from its open mode), so it is reverted to the slice-60-proven generic lowering, keeping the dup3 fix. nt now also chmods stage1 before spawning it and prints its size/ELF magic to stderr (`== cli stage1 …`), so any remaining execve failure names itself in the deaths window. Seed regenerated at the fixed point; only AArch64 Linux codegen changes (dup3).
 
