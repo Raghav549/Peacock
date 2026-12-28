@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 48): slice 47's markers prove bench completes in the driver on Windows (`wrote`, `returning` — JSON written, clean return); the death is suite-side between the bench dump echo and the `bench2 checked` marker, with no `चक्रम् failed` text, pointing at the `bench.json` read-back. The suite now marks `bench2 preread`/`read len=` around that read, the deaths grep also catches runtime `PE…` error lines, and the window widens to 16 lines. Diagnostic-only. Assistant model retrained; full native suite green locally.
+
 - CI repair (slice 47): slice 46's markers prove the bench report join and print both succeed on Windows (`joined 2479`/`printed`); the death is after the print — in the run's exit path, the second (`--json`) bench invocation, or suite-side checks. Bench now marks `wrote` (after the JSON write) and `returning` (before the return), the suite marks `bench1`/`bench2 checked` after each invocation's checks, and the workflow deaths window widens to 10 lines, so the next hosted run names the exact survivor. Diagnostic-only. Assistant model retrained; full native suite green locally.
 
 - CI repair (slice 46): slice 45's bench now advances through root resolution, env probes and all file phases on Windows, dying right after the `benchphase report` marker — inside the joined-report print. The join is split into its own statement with `joined`/`printed` markers around the print (carrying the report length), so the next hosted run splits join-vs-print-vs-suite-side. Diagnostic-only (temporary markers, removed once localized). Assistant model retrained; full native suite green locally.
