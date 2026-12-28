@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "" }
-          - { os: macos-26, label: macos-arm64, cc: clang, flags: "", ext: "" }
-          - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe" }
+          - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "", target: "linux-x86_64" }
+          - { os: macos-26, label: macos-arm64, cc: clang, flags: "", ext: "", target: "macos-arm64" }
+          - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe", target: "windows-x86_64" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -34,6 +34,8 @@ jobs:
           CC: ${{ matrix.cc }}
           FLAGS: ${{ matrix.flags }}
           EXT: ${{ matrix.ext }}
+          STARGET: ${{ matrix.target }}
+          TGTARG: "--target ${{ matrix.target }}"
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then
             test "$(uname -m)" = arm64
@@ -57,40 +59,41 @@ jobs:
           ./native-bootstrap/peacockc < native-bootstrap/stage0.सूत्र > native-bootstrap/stage0.c
           "$CC" $BOOTFLAGS native-bootstrap/stage0.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/stage0
           { for module in आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः; do printf '@@@ %s\n' "$module"; cat "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/bundle
+          { printf '@target %s\n' "$STARGET"; cat native-bootstrap/bundle; } > native-bootstrap/bundle.h && mv native-bootstrap/bundle.h native-bootstrap/bundle
           ./native-bootstrap/stage0 < native-bootstrap/bundle > native-bootstrap/stage1.hex
           tr -d '\n' < native-bootstrap/stage1.hex | perl -0777 -ne 'binmode STDOUT; print pack("H*", $_)' > native-bootstrap/stage1
           echo "::notice title=stage::P2-stage1-decoded $(file native-bootstrap/stage1 2>/dev/null || echo file-cmd-missing) $(wc -c < native-bootstrap/stage1) bytes"
           chmod +x native-bootstrap/stage1
-          (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र -o ../native-bootstrap/stage1-self)
+          (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage1-self)
           cmp native-bootstrap/stage1 native-bootstrap/stage1-self
           echo "::notice title=stage::P3-stage1-selfcompare-ok"
-          (cd सङ्कलक && ../native-bootstrap/stage1 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o ../native-bootstrap/stage2)
-          (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र -o ../native-bootstrap/stage3)
+          (cd सङ्कलक && ../native-bootstrap/stage1 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage2)
+          (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage3)
           cmp native-bootstrap/stage2 native-bootstrap/stage3
           echo "::notice title=stage::P4-fixedpoint-ok"
           cp native-bootstrap/stage3 native-bootstrap/sankalak
-          (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र -o ../native-bootstrap/mayura)
-          native-bootstrap/sankalak tools/native-compiler.सूत्र -o "native/native-compiler$EXT"
-          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak"
+          (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र $TGTARG -o ../native-bootstrap/mayura)
+          native-bootstrap/sankalak tools/native-compiler.सूत्र $TGTARG -o "native/native-compiler$EXT"
+          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak" --target "$STARGET"
           echo "::notice title=stage::P5-nativebuild-ok"
-          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o "native/preview$EXT"
+          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc $TGTARG -o "native/preview$EXT"
           tag=$("./native/preview$EXT")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           echo "::notice title=stage::P6-tag-ok"
-          native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
+          native-build/sankalak tools/assistant-train.सूत्र $TGTARG -o "native/assistant-train$EXT"
           sutra_files=()
           while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <(git ls-files -z -- '*.सूत्र')
           "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
-          native-build/sankalak tools/embed_native.सूत्र -o "native/embed_native$EXT"
+          native-build/sankalak tools/embed_native.सूत्र $TGTARG -o "native/embed_native$EXT"
           "./native/embed_native$EXT"
-          native-build/sankalak tools/embed_grammar.सूत्र -o "native/embed_grammar$EXT"
+          native-build/sankalak tools/embed_grammar.सूत्र $TGTARG -o "native/embed_grammar$EXT"
           "./native/embed_grammar$EXT"
           git diff --exit-code -- bootstrap/grammar.inc assistant/model.tsv bootstrap/library.inc bootstrap/formatter.inc
           echo "::notice title=stage::P7-retrain-diff-ok"
-          native-build/sankalak tools/assistant-pack.सूत्र -o "native/assistant-pack$EXT"
+          native-build/sankalak tools/assistant-pack.सूत्र $TGTARG -o "native/assistant-pack$EXT"
           "native/assistant-pack$EXT" assistant/data.inc assistant/weights.inc assistant/head.inc assistant/model.tsv
-          native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc -o "native/peacock-sahayak$EXT"
-          native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc -o "fit$EXT"
+          native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $TGTARG -o "native/peacock-sahayak$EXT"
+          native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc $TGTARG -o "fit$EXT"
           NET=""
           if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt"; fi
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT"
@@ -102,11 +105,11 @@ jobs:
           fi
           node --check editors/vscode/extension.js
           node tools/test_native_editor.cjs native
-          native-build/sankalak"$EXT" tools/direct.सूत्र -o "native/direct$EXT"
+          native-build/sankalak"$EXT" tools/direct.सूत्र $TGTARG -o "native/direct$EXT"
           "./native/direct$EXT" "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT"
           cp direct-build/{direct,linux,windows}.pkb native/
           archive="Peacock-$tag-${{ matrix.label }}.zip"
-          native-build/sankalak tools/native_package.सूत्र -o "native/native-package$EXT"
+          native-build/sankalak tools/native_package.सूत्र $TGTARG -o "native/native-package$EXT"
           "native/native-package$EXT" native "$archive" --listen
           "./native/preview$EXT" --archive "$archive" --compiler "$CC"
           mkdir extracted
@@ -125,7 +128,7 @@ jobs:
         env:
           EXT: ${{ matrix.ext }}
         run: |
-          native-build/sankalak"$EXT" tools/check-native-independence.सूत्र -o "native/check-native-independence$EXT"
+          native-build/sankalak"$EXT" tools/check-native-independence.सूत्र $TGTARG -o "native/check-native-independence$EXT"
           "./native/check-native-independence$EXT"
       - uses: actions/upload-artifact@v6
         with:
