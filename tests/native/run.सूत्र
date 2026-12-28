@@ -1016,6 +1016,12 @@
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/न्यायः.सूत्र", आउटः + "/nyaya" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/nyaya" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
 
+    // 3g. the orbital-mechanics module (खगोलः): Kepler's third law, vis-viva,
+    //     element/state round trips, propagation, integrator drift against the
+    //     conserved energy and angular momentum, and frame transformations.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/खगोलः.सूत्र", आउटः + "/khagola" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/khagola" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
     // 3c. builtin parity: the same source must print the same transcript
     //     under the C-seed profile (peacockc, libm) and the native bytecode
     //     profile (sankalak, Sūtra fdlibm port).  The ASSERTED lines below
@@ -1469,5 +1475,5 @@
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
     }
-    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
+    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }

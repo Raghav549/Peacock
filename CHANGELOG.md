@@ -119,6 +119,20 @@ Each fix is a source change with a regression that is asserted in
   `research/nyaya.md`. Two defects were found while writing it and fixed: a
   batch unit-propagation pass that could assign `x` and `¬x` in one sweep, and
   an empty premise set wrongly rejected (a tautology check needs it).
+- **New library module `खगोलः` (orbital mechanics).** Kepler-equation solver
+  (Newton, convergence enforced), element↔state conversion, analytic
+  propagation over an ellipse, velocity-Verlet and RK4 integrators with their
+  drift *measured* against specific energy and angular momentum, plus
+  ecliptic→equatorial→horizon transformations. Units are the caller's and `μ`
+  must match them — stated in the module, not only in prose. Two defects were
+  found by the new tests and fixed: the ecliptic→equatorial declination and the
+  horizon altitude were computed with arccos instead of arcsin (an inverse-trig
+  mix-up that the analemma test exposed), and the azimuth formula's sign
+  convention put a meridian transit at 0° instead of 180°. Regression
+  `tests/native/खगोलः.सूत्र` (block `3g`); research note
+  `research/space-mechanics.md`. No perturbations, no ephemerides, no
+  dṛk-gaṇita claim; hyperbolic/parabolic propagation is explicitly refused and
+  the integrators handle those cases instead.
 - **`bootstrap/library.inc` regenerated** with both modules: 2,776,841 bytes,
   SHA-256 `8db93993…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
@@ -126,15 +140,15 @@ Each fix is a source change with a regression that is asserted in
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`, `पाण्डुलिपिः` and `न्यायः` modules: 187 tracked `.सूत्र` files,
-  95,671 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः` and `खगोलः` modules: 189 tracked `.सूत्र` files,
+  96,217 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
