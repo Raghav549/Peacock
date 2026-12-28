@@ -8,7 +8,7 @@ repository, and `--check` in CI to detect drift.
 
 ## Inventory snapshot
 
-- Files scanned: **410** (39,408,903 bytes)
+- Files scanned: **410** (39,409,391 bytes)
 - Python files: **2**
 - PEACOCK `.सूत्र` files: **182**
 - C/C++ header/source files: **14**
@@ -112,7 +112,7 @@ repository, and `--check` in CI to detect drift.
   - `capstone` in `tools/evidence/elfrun.py`
   - `cryptography` in `tools/evidence/wipe_patterns.py`
   - `unicorn` in `tools/evidence/elfrun.py`
-- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (133,385 bytes)
+- Native seed `bootstrap/native/sankalak-linux-x86_64.gz`: **present** (133,387 bytes)
 - सङ्कलक source: **23 files, 13,118 lines**
 
 ## Test inventory (static)

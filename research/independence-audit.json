@@ -42,12 +42,12 @@
       "lines": 648
     }
   },
-  "bytes_total": 39408903,
+  "bytes_total": 39409391,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [],
     "pyproject_runtime_dependencies": [],
-    "sankalak_native_seed_bytes": 133385,
+    "sankalak_native_seed_bytes": 133387,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 23,
     "sankalak_source_lines": 13118
@@ -89,7 +89,7 @@
       "files": 3
     },
     ".gz": {
-      "bytes": 133385,
+      "bytes": 133387,
       "files": 1
     },
     ".html": {
@@ -117,7 +117,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1362965,
+      "bytes": 1363499,
       "files": 98
     },
     ".plist": {
@@ -149,7 +149,7 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 15748828,
+      "bytes": 15748780,
       "files": 1
     },
     ".txt": {
