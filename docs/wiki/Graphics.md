@@ -47,10 +47,11 @@ Try it: `./bin/peacock colour <value>` and `examples/colour_lab.सूत्र`
 - Metameric reflectance reconstruction (bounded projected-gradient least
   squares) and single-constant Kubelka-Munk pigment mixing. The D65 illuminant
   is the 6504 K black-body approximation, not the daylight spectrum.
-- Demo: `./bin/peacock run examples/colour_spectral.सूत्र --grant सञ्चय --root .`
-  writes `docs/assets/screenshots/spectral_colour.png`.
+- 0.17.0 showcase: the aurora demo below (`examples/showcase/demo_art.सूत्र`)
+  exercises the same gradient/glow pipeline; reproduce it with the seed
+  compiler recipe in [Showcase](Showcase.md).
 
-![Current reference spectral colour bands](../assets/screenshots/current/spectral_colour.png)
+![PEACOCK 0.17.0 aurora demo (demo_art.सूत्र)](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/demo-art.png)
 
 ## Scene3D & motion
 
@@ -60,20 +61,18 @@ Try it: `./bin/peacock colour <value>` and `examples/colour_lab.सूत्र`
   meshes, sky gradients, depth-map shadows (first four lights, 100° cone),
   1–4× supersampling and scene-linear exposure.
 - `examples/scene3d.सूत्र` renders **588 triangles** (`examples/out/scene3d.png`).
-- `examples/spectral_scene.सूत्र` renders a 480×300 sunset terrain with
-  **3,164 triangles**, 2×2 supersampling, shadow maps and ACES tone mapping:
-  `docs/assets/screenshots/spectral_scene.png`.
+- `examples/showcase/peacock3d-gallery.सूत्र` renders a terrain still life
+  with **10,428 triangles**, shadow rays and ACES tone mapping (0.17.0
+  showcase, below).
 - Motion: easing, springs, timelines, layout animation, physics — used by
   `examples/present.सूत्र --present out/preview`, which writes frame pipelines
   (see `out/preview/`).
 
-![Current reference spectral sunset terrain](../assets/screenshots/current/spectral_scene.png)
+![PEACOCK 0.17.0 still life: terrain, torus, sphere, checker cube — 10,428 triangles](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/peacock3d-gallery.png)
 
-![Current orbital studio, 4,236 triangles](../assets/screenshots/current/orbital-studio.png)
+![PEACOCK 0.17.0 orbital studio, 4,236 triangles](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/orbital-studio.png)
 
-![Current burger assembled, 17,392 triangles](../assets/screenshots/current/burger-assembled.png)
-
-![Current burger exploded, 17,392 triangles](../assets/screenshots/current/burger-exploded.png)
+![PEACOCK 0.17.0 cube and sphere primitives, 588 triangles](https://raw.githubusercontent.com/Raghav549/Peacock/v0.17.0/docs/assets/showcase/scene3d.png)
 
 Reference renderer limits: no UV image textures, image-based lighting, ray tracing,
 GPU 3-D, skeletal animation, particles. Rendering shades RGB albedos; it is

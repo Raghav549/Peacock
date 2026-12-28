@@ -2,7 +2,7 @@
 
 ## Bootstrap permission lifetime
 
-The bootstrap stores permission state per call frame so a callee can inherit a computation grant without changing its caller. The [regression test](../tests/integration/test_bootstrap_compiler.py) covers both inheritance and restoration.
+The bootstrap stores permission state per call frame so a callee can inherit a computation grant without changing its caller. The regression test (Python-era test retired in slice 22; coverage now in the native suite) covers both inheritance and restoration.
 
 ## Seed distribution
 

@@ -7,7 +7,11 @@
 # every native command-line argument, including empty strings, untouched.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-[Console]::Error.WriteLine("native launcher host: process=$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture); os=$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture); path=$([Environment]::ProcessPath); cwd=$($PWD.Path)")
+# Deliberately no diagnostic banner: callers redirect the child's
+# stdout/stderr to capture files and assert on their exact contents
+# (the suite's assistant-section stderr-emptiness check), so the
+# launcher must be transparent on both inherited streams.  Failures
+# still report through the catch block below.
 
 function Convert-MSYSPath([string]$Value) {
     if ([string]::IsNullOrEmpty($Value)) { return $Value }
@@ -38,7 +42,11 @@ try {
     Set-Location -LiteralPath $base
 
     $nativeExecutable = Convert-MSYSPath $Executable
-    if (-not [System.IO.Path]::IsPathRooted($nativeExecutable)) {
+    # Only relative paths are resolved against the working directory.
+    # A bare name (icacls, pwsh, ...) must reach PATH search instead:
+    # cwd-joining it would look for a same-named file in the test dir.
+    $hasSeparator = $nativeExecutable.Contains('/') -or $nativeExecutable.Contains('\')
+    if ($hasSeparator -and -not [System.IO.Path]::IsPathRooted($nativeExecutable)) {
         $nativeExecutable = [System.IO.Path]::GetFullPath($nativeExecutable, $base)
     }
     $nativeArguments = @(

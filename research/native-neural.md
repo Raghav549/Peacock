@@ -20,7 +20,7 @@ Python tensor/transformer stack and not a claim of general AI independence.
 
 ## Native regression coverage
 
-`tests/native/neural_roundtrip.सूत्र`, run by `tests/native/run.sh`, verifies:
+`tests/native/neural_roundtrip.सूत्र`, run by `tests/native/run.सूत्र`, verifies:
 
 - the original XOR Adam training run and model checkpoint round-trip;
 - a three-input, three-output linear model trained with Adam and cross-entropy;
@@ -105,9 +105,12 @@ performance benchmark or a cross-device comparison.
 ## Verification commands
 
 ```bash
-bash tools/embed_native.sh
-bash tools/native-compiler.sh /tmp/peacock-current-native-fixed
-bash tests/native/run.sh /tmp/peacock-current-native-fixed/sankalak \
+tools/embed_native.सूत्र (seed-built)
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > seed && chmod +x seed
+./seed tools/native-compiler.सूत्र -o native-compiler
+./native-compiler /tmp/peacock-current-native-fixed
+./seed tests/native/run.सूत्र -o run
+./run /tmp/peacock-current-native-fixed/sankalak \
   /tmp/peacock-current-full-native
 ```
 

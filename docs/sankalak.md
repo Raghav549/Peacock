@@ -1,6 +1,6 @@
 # सङ्कलक: self-hosted native compiler
 
-The [integration suite](../tests/integration/test_sankalak.py) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
+The integration suite (Python-era tests retired in slice 22; their checks now live in the native suite) checks compiler reproduction, output files and VM parity. The separate C bootstrap now supports the portable library’s computation checks and rounding operations, but still denies arbitrary byte-file paths.
 
 `सङ्कलक/` compiles `.सूत्र` programs straight to static Linux executables (x86-64 by default; AArch64 with `--target linux-aarch64`, alias `linux-arm64`). The compiler and its runtime (memory manager, strings, lists, records, formatting, math, traps, files and a loopback server) are written in PEACOCK. The binaries use no C, libc, assembler or dynamic loader, and the compiler rebuilds itself byte for byte.
 
@@ -11,17 +11,21 @@ This is a third native path. The [direct PKB backend](direct.md) covers a smalle
 ## Build
 
 ```sh
-tools/native-compiler.sh build/sankalak
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/sankalak
 build/sankalak/sankalak examples/hello.सूत्र -o hello && ./hello
 ```
 
-The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only bash, gzip and coreutils. No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The script stops unless stage 1 reproduces itself and stage 2 equals stage 3.
+The build starts from a checked-in native seed, `bootstrap/native/sankalak-linux-x86_64.gz`, and needs only gzip (to extract the seed) and coreutils (pwd/env/chmod bridges). No C compiler or Python is used. `--c-seed` starts from `bootstrap/seed.c` with a C compiler instead and must end in the same bytes; `--from SANKALAK` starts from any earlier build. The builder stops unless stage 1 reproduces itself and stage 2 equals stage 3.
 
-The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (607,820 bytes; 123,865 compressed). `tools/native-compiler.sh` reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
+The seed is the bare fixed point of `सङ्कलक/`: the compiler without the standard library, compiled by itself until the output stops changing (624,292 bytes; 127,261 compressed). `tools/native-compiler.सूत्र` (seed-built) reports whether the checked-in seed still equals that fixed point, and CI builds with `--require-current-seed`, which fails if it does not. After changing a compiler source, refresh the seed and commit it:
 
 ```sh
-tools/regenerate-seed.sh /tmp/seed            # from the current seed
-tools/regenerate-seed.sh /tmp/seed --c-seed   # from bootstrap/seed.c and a C compiler; no earlier PEACOCK binary involved
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > /tmp/seed-bin && chmod +x /tmp/seed-bin
+/tmp/seed-bin tools/regenerate-seed.सूत्र -o /tmp/regenerate-seed
+/tmp/regenerate-seed /tmp/seed            # from the current seed
+/tmp/regenerate-seed /tmp/seed --c-seed   # from bootstrap/seed.c and a C compiler; no earlier PEACOCK binary involved
 ```
 
 Both commands must write the same seed. The second derives it from C and PEACOCK source alone, which is how to check that the binary contains nothing the sources do not. A compiler source may use a language feature only after a seed that understands the feature has been committed.
@@ -97,7 +101,7 @@ All 174 original catalogued native functions now have PEACOCK implementations in
 - `तन्त्रजाल`: `अन्तरएन्ट्रॉपी` (`cross_entropy`) and `समाधाय` (`solve`, LU with partial pivoting and matrix right-hand sides). Their numeric outputs match `training.cross_entropy_loss` and `linalg.solve` for the tested dense inputs. (The 8 general `nn` natives are detailed above.)
 - `अभिकर्तृ`: `तथ्यावली` (`facts`), with explicit fact-presence tracking (`[]` before `अभिकर्तृ.तथ्य`, `[name=value]` after).
 - `दृश्य`: `सम्पर्क` (`link`), `जालक` (`grid`), `परिसीमा` (`bounds`), `एचटीएमएलपाठ्य` (`to_html`), `घटनाप्रेषय` (`post_event`), `घटनासंख्या` (`pending_events`), `सक्रियतास्थापय` (`set_enabled`) and `अवधान` (`focus`). Events carry the Python `UIEvent` field order; hit testing, bubbling, disabled subtrees and focus resolve as in the Python reference.
-- `व्याकरण`: `नियमप्रयोग` (`rule_apply`) ports `sutra_engine.apply_rules`, including numeric sapāda/tripādī ordering, executable-rule effects, non-executable notes and exact conflict strings. With the earlier eleven functions, all twelve व्याकरण natives documented in [the grammar guide](language/vyakarana.md) now run as native PEACOCK code in `bootstrap/portable/व्याकरण.सूत्र`. They read the existing embedded tables; `अधिकारविवरण` also reads the `अधिकारकोशः` table generated by `tools/embed_grammar.py`. Named arguments to these module functions work in सङ्कलक and the Python VM; the C VM's bootstrap compiler (`bootstrap/compiler.सूत्र`) does not accept named arguments for module functions.
+- `व्याकरण`: `नियमप्रयोग` (`rule_apply`) ports `sutra_engine.apply_rules`, including numeric sapāda/tripādī ordering, executable-rule effects, non-executable notes and exact conflict strings. With the earlier eleven functions, all twelve व्याकरण natives documented in [the grammar guide](language/vyakarana.md) now run as native PEACOCK code in `bootstrap/portable/व्याकरण.सूत्र`. They read the existing embedded tables; `अधिकारविवरण` also reads the `अधिकारकोशः` table generated by `tools/embed_grammar.सूत्र`. Named arguments to these module functions work in सङ्कलक and the Python VM; the C VM's bootstrap compiler (`bootstrap/compiler.सूत्र`) does not accept named arguments for module functions.
 
 ## Expanded अङ्क/तर्क families (native)
 
@@ -140,7 +144,7 @@ value bit-identical to the Python reference.
 
 ## Historical verification and current fixed point
 
-The current source increment's local fixed-point rebuild is **4,823,876 bytes**; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers (SHA-256 `4fec41d2ef2c0d4ee0a33bc757adb8e217712226d2208f13dcc00721a89fc4db`); the checked-in seed was regenerated from these sources and is their bare fixed point. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, but only Linux x86-64 was executed locally in this increment. The earlier development measurements below are retained as historical evidence.
+The current source increment's local fixed-point rebuild is **4,956,596 bytes**, SHA-256 `8f3d643c3f7279bcadad4eb691039a23eef414fd0390d4fc54bd9cb47d9172e7`; native registry JSON parity, neural training/checkpoint reload, binary64 exact resume, exact-rational, forward/reverse tensor, transformer-block training, atomic replay-state rename, and security regressions pass. Native-seed and C-seed routes produce byte-identical compilers ; the checked-in seed was regenerated from these sources and is their bare fixed point. General dense construction, three-class Adam and SGD/MSE training, activation-aware checkpoint reload, and exact stateful resume are recorded in `research/native-neural.md`. Six target compilers were cross-built and header-inspected, and the full native suite was executed on all six hosted targets (run 51967478851 at `716cafc`; macos-arm64 succeeded on attempt 3 after two no-runner cancellations). The earlier development measurements below are retained as historical evidence.
 
 `python3 -m unittest tests.integration.test_sankalak` builds the compiler from the seed and checks the fixed point, the static ELF layout, behaviour against the C VM and the Python implementation, garbage collection, traps and math precision. All 24 top-level examples compile. With their output files, 23 match the C VM byte for byte; `spiral` differs only in the 14th digit of its final loss. `website/site.सूत्र` writes byte-identical pages to the Python implementation.
 
@@ -199,10 +203,10 @@ The `.बीज` container format, every `beej` option and the limits are in [se
 
 ## Process start, private executables and the protected-source driver (native compiler only)
 
-`प्रक्रिया.धावनम्(पथः, तर्काः)` starts the executable at `पथः` with the argument list `तर्काः` (the path itself becomes `argv[0]`), waits for it and returns its exit status: 0 to 255 for a normal exit, 128 plus the signal number if a signal ended it, 127 if the file could not be executed. The child gets an empty environment and inherits the standard streams. Buffered output is flushed before the child starts. It is implemented with `fork`/`clone`, `execve` and `wait4` on Linux and macOS, x86-64 and AArch64. It is **not implemented for the Windows targets**, where it raises PE5016, and it is refused inside the sandbox (PE4001).
+`प्रक्रिया.धावनम्(पथः, तर्काः)` starts the executable at `पथः` with the argument list `तर्काः` (the path itself becomes `argv[0]`), waits for it and returns its exit status: 0 to 255 for a normal exit, 128 plus the signal number if a signal ended it, 127 if the file could not be executed. The child gets an empty environment and inherits the standard streams. Buffered output is flushed before the child starts. It is implemented with `fork`/`clone`, `execve` and `wait4` on Linux and macOS, x86-64 and AArch64, and with `CreateProcessW`/`WaitForSingleObject`/`GetExitCodeProcess` on the Windows targets (abstract calls 317/319/320/321; the runtime builds the MSVC-quoted command line and retries extensionless names with a `.exe` suffix, mirroring Windows convention; the full 32-bit exit code is returned there). It is refused inside the sandbox (PE4001).
 
 `सञ्चय.गुप्तनिष्पाद्यलेखन(पथः, अष्टकाः)` is `सञ्चय.गुप्तलेखन` with mode 0700: a new file only, no symbolic link followed, executable by the owner alone. `सञ्चय.लोपः(पथः)` removes a file and raises PE5002 if that fails. Both need `अधिकार सञ्चय`.
 
-The compiler's command line now lives in `सङ्कलक/चालकः.सूत्र` as the function `आदेश_धावनम्`; `आदेशः.सूत्र` is a ten-line entry that calls it. The same function can compile from source held in memory and return the executable's bytes instead of writing them. `सङ्कलक/मयूरः.सूत्र` uses that to build, verify, compile and run sealed source; see [security/beej-native.md](security/beej-native.md). `tools/native-compiler.sh` writes `mayura` next to `sankalak`. `यन्त्र.लक्ष्यम्()` (0 to 5: the target the running executable was compiled for, in the order of the target list above) may be called from any module; `mayura` uses it to compile for its own target by default, whereas `sankalak` without `--target` always produces linux-x86_64. On the two Windows targets the directory of the entry file is found by splitting at `/` or `\`.
+The compiler's command line now lives in `सङ्कलक/चालकः.सूत्र` as the function `आदेश_धावनम्`; `आदेशः.सूत्र` is a ten-line entry that calls it. The same function can compile from source held in memory and return the executable's bytes instead of writing them. `सङ्कलक/मयूरः.सूत्र` uses that to build, verify, compile and run sealed source; see [security/beej-native.md](security/beej-native.md). `tools/native-compiler.सूत्र` writes `mayura` next to `sankalak`. `यन्त्र.लक्ष्यम्()` (0 to 5: the target the running executable was compiled for, in the order of the target list above) may be called from any module; `mayura` uses it to compile for its own target by default, whereas `sankalak` without `--target` always produces linux-x86_64. On the two Windows targets the directory of the entry file is found by splitting at `/` or `\`.
 
 Test: `tests/native/process.सूत्र` starts itself as a child 24 times and checks arguments (including an empty one and one with a space), exit statuses, a missing executable, the owner-only copy, the refusal to overwrite, and removal.

@@ -2,7 +2,7 @@
 
 Strict mode limits source identifiers and numeric literals to the Devanagari profile; punctuation, operators, comments and quoted multilingual text remain legal. The expanded historical math catalog belongs to the Python reference profile, not a new grammar version.
 
-For a portable syntax sample compare examples/tour.सूत्र with its [historical Windows native output](../assets/screenshots/native.png). Use `--strict-source` with the reference CLI when checking new identifiers and numerals.
+For a portable syntax sample compare examples/tour.सूत्र with its historical Windows native output (capture retired in 0.17.0). Run `./bin/peacock check <file>` when verifying new identifiers and numerals; Devanagari numerals are required in code positions.
 
 [Home](Home.md) · [Sanskrit Grammar](Sanskrit-Grammar.md) · [Tutorials](Tutorials.md)
 

@@ -22,7 +22,7 @@
 #     cache of the keyfile, swap) are outside the process and outside this test.
 #
 # Evidence tooling: needs an x86-64 Linux host and python3 with `unicorn` and
-# `cryptography`.  Not part of the build or of tests/native/run.sh.
+# `cryptography`.  Not part of the build or of tests/native/run.सूत्र.
 #
 # usage: tools/evidence/wipe_scan.sh SANKALAK OUT-DIR [--target linux-aarch64]
 set -euo pipefail

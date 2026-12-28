@@ -1,0 +1,116 @@
+// व्याकरणनिर्माणम् — the native replacement for tools/generate_grammar.py.
+//
+// Emits the shared TextMate grammar (linguist/peacock.tmLanguage.json
+// and editors/vscode/syntaxes/peacock.tmLanguage.json, byte-identical)
+// from the compiler vocabulary.  The JSON template is fixed; the word
+// lists below are the source forms of the peacock registries
+// (builtins NATIVES/NAMESPACES, tokens TokenKind/RESERVED_FUTURE and
+// sanskrit INTERNAL_TO_SOURCE) at replacement time, and the
+// alternations are built natively (deduplicated, longest first).
+// With --check it only reports stale targets, mirroring the Python
+// tool.  Run from the repository root.
+
+प्रकरण व्याकरणनिर्माणम्
+
+कार्य क्रमाधिकौ(अ: अक्षरमाला, ब: अक्षरमाला) -> सत्यता {
+    स्थापय लअ = दैर्घ्य(अ);
+    स्थापय लब = दैर्घ्य(ब);
+    यदि लअ != लब { प्रत्यानय लअ > लब; }
+    प्रत्यानय अ < ब;
+}
+
+// Deduplicated alternation, longest words first (then alphabetically).
+कार्य विकल्पनिर्माणम्(शब्दाः: सूची<अक्षरमाला>) -> अक्षरमाला {
+    स्थापय फलम्: सूची<अक्षरमाला> = [];
+    प्रति शब्द मध्ये शब्दाः {
+        स्थापय परिवर्तनीय दृष्टम् = असत्य;
+        प्रति पूर्व मध्ये फलम् {
+            यदि पूर्व == शब्द { दृष्टम् = सत्य; }
+        }
+        यदि दृष्टम् == असत्य { फलम्.योजय(शब्द); }
+    }
+    स्थापय परिवर्तनीय क = १;
+    यावत् क < दैर्घ्य(फलम्) {
+        स्थापय परिवर्तनीय ख = क;
+        यावत् ख > ० तथा क्रमाधिकौ(फलम्[ख], फलम्[ख - १]) {
+            स्थापय अस्थायी = फलम्[ख];
+            फलम्[ख] = फलम्[ख - १];
+            फलम्[ख - १] = अस्थायी;
+            ख -= १;
+        }
+        क += १;
+    }
+    स्थापय परिवर्तनीय परिणाम = "";
+    प्रति सूचकः मध्ये ०..दैर्घ्य(फलम्) {
+        यदि सूचकः > ० { परिणाम += "|"; }
+        परिणाम += फलम्[सूचकः];
+    }
+    प्रत्यानय परिणाम;
+}
+
+// Word-boundary guarded alternation; ग्रहणम् selects a capturing group.
+कार्य शब्दसमूहः(शब्दाः: सूची<अक्षरमाला>, ग्रहणम्: सत्यता) -> अक्षरमाला {
+    स्थापय विकल्पः = विकल्पनिर्माणम्(शब्दाः);
+    यदि ग्रहणम् {
+        प्रत्यानय "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(" + विकल्पः + ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])";
+    }
+    प्रत्यानय "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:" + विकल्पः + ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])";
+}
+
+कार्य व्याकरणपाठः() -> अक्षरमाला {
+    स्थापय परिवर्तनीय फलम् = "";
+    फलम् += "{\n  \"$schema\": \"https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json\",\n  \"name\": \"Peacock\",\n  \"scopeName\": \"source.peacock\",\n  \"fileTypes\": [\n    \"सूत्र\"\n  ],\n  \"patterns\": [\n    {\n      \"include\": \"#comments\"\n    },\n    {\n      \"include\": \"#declarations\"\n    },\n    {\n      \"include\": \"#capabilities\"\n    },\n    {\n      \"include\": \"#keywords\"\n    },\n    {\n      \"include\": \"#reserved\"\n    },\n    {\n      \"include\": \"#contextuals\"\n    },\n    {\n      \"include\": \"#types\"\n    },\n    {\n      \"include\": \"#constants\"\n    },\n    {\n      \"include\": \"#namespaces\"\n    },\n    {\n      \"include\": \"#builtins\"\n    },\n    {\n      \"include\": \"#strings\"\n    },\n    {\n      \"include\": \"#numbers\"\n    },\n    {\n      \"include\": \"#methods\"\n    },\n    {\n      \"include\": \"#operators\"\n    },\n    {\n      \"include\": \"#punctuation\"\n    }\n  ],\n  \"repository\": {\n    \"comments\": {\n      \"patterns\": [\n        {\n          \"name\": \"comment.line.double-slash.peacock\",\n          \"match\": \"//.*$\"\n        },\n        {\n          \"name\": \"comment.block.peacock\",\n          \"begin\": \"/\\\\*\",\n          \"end\": \"\\\\*/\",\n          \"patterns\": [\n            {\n              \"include\": \"#comments\"\n            }\n          ]\n        }\n      ]\n    },\n    \"declarations\": {\n      \"patterns\": [\n        {\n          \"name\": \"meta.function.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["कार्य"], सत्य);
+    फलम् += "\\\\s+([\\\\p{L}_][\\\\p{L}\\\\p{M}\\\\p{N}_]*)\",\n          \"captures\": {\n            \"1\": {\n              \"name\": \"storage.type.function.peacock\"\n            },\n            \"2\": {\n              \"name\": \"entity.name.function.peacock\"\n            }\n          }\n        },\n        {\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["संघटन", "प्रतिमान", "अभ्यास"], सत्य);
+    फलम् += "\\\\s+([\\\\p{L}_][\\\\p{L}\\\\p{M}\\\\p{N}_]*)\",\n          \"captures\": {\n            \"1\": {\n              \"name\": \"storage.type.peacock\"\n            },\n            \"2\": {\n              \"name\": \"entity.name.type.peacock\"\n            }\n          }\n        }\n      ]\n    },\n    \"capabilities\": {\n      \"patterns\": [\n        {\n          \"name\": \"meta.capability.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["अधिकार"], सत्य);
+    फलम् += "\\\\s+";
+    फलम् += शब्दसमूहः(["गणना", "सञ्चय", "दृश्य"], सत्य);
+    फलम् += "\",\n          \"captures\": {\n            \"1\": {\n              \"name\": \"storage.modifier.capability.peacock\"\n            },\n            \"2\": {\n              \"name\": \"support.constant.capability.peacock\"\n            }\n          }\n        }\n      ]\n    },\n    \"keywords\": {\n      \"patterns\": [\n        {\n          \"name\": \"keyword.control.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["यदि", "अन्यथा", "यावत्", "प्रति", "मध्ये", "प्रत्यानय", "विच्छिन्दु", "अनुवर्तय", "यत्न", "गृह्ण", "क्षिप", "निश्चिनु"], असत्य);
+    फलम् += "\"\n        },\n        {\n          \"name\": \"keyword.other.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["प्रकरण", "उपयोग", "रूपेण", "कार्य", "स्थापय", "परिवर्तनीय", "संघटन", "प्रतिमान", "अभ्यास", "अधिकार", "तथा", "वा", "न"], असत्य);
+    फलम् += "\"\n        }\n      ]\n    },\n    \"reserved\": {\n      \"patterns\": [\n        {\n          \"name\": \"keyword.other.reserved.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["उत्पादय", "प्रतीक्षा", "जनय", "असामकालिक", "मिलान", "स्थिर", "सूचीभेद", "सार्वजनिक", "कार्यान्वयन", "आयात"], असत्य);
+    फलम् += "\"\n        }\n      ]\n    },\n    \"contextuals\": {\n      \"patterns\": [\n        {\n          \"name\": \"support.constant.contextual.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["निवेश", "निर्गम", "क्रम", "सघन", "एककानि", "सक्रियण", "उद्देश्य", "अनुकूलक", "आवृत्ति", "अधिगमदर", "समूहमान", "बीज"], असत्य);
+    फलम् += "\"\n        }\n      ]\n    },\n    \"types\": {\n      \"patterns\": [\n        {\n          \"name\": \"support.type.primitive.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["पूर्णाङ्क", "दशमलव", "सत्यता", "अक्षरमाला", "एकक", "अभाव", "सर्व"], असत्य);
+    फलम् += "\"\n        },\n        {\n          \"name\": \"support.type.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["आयाम", "सूची", "वर्ण", "चित्रपट", "प्रतिमानप्रकार", "दत्तसमूह", "सीमा", "दृश्यरचना", "त्रिअयामदृश्य", "अभिकर्तृप्रकार", "दशमलव३२", "दशमलव६४", "पूर्णाङ्क३२"], असत्य);
+    फलम् += "\"\n        }\n      ]\n    },\n    \"constants\": {\n      \"patterns\": [\n        {\n          \"name\": \"constant.language.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["सत्य", "असत्य"], असत्य);
+    फलम् += "\"\n        }\n      ]\n    },\n    \"namespaces\": {\n      \"patterns\": [\n        {\n          \"name\": \"support.namespace.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["गणित", "रङ्ग", "चित्र", "प्रक्रिया", "सञ्चय", "तन्त्रजाल", "पाठ्य", "व्याकरण", "दृश्य", "त्रिअयाम", "अभिकर्तृ", "गणनयन्त्र", "सेवक", "गति", "अङ्क", "तर्क"], असत्य);
+    फलम् += "(?=\\\\s*\\\\.)\"\n        }\n      ]\n    },\n    \"builtins\": {\n      \"patterns\": [\n        {\n          \"name\": \"support.function.builtin.peacock\",\n          \"match\": \"";
+    फलम् += शब्दसमूहः(["मुद्रय", "पाठ्यीकरण", "दैर्घ्य", "परिसर", "आयामीकरण", "पूर्णीकरण", "दशमलवीकरण", "निरपेक्ष", "प्रकारनाम", "विह्वल"], असत्य);
+    फलम् += "(?=\\\\s*\\\\()\"\n        }\n      ]\n    },\n    \"strings\": {\n      \"patterns\": [\n        {\n          \"name\": \"string.quoted.double.peacock\",\n          \"begin\": \"\\\"\",\n          \"end\": \"\\\"\",\n          \"patterns\": [\n            {\n              \"name\": \"constant.character.escape.peacock\",\n              \"match\": \"\\\\\\\\.\"\n            }\n          ]\n        }\n      ]\n    },\n    \"numbers\": {\n      \"patterns\": [\n        {\n          \"name\": \"constant.numeric.integer.base.peacock\",\n          \"match\": \"(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])०(?:ष[०-९अआइईउऊ](?:_?[०-९अआइईउऊ])*|द[०१](?:_?[०१])*)(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\"\n        },\n        {\n          \"name\": \"constant.numeric.float.peacock\",\n          \"match\": \"(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])\\\\p{Nd}[\\\\p{Nd}_]*(?:\\\\.\\\\p{Nd}[\\\\p{Nd}_]+)?(?:[eE][+-]?\\\\p{Nd}[\\\\p{Nd}_]+)(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\"\n        },\n        {\n          \"name\": \"constant.numeric.float.peacock\",\n          \"match\": \"(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])\\\\p{Nd}[\\\\p{Nd}_]*\\\\.\\\\p{Nd}[\\\\p{Nd}_]*(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\"\n        },\n        {\n          \"name\": \"constant.numeric.integer.peacock\",\n          \"match\": \"(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\\\p{Nd}[\\\\p{Nd}_]*)(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\"\n        }\n      ]\n    },\n    \"methods\": {\n      \"patterns\": [\n        {\n          \"name\": \"meta.method-call.peacock\",\n          \"match\": \"(?<=\\\\.)([\\\\p{L}_][\\\\p{L}\\\\p{M}\\\\p{N}_]*)\\\\s*(?=\\\\()\",\n          \"captures\": {\n            \"1\": {\n              \"name\": \"entity.name.function.method.peacock\"\n            }\n          }\n        }\n      ]\n    },\n    \"operators\": {\n      \"patterns\": [\n        {\n          \"name\": \"keyword.operator.peacock\",\n          \"match\": \"\\\\*\\\\*|==|!=|<=|>=|->|\\\\+=|-=|\\\\*=|/=|%=|\\\\.\\\\.|[-+*/%<>=]\"\n        },\n        {\n          \"name\": \"keyword.operator.word.peacock\",\n          \"match\": \"(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:दक्षिणावर्त|दक्षिणगति|चक्रान्तर|वामावर्त|शून्यगति|चक्रयोग|चक्रगुण|व्यत्यय|वामगति|अन्यतर|विषम|उभय)(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\"\n        }\n      ]\n    },\n    \"punctuation\": {\n      \"patterns\": [\n        {\n          \"name\": \"punctuation.separator.peacock\",\n          \"match\": \"[(),;?]\"\n        },\n        {\n          \"name\": \"punctuation.accessor.peacock\",\n          \"match\": \"\\\\.\"\n        },\n        {\n          \"name\": \"punctuation.section.peacock\",\n          \"match\": \"[{}\\\\[\\\\]]\"\n        },\n        {\n          \"name\": \"punctuation.definition.peacock\",\n          \"match\": \":\"\n        }\n      ]\n    }\n  }\n}\n";
+    प्रत्यानय फलम्;
+}
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय तर्काः = प्रक्रिया.तर्कावली();
+    स्थापय परिवर्तनीय परीक्षा = असत्य;
+    प्रति त मध्ये तर्काः {
+        यदि त == "--check" { परीक्षा = सत्य; }
+    }
+    स्थापय लक्ष्याणि = ["linguist/peacock.tmLanguage.json", "editors/vscode/syntaxes/peacock.tmLanguage.json"];
+    स्थापय पाठः = व्याकरणपाठः();
+    स्थापय परिवर्तनीय कोडः = ०;
+    प्रति लक्ष्यम् मध्ये लक्ष्याणि {
+        स्थापय परिवर्तनीय वर्तमानम् = "";
+        यदि सञ्चय.अस्ति(लक्ष्यम्) { वर्तमानम् = सञ्चय.पाठ्यपठन(लक्ष्यम्); }
+        यदि परीक्षा {
+            यदि वर्तमानम् != पाठः {
+                प्रक्रिया.लेखनम्("stale grammar: " + लक्ष्यम् + "\n");
+                कोडः = १;
+            }
+        } अन्यथा {
+            सञ्चय.पाठ्यलेखन(लक्ष्यम्, पाठः);
+            प्रक्रिया.लेखनम्("wrote " + लक्ष्यम् + "\n");
+        }
+    }
+    यदि कोडः != ० { प्रक्रिया.निर्गमनम्(कोडः); }
+}

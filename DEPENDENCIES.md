@@ -8,7 +8,7 @@ Running the reference CLI requires Python. Rebuilding the C-backed portable nati
 
 The independent Linux x86-64 [सङ्कलक](docs/sankalak.md) build uses a checked-in compressed native seed and Bash, gzip and coreutils, with no C compiler or Python. Starting from the C seed is optional and must reproduce the same bytes. Windows/macOS do not yet have this standalone compiler profile. The packaged portable preview is a different C-backed executable; installing Python, Node or an external compiler is unnecessary for running its supported examples.
 
-Status audited 2026-12-23 by `tools/independence_audit.py` (results in
+Status audited 2026-12-23 by `tools/independence_audit.सूत्र` (results in
 [research/independence-audit.md](research/independence-audit.md)); earlier
 detailed audit 2026-10-22. This file distinguishes dependencies needed to build
 or run the current implementation from tools required only for optional
@@ -28,7 +28,7 @@ core workflow.
 React, Flutter, downloaded model or external training dataset is required by the
 current core. The attributed Aṣṭādhyāyī sūtra corpus is vendored package data,
 not a runtime download; its provenance is recorded under `peacock/vyakarana/data/`.
-The 0.16.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
+The 0.17.0 math symbol registry (`peacock/math/data/symbols.json`) is generated
 repository data and is shipped through `pyproject.toml` package data; it adds no
 dependency. The only third-party Python import found by the audit's AST scan is
 `torch` in `assistant/neural.py`, an optional assistant dependency not required
@@ -81,7 +81,7 @@ point criteria are met. Do not label components self-hosted merely because a
 - Evidence tools under `tools/evidence/` need Python 3 with `unicorn`, `capstone` and
   `cryptography`. Fixture generators under `tests/fixtures/` need Python 3, and the
   cryptography one needs `cryptography`. Neither is used by the build or by
-  `tests/native/run.sh`; the generated fixtures are checked in.
+  `tests/native/run.सूत्र`; the generated fixtures are checked in.
 - The native library `गूढलेख`, the `.बीज` container `बीजकोश`, `सूक्ष्माङ्क`, and the tools
   `kunchika` and `beej` are PEACOCK source compiled by `सङ्कलक`. They use the bitwise and
   modular operator words, which the Python reference and the C VM do not implement.
@@ -129,7 +129,7 @@ into a standalone executable whose output matched the VM. This validates the
 local wheel path, not a published release or every platform. No lockfile is applicable
 while runtime dependencies are empty. Platform-specific dependencies must not be
 added to the core requirement set unless the implementation genuinely imports
-them and has tests/build coverage. For 0.16.0, `pyproject.toml` package data
+them and has tests/build coverage. For 0.17.0, `pyproject.toml` package data
 includes `peacock.math` JSON/Markdown and `examples/math`; no wheel was built in
 this environment.
 

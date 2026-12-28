@@ -11,7 +11,9 @@ of this page are part of the description, not a footnote.
 ## Building the tool
 
 ```sh
-bash tools/native-compiler.sh build/sankalak
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/sankalak
 build/sankalak/sankalak tools/beej.सूत्र -o beej
 build/sankalak/sankalak tools/kunchika.सूत्र -o kunchika
 ```
@@ -63,7 +65,7 @@ the passphrase.
 ## Building and running protected source: `mayura`
 
 `सङ्कलक/मयूरः.सूत्र` is the compiler driver (`सङ्कलक/चालकः.सूत्र`) and this container
-linked into one executable. `tools/native-compiler.sh OUT` writes it as
+linked into one executable. `tools/native-compiler.सूत्र` (seed-built) `OUT` writes it as
 `OUT/mayura`.
 
 ```
@@ -126,9 +128,12 @@ sequence is refused with PE5014. Create the file with `beej state FILE`.
 
 This is protection against an old artifact being delivered again. It is not
 protection against the local user, who can edit or recreate the state file.
-The update is "remove, then create"; if the process is interrupted between the
-two steps the file is gone and every later open with `--state` fails until the
-file is created again.
+The update is atomic: the complete new state is written to an owner-only
+temporary sibling file and renamed over the state file in one operation
+(renameat2 on Linux, renameat on Darwin, MoveFileExW on Windows), so an
+interrupted process leaves either the old state or the complete new one,
+never an empty file. No directory fsync is performed, so durability across
+a power loss is not claimed.
 
 ## Migrating older artifacts
 
@@ -157,7 +162,8 @@ writer produces the same bytes for the same inputs; `tests/native/artifact.स�
 compares against fixtures written by that Python code.
 
 Version 3 is new and exists only in the native implementation and in the
-independent reference `tests/fixtures/beej/reference.py`. Integers are
+independent reference generator `tests/fixtures/beej/generate.सूत्र` (a
+seed-built native program sharing no code with the library). Integers are
 little-endian.
 
 ```
@@ -220,7 +226,7 @@ What this buys compared with version 2:
 
 ## Evidence
 
-`tests/native/run.sh` compiles and runs `tests/native/artifact.सूत्र`, an
+`tests/native/run.सूत्र` compiles and runs `tests/native/artifact.सूत्र`, an
 end-to-end `beej` session and an end-to-end `mayura` session (build with local
 modules, refusals, compile, run, stored replay state, migration). The test checks byte equality with the eight
 fixtures, round trips with random salts, an empty payload and a 5000-byte
@@ -233,13 +239,22 @@ adjusted; a record moved in from a second file sealed with the same
 passphrase; wrong and missing passphrase; wrong trust key; unsigned artifact
 where a signature is required; changed name; lower sequence.
 
-The fixtures were written by `tests/fixtures/beej/reference.py`, which uses the
-Python reference implementation. The test itself reads only the fixture files.
+The fixtures were written by the independent native generator
+`tests/fixtures/beej/generate.सूत्र` (formerly the Python `reference.py`, whose
+output it reproduces byte for byte). The test itself reads only the fixture files.
 
 ## Limits
 
 - **No independent review** of the format or of the code.
-- **Not constant-time**, and secret erasure is best effort; see
+- **Not constant-time as a whole**, and secret erasure is best effort.
+  The secret comparisons that matter (`गूढलेख_समकालसमता` in AEAD tag
+  verification, Ed25519 verification, keypair consistency and the .बीज
+  integrity checks) are branchless XOR-accumulation over every byte — a
+  dynamic timing check over 20,000 comparisons of 8 KiB inputs found no
+  early-exit signal (equal 0.609 s vs differ-at-first-byte 0.608 s) — and
+  the X25519 ladder uses the branchless conditional swap
+  `गूढलेख_क्षेत्र_वरणम्`. Hash/compression internals are data-independent
+  but cache and microarchitectural behaviour is unanalysed; see
   `research/native-security.md`.
 - **An unsigned, unencrypted version 3 artifact is protected only by its
   digest.** Anyone can change it and recompute the digest. Use
@@ -258,7 +273,10 @@ Python reference implementation. The test itself reads only the fixture files.
   (owner-only, random name). If `mayura` is killed during the run the file
   stays. The executable contains machine code and the program's string
   constants, not the source text.
-- **`mayura run` is not implemented for Windows targets** (PE5016).
+- **`mayura run` on Windows uses `CreateProcessW`** with the same empty
+  environment and inherited streams as on Unix; the child exit code is the
+  full Win32 code. Executed on the hosted Windows x86-64/ARM64 runners as
+  part of run 51964388612 (all six targets green).
 - **Memory clearing in `mayura` has not been measured.** It calls
   `प्रक्रिया.स्मृतिमार्जनम्` before starting the program and before exit; the
   residue scans in `research/native-security.md` cover `kunchika`, not `mayura`.

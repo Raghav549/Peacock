@@ -2,7 +2,7 @@
 
 Use the [FAQ](FAQ.md) to choose a toolchain. The standalone [सङ्कलक compiler](../sankalak.md) rebuilds from a checked-in native seed and resolves the expanded 1,153-command catalog natively. Its current verified native-execution target is Linux x86-64; Linux AArch64 has cross-build/header evidence only, and other platforms remain outside the verified execution profile. Native registry evaluation remains Python-authoritative, with byte-for-byte `dump-json` parity coverage.
 
-Use `python -m peacock version` from the checkout to distinguish the 0.16.0 toolchain from language 0.4.
+Use `./bin/peacock version` from the checkout to distinguish the 0.17.0 toolchain from language 0.4.
 
 For the native subset check the [releases](https://github.com/Raghav549/Peacock/releases) for an archive matching your OS; verify its checksum before extraction. Alternatively, follow [the seed build](../../bootstrap/README.md). Run only trusted code. The Python prerequisites below cover the full reference CLI.
 

@@ -31,8 +31,11 @@ jobs:
           done
           # Python, GCC, Clang, Node, and every other host language compiler are
           # absent from this PATH.  A fallback attempt therefore fails loudly.
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed-bin
+          chmod +x build/seed-bin
+          build/seed-bin tools/native-cross-compiler.सूत्र -o build/native-cross-compiler
           env -i PATH="$PWD/build/native-path" COMMIT="$COMMIT" \
-            /bin/bash tools/native-cross-compiler.sh build/native-cross "$COMMIT"
+            ./build/native-cross-compiler build/native-cross "$COMMIT"
           git diff --exit-code
           git diff --cached --exit-code
       - uses: actions/upload-artifact@v6
@@ -63,14 +66,18 @@ jobs:
           elif [ -n "${BEFORE:-}" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             base=$BEFORE
           fi
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > seed-bin
+          chmod +x seed-bin
+          ./seed-bin tools/foreign_guard.सूत्र -o foreign-guard-bin
           if [ -n "$base" ]; then
-            bash tools/foreign_guard.sh --base "$base"
+            ./foreign-guard-bin --base "$base"
           else
-            bash tools/foreign_guard.sh
+            ./foreign-guard-bin
           fi
 
   native-target:
     name: Native ${{ matrix.target }}
+    timeout-minutes: 75
     needs: cross-build
     strategy:
       fail-fast: false
@@ -97,6 +104,7 @@ jobs:
           COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
+          find build/native-cross -type f -exec chmod +x {} +
           test "$(git rev-parse HEAD)" = "$COMMIT"
           grep -Fx "commit=$COMMIT" build/native-cross/provenance.txt
           cd build/native-cross
@@ -117,13 +125,66 @@ jobs:
           set -euo pipefail
           out="$PWD/build/native-result-$TARGET"
           mkdir -p "$out"
+          ext=""
+          case "$TARGET" in windows-*) ext=.exe ;; esac
+          # On windows-arm64 the Actions bash is an x64 process and cannot
+          # exec ARM64 PEs; launch natives through the pwsh launcher
+          # (tools/native-exec.ps1), mirroring native-target.सूत्र itself.
+          # The cross-built compilers need an explicit --target: nothing
+          # bakes their build target into the produced binary.
+          launch() {
+            if [ "$TARGET" = "windows-arm64" ]; then
+              pwshbin="/c/Program Files/PowerShell/7/pwsh.exe"
+              if [ ! -e "$pwshbin" ]; then pwshbin=$(command -v pwsh); fi
+              "$pwshbin" -NoLogo -NoProfile -File "$PWD/tools/native-exec.ps1" "$@"
+            else
+              "$@"
+            fi
+          }
+          launch "$PWD/build/native-cross/$COMPILER" --target "$TARGET" tools/native-target.सूत्र -o "$out/native-target$ext"
+          chmod +x "$out/native-target$ext"
           rc=0
-          bash tools/native-target.sh "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-            "$out" "$COMMIT" > "$out/console.log" 2>&1 || rc=$?
-          cat "$out/console.log"
+          # Bound the run so a hung target concludes with rc=124 and
+          # the diagnostic below names the hang point from the log,
+          # instead of burning the whole job timeout.
+          if command -v timeout >/dev/null 2>&1; then tmo="timeout -k 10 3300";
+          elif command -v gtimeout >/dev/null 2>&1; then tmo="gtimeout -k 10 3300";
+          else tmo=""; fi
+          if [ -n "$tmo" ]; then
+            if [ "$TARGET" = "windows-arm64" ]; then
+              export -f launch
+              $tmo bash -c 'launch "$@"' _ "$out/native-target$ext" "$TARGET" \
+                "$PWD/build/native-cross/$COMPILER" "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" \
+                > "$out/console.log" 2>&1 || rc=$?
+            else
+              $tmo "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
+            fi
+          else
+            # Portable watchdog for runners without coreutils timeout
+            # (the macOS images): background the run, kill at 3300s.
+            if [ "$TARGET" = "windows-arm64" ]; then
+              ( launch "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" ) > "$out/console.log" 2>&1 &
+            else
+              "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 &
+            fi
+            pid=$!
+            deadline=$((SECONDS + 3300))
+            while kill -0 $pid 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 5; done
+            if kill -0 $pid 2>/dev/null; then
+              kill $pid 2>/dev/null || true; sleep 5; kill -9 $pid 2>/dev/null || true; rc=124
+            else
+              wait $pid || rc=$?
+            fi
+          fi
+          cat "$out/console.log" || true
           if [ "$rc" -ne 0 ]; then
-            diagnostic=$(tail -n 20 "$out/console.log" | tr '\r\n' '  ' | cut -c1-4000 | sed 's/%/%25/g')
-            echo "::error::native execution failed for $TARGET (exit $rc): $diagnostic"
+            deaths=$(grep -a 'spawn rc=\|failed\|== cli\|benchphase\|cliout1\|PE[0-9]' "$out/console.log" | tail -8 | tail -c 500 | tr '\r\n' '  ' | sed 's/%/%25/g' || true)
+            if [ -z "$deaths" ]; then deaths="(no death-pattern lines)"; fi
+            rawtail=$(tail -n 3 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g' || true)
+            echo "::error::native execution failed for $TARGET (exit $rc) deaths: $deaths :: tail: $rawtail"
             exit "$rc"
           fi
       - uses: actions/upload-artifact@v6

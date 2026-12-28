@@ -68,6 +68,6 @@ All ranges are checked; a range outside the list is an error (`परिसर�
 
 ## Verification
 
-`tests/native/serialization.सूत्र` runs in `tests/native/run.sh` on every target. It checks encodings computed by hand (LEB128, zigzag, UTF-8), one record containing every form byte for byte, 28 refusals by message, 4,000 pseudo-random round trips across all widths (each also truncated by one byte and required to fail), and the byte-range operations including both overlapping copy directions. Five deliberate faults introduced into the library (accepting a non-minimal integer, accepting an overlong tenth byte, skipping the length check, copying in the wrong direction, omitting sign extension) each made the test fail.
+`tests/native/serialization.सूत्र` runs in `tests/native/run.सूत्र` on every target. It checks encodings computed by hand (LEB128, zigzag, UTF-8), one record containing every form byte for byte, 28 refusals by message, 4,000 pseudo-random round trips across all widths (each also truncated by one byte and required to fail), and the byte-range operations including both overlapping copy directions. Five deliberate faults introduced into the library (accepting a non-minimal integer, accepting an overlong tenth byte, skipping the length check, copying in the wrong direction, omitting sign extension) each made the test fail.
 
 Limits: the encodings are this library's own layout built from standard pieces. There is no schema, no floating-point form and no self-describing type tag. No other implementation has been tested against it.

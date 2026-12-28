@@ -1,0 +1,50 @@
+$ ./bin/peacock version
+PEACOCK AI 0.17.0 (native toolchain)
+language version: 0.4
+source extension: .सूत्र
+artifact extension: .बीज
+bytecode: .pkb (PKB 1, mayura VM)
+implementation status: native CLI over sankalak + mayura; commands not yet ported fail explicitly (see peacock --help)
+
+$ ./bin/peacock run examples/hello.सूत्र
+Hello from PEACOCK
+
+$ ./bin/peacock colour '#ff7040' --to oklab
+oklab(0.7121 0.1452 0.1156 / 1.00)
+
+$ ./bin/peacock tokens examples/hello.सूत्र
+   2:1    MODULE       'प्रकरण'
+   2:8    IDENT        'अभिवादनम्'
+   4:1    FN           'कार्य'
+   4:7    IDENT        'मुख्य'
+   4:12   LPAREN       '('
+   4:13   RPAREN       ')'
+   4:15   ARROW        '->'
+   4:18   IDENT        'एकक'
+
+$ ./bin/peacock build examples/hello.सूत्र -o hello.pkb --sign demo.key
+built hello.pkb (758 bytes)
+sha256 cd8b3f20d35d140bfc34b3a20b04534ac6bd74b85dbb6320cbbfae5b842047cf
+signed keyid 73e885907153f905
+
+$ # examples/showcase/devanagari-fib.सूत्र
+फिबो ० = ०
+फिबो १ = १
+फिबो २ = १
+फिबो ३ = २
+फिबो ४ = ३
+फिबो ५ = ५
+फिबो ६ = ८
+फिबो ७ = १३
+फिबो ८ = २१
+फिबो ९ = ३४
+फिबो १० = ५५
+फिबो ११ = ८९
+फिबो ८८ = ११०००८७७७८३६६१०१९३१
+
+$ # examples/showcase/crypto-demo.सूत्र
+SHA-256(abc) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+public key   = ef7b184f68472d573e07dff874765e2f35477d41a80fb7f9379a1573c2db9651
+signature    = bc50d10f98b9b1b69bf8eb2a35f4ac83b697ecbed7546c20db7757ee3ee1f68f8371bb9605da4b80f6171dad1071ffd8541a356a435421df50ea5a946899cd0e
+verify good  = सत्य
+verify bad   = असत्य

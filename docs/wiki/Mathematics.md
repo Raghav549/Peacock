@@ -17,8 +17,10 @@ The 2,185 executable symbols are classified as 528 attested, 43 modern generaliz
 Follow [mathematics](../mathematics.md), [symbols and definitions](../../research/symbols.md), [primary-text ledger](../../research/primary-texts.md) and the [bibliography](../../research/references.bib). Read the source-access boundaries and do not conflate catalogue metadata with a consulted manuscript.
 
 ```sh
-python tools/generate_symbol_registry.py --check
-python tools/verify_symbol_registry.py
+native-build/sankalak tools/generate_symbol_registry.सूत्र -o native/generate-symbol-registry
+./native/generate-symbol-registry --check
+native-build/sankalak tools/verify_symbol_registry.सूत्र -o native/verify-symbol-registry
+./native/verify-symbol-registry
 ```
 
 **Next:** [Standard Library](Standard-Library.md)

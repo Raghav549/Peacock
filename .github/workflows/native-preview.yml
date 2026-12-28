@@ -13,18 +13,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "" }
-          - { os: macos-26, label: macos-arm64, cc: clang, flags: "", ext: "" }
-          - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe" }
+          - { os: ubuntu-latest, label: linux-x64, cc: gcc, flags: "-static", ext: "", target: "linux-x86_64" }
+          - { os: macos-26, label: macos-arm64, cc: clang, flags: "", ext: "", target: "macos-arm64" }
+          - { os: windows-latest, label: windows-x64, cc: gcc, flags: "-static", ext: ".exe", target: "windows-x86_64" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
+      - name: Pin LF line endings
+        run: |
+          git config core.autocrlf false
+          git reset --hard HEAD
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -33,24 +34,67 @@ jobs:
           CC: ${{ matrix.cc }}
           FLAGS: ${{ matrix.flags }}
           EXT: ${{ matrix.ext }}
+          STARGET: ${{ matrix.target }}
+          TGTARG: "--target ${{ matrix.target }}"
         run: |
-          tag=$(python tools/preview.py)
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           if [[ "$RUNNER_OS" == macOS ]]; then
             test "$(uname -m)" = arm64
             export MACOSX_DEPLOYMENT_TARGET=15.0
           fi
           mkdir native
-          python -X utf8 assistant/train.py
-          bash tools/embed_native.sh
-          python -X utf8 tools/embed_grammar.py
-          git diff --exit-code -- bootstrap/grammar.inc assistant/model.inc bootstrap/library.inc bootstrap/formatter.inc
+          mkdir -p native-bootstrap
+          # Bootstrap (no PEACOCK compiler exists on this host yet): step
+          # the C-seed route by hand to the first sankalak.  The native
+          # builder (tools/native-compiler.सूत्र) cannot be compiled by
+          # peacockc — its dialect has no bitwise word operators — so it
+          # is built with that first sankalak and then performs the
+          # verified full build.
+          BOOTFLAGS="-std=c11 -O1 -Ibootstrap -Ipeacock/native -DINPUT_LIMIT=(4u*1024u*1024u) -DP_MAX_OUTPUT=(16*1024*1024) -DP_MAX_CALL_DEPTH=100000 -DP_MAX_STACK=1048576 -DPEACOCK_STEP_LIMIT=2000000000"
+          BOOTLIBS=""; if [ "$RUNNER_OS" = Windows ]; then BOOTLIBS="-lbcrypt"; fi
+          "$CC" $BOOTFLAGS bootstrap/seed.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/seed
+          ./native-bootstrap/seed < bootstrap/compiler.सूत्र > native-bootstrap/peacockc.c
+          "$CC" $BOOTFLAGS native-bootstrap/peacockc.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/peacockc
+          { printf 'प्रकरण बीज\n'; for module in पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः बीज; do grep -v -E '^(प्रकरण|उपयोग) ' "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/stage0.सूत्र
+          ./native-bootstrap/peacockc < native-bootstrap/stage0.सूत्र > native-bootstrap/stage0.c
+          "$CC" $BOOTFLAGS native-bootstrap/stage0.c peacock/native/runtime.c -lm $BOOTLIBS -o native-bootstrap/stage0
+          { for module in आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः; do printf '@@@ %s\n' "$module"; cat "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/bundle
+          { printf '@target %s\n' "$STARGET"; cat native-bootstrap/bundle; } > native-bootstrap/bundle.h && mv native-bootstrap/bundle.h native-bootstrap/bundle
+          ./native-bootstrap/stage0 < native-bootstrap/bundle > native-bootstrap/stage1.hex
+          tr -d '\n' < native-bootstrap/stage1.hex | perl -0777 -ne 'binmode STDOUT; print pack("H*", $_)' > native-bootstrap/stage1
+          chmod +x native-bootstrap/stage1
+          (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage1-self)
+          cmp native-bootstrap/stage1 native-bootstrap/stage1-self
+          (cd सङ्कलक && ../native-bootstrap/stage1 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage2)
+          (cd सङ्कलक && ../native-bootstrap/stage2 --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc आदेशः.सूत्र $TGTARG -o ../native-bootstrap/stage3)
+          cmp native-bootstrap/stage2 native-bootstrap/stage3
+          cp native-bootstrap/stage3 native-bootstrap/sankalak; if [ -n "$EXT" ]; then cp native-bootstrap/stage3 "native-bootstrap/sankalak$EXT"; fi
+          (cd सङ्कलक && ../native-bootstrap/sankalak --library ../bootstrap/library.inc --library ../bootstrap/grammar.inc मयूरः.सूत्र $TGTARG -o ../native-bootstrap/mayura)
+          native-bootstrap/sankalak tools/native-compiler.सूत्र $TGTARG -o "native/native-compiler$EXT"
+          "./native/native-compiler$EXT" native-build --from "native-bootstrap/sankalak$EXT" --target "$STARGET" 2>nc.err || { echo "::error title=native-compiler::$(head -c 400 nc.err | tr '\n' ' ')"; exit 1; }
+          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc $TGTARG -o "native/preview$EXT"
+          tag=$("./native/preview$EXT")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          native-build/sankalak tools/assistant-train.सूत्र $TGTARG -o "native/assistant-train$EXT"
+          sutra_files=()
+          while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <(git ls-files -z -- '*.सूत्र')
+          "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
+          native-build/sankalak tools/embed_native.सूत्र $TGTARG -o "native/embed_native$EXT"
+          "./native/embed_native$EXT"
+          native-build/sankalak tools/embed_grammar.सूत्र $TGTARG -o "native/embed_grammar$EXT"
+          "./native/embed_grammar$EXT"
+          git diff --exit-code -- bootstrap/grammar.inc assistant/model.tsv bootstrap/library.inc bootstrap/formatter.inc
+          echo "::notice title=stage::P7-retrain-diff-ok"
+          native-build/sankalak tools/assistant-pack.सूत्र $TGTARG -o "native/assistant-pack$EXT"
+          "native/assistant-pack$EXT" assistant/data.inc assistant/weights.inc assistant/head.inc assistant/model.tsv
+          echo "::notice title=stage::P7b-pack-ran"
+          native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $TGTARG -o "native/peacock-sahayak$EXT"
+          echo "::notice title=stage::P7c-sahayak-ok"
+          native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc $TGTARG -o "fit$EXT"
+          echo "::notice title=stage::P7d-fit-ok"
           NET=""
-          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32"; fi
-          "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT"
-          "$CC" -O1 -std=c11 $FLAGS assistant/assist.c -lm -o "native/peacock-assist$EXT"
-          "$CC" -O1 -std=c11 $FLAGS -DCJSON_NESTING_LIMIT=64 -Ibootstrap -Ipeacock/native assistant/mcp.c assistant/json/cJSON.c peacock/native/runtime.c -lm -o "native/peacock-mcp$EXT"
-          "$CC" -O2 -std=c11 $FLAGS assistant/fit.c -lm -o "fit$EXT"
+          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt -ladvapi32"; fi
+          "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT" 2>cc.err || { echo "::error title=peacockvm-cc::$(head -c 350 cc.err | tr '\n' ' ')"; exit 1; }
+          echo "::notice title=stage::P8-vmbuild-ok"
           if [ "$RUNNER_OS" = Linux ]; then
             export LC_ALL=C
             "./fit$EXT" bootstrap/compiler.सूत्र bootstrap/portable/*.सूत्र -- bootstrap/control.सूत्र > candidate.inc
@@ -58,13 +102,19 @@ jobs:
           fi
           node --check editors/vscode/extension.js
           node tools/test_native_editor.cjs native
-          bash tools/direct.sh "native/peacockvm$EXT" direct-build
+          echo "::notice title=stage::P8b-editor-ok"
+          native-build/sankalak"$EXT" tools/direct.सूत्र $TGTARG -o "native/direct$EXT"
+          echo "::notice title=stage::P8c-direct-built"
+          "./native/direct$EXT" "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT"
           cp direct-build/{direct,linux,windows}.pkb native/
+          echo "::notice title=stage::P8d-direct-ran"
           archive="Peacock-$tag-${{ matrix.label }}.zip"
-          python -X utf8 tools/native_package.py native "$archive"
-          python -X utf8 tools/preview.py --archive "$archive" --compiler "$CC"
+          native-build/sankalak tools/native_package.सूत्र $TGTARG -o "native/native-package$EXT"
+          "native/native-package$EXT" native "$archive" --listen
+          "./native/preview$EXT" --archive "$archive" --compiler "$CC"
+          echo "::notice title=stage::P8e-package-ok"
           mkdir extracted
-          python -X utf8 -m zipfile -e Peacock-*.zip extracted
+          "./native/preview$EXT" --extract "$archive" extracted
           cd extracted
           chmod +x "./peacockvm$EXT"
           for target in direct windows linux; do
@@ -72,8 +122,15 @@ jobs:
           done
           cmp windows.out ../direct-build/sum.exe
           cmp linux.out ../direct-build/sum.elf
+          echo "::notice title=stage::P9-direct-replay-ok"
           PATH="" "./peacockvm$EXT" --run direct.out > replay.txt
           cmp replay.txt ../direct-build/sum.expected
+      - name: Native-independence guard (no new Python/C in native trees; legacy surface frozen)
+        env:
+          EXT: ${{ matrix.ext }}
+        run: |
+          native-build/sankalak"$EXT" tools/check-native-independence.सूत्र $TGTARG -o "native/check-native-independence$EXT"
+          "./native/check-native-independence$EXT"
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.label }}
@@ -81,12 +138,9 @@ jobs:
           path: |
             Peacock-*.zip
             Peacock-*.json
-  tagged-python:
-    if: github.ref_type == 'tag'
-    uses: ./.github/workflows/python-package.yml
   publish:
     if: github.ref_type == 'tag'
-    needs: [test, tagged-python]
+    needs: [test]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -97,11 +151,18 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
+      - name: Build the native preview tool (resolves the release tag)
+        run: |
+          gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > seed-bin
+          chmod +x seed-bin
+          ./seed-bin tools/native-compiler.सूत्र -o native-compiler-bin
+          ./native-compiler-bin native-build
+          native-build/sankalak tools/preview.सूत्र --library bootstrap/library.inc -o native/preview
       - name: Publish tested native releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(python3 tools/preview.py)
+          tag=$(./native/preview)
           test "$GITHUB_REF_NAME" = "$tag"
           release_title="PEACOCK $tag"
           release_notes="docs/preview.md"

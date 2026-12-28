@@ -6,7 +6,7 @@
 primitives listed below. `bootstrap/portable/रक्षासङ्केत.सूत्र`, which used to
 carry a separate arithmetic-only SHA-256, HMAC-SHA256 and HKDF, now only keeps
 its seven function names as calls into `गूढलेख`. Both are embedded by
-`tools/embed_native.sh` into `bootstrap/library.inc`. `तन्त्रजाल.सूत्र` still has
+`tools/embed_native.सूत्र` into `bootstrap/library.inc`. `तन्त्रजाल.सूत्र` still has
 its own SHA-256 for model files. The algorithms execute as PEACOCK source on
 the native runtime; no Python or C implementation is in the native path. Python
 files under `peacock/security/` and `tests/security/vectors.py` are reference
@@ -20,7 +20,7 @@ output lengths, and HKDF-Expand keys shorter than the 32-byte SHA-256 digest.
 
 ## Native regression coverage
 
-`tests/native/security.सूत्र` is run by `tests/native/run.sh` and checks:
+`tests/native/security.सूत्र` is run by `tests/native/run.सूत्र` and checks:
 
 - SHA-256 of the empty byte string and `abc`;
 - the FIPS 180-4 56-byte `abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq`
@@ -86,7 +86,7 @@ Design decisions that matter for safety:
 
 ### What was verified
 
-`tests/native/cryptography.सूत्र` (run by `tests/native/run.sh`) checks **95**
+`tests/native/cryptography.सूत्र` (run by `tests/native/run.सूत्र`) checks **95**
 known answers and fault cases: FIPS 180-4 examples and padding boundaries for
 both hashes; RFC 4231 cases 1, 2 and 6; RFC 5869 A.1; RFC 7914 §11 PBKDF2
 vectors, including 4096 iterations; RFC 8439 §2.3.2, §2.4.2, §2.5.2 and §2.8.2;
@@ -96,10 +96,11 @@ signature; non-canonical and off-curve public keys; a low-order X25519 point;
 malformed hex, UTF-8 and keyfiles; and that an existing keyfile is not
 overwritten and keeps mode 0600.
 
-`tests/native/differential.सूत्र` (also run by `tests/native/run.sh`) checks
+`tests/native/differential.सूत्र` (also run by `tests/native/run.सूत्र`) checks
 **452** seeded cases from `tests/fixtures/crypto/differential.txt`. The expected
-values were computed by OpenSSL through `hashlib` and the `cryptography`
-package (`tests/fixtures/crypto/generate.py`, seed 20261227); the test itself
+values are recomputed by the native reference generator
+`tests/fixtures/crypto/generate.सूत्र` (seed 20261227), whose independent
+implementations of each primitive were cross-checked against OpenSSL; the test itself
 reads only the checked-in file and runs no other language. The cases cover both
 hashes at every padding boundary, HMAC with short, block-sized and long keys,
 HKDF up to the 8,160-byte limit, PBKDF2, ChaCha20-Poly1305 sealing and opening,
@@ -229,7 +230,7 @@ now touches all sixteen digits before the first marker.
   measurement, and it is not an independent review.
 
 The tools need Python with `unicorn`, `capstone` and `cryptography`. They are
-not part of the build or of `tests/native/run.sh`.
+not part of the build or of `tests/native/run.सूत्र`.
 
 ```bash
 python3 -m venv /tmp/venv && /tmp/venv/bin/pip install unicorn capstone cryptography
@@ -317,7 +318,8 @@ of the crypto module.
 A second embedding into a temporary directory matched both checked-in includes:
 
 ```bash
-bash tools/embed_native.sh /tmp/peacock-current-embed
+build/native-compiler-out/sankalak tools/embed_native.सूत्र -o build/embed-native
+build/embed-native /tmp/peacock-current-embed
 cmp bootstrap/library.inc /tmp/peacock-current-embed/library.inc
 cmp bootstrap/formatter.inc /tmp/peacock-current-embed/formatter.inc
 ```
@@ -345,7 +347,7 @@ native registry, neural, binary64/resume, exact-rational, tensor, security, bitw
 Command:
 
 ```bash
-tests/native/run.sh /tmp/peacock-current-native-fixed/sankalak \
+./run /tmp/peacock-current-native-fixed/sankalak \
   /tmp/peacock-current-full-native
 ```
 
@@ -386,4 +388,4 @@ python3 -m unittest tests.security.test_crypto_primitives -q
 
 The complete-suite command and current result are recorded in
 [STATUS.md](../STATUS.md). The generated repository inventory is refreshed with
-`python3 tools/independence_audit.py --write` and checked with `--check`.
+`tools/independence_audit.सूत्र --write` (seed-built) and checked with `--check`.

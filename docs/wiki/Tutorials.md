@@ -4,7 +4,7 @@ For a native Linux-only executable demonstration use the [standalone compiler gu
 
 Try `python -m peacock run examples/historical_math.सूत्र` to reproduce the [historical algorithm examples](../mathematics.md).
 
-After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the [historical Windows native transcript](../assets/screenshots/native.png).
+After the tour, build the [direct module example](../language/modules.md) and compare its squares, cubes and record fields with the historical Windows native transcript (capture retired in 0.17.0).
 
 [Home](Home.md) · [Getting Started](Getting-Started.md) · [Language Syntax](Language-Syntax.md)
 

@@ -1,6 +1,6 @@
 # CLI reference
 
-`python -m peacock version` reports the reference package and language separately. `python tools/preview.py` prints the release tag from `pyproject.toml`: `preview = 0` produces the stable `v<version>` tag, while positive values produce preview tags. The latter command requires a source checkout.
+`python -m peacock version` reports the reference package and language separately. The native preview tool (`sankalak tools/preview.सूत्र --library bootstrap/library.inc -o preview`, then `./preview`) prints the release tag from `pyproject.toml`: `preview = 0` produces the stable `v<version>` tag, while positive values produce preview tags. It requires a source checkout.
 
 For a Python-free build on Windows run `./bootstrap/build.ps1 -Rebuild -Source examples/tour.सूत्र` from the repository root. The resulting peacockc reads source from stdin and writes C to stdout. The subcommands below belong to the Python CLI.
 
@@ -141,10 +141,12 @@ independently reviewed** — see [SECURITY.md](../SECURITY.md).
 `peacock build` and `peacock run` above are the Python reference. The native
 driver `mayura` does the same job for protected source without Python or C. It
 is the `सङ्कलक` compiler and the native `.बीज` container in one executable,
-built by `tools/native-compiler.sh` next to `sankalak`:
+built by `tools/native-compiler.सूत्र` (seed-built) next to `sankalak`:
 
 ```bash
-bash tools/native-compiler.sh build/native          # writes build/native/sankalak and build/native/mayura
+gzip -dc bootstrap/native/sankalak-linux-x86_64.gz > build/seed && chmod +x build/seed
+build/seed tools/native-compiler.सूत्र -o build/native-compiler
+build/native-compiler build/native          # writes build/native/sankalak and build/native/mayura
 beej passphrase pass.txt                            # 256 random bits, owner-only file
 kunchika keygen signing.key                         # owner-only keyfile
 
@@ -167,9 +169,8 @@ and refuses an older artifact afterwards; create the file with `beej state FILE`
 Exit status: 0 success, 1 artifact refused, 2 usage, compile or other error;
 `run` returns the program's own status. Limits:
 
-- `mayura run` is not implemented for the Windows targets (the runtime has no
-  process start there and reports PE5016). `build`, `verify` and `compile`
-  work on Windows; run the compiled executable directly.
+- `mayura run` works on the Windows targets as well (the runtime starts the
+  compiled executable with `CreateProcessW`).
 - `mayura` executes source. Artifacts written by `peacock build` hold the
   Python pipeline's compiled JSON and are refused with PE5017; rebuild them
   from source. `beej migrate` re-seals such an artifact as version 3 but does

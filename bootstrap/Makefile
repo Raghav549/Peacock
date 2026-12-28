@@ -27,10 +27,41 @@ $(OUT)/%.c: examples/%.सूत्र $(OUT)/peacockc
 $(OUT)/%: $(OUT)/%.c $(HEADERS) $(RUNTIME)
 	$(CC) $(FLAGS) $< $(RUNTIME) -lm -o $@
 
+# Native tools (assistant-pack, peacock-sahayak) need a full sankalak; the
+# C-seed tokenizer alone cannot build them (libraries embed from files and
+# the sources exceed its input limit).  Step the sanctioned bootstrap
+# route by hand, as .github/workflows/native-preview.yml does:
+# seed -> peacockc -> stage0 -> stage1 (sankalak).  The retired C
+# assistant (assist.c/mcp.c) is replaced by सङ्कलक/सहायक.सूत्र.
+BOOTFLAGS = $(FLAGS) "-DINPUT_LIMIT=(4u*1024u*1024u)" "-DP_MAX_OUTPUT=(16*1024*1024)" -DP_MAX_CALL_DEPTH=100000 -DP_MAX_STACK=1048576 -DPEACOCK_STEP_LIMIT=2000000000
+STAGE0_MODULES = पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः बीज
+BUNDLE_MODULES = आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः
+
 .PHONY: tools
-tools: $(OUT)/peacockvm $(OUT)/peacock-assist $(OUT)/peacock-mcp
-ASSIST = assistant/assist.c assistant/neural.h assistant/weights.inc assistant/head.inc assistant/model.inc
-$(OUT)/peacock-assist: $(ASSIST) | $(OUT)
-	$(CC) $(FLAGS) assistant/assist.c -lm -o $@
-$(OUT)/peacock-mcp: $(ASSIST) $(HEADERS) $(RUNTIME) bootstrap/seed.c assistant/mcp.c assistant/json/cJSON.c assistant/json/cJSON.h | $(OUT)
-	$(CC) $(FLAGS) -DCJSON_NESTING_LIMIT=64 assistant/mcp.c assistant/json/cJSON.c $(RUNTIME) -lm -o $@
+tools: $(OUT)/peacockvm $(OUT)/peacock-sahayak $(OUT)/peacock
+$(OUT)/seed-stage: bootstrap/seed.c $(RUNTIME) | $(OUT)
+	$(CC) $(BOOTFLAGS) bootstrap/seed.c $(RUNTIME) -lm -o $@
+$(OUT)/stage-peacockc.c: $(OUT)/seed-stage bootstrap/compiler.सूत्र
+	$(OUT)/seed-stage < bootstrap/compiler.सूत्र > $@
+$(OUT)/stage-peacockc: $(OUT)/stage-peacockc.c $(RUNTIME)
+	$(CC) $(BOOTFLAGS) $< $(RUNTIME) -lm -o $@
+$(OUT)/stage0.सूत्र: $(OUT)/stage-peacockc $(wildcard सङ्कलक/*.सूत्र)
+	{ printf 'प्रकरण बीज\n'; for module in $(STAGE0_MODULES); do grep -v -E '^(प्रकरण|उपयोग) ' "सङ्कलक/$$module.सूत्र"; done; } > $@
+$(OUT)/stage0.c: $(OUT)/stage-peacockc $(OUT)/stage0.सूत्र
+	$(OUT)/stage-peacockc < $(OUT)/stage0.सूत्र > $@
+$(OUT)/stage0: $(OUT)/stage0.c $(RUNTIME)
+	$(CC) $(BOOTFLAGS) $< $(RUNTIME) -lm -o $@
+$(OUT)/bundle: $(OUT)/stage0 $(wildcard सङ्कलक/*.सूत्र)
+	{ for module in $(BUNDLE_MODULES); do printf '@@@ %s\n' "$$module"; cat "सङ्कलक/$$module.सूत्र"; done; } > $@
+$(OUT)/stage1.hex: $(OUT)/stage0 $(OUT)/bundle
+	$(OUT)/stage0 < $(OUT)/bundle > $@
+$(OUT)/sankalak: $(OUT)/stage1.hex
+	tr -d '\n' < $< | basenc --base16 -d > $@ && chmod +x $@
+$(OUT)/assistant-pack: tools/assistant-pack.सूत्र $(OUT)/sankalak
+	$(OUT)/sankalak $< -o $@
+$(OUT)/assistant-data.inc: $(OUT)/assistant-pack assistant/weights.inc assistant/head.inc assistant/model.tsv
+	$< $@ assistant/weights.inc assistant/head.inc assistant/model.tsv
+$(OUT)/peacock-sahayak: सङ्कलक/सहायक.सूत्र $(OUT)/assistant-data.inc $(OUT)/sankalak
+	$(OUT)/sankalak --library $(OUT)/assistant-data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $< -o $@
+$(OUT)/peacock: tools/peacock.सूत्र bootstrap/library.inc bootstrap/grammar.inc $(OUT)/sankalak
+	$(OUT)/sankalak --library bootstrap/library.inc --library bootstrap/grammar.inc $< -o $@

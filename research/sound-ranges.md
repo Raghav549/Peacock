@@ -1,6 +1,6 @@
 # Sound ranges and lexical boundaries
 
-For a reproducible native run, [direct.sh](../tools/direct.sh) emits `ranges.txt` from the compiled range fixture. Inspect the rows as well as the aggregate counts when changing marker selection.
+For a reproducible native run, [direct.sh](../tools/direct.सूत्र) emits `ranges.txt` from the compiled range fixture. Inspect the rows as well as the aggregate counts when changing marker selection.
 
 ## प्रत्याहारः
 

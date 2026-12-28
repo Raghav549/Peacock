@@ -1,8 +1,8 @@
 # PEACOCK implementation & dependency matrix
 
-This page records the historical baseline below. Consult the [current inventory](../research/independence-audit.md), [standalone backend](sankalak.md) and [0.16.0 notes](preview.md) for newer platform and command coverage.
+This page records the historical baseline below. Consult the [current inventory](../research/independence-audit.md), [standalone backend](sankalak.md) and [0.17.0 notes](preview.md) for newer platform and command coverage.
 
-For the historical compiler checkpoint, distinguish native compiler coverage from reference VM parity. [Native build and limits](../bootstrap/README.md) and [current release evidence](release-notes/v0.16.0.md) describe the two checks.
+For the historical compiler checkpoint, distinguish native compiler coverage from reference VM parity. [Native build and limits](../bootstrap/README.md) and [current release evidence](release-notes/v0.17.0.md) describe the two checks.
 
 Date: 2026-12-15 · Branch: `arena/c1075bae-peacock` · Baseline: `4e2db0d`
 
