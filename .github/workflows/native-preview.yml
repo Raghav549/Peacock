@@ -22,6 +22,10 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v6
+      - name: Pin LF line endings
+        run: |
+          git config core.autocrlf false
+          git reset --hard HEAD
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -52,7 +56,7 @@ jobs:
           "$CC" $BOOTFLAGS native-bootstrap/stage0.c peacock/native/runtime.c -lm -o native-bootstrap/stage0
           { for module in आदेशः चालकः पदविभाग विस्तारः विन्यास अर्थ दशमलवरूपम् सङ्केतक उत्पादक निष्पाद्यम् सङ्कलनम् पुस्तकालयः आधारमूलम् आधारस्मृतिः आधारपाठः आधारसूची आधाररूपम् आधारयन्त्रम् आधारगणितम् आधारवर्गः; do printf '@@@ %s\n' "$module"; cat "सङ्कलक/$module.सूत्र"; done; } > native-bootstrap/bundle
           ./native-bootstrap/stage0 < native-bootstrap/bundle > native-bootstrap/stage1.hex
-          tr -d '\n' < native-bootstrap/stage1.hex | basenc --base16 -d > native-bootstrap/stage1
+          tr -d '\n' < native-bootstrap/stage1.hex | perl -0777 -ne 'binmode STDOUT; print pack("H*", $_)' > native-bootstrap/stage1
           chmod +x native-bootstrap/stage1
           (cd सङ्कलक && ../native-bootstrap/stage1 आदेशः.सूत्र -o ../native-bootstrap/stage1-self)
           cmp native-bootstrap/stage1 native-bootstrap/stage1-self
@@ -67,7 +71,8 @@ jobs:
           tag=$("./native/preview$EXT")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           native-build/sankalak tools/assistant-train.सूत्र -o "native/assistant-train$EXT"
-          mapfile -d '' sutra_files < <(git ls-files -z -- '*.सूत्र')
+          sutra_files=()
+          while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <(git ls-files -z -- '*.सूत्र')
           "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
           native-build/sankalak tools/embed_native.सूत्र -o "native/embed_native$EXT"
           "./native/embed_native$EXT"
