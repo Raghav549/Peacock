@@ -19,9 +19,10 @@ error.
 | **Immutability finding closed by evidence** | A probe that reassigns a `स्थापय` local is rejected in **both** profiles with the same code and message (`PE4020 … अपरिवर्तनीयः चरः क`, exit 3). No source change was needed; the previous round had asserted this for the native profile only. | `build/scratch/imm.सूत्र` probe (reproducible: compile with `build/native/peacockc` and with `build/native/sankalak`) |
 | **New module `मन्त्रः`** | Akṣara states from the prosody segmenter, canonical silence code (`"3-0"`), `अन्तर्ध्वनिः` triples, T(x) = (3x+1) mod 7 with proved inverse T⁻¹(y) = 5(y−1), cycle measurement, and a five-line disclosure report. Every name newly coined and labelled as such. | `tests/native/मन्त्रः.सूत्र` (~30 assertions), suite block `3d` |
 | **New module `पाण्डुलिपिः`** | `@पत्रम् N` folio convention, per-folio line numbering, blank-line skip, `?` marks an uncertain reading without altering it, per-code-point variant reports, citation text, pairwise witness collation, refusal to guess a folio number. No OCR, no script ID, no normalisation, no authentication. | `tests/native/पाण्डुलिपिः.सूत्र`, suite block `3e` |
-| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries both modules (2,776,841 B, SHA-256 `8db93993…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
+| **New module `न्यायः` (logic)** | Propositional CNF core: structural validation, unit-propagating complete search, models, total evaluation, entailment by refutation. Five-membered inference (प्रतिज्ञा, हेतु, उदाहरण, उपनय, निगमन) with structural checks, plus finite-model pervasion that reports counterexamples. Flat encoding because nested generic *parameter* types do not parse. | `tests/native/न्यायः.सूत्र` (40+ assertions), suite block `3f`, `research/nyaya.md` |
+| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries all three modules (2,806,634 B, SHA-256 `d5a7c371…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
 | **Research notes** | `research/mantra.md` (states the invented map, its proof and its exclusions), `research/manuscripts.md` (documented input convention, what the tool is not). Rows added to `research/README.md`. | documents only |
-| **Suite summary line** | now names *mantra-symbolic* and *manuscript-collation* so a green run shows what ran. | `./bin/peacock test --quiet` |
+| **Suite summary line** | now names *mantra-symbolic*, *manuscript-collation* and *inference* so a green run shows what ran. | `./bin/peacock test --quiet` |
 | **Assistant model retrained** | 185 tracked `.सूत्र` files, 95,220 frequency entries. | the suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte |
 
 ## The fourteen parts, honestly
@@ -32,7 +33,7 @@ error.
 | 2 | Complete native migration with a proven self-hosting bootstrap | Self-hosting fixed point is gated (`one.c` == `two.c` == `bootstrap/seed.c`, `control.inc` byte-identical). The Python implementation is retired; the dependency claim is in `DEPENDENCIES.md`. | `make -f bootstrap/Makefile verify`, `bootstrap/README.md`, `DEPENDENCIES.md` |
 | 3 | Original Sanskrit language, terminology and library; every command Sanskrit-named with help, tests, examples | 1,327 catalogued commands (174 original + 1,153 expanded), regenerated catalog gated byte-for-byte. | `research/commands.json`, `./build/scratch/gencat --check` |
 | 4 | Pāṇinian computational architecture with textual provenance | Architecture decisions and the separation of attested rules from engineering extensions are documented; the prosody module is the clearest instance (attested gaṇa notation vs PEACOCK-original segmentation). | `research/architecture-decisions.md`, `research/chandas.md` |
-| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. A full theorem prover is **not** present and is not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
+| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. **Propositional logic, models, entailment, five-membered inference and finite-model pervasion are delivered this round.** Predicate logic, proof theory and a theorem prover over arithmetic are **not** present and are not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
 | 6 | Jyotiṣa/kundali with disclosed model, assumptions, precision | Mean elements only, with a machine-readable disclosure block; astrology declared interpretive, not predictive. | `research/jyotisha.md`, `bootstrap/portable/ज्योतिः.सूत्र` |
 | 7 | Mantra symbolic module (मौन-सङ्केतः, अन्तर्ध्वनिः, आवर्तनम्, प्रत्यावर्तनम्, चक्रात्मक-सङ्केतः), no supernatural or health claims | **Delivered this round.** | `research/mantra.md`, `tests/native/मन्त्रः.सूत्र` |
 | 8 | High-precision space/cosmic math preserving historical models | JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements. Omitted terms are listed rather than glossed over. | `research/jyotisha.md` |
@@ -64,7 +65,7 @@ Artifact identities at the recorded state:
 | Artifact | Size | SHA-256 |
 |---|---|---|
 | `bootstrap/seed.c` (== `build/native/one.c`) | 83,012 B | `d877b14dc49b7c4435b3797f1d26b80c673f33465bcb195b378dbee24dd82449` |
-| `bootstrap/library.inc` | 2,776,841 B | `8db93993ab895ad3…` (full digest in `sha256sum bootstrap/library.inc`) |
+| `bootstrap/library.inc` | 2,806,634 B | `d5a7c37129c817d6…` (full digest in `sha256sum bootstrap/library.inc`) |
 
 ## Defects found and fixed inside this round
 
@@ -74,7 +75,21 @@ Artifact identities at the recorded state:
 | Devanagari folio digits rejected | `पाण्डुलिपि_अङ्कः` accepted ASCII digits only, so `@पत्रम् १` raised *सङ्ख्या नास्ति* | the parser now accepts both U+0030–U+0039 and U+0966–U+096F, and still rejects a marker with no digits |
 | Substring on a short line aborted | `उपपाठ्य(०, ६)` on a 3-character line raises `PE4002 substring bounds invalid` | the bound is checked before slicing |
 | Immutable-local errors | `स्थापय` locals were reassigned in two collation helpers | declared `स्थापय परिवर्तनीय` where mutation is intended — the compiler was right in both cases |
+| Batch unit propagation assigned `x` and `¬x` together | `न्याय_अन्वेषः([1,0,-1,0], [])` returned the "model" `[1,-1]` for an unsatisfiable formula, because one pass added both units before re-simplifying | each unit assignment now re-simplifies, so the conflict surfaces as the `[0]` sentinel |
+| Empty premise set rejected | a tautology check (`न्याय_अनुगमः([], [1,-1], 1)`) threw *सूत्रसूची रिक्ता* | an empty premise set is vacuously satisfiable and now has an all-false model; both are asserted |
 | Nested generic parameter | `साक्षिणः: सूची<सूची<…>>` as a *parameter* type was mis-parsed (reported one argument expected), although it works as a local type | collation takes two witness lists explicitly; the limitation is recorded below |
+
+## Logic module: what is deliberately absent
+
+* **Propositional only.** No predicate logic, quantifiers, type theory, SMT
+  theories or proof objects. `न्याय_प्रतिवेदनम्()` prints this and the test
+  asserts the line.
+* **Entailment is by refutation, not a proof system.** `न्याय_अनुगमः` answers
+  yes/no with a model or a conflict; it does not emit a resolution derivation.
+* **Pervasion is a counterexample search.** `न्याय_व्याप्तिः` is true only for
+  the supplied finite evidence; it proves nothing beyond that set, and says so.
+* **The five members are traditional; the checks are ours.** No sūtra number is
+  asserted, because no critical edition was collated for this work.
 
 ## Known limitations carried forward
 

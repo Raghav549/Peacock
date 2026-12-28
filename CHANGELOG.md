@@ -107,6 +107,18 @@ Each fix is a source change with a regression that is asserted in
   no authentication — `पाण्डुलिपि_प्रतिवेदनम्()` states all three in the
   program's own output. Regression `tests/native/पाण्डुलिपिः.सूत्र` (block `3e`);
   research note `research/manuscripts.md`.
+- **New library module `न्यायः` (logic and checkable inference).** A
+  propositional core over DIMACS-style CNF (flat, because nested generic
+  parameter types do not parse): structural validation, unit-propagating
+  complete search, models, total evaluation, and entailment by refutation, so
+  excluded middle, modus ponens, a two-step chain and non-entailment are all
+  asserted. Plus a five-membered inference (प्रतिज्ञा, हेतु, उदाहरण, उपनय,
+  निगमन) checker — traditional members, PEACOCK-original checking rules — and a
+  finite-model pervasion check that reports counterexamples instead of claiming
+  proof. Regression `tests/native/न्यायः.सूत्र` (block `3f`); research note
+  `research/nyaya.md`. Two defects were found while writing it and fixed: a
+  batch unit-propagation pass that could assign `x` and `¬x` in one sweep, and
+  an empty premise set wrongly rejected (a tautology check needs it).
 - **`bootstrap/library.inc` regenerated** with both modules: 2,776,841 bytes,
   SHA-256 `8db93993…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
@@ -114,14 +126,15 @@ Each fix is a source change with a regression that is asserted in
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`/`पाण्डुलिपिः` modules: 185 tracked `.सूत्र` files, 95,220 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः` and `न्यायः` modules: 187 tracked `.सूत्र` files,
+  95,671 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
