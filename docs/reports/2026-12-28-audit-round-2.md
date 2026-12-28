@@ -21,9 +21,10 @@ error.
 | **New module `पाण्डुलिपिः`** | `@पत्रम् N` folio convention, per-folio line numbering, blank-line skip, `?` marks an uncertain reading without altering it, per-code-point variant reports, citation text, pairwise witness collation, refusal to guess a folio number. No OCR, no script ID, no normalisation, no authentication. | `tests/native/पाण्डुलिपिः.सूत्र`, suite block `3e` |
 | **New module `न्यायः` (logic)** | Propositional CNF core: structural validation, unit-propagating complete search, models, total evaluation, entailment by refutation. Five-membered inference (प्रतिज्ञा, हेतु, उदाहरण, उपनय, निगमन) with structural checks, plus finite-model pervasion that reports counterexamples. Flat encoding because nested generic *parameter* types do not parse. | `tests/native/न्यायः.सूत्र` (40+ assertions), suite block `3f`, `research/nyaya.md` |
 | **New module `खगोलः` (orbital mechanics)** | Kepler equation by Newton (convergence enforced), elements ↔ state, analytic propagation, velocity-Verlet and RK4 whose drift is measured against specific energy and angular momentum, plus frame conversions. Units are the caller's; `μ` must match them, stated in-code. | `tests/native/खगोलः.सूत्र`, suite block `3g`, `research/space-mechanics.md` |
-| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries all four modules (2,840,092 B, SHA-256 `41b53351…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
+| **New module `सांख्यिकी` (statistics and uncertainty)** | Mean/median/range, population *and* sample variance, Tukey quartiles, Pearson r, ordinary least squares with R², first-order propagation for sum/product/quotient/power, inverse-variance weighted mean, nCr/nPr, binomial mass, Bayes update. Descriptive only — no tests, no p-values, asserted in its disclosure lines. | `tests/native/सांख्यिकी.सूत्र` (50+ assertions, 12 error paths), suite block `3h`, `research/statistics.md` |
+| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries all five modules (2,866,428 B, SHA-256 `be36a541…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
 | **Research notes** | `research/mantra.md` (states the invented map, its proof and its exclusions), `research/manuscripts.md` (documented input convention, what the tool is not). Rows added to `research/README.md`. | documents only |
-| **Suite summary line** | now names *mantra-symbolic*, *manuscript-collation*, *inference* and *orbital-mechanics* so a green run shows what ran. | `./bin/peacock test --quiet` |
+| **Suite summary line** | now names *mantra-symbolic*, *manuscript-collation*, *inference*, *orbital-mechanics* and *statistics* so a green run shows what ran. | `./bin/peacock test --quiet` |
 | **Assistant model retrained** | 185 tracked `.सूत्र` files, 95,220 frequency entries. | the suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte |
 
 ## The fourteen parts, honestly
@@ -34,7 +35,7 @@ error.
 | 2 | Complete native migration with a proven self-hosting bootstrap | Self-hosting fixed point is gated (`one.c` == `two.c` == `bootstrap/seed.c`, `control.inc` byte-identical). The Python implementation is retired; the dependency claim is in `DEPENDENCIES.md`. | `make -f bootstrap/Makefile verify`, `bootstrap/README.md`, `DEPENDENCIES.md` |
 | 3 | Original Sanskrit language, terminology and library; every command Sanskrit-named with help, tests, examples | 1,327 catalogued commands (174 original + 1,153 expanded), regenerated catalog gated byte-for-byte. | `research/commands.json`, `./build/scratch/gencat --check` |
 | 4 | Pāṇinian computational architecture with textual provenance | Architecture decisions and the separation of attested rules from engineering extensions are documented; the prosody module is the clearest instance (attested gaṇa notation vs PEACOCK-original segmentation). | `research/architecture-decisions.md`, `research/chandas.md` |
-| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. **Propositional logic, models, entailment, five-membered inference and finite-model pervasion are delivered this round.** Predicate logic, proof theory and a theorem prover over arithmetic are **not** present and are not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
+| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. **Propositional logic, models, entailment, five-membered inference and finite-model pervasion are delivered in this round, together with descriptive statistics, first-order error propagation, combinatorics, binomial mass and Bayes updates.** Predicate logic, proof theory and a theorem prover over arithmetic are **not** present and are not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
 | 6 | Jyotiṣa/kundali with disclosed model, assumptions, precision | Mean elements only, with a machine-readable disclosure block; astrology declared interpretive, not predictive. | `research/jyotisha.md`, `bootstrap/portable/ज्योतिः.सूत्र` |
 | 7 | Mantra symbolic module (मौन-सङ्केतः, अन्तर्ध्वनिः, आवर्तनम्, प्रत्यावर्तनम्, चक्रात्मक-सङ्केतः), no supernatural or health claims | **Delivered this round.** | `research/mantra.md`, `tests/native/मन्त्रः.सूत्र` |
 | 8 | High-precision space/cosmic math preserving historical models | JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements — **and, delivered this round, two-body orbital mechanics**: Kepler solver, element/state conversion, analytic propagation, leapfrog and RK4 with measured drift, ecliptic→equatorial→horizon. Historical models are kept separate and never silently replaced. No perturbations, no ephemerides, no dṛk-gaṇita claim. | `research/jyotisha.md` JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements. Omitted terms are listed rather than glossed over. | `research/jyotisha.md` |
@@ -66,7 +67,7 @@ Artifact identities at the recorded state:
 | Artifact | Size | SHA-256 |
 |---|---|---|
 | `bootstrap/seed.c` (== `build/native/one.c`) | 83,012 B | `d877b14dc49b7c4435b3797f1d26b80c673f33465bcb195b378dbee24dd82449` |
-| `bootstrap/library.inc` | 2,840,092 B | `41b5335133f15d31…` (full digest in `sha256sum bootstrap/library.inc`) |
+| `bootstrap/library.inc` | 2,866,428 B | `be36a5418898b817…` (full digest in `sha256sum bootstrap/library.inc`) |
 
 ## Defects found and fixed inside this round
 
@@ -106,6 +107,17 @@ Artifact identities at the recorded state:
   hyperbolic cases.
 * **Angles for degenerate orbits are conventions.** `ω = Ω = 0` for a circular or
   equatorial orbit is a defined default, not a measurement.
+
+## Language trap found while writing the statistics module
+
+`न` is a **reserved word** (the negation operator), so it cannot be used as a
+variable or parameter name. The diagnostic is a generic `नाम अपेक्षितम्,
+आरक्षितपदं प्राप्तम् 'न'`, which is correct but easy to miss when the identifier
+is a single common Sanskrit letter; a bulk rename also risks touching prose that
+uses `न` as the negation particle. Both hazards are recorded here rather than
+silently renamed away: identifiers should be chosen to avoid the reserved
+particles (`न`, `वा`, `तथा`, `यदि`, …). The module now uses `गणना` for the local
+count and `कुलम्` for the parameter.
 
 ## Known limitations carried forward
 

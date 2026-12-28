@@ -133,6 +133,18 @@ Each fix is a source change with a regression that is asserted in
   `research/space-mechanics.md`. No perturbations, no ephemerides, no
   dṛk-gaṇita claim; hyperbolic/parabolic propagation is explicitly refused and
   the integrators handle those cases instead.
+- **New library module `सांख्यिकी` (statistics, uncertainty, probability).**
+  Mean/median/range, population *and* sample variance, Tukey quartiles,
+  Pearson correlation, ordinary least squares with R², first-order error
+  propagation for sum/product/quotient/power, inverse-variance weighted mean,
+  nCr/nPr, binomial mass and a Bayes update. Every convention that texts
+  disagree on (median-of-halves vs interpolation, ÷n vs ÷n−1) is stated in the
+  header and pinned by an assertion. Descriptive only: no distribution tests,
+  no p-values, no confidence claims — asserted in the module's disclosure lines.
+  Regression `tests/native/सांख्यिकी.सूत्र` (50+ assertions, twelve error
+  paths); block `3h`; research note `research/statistics.md`. One naming defect
+  surfaced during the work: `न` is a reserved word, so it cannot be a variable
+  name — the audit report records it as a language trap worth knowing.
 - **`bootstrap/library.inc` regenerated** with both modules: 2,776,841 bytes,
   SHA-256 `8db93993…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
@@ -140,15 +152,15 @@ Each fix is a source change with a regression that is asserted in
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः` and `खगोलः` modules: 189 tracked `.सूत्र` files,
-  96,217 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः` and `सांख्यिकी` modules: 191 tracked
+  `.सूत्र` files, 96,692 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)
