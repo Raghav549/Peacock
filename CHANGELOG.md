@@ -169,23 +169,36 @@ Each fix is a source change with a regression that is asserted in
   sixteen error paths), block `3j`, research note `research/algebra.md`. One real
   defect surfaced and is recorded: `भिन्नाङ्क_विपरीतम्` is the reciprocal, not the
   negation, so negation is now `बीज_उलटम्` and the formatter assertion pins it.
+- **New library module `क्षेत्रगणितम्` (geometry).** Planar geometry entirely in
+  exact rationals — distances, orientation, triangle/shoelace areas, exact line
+  intersection (parallel and identical lines reported separately), squared
+  point–line distance, convexity, point-in-convex-polygon, monotone-chain convex
+  hull, circumcircle, and both vertex and area centroids — plus a spherical layer
+  with haversine distance and initial bearing. Because the runtime has no inverse
+  trigonometry, the module implements `atan` (argument halving + Taylor),
+  `asin`, `acos` and `atan2`, verified against angles known exactly
+  (`atan 1 = 45°`, `4·atan(1) = π` within 1e-12). Regression
+  `tests/native/क्षेत्रगणितम्.सूत्र` (60+ assertions, sixteen error paths), block
+  `3k`, research note `research/geometry.md`. Two bugs found and fixed while
+  writing it: the area-centroid denominator was 3A instead of 6A (giving `(1,1)`
+  for a unit square), and a hull chain used a dummy call as a `break` substitute.
 - **`bootstrap/library.inc` regenerated** with all six new modules (मन्त्रः,
-  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्, बीजगणितम्):
-  2,953,263 bytes, SHA-256 `d9d620a5…`. The C seed is unchanged (byte-identical fixed point,
+  पाण्डुलिपिः, न्यायः, खगोलः, सांख्यिकी, अङ्कशास्त्रम्, बीजगणितम्, क्षेत्रगणितम्):
+  2,997,583 bytes, SHA-256 `8acb16a6…`. The C seed is unchanged (byte-identical fixed point,
   SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
   not in emitted programs.
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
   reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
-  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी`, `अङ्कशास्त्रम्` and `बीजगणितम्` modules: 195 tracked `.सूत्र`
-  files, 98,340 entries.)
+  `मन्त्रः`, `पाण्डुलिपिः`, `न्यायः`, `खगोलः`, `सांख्यिकी`, `अङ्कशास्त्रम्`, `बीजगणितम्` and `क्षेत्रगणितम्` modules: 197 tracked
+  `.सूत्र` files, 99,148 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)

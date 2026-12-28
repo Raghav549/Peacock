@@ -1041,6 +1041,13 @@
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/बीजगणितम्.सूत्र", आउटः + "/bijaganita" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/bijaganita" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
 
+    // 3k. geometry (क्षेत्रगणितम्): exact planar geometry over ℚ — distances,
+    //     areas, orientation, hulls, circumcircles, centroids, line intersection,
+    //     point-in-convex-polygon — plus bounded spherical distance/bearing and
+    //     the inverse-trig routines they rest on.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/क्षेत्रगणितम्.सूत्र", आउटः + "/kshetraganita" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/kshetraganita" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
     // 3c. builtin parity: the same source must print the same transcript
     //     under the C-seed profile (peacockc, libm) and the native bytecode
     //     profile (sankalak, Sūtra fdlibm port).  The ASSERTED lines below
@@ -1494,5 +1501,5 @@
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
     }
-    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
+    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }
