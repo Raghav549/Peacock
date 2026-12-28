@@ -174,16 +174,16 @@ jobs:
             deadline=$((SECONDS + 1800))
             while kill -0 $pid 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 5; done
             if kill -0 $pid 2>/dev/null; then
-              kill $pid 2>/dev/null; sleep 5; kill -9 $pid 2>/dev/null; rc=124
+              kill $pid 2>/dev/null || true; sleep 5; kill -9 $pid 2>/dev/null || true; rc=124
             else
               wait $pid || rc=$?
             fi
           fi
-          cat "$out/console.log"
+          cat "$out/console.log" || true
           if [ "$rc" -ne 0 ]; then
             deaths=$(grep -a 'spawn rc=\|failed\|== cli\|benchphase\|cliout1\|PE[0-9]' "$out/console.log" | tail -8 | tail -c 500 | tr '\r\n' '  ' | sed 's/%/%25/g' || true)
             if [ -z "$deaths" ]; then deaths="(no death-pattern lines)"; fi
-            rawtail=$(tail -c 400 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
+            rawtail=$(tail -n 3 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g' || true)
             echo "::error::native execution failed for $TARGET (exit $rc) deaths: $deaths :: tail: $rawtail"
             exit "$rc"
           fi
