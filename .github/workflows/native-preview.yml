@@ -48,6 +48,7 @@ jobs:
           # is built with that first sankalak and then performs the
           # verified full build.
           BOOTFLAGS="-std=c11 -O1 -Ibootstrap -Ipeacock/native -DINPUT_LIMIT=(4u*1024u*1024u) -DP_MAX_OUTPUT=(16*1024*1024) -DP_MAX_CALL_DEPTH=100000 -DP_MAX_STACK=1048576 -DPEACOCK_STEP_LIMIT=2000000000"
+          if [ "$RUNNER_OS" = Windows ]; then BOOTFLAGS="$BOOTFLAGS -lbcrypt"; fi
           set -x
           exec > >(tee trace.log) 2>&1
           trap 'sleep 2; tail -n 6 trace.log | while IFS= read -r l; do echo "::error title=trace-tail::$l"; done' EXIT
@@ -94,7 +95,7 @@ jobs:
           native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc -o "native/peacock-sahayak$EXT"
           native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc -o "fit$EXT"
           NET=""
-          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32"; fi
+          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt"; fi
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT"
           echo "::notice title=stage::P8-vmbuild-ok"
           if [ "$RUNNER_OS" = Linux ]; then
