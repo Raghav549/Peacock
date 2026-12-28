@@ -23,10 +23,11 @@ error.
 | **New module `खगोलः` (orbital mechanics)** | Kepler equation by Newton (convergence enforced), elements ↔ state, analytic propagation, velocity-Verlet and RK4 whose drift is measured against specific energy and angular momentum, plus frame conversions. Units are the caller's; `μ` must match them, stated in-code. | `tests/native/खगोलः.सूत्र`, suite block `3g`, `research/space-mechanics.md` |
 | **New module `सांख्यिकी` (statistics and uncertainty)** | Mean/median/range, population *and* sample variance, Tukey quartiles, Pearson r, ordinary least squares with R², first-order propagation for sum/product/quotient/power, inverse-variance weighted mean, nCr/nPr, binomial mass, Bayes update. Descriptive only — no tests, no p-values, asserted in its disclosure lines. | `tests/native/सांख्यिकी.सूत्र` (50+ assertions, 12 error paths), suite block `3h`, `research/statistics.md` |
 | **New module `अङ्कशास्त्रम्` (number theory)** | Euclid and extended gcd (identity asserted), non-negative residues, overflow-safe modular multiplication by doubling and modpow on top of it, modular inverse, deterministic Miller–Rabin with twelve bases (Sorenson–Webster: decides every n < 3.3×10²⁴, hence all 64-bit n), sieve and π(n), trial-division factorisation, φ(n), CRT, continued fractions and primitive triples. The classical kuṭṭaka/cakravāla in `प्राचीनगणितम्` are **not** replaced and no historical attribution is made. | `tests/native/अङ्कशास्त्रम्.सूत्र` (60+ assertions, 12 error paths), suite block `3i`, `research/number-theory.md` |
-| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries all six new modules (2,891,315 B, SHA-256 `407664c9…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
+| **New module `बीजगणितम्` (exact algebra)** | ℚ[x] arithmetic, long division, monic gcd, formal derivative/integral, canonical text form; square-free part and Sturm counting of distinct real roots; rational quadratic roots (irrational roots raise); dense exact linear algebra (determinant, rank, inverse, unique-solution solver with inconsistency and under-determination reported separately); characteristic polynomial by Faddeev–LeVerrier plus an exact real-eigenvalue count inside the Cauchy bound. All values are `भिन्नाङ्क`, so no assertion needs a tolerance. | `tests/native/बीजगणितम्.सूत्र` (60+ assertions, 16 error paths), suite block `3j`, `research/algebra.md` |
+| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries all seven new modules (2,953,263 B, SHA-256 `d9d620a5…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
 | **Research notes** | `research/mantra.md` (states the invented map, its proof and its exclusions), `research/manuscripts.md` (documented input convention, what the tool is not). Rows added to `research/README.md`. | documents only |
-| **Suite summary line** | now names *mantra-symbolic*, *manuscript-collation*, *inference*, *orbital-mechanics*, *statistics* and *number-theory* so a green run shows what ran. | `./bin/peacock test --quiet` |
-| **Assistant model retrained** | 193 tracked `.सूत्र` files, 97,256 frequency entries. | the suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte |
+| **Suite summary line** | now names *mantra-symbolic*, *manuscript-collation*, *inference*, *orbital-mechanics*, *statistics*, *number-theory* and *exact-algebra* so a green run shows what ran. | `./bin/peacock test --quiet` |
+| **Assistant model retrained** | 195 tracked `.सूत्र` files, 98,340 frequency entries. | the suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte |
 
 ## The fourteen parts, honestly
 
@@ -36,7 +37,7 @@ error.
 | 2 | Complete native migration with a proven self-hosting bootstrap | Self-hosting fixed point is gated (`one.c` == `two.c` == `bootstrap/seed.c`, `control.inc` byte-identical). The Python implementation is retired; the dependency claim is in `DEPENDENCIES.md`. | `make -f bootstrap/Makefile verify`, `bootstrap/README.md`, `DEPENDENCIES.md` |
 | 3 | Original Sanskrit language, terminology and library; every command Sanskrit-named with help, tests, examples | 1,327 catalogued commands (174 original + 1,153 expanded), regenerated catalog gated byte-for-byte. | `research/commands.json`, `./build/scratch/gencat --check` |
 | 4 | Pāṇinian computational architecture with textual provenance | Architecture decisions and the separation of attested rules from engineering extensions are documented; the prosody module is the clearest instance (attested gaṇa notation vs PEACOCK-original segmentation). | `research/architecture-decisions.md`, `research/chandas.md` |
-| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. **Propositional logic, models, entailment, five-membered inference and finite-model pervasion are delivered in this round, together with descriptive statistics, first-order error propagation, combinatorics, binomial mass and Bayes updates, plus a modern number-theory layer (deterministic primality, modular arithmetic, CRT, continued fractions).** Predicate logic, proof theory and a theorem prover over arithmetic are **not** present and are not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
+| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. **Propositional logic, models, entailment, five-membered inference and finite-model pervasion are delivered in this round, together with descriptive statistics, first-order error propagation, combinatorics, binomial mass and Bayes updates, plus a modern number-theory layer (deterministic primality, modular arithmetic, CRT, continued fractions) and an exact algebra layer (polynomial gcd, Sturm root counting, exact linear algebra).** Predicate logic, proof theory and a theorem prover over arithmetic are **not** present and are not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
 | 6 | Jyotiṣa/kundali with disclosed model, assumptions, precision | Mean elements only, with a machine-readable disclosure block; astrology declared interpretive, not predictive. | `research/jyotisha.md`, `bootstrap/portable/ज्योतिः.सूत्र` |
 | 7 | Mantra symbolic module (मौन-सङ्केतः, अन्तर्ध्वनिः, आवर्तनम्, प्रत्यावर्तनम्, चक्रात्मक-सङ्केतः), no supernatural or health claims | **Delivered this round.** | `research/mantra.md`, `tests/native/मन्त्रः.सूत्र` |
 | 8 | High-precision space/cosmic math preserving historical models | JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements — **and, delivered this round, two-body orbital mechanics**: Kepler solver, element/state conversion, analytic propagation, leapfrog and RK4 with measured drift, ecliptic→equatorial→horizon. Historical models are kept separate and never silently replaced. No perturbations, no ephemerides, no dṛk-gaṇita claim. | `research/jyotisha.md` JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements. Omitted terms are listed rather than glossed over. | `research/jyotisha.md` |
@@ -60,6 +61,7 @@ All run from `/home/user/Peacock` on Linux x86-64:
 | `./build/native/sankalak --library bootstrap/library.inc tests/native/पाण्डुलिपिः.सूत्र -o …` | `पाण्डुलिपिपरीक्षा: सिद्धम्` |
 | `./build/native/sankalak --library bootstrap/library.inc tests/native/सांख्यिकी.सूत्र -o …` | `सांख्यिकीपरीक्षा: सिद्धम्` |
 | `./build/native/sankalak --library bootstrap/library.inc tests/native/अङ्कशास्त्रम्.सूत्र -o …` | `अङ्कशास्त्रपरीक्षा: सिद्धम्` |
+| `./build/native/sankalak --library bootstrap/library.inc tests/native/बीजगणितम्.सूत्र -o …` | `बीजगणितपरीक्षा: सिद्धम्` |
 | native runner (built by `./bin/peacock test`) | **rc 0** — summary includes *prosody, astronomy, mantra-symbolic, manuscript-collation, orbital-mechanics, statistics, number-theory, builtin-parity* |
 | `./bin/peacock test --quiet` | **rc 0** |
 | `./build/scratch/gencat --check` | *command catalog up to date (1153 new, 1327 total)* |
@@ -137,6 +139,18 @@ count and `कुलम्` for the parameter.
   Element assignment into an immutable list (`चिह्नानि[०] = असत्य`) is *accepted*;
   only rebinding the binding is rejected. That asymmetry is real and worth
   knowing when porting code.
+
+## Third language trap: reciprocal vs negation
+
+`भिन्नाङ्क_विपरीतम्` is the **reciprocal** (`a → 1/a`), not the negation. A
+formatter that used it to take magnitudes turned `−3` into `−1/3` and produced
+`2x^3 − -1/3x^2` while every non-zero-input call still "worked". Two further
+defects were found by the same discipline of hand-deriving expectations before
+running the code: a print loop that appended the first term twice (the length
+check was re-evaluated after the append), and two expectations of my own that
+were simply wrong (p(−1/2) of `2x³−3x²+1` is exactly 0, and ascending-coefficient
+order reverses the pair `2x²−3x+1` / `x²−3x+2`). Both were corrected by
+re-deriving, never by pasting the implementation's output into the test.
 
 ## Known limitations carried forward
 
