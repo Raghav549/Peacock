@@ -88,16 +88,40 @@ Each fix is a source change with a regression that is asserted in
   J2000.0, ayanāṃśa, tithi/karana boundaries, vāra, ascendant at two
   latitudes, equinox sunrise, polar no-rise). Research note
   `research/jyotisha.md`.
+- **New library module `मन्त्रः` (mantra-shaped symbolic algebra).** Akṣara
+  states from the prosody module (`(mātrā−1)·2 + guru`), a canonical silence
+  code (`"3-0"`), per-akṣara `अन्तर्ध्वनिः` triples, and the map
+  T(x) = (3x+1) mod 7 over Z/7 with its proved inverse T⁻¹(y) = 5(y−1).
+  7 is prime and 3·5 ≡ 1, so T is a bijection with the unique fixed point 3
+  and cycles of period 1 or 6. Every name is newly coined and the module's own
+  header and `मन्त्र_प्रतिवेदनम्()` say so; there is no audio analysis, no
+  health claim and no supernatural claim. Regression `tests/native/मन्त्रः.सूत्र`
+  (also run as block `3d`); research note `research/mantra.md`.
+- **New library module `पाण्डुलिपिः` (manuscript collation).** Parses a
+  documented plain-text transcription convention (`@पत्रम् N`, per-folio line
+  numbering, blank-line skip), flags a line containing `?` as an uncertain
+  reading while preserving every character, reports variants per code point
+  (including virāma and space), and prints citations with `स्रोतः, पत्रम् N,
+  पङ्क्तिः M: text`. It refuses to guess a folio number (`@पत्रम्` without
+  digits is an error) and never normalises. No OCR, no script identification,
+  no authentication — `पाण्डुलिपि_प्रतिवेदनम्()` states all three in the
+  program's own output. Regression `tests/native/पाण्डुलिपिः.सूत्र` (block `3e`);
+  research note `research/manuscripts.md`.
+- **`bootstrap/library.inc` regenerated** with both modules: 2,776,841 bytes,
+  SHA-256 `8db93993…`. The C seed is unchanged (byte-identical fixed point,
+  SHA-256 `d877b14d…`), because embedded library text lives in the compiler,
+  not in emitted programs.
 - **Assistant model retrained** after the source edits: 181 tracked `.सूत्र`
   files, 94,766 frequency entries; the suite's self-training regression
-  reproduces `assistant/model.tsv` byte-for-byte.
+  reproduces `assistant/model.tsv` byte-for-byte. (Retrained again after the
+  `मन्त्रः`/`पाण्डुलिपिः` modules: 185 tracked `.सूत्र` files, 95,220 entries.)
 
 Verification for this section (`/home/user/Peacock`, Linux x86-64):
 `make -f bootstrap/Makefile verify` (fixed point) · `make -f bootstrap/Makefile
 builtins-parity` · `make -f bootstrap/Makefile tools -j2` ·
 `./build/native/sankalak --library bootstrap/library.inc tests/native/{छन्दस्,ज्योतिः,builtins}.सूत्र`
 · full native runner `build/native-tests/runner build/native/sankalak` → rc 0,
-summary line includes *prosody, astronomy, builtin-parity* · `./bin/peacock
+summary line includes *prosody, astronomy, mantra-symbolic, manuscript-collation, builtin-parity* · `./bin/peacock
 test` (see [AUDIT.md](AUDIT.md) addendum for the captured result).
 
 ## 0.17.0 development — native-migration CI repairs (slices 53–62)

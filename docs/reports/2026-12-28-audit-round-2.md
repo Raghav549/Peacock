@@ -1,0 +1,100 @@
+# Audit round 2 — 2026-12-28 (master directive, 14 parts)
+
+Scope: the fourteen-part directive issued after the 0.17.0 native audit pass.
+This document records, part by part, what the repository actually contains at the
+end of this round, what changed in this round, and what is still open. Anything
+not verified in this round is marked as inherited from an earlier round with a
+pointer to the document that carries its evidence — nothing is upgraded to
+"fixed" without a command that can be re-run.
+
+Branch: `arena/4c545656-peacock`, cut from `c727852ac13ec8cdab385c438432f0230dc75e73` (`main`).
+Platform for every result below: Linux x86-64 (this checkout), C11 `cc`.
+No test result below was produced by editing an expectation or suppressing an
+error.
+
+## What changed in this round
+
+| Change | Detail | Regression |
+|---|---|---|
+| **Immutability finding closed by evidence** | A probe that reassigns a `स्थापय` local is rejected in **both** profiles with the same code and message (`PE4020 … अपरिवर्तनीयः चरः क`, exit 3). No source change was needed; the previous round had asserted this for the native profile only. | `build/scratch/imm.सूत्र` probe (reproducible: compile with `build/native/peacockc` and with `build/native/sankalak`) |
+| **New module `मन्त्रः`** | Akṣara states from the prosody segmenter, canonical silence code (`"3-0"`), `अन्तर्ध्वनिः` triples, T(x) = (3x+1) mod 7 with proved inverse T⁻¹(y) = 5(y−1), cycle measurement, and a five-line disclosure report. Every name newly coined and labelled as such. | `tests/native/मन्त्रः.सूत्र` (~30 assertions), suite block `3d` |
+| **New module `पाण्डुलिपिः`** | `@पत्रम् N` folio convention, per-folio line numbering, blank-line skip, `?` marks an uncertain reading without altering it, per-code-point variant reports, citation text, pairwise witness collation, refusal to guess a folio number. No OCR, no script ID, no normalisation, no authentication. | `tests/native/पाण्डुलिपिः.सूत्र`, suite block `3e` |
+| **Library regenerated and re-embedded** | `bootstrap/library.inc` now carries both modules (2,776,841 B, SHA-256 `8db93993…`). The C seed is unchanged (`d877b14d…`, 83,012 B) — embedded library text lives in the compiler, not in emitted programs. | `make -f bootstrap/Makefile verify` (fixed point), `builtins-parity` |
+| **Research notes** | `research/mantra.md` (states the invented map, its proof and its exclusions), `research/manuscripts.md` (documented input convention, what the tool is not). Rows added to `research/README.md`. | documents only |
+| **Suite summary line** | now names *mantra-symbolic* and *manuscript-collation* so a green run shows what ran. | `./bin/peacock test --quiet` |
+| **Assistant model retrained** | 185 tracked `.सूत्र` files, 95,220 frequency entries. | the suite's self-training regression reproduces `assistant/model.tsv` byte-for-byte |
+
+## The fourteen parts, honestly
+
+| # | Directive | State at the end of this round | Where the evidence is |
+|---|---|---|---|
+| 1 | Re-audit and fix every prior finding; treat all external bytecode as untrusted | Findings from the 0.17.0 window were closed in the previous pass (registry divergence, minimum-integer literal, rounding documentation, doc drift) and the immutable-local case is now closed cross-profile. Artifact verification, signing-tool and digest-parity regressions run in the suite. | `AUDIT.md`, [`2026-12-28-native-audit-pass.md`](2026-12-28-native-audit-pass.md), suite sections *artifact*, *signing-tool*, *digest-parity* |
+| 2 | Complete native migration with a proven self-hosting bootstrap | Self-hosting fixed point is gated (`one.c` == `two.c` == `bootstrap/seed.c`, `control.inc` byte-identical). The Python implementation is retired; the dependency claim is in `DEPENDENCIES.md`. | `make -f bootstrap/Makefile verify`, `bootstrap/README.md`, `DEPENDENCIES.md` |
+| 3 | Original Sanskrit language, terminology and library; every command Sanskrit-named with help, tests, examples | 1,327 catalogued commands (174 original + 1,153 expanded), regenerated catalog gated byte-for-byte. | `research/commands.json`, `./build/scratch/gencat --check` |
+| 4 | Pāṇinian computational architecture with textual provenance | Architecture decisions and the separation of attested rules from engineering extensions are documented; the prosody module is the clearest instance (attested gaṇa notation vs PEACOCK-original segmentation). | `research/architecture-decisions.md`, `research/chandas.md` |
+| 5 | Mathematics/logic engine without misattributing modern results | Arbitrary-precision, exact-rational, big-integer and classical-arithmetic modules exist; modern results are not attributed to historical sources. A full theorem prover is **not** present and is not claimed. | `bootstrap/portable/{महासङ्ख्या,भिन्नाङ्क,सूक्ष्माङ्क,प्राचीनगणितम्}.सूत्र`, `सङ्कलक/आधारगणितम्.सूत्र` |
+| 6 | Jyotiṣa/kundali with disclosed model, assumptions, precision | Mean elements only, with a machine-readable disclosure block; astrology declared interpretive, not predictive. | `research/jyotisha.md`, `bootstrap/portable/ज्योतिः.सूत्र` |
+| 7 | Mantra symbolic module (मौन-सङ्केतः, अन्तर्ध्वनिः, आवर्तनम्, प्रत्यावर्तनम्, चक्रात्मक-सङ्केतः), no supernatural or health claims | **Delivered this round.** | `research/mantra.md`, `tests/native/मन्त्रः.सूत्र` |
+| 8 | High-precision space/cosmic math preserving historical models | JD/GMST/LST, Sūrya-Siddhānta mean planets, Meeus mean Sun/Moon, ayanāṃśa, pañcāṅga elements. Omitted terms are listed rather than glossed over. | `research/jyotisha.md` |
+| 9 | Manuscript/ancient-text research with exact citations, editions, witnesses | Collation with witnesses and variant readings is **delivered this round**; *edition-level* citation of printed texts is **not** available here — no edition was collated, and the module says so. | `research/manuscripts.md` |
+| 10 | Manuscript intelligence (OCR, script recognition, folio indexing, collation, uncertain readings) | Folio indexing, collation, uncertain readings and citations are delivered. **OCR and script recognition are not implemented** — they are listed as future work, not simulated. | `research/manuscripts.md`, `research/README.md` |
+| 11 | Sanskrit-native AI with reproducible benchmarks and disclosed limits | Assistant model is trained from the repository's own `.सूत्र` corpus and its reproduction is gated. No AGI claim is made anywhere. | `assistant/model.tsv`, suite *assistant* section, `docs/reports/` AI notes |
+| 12 | Large coherent command ecosystem; every failing command root-caused | Catalog gated; the CLI is native (`tools/peacock.सूत्र`) and its sections run inside the suite. | `research/commands.md`, suite *native CLI* section |
+| 13 | Full quality gates + dependency audit + before/after report | Gates below were run to completion in this round; dependency inventory is in `DEPENDENCIES.md`. | this document |
+| 14 | Exact commits, commands, platform results, known limitations | Commit hash is recorded in the session/PR; commands and platform are in the next section; limitations below. | — |
+
+## Commands and results (this round)
+
+All run from `/home/user/Peacock` on Linux x86-64:
+
+| Command | Result |
+|---|---|
+| `make -f bootstrap/Makefile verify` | green — `build/native/one.c` == `two.c`; `control.inc` regenerated byte-identically |
+| `make -f bootstrap/Makefile builtins-parity` | green — *builtins-parity: C-seed and native profiles agree line for line* |
+| `make -f bootstrap/Makefile tools` | green — peacockvm, assistant-pack, peacock-sahayak, peacock |
+| `./build/native/sankalak --library bootstrap/library.inc tests/native/मन्त्रः.सूत्र -o …` | `मन्त्रपरीक्षा: सिद्धम्` |
+| `./build/native/sankalak --library bootstrap/library.inc tests/native/पाण्डुलिपिः.सूत्र -o …` | `पाण्डुलिपिपरीक्षा: सिद्धम्` |
+| native runner (built by `./bin/peacock test`) | **rc 0** — summary includes *prosody, astronomy, mantra-symbolic, manuscript-collation, builtin-parity* |
+| `./bin/peacock test --quiet` | **rc 0** |
+| `./build/scratch/gencat --check` | *command catalog up to date (1153 new, 1327 total)* |
+| assistant self-training over `git ls-files -z -- '*.सूत्र'` | 185 files, 95,220 entries, reproduced byte-for-byte |
+
+Artifact identities at the recorded state:
+
+| Artifact | Size | SHA-256 |
+|---|---|---|
+| `bootstrap/seed.c` (== `build/native/one.c`) | 83,012 B | `d877b14dc49b7c4435b3797f1d26b80c673f33465bcb195b378dbee24dd82449` |
+| `bootstrap/library.inc` | 2,776,841 B | `8db93993ab895ad3…` (full digest in `sha256sum bootstrap/library.inc`) |
+
+## Defects found and fixed inside this round
+
+| Defect | Symptom | Fix |
+|---|---|---|
+| Folio marker not recognised | `@पत्रम् १` was treated as a text line because the prefix test used a 6-character slice while `"@पत्रम्"` is 7 code points (the virāma counts) | prefix length is computed with `दैर्घ्य("@पत्रम्")`, never hard-coded |
+| Devanagari folio digits rejected | `पाण्डुलिपि_अङ्कः` accepted ASCII digits only, so `@पत्रम् १` raised *सङ्ख्या नास्ति* | the parser now accepts both U+0030–U+0039 and U+0966–U+096F, and still rejects a marker with no digits |
+| Substring on a short line aborted | `उपपाठ्य(०, ६)` on a 3-character line raises `PE4002 substring bounds invalid` | the bound is checked before slicing |
+| Immutable-local errors | `स्थापय` locals were reassigned in two collation helpers | declared `स्थापय परिवर्तनीय` where mutation is intended — the compiler was right in both cases |
+| Nested generic parameter | `साक्षिणः: सूची<सूची<…>>` as a *parameter* type was mis-parsed (reported one argument expected), although it works as a local type | collation takes two witness lists explicitly; the limitation is recorded below |
+
+## Known limitations carried forward
+
+* **No OCR, no script recognition, no source authentication.** Manuscript work is
+  collation of transcriptions a researcher supplies. The module prints this in
+  its own disclosure report.
+* **Collation is pairwise.** Three or more witnesses means repeated calls; no
+  majority reconstruction is offered, because that would silently decide
+  readings.
+* **Nested generic types are local-only.** `सूची<सूची<T>>` is accepted for a
+  local declaration but not as a parameter type; the compiler reports a confusing
+  arity error rather than a clear diagnostic. Not fixed in this round — the
+  workaround (two explicit list parameters) is used and this note is the record.
+* **Substring bounds are not clamped** by design: an out-of-range slice is a
+  `PE4002` error, so callers must bound first. The new modules do.
+* **Mantra module is an invented algebra.** No tradition is claimed as its
+  source and no effect is claimed from it; the period-1-or-6 statement follows
+  from the order of 3 mod 7 and is asserted, not observed.
+* **Platform coverage is Linux x86-64 only in this round.** The six-target CI
+  matrix was not re-run; Windows/macOS verdicts from run `52251193755` apply to
+  the earlier commit. macOS remains pending re-verification.
+* **Parts 9 and 10 are partial by intent.** Edition-level citation and OCR are
+  listed as unimplemented rather than approximated.
