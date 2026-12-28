@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 54): slice 53's bound worked on linux-aarch64 (rc=124 at 1800s) but its annotation was eaten: with zero death-pattern lines in the log, `grep` exits 1 and `pipefail`+`set -e` killed the step before the `::error::` echo. The deaths pipeline now tolerates no-match (with a `(no death-pattern lines)` placeholder), and runners without coreutils `timeout`/`gtimeout` (the macOS images — macos-x86_64 sailed past 1800s untouched) get a portable background+watchdog bound instead, so every hang concludes rc=124 with the raw tail naming its marker. Workflow-only.
+
 - CI repair (slice 53): Windows is green, but the linux-aarch64 and macos-x86_64 jobs hang (the macos-x86_64 hang dates to slice 24) and, with no job timeout, burn the 360-minute default before anyone sees a log. The native-target run is now bounded by `timeout -k 10 1800` (gtimeout fallback on macOS, exported-function launch on windows-arm64) and the matrix jobs carry `timeout-minutes: 45`: a hang now concludes with rc=124 and the deaths+tail annotation names the exact marker where it stopped. Workflow-only.
 
 - CI repair (slice 52): both Windows jobs are green end-to-end (fixed point, full suite, hello, digests) — the first fully green Windows runs on this branch. With the bench death localized (slice 50's separator mismatch), the temporary diagnostic markers come out: the driver's `benchphase` prints and the suite's `bench1`/`bench2` check-boundary echoes are removed. The workflow's deaths+raw-tail annotation stays — it earned its keep. Assistant model retrained; full native suite green locally.

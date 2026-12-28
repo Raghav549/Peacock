@@ -150,18 +150,39 @@ jobs:
           if command -v timeout >/dev/null 2>&1; then tmo="timeout -k 10 1800";
           elif command -v gtimeout >/dev/null 2>&1; then tmo="gtimeout -k 10 1800";
           else tmo=""; fi
-          if [ "$TARGET" = "windows-arm64" ]; then
-            export -f launch
-            $tmo bash -c 'launch "$@"' _ "$out/native-target$ext" "$TARGET" \
-              "$PWD/build/native-cross/$COMPILER" "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" \
-              > "$out/console.log" 2>&1 || rc=$?
+          if [ -n "$tmo" ]; then
+            if [ "$TARGET" = "windows-arm64" ]; then
+              export -f launch
+              $tmo bash -c 'launch "$@"' _ "$out/native-target$ext" "$TARGET" \
+                "$PWD/build/native-cross/$COMPILER" "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" \
+                > "$out/console.log" 2>&1 || rc=$?
+            else
+              $tmo "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
+            fi
           else
-            $tmo "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-              "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
+            # Portable watchdog for runners without coreutils timeout
+            # (the macOS images): background the run, kill at 1800s.
+            if [ "$TARGET" = "windows-arm64" ]; then
+              ( launch "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" ) > "$out/console.log" 2>&1 &
+            else
+              "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+                "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 &
+            fi
+            pid=$!
+            deadline=$((SECONDS + 1800))
+            while kill -0 $pid 2>/dev/null && [ "$SECONDS" -lt "$deadline" ]; do sleep 5; done
+            if kill -0 $pid 2>/dev/null; then
+              kill $pid 2>/dev/null; sleep 5; kill -9 $pid 2>/dev/null; rc=124
+            else
+              wait $pid || rc=$?
+            fi
           fi
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
-            deaths=$(grep -a 'spawn rc=\|failed\|== cli\|benchphase\|cliout1\|PE[0-9]' "$out/console.log" | tail -8 | tail -c 500 | tr '\r\n' '  ' | sed 's/%/%25/g')
+            deaths=$(grep -a 'spawn rc=\|failed\|== cli\|benchphase\|cliout1\|PE[0-9]' "$out/console.log" | tail -8 | tail -c 500 | tr '\r\n' '  ' | sed 's/%/%25/g' || true)
+            if [ -z "$deaths" ]; then deaths="(no death-pattern lines)"; fi
             rawtail=$(tail -c 400 "$out/console.log" | tr '\r\n' '  ' | sed 's/%/%25/g')
             echo "::error::native execution failed for $TARGET (exit $rc) deaths: $deaths :: tail: $rawtail"
             exit "$rc"
