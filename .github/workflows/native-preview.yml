@@ -92,7 +92,7 @@ jobs:
           native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc $TGTARG -o "fit$EXT"
           echo "::notice title=stage::P7d-fit-ok"
           NET=""
-          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt"; fi
+          if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt -ladvapi32"; fi
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT" 2>cc.err || { echo "::error title=peacockvm-cc::$(head -c 350 cc.err | tr '\n' ' ')"; exit 1; }
           echo "::notice title=stage::P8-vmbuild-ok"
           if [ "$RUNNER_OS" = Linux ]; then

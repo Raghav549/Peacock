@@ -24,6 +24,7 @@ long syscall(long number, ...);
 #ifndef SDDL_REVISION_1
 #define SDDL_REVISION_1 1
 #endif
+#include <aclapi.h>
 #include <wchar.h>
 #ifdef _MSC_VER
 #pragma comment(lib, "bcrypt.lib")
