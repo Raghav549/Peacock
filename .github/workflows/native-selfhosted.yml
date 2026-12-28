@@ -77,6 +77,7 @@ jobs:
 
   native-target:
     name: Native ${{ matrix.target }}
+    timeout-minutes: 45
     needs: cross-build
     strategy:
       fail-fast: false
@@ -143,8 +144,21 @@ jobs:
           launch "$PWD/build/native-cross/$COMPILER" --target "$TARGET" tools/native-target.सूत्र -o "$out/native-target$ext"
           chmod +x "$out/native-target$ext"
           rc=0
-          launch "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
-            "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
+          # Bound the run so a hung target concludes with rc=124 and
+          # the diagnostic below names the hang point from the log,
+          # instead of burning the whole job timeout.
+          if command -v timeout >/dev/null 2>&1; then tmo="timeout -k 10 1800";
+          elif command -v gtimeout >/dev/null 2>&1; then tmo="gtimeout -k 10 1800";
+          else tmo=""; fi
+          if [ "$TARGET" = "windows-arm64" ]; then
+            export -f launch
+            $tmo bash -c 'launch "$@"' _ "$out/native-target$ext" "$TARGET" \
+              "$PWD/build/native-cross/$COMPILER" "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" \
+              > "$out/console.log" 2>&1 || rc=$?
+          else
+            $tmo "$out/native-target$ext" "$TARGET" "$PWD/build/native-cross/$COMPILER" \
+              "$out" "$COMMIT" "$RUNNER_OS" "$RUNNER_ARCH" > "$out/console.log" 2>&1 || rc=$?
+          fi
           cat "$out/console.log"
           if [ "$rc" -ne 0 ]; then
             deaths=$(grep -a 'spawn rc=\|failed\|== cli\|benchphase\|cliout1\|PE[0-9]' "$out/console.log" | tail -8 | tail -c 500 | tr '\r\n' '  ' | sed 's/%/%25/g')

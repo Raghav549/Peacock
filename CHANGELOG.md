@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased — 2026-12-26
+- CI repair (slice 53): Windows is green, but the linux-aarch64 and macos-x86_64 jobs hang (the macos-x86_64 hang dates to slice 24) and, with no job timeout, burn the 360-minute default before anyone sees a log. The native-target run is now bounded by `timeout -k 10 1800` (gtimeout fallback on macOS, exported-function launch on windows-arm64) and the matrix jobs carry `timeout-minutes: 45`: a hang now concludes with rc=124 and the deaths+tail annotation names the exact marker where it stopped. Workflow-only.
+
 - CI repair (slice 52): both Windows jobs are green end-to-end (fixed point, full suite, hello, digests) — the first fully green Windows runs on this branch. With the bench death localized (slice 50's separator mismatch), the temporary diagnostic markers come out: the driver's `benchphase` prints and the suite's `bench1`/`bench2` check-boundary echoes are removed. The workflow's deaths+raw-tail annotation stays — it earned its keep. Assistant model retrained; full native suite green locally.
 
 - CI repair (slice 51): the whole native suite now passes on both Windows jobs (`... regressions: ok (windows-…)`); the death moved to native-target's final digest step — `no SHA-256 utility available` after the hello stage. `साधनपाठः` probes only the Unix bin directories, which don't exist as literal paths on Windows, while the runners carry Git Bash's `sha256sum` on PATH. The digest lookup now probes the bare name (the `उनाम` fallback pattern: the spawn primitive PATH-searches) before falling back to `shasum`, and the digest-line prefix strip matches the bare out path so it works with either separator. Assistant model retrained; full native suite green locally. The hosted Windows jobs are the verification.
