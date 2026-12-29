@@ -84,8 +84,8 @@ repository keeps the received form; the variant is recorded in the module
 comment and `research/primary-texts.md`.
 
 **Result.** The module's fourteen-string data matches the primary text.
-`व्याकरण_शिvसूत्राणि()` (new in `bootstrap/portable/व्याकरण.सूत्र`) exposes
-the strings programmatically; `tests/native/शिvसूत्र.सूत्र` pins them plus the
+`व्याकरण_शिवसूत्राणि()` (new in `bootstrap/portable/व्याकरण.सूत्र`) exposes
+the strings programmatically; `tests/native/शिवसूत्र.सूत्र` pins them plus the
 classic expansions (अच् 9, यण् 4, झश् 10, झल् 24, हल् 33) and three fault
 paths. The वल् expansion was deliberately **not** asserted: mechanically its
 इत् marker reaches sūtra 14's ल् (32 spans) while traditional usage (6.1.66
