@@ -17,6 +17,13 @@
     प्रक्रिया.निर्गमनम्(१);
 }
 
+कार्य सदस्यता(सूचिः: सूची<अक्षरमाला>, मूल्यम्: अक्षरमाला) -> सत्यता {
+    प्रति अंशः मध्ये सूचिः {
+        यदि अंशः == मूल्यम् { प्रत्यानय सत्य; }
+    }
+    प्रत्यानय असत्य;
+}
+
 कार्य मुख्य() -> एकक {
     अधिकार सञ्चय;
     स्थापय त = प्रक्रिया.तर्कावली();
@@ -37,6 +44,15 @@
         }
         यदि प्रक्रिया.पर्यावरणमूल्यम्("PEACOCK_DEFINITELY_ABSENT_42") != "" { प्रक्रिया.निर्गमनम्(४२); }
         प्रक्रिया.निर्गमनम्(४४);
+    }
+    यदि दैर्घ्य(त) > २ तथा त[१] == "dirchild" {
+        // प्रक्रिया.धावनारम्भनिर्देशिका: the child's cwd is exactly the
+        // directory the parent passed, not the parent's own cwd.
+        यदि त[२] != प्रक्रिया.वर्तमाननिर्देशिका() {
+            मुद्रय("dirchild cwd=[" + प्रक्रिया.वर्तमाननिर्देशिका() + "] expected=[" + त[२] + "]");
+            प्रक्रिया.निर्गमनम्(४५);
+        }
+        प्रक्रिया.निर्गमनम्(४६);
     }
     स्थापय स्वयम् = त[०];
     स्थापय सङ्केतः = प्रक्रिया.धावनम्(स्वयम्, [स्वयम्, "child", "दो शब्दौ", ""]);
@@ -76,5 +92,55 @@
     // The spawned child must land in the same directory and read the same
     // missing-variable contract, whatever environment the spawn passed.
     अपेक्षा("child cwd and env contract", प्रक्रिया.धावनम्(स्वयम्, [स्वयम्, "envchild", निर्देशिका]), ४४);
-    मुद्रय("process: ok (31 checks)");
+    // Directory-scoped spawn: the two-step API (start, wait), a positive
+    // handle, the child landing exactly in the requested directory, and a
+    // missing directory refused (POSIX child exit 126, Windows PE5002 throw).
+    स्थापय परिचयः = प्रक्रिया.धावनारम्भनिर्देशिका(स्वयम्, [स्वयम्, "dirchild", निर्देशिका], "/dev/null", "/dev/null", "", निर्देशिका);
+    अपेक्षाध्वजा("dir spawn handle positive", परिचयः > ०);
+    अपेक्षा("dir spawn cwd contract", प्रक्रिया.धावनप्रतीक्षा(परिचयः, -१), ४६);
+    स्थापय परिवर्तनीय अस्वीकृतम् = असत्य;
+    स्थापय परिवर्तनीय अस्वीकारकोडः = -७;
+    यत्न {
+        स्थापय द = प्रक्रिया.धावनारम्भनिर्देशिका(स्वयम्, [स्वयम्, "dirchild", निर्देशिका], "/dev/null", "/dev/null", "", "/peacock-absolutely-absent-42");
+        अस्वीकारकोडः = प्रक्रिया.धावनप्रतीक्षा(द, -१);
+    } गृह्ण (दोषः) { अस्वीकृतम् = सत्य; }
+    अपेक्षाध्वजा("missing directory refused", अस्वीकृतम् वा अस्वीकारकोडः == १२६);
+    // सञ्चय.विधासूचिका against सञ्चय.सूचीपत्रम्: the typed scan marks
+    // directories with a trailing "/" while the plain scan never does.
+    यदि सञ्चय.प्रकारः("process-vidha") == २ {
+        यत्न { सञ्चय.लोपः("process-vidha/f.txt"); } गृह्ण (द) { स्थापय नगण्यः = ०; }
+        यत्न { सञ्चय.लोपः("process-vidha/link"); } गृह्ण (द) { स्थापय नगण्यः = ०; }
+        यत्न { सञ्चय.निधिलोपः("process-vidha/d"); } गृह्ण (द) { स्थापय नगण्यः = ०; }
+        यत्न { सञ्चय.निधिलोपः("process-vidha"); } गृह्ण (द) { स्थापय नगण्यः = ०; }
+    }
+    सञ्चय.निधिरचना("process-vidha");
+    सञ्चय.पाठ्यलेखन("process-vidha/f.txt", "अष्टकाः");
+    सञ्चय.निधिरचना("process-vidha/d");
+    स्थापय विधासूचिः = सञ्चय.विधासूचिका("process-vidha");
+    अपेक्षा("typed scan count", दैर्घ्य(विधासूचिः), २);
+    अपेक्षाध्वजा("typed scan file bare", सदस्यता(विधासूचिः, "f.txt"));
+    अपेक्षाध्वजा("typed scan dir suffixed", सदस्यता(विधासूचिः, "d/"));
+    अपेक्षाध्वजा("typed scan dir not bare", न सदस्यता(विधासूचिः, "d"));
+    स्थापय सामान्यसूचिः = सञ्चय.सूचीपत्रम्("process-vidha");
+    अपेक्षा("plain scan count", दैर्घ्य(सामान्यसूचिः), २);
+    अपेक्षाध्वजा("plain scan file bare", सदस्यता(सामान्यसूचिः, "f.txt"));
+    अपेक्षाध्वजा("plain scan dir bare", सदस्यता(सामान्यसूचिः, "d"));
+    अपेक्षाध्वजा("plain scan dir unsuffixed", न सदस्यता(सामान्यसूचिः, "d/"));
+    // Mode round-trip and symlink creation: POSIX-only (Windows has neither
+    // fchmod nor lowered symlink creation; both refuse there).
+    यदि यन्त्र.लक्ष्यम्() < २ वा यन्त्र.लक्ष्यम्() > ३ {
+        अपेक्षाध्वजा("mode set 644", सञ्चय.विधिस्थापनम्("process-vidha/f.txt", ४२०));
+        अपेक्षा("mode read back 644", सञ्चय.विधिः("process-vidha/f.txt"), ४२०);
+        अपेक्षाध्वजा("mode set 600", सञ्चय.विधिस्थापनम्("process-vidha/f.txt", ३८४));
+        अपेक्षा("mode read back 600", सञ्चय.विधिः("process-vidha/f.txt"), ३८४);
+        अपेक्षाध्वजा("symlink created", सञ्चय.सङ्केतबन्धः("f.txt", "process-vidha/link"));
+        अपेक्षाध्वजा("symlink exists", सञ्चय.अस्ति("process-vidha/link"));
+        अपेक्षाध्वजा("symlink not typed as dir", न सदस्यता(सञ्चय.विधासूचिका("process-vidha"), "link/"));
+        सञ्चय.लोपः("process-vidha/link");
+        अपेक्षाध्वजा("symlink removed", न सञ्चय.अस्ति("process-vidha/link"));
+    }
+    सञ्चय.लोपः("process-vidha/f.txt");
+    सञ्चय.निधिलोपः("process-vidha/d");
+    सञ्चय.निधिलोपः("process-vidha");
+    मुद्रय("process: ok (48 checks)");
 }
