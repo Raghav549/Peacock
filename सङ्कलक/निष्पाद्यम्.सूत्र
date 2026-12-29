@@ -417,7 +417,8 @@
 // ADVAPI32 (security descriptors for owner-only key files), 30-38 a
 // second KERNEL32 descriptor (MoveFileExW, process creation, directory
 // enumeration and removal), 39 a second WS2_32 descriptor (connect) and
-// 40-41 a third KERNEL32 descriptor (SetFilePointerEx, GetLastError).
+// 40-44 a third KERNEL32 descriptor (SetFilePointerEx, GetLastError,
+// GetEnvironmentVariableW, GetTickCount64, GetSystemInfo).
 कार्य ढ_ड्ल्लसंख्या() -> पूर्णाङ्क { प्रत्यानय ७; }
 कार्य ढ_ड्ल्लआयातसंख्या(ड: पूर्णाङ्क) -> पूर्णाङ्क {
     यदि ड == ० { प्रत्यानय १५; }
@@ -426,7 +427,7 @@
     यदि ड == ३ { प्रत्यानय ३; }
     यदि ड == ४ { प्रत्यानय ९; }
     यदि ड == ५ { प्रत्यानय १; }
-    यदि ड == ६ { प्रत्यानय ३; }
+    यदि ड == ६ { प्रत्यानय ५; }
     प्रत्यानय ०;
 }
 कार्य ढ_ड्ल्लप्रथम(ड: पूर्णाङ्क) -> पूर्णाङ्क {
@@ -447,7 +448,7 @@
     यदि क्रमः < ४० { प्रत्यानय ५; }
     प्रत्यानय ६;
 }
-कार्य ढ_आयातसंख्या() -> पूर्णाङ्क { प्रत्यानय ४३; }
+कार्य ढ_आयातसंख्या() -> पूर्णाङ्क { प्रत्यानय ४५; }
 कार्य ढ_ड्ल्लनाम(ड: पूर्णाङ्क) -> अक्षरमाला {
     यदि ड == ० { प्रत्यानय "KERNEL32.dll"; }
     यदि ड == १ { प्रत्यानय "WS2_32.dll"; }
@@ -500,6 +501,8 @@
     यदि क्रमः == ४० { प्रत्यानय "SetFilePointerEx"; }
     यदि क्रमः == ४१ { प्रत्यानय "GetLastError"; }
     यदि क्रमः == ४२ { प्रत्यानय "GetEnvironmentVariableW"; }
+    यदि क्रमः == ४३ { प्रत्यानय "GetTickCount64"; }
+    यदि क्रमः == ४४ { प्रत्यानय "GetSystemInfo"; }
     क्षिप "उत्पादनदोषः: अज्ञातः आयातः";
 }
 
