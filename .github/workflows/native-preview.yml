@@ -75,8 +75,9 @@ jobs:
           tag=$("./native/preview$EXT")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
           native-build/sankalak tools/assistant-train.सूत्र $TGTARG -o "native/assistant-train$EXT"
+          native-build/sankalak tools/sutra-list.सूत्र $TGTARG -o "native/sutra-list$EXT"
           sutra_files=()
-          while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <(git ls-files -z -- '*.सूत्र')
+          while IFS= read -r -d '' f; do sutra_files+=("$f"); done < <("./native/sutra-list$EXT" "$PWD")
           "native/assistant-train$EXT" assistant/model.tsv "${sutra_files[@]}"
           native-build/sankalak tools/embed_native.सूत्र $TGTARG -o "native/embed_native$EXT"
           "./native/embed_native$EXT"

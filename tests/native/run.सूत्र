@@ -1307,8 +1307,11 @@
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tools/assistant-train.सूत्र", आउटः + "/assistant-train" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, []) == ०);
     स्थापय सूत्रपथाः: सूची<अक्षरमाला> = [];
     // Include working-tree sources as well as tracked ones: a new native
-    // module must be tested before it is staged or committed.
-    फलम् = चलाओसाङ्गः(साधन("git"), ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.सूत्र"], "/dev/null", मूलः);
+    // module must be tested before it is staged or committed.  The list
+    // comes from the native sutra-list tool — a direct .git/index parse
+    // plus an ignore-aware walk — not from an external git invocation.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tools/sutra-list.सूत्र", आउटः + "/sutra-list" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/sutra-list" + विस्तारः), [मूलः], मूलः, "/dev/null", मूलः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
     स्थापय प्रदत्तम् = फलम्[१].विभाजय(पाठ्य.सङ्ख्याक्षर(०));
     प्रति पथः मध्ये प्रदत्तम् {
