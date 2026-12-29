@@ -86,11 +86,9 @@ jobs:
           echo "::notice title=stage::P7-retrain-diff-ok"
           native-build/sankalak tools/assistant-pack.सूत्र $TGTARG -o "native/assistant-pack$EXT"
           "native/assistant-pack$EXT" assistant/data.inc assistant/weights.inc assistant/head.inc assistant/model.tsv
-          echo "::notice title=stage::P7b-pack-ran"
           native-build/sankalak सङ्कलक/सहायक.सूत्र --library assistant/data.inc --library bootstrap/library.inc --library bootstrap/grammar.inc $TGTARG -o "native/peacock-sahayak$EXT"
           echo "::notice title=stage::P7c-sahayak-ok"
           native-build/sankalak tools/assistant-fit.सूत्र --library assistant/data.inc $TGTARG -o "fit$EXT"
-          echo "::notice title=stage::P7d-fit-ok"
           NET=""
           if [ "$RUNNER_OS" = Windows ]; then NET="-lws2_32 -lbcrypt -ladvapi32"; fi
           "$CC" -O1 -std=c11 $FLAGS -Ibootstrap -Ipeacock/native bootstrap/vm.c peacock/native/runtime.c -lm $NET -o "native/peacockvm$EXT" 2>cc.err || { echo "::error title=peacockvm-cc::$(head -c 350 cc.err | tr '\n' ' ')"; exit 1; }
@@ -105,8 +103,9 @@ jobs:
           echo "::notice title=stage::P8b-editor-ok"
           native-build/sankalak"$EXT" tools/direct.सूत्र $TGTARG -o "native/direct$EXT"
           echo "::notice title=stage::P8c-direct-built"
-          "./native/direct$EXT" "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT"
-          cp direct-build/{direct,linux,windows}.pkb native/
+          "./native/direct$EXT" "native/peacockvm$EXT" direct-build "native-build/sankalak$EXT" 2>direct.err || { rc=$?; echo "::error title=direct-failed::exit=$rc :: $(head -c 500 direct.err | tr '\n' ' ')"; echo "::error title=direct-build-ls::$(ls direct-build 2>&1 | tr '\n' ' ')"; exit 1; }
+          echo "::notice title=stage::P8c2-direct-ran"
+          cp direct-build/{direct,linux,windows}.pkb native/ || { echo "::error title=direct-cp::$(ls direct-build 2>&1 | tr '\n' ' ')"; exit 1; }
           echo "::notice title=stage::P8d-direct-ran"
           archive="Peacock-$tag-${{ matrix.label }}.zip"
           native-build/sankalak tools/native_package.सूत्र $TGTARG -o "native/native-package$EXT"
