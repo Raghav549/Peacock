@@ -151,6 +151,10 @@
     स्थापय मूलानि: सूची<अक्षरमाला> = [];
     स्थापय परिवर्तनीय व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/build/native/");
     यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
+    // Cross-built compilers live one level deeper (build/native-cross/<target>/);
+    // the prefix before /build/native-cross/ is the checkout root too.
+    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/build/native-cross/");
+    यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
     व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/bin/");
     यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
     // Prefer the checkout containing the selected compiler.  The working
