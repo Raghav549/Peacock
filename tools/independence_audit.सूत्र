@@ -678,6 +678,16 @@
     प्रत्यानय "";
 }
 
+
+// Reads a numeric field from a parsed JSON object.  JSON numbers are
+// stored as "अङ्k" nodes whose raw text sits in पाठः.
+कार्य जङ्गम_अङ्क(नोडम्: जङ्गमम्, कुच्ची: अक्षरमाला) -> पूर्णाङ्क {
+    स्थापय क्षेत्रम् = जङ्गम_क्षेत्र(नोडम्, कुच्ची);
+    यदि क्षेत्रम्.अस्ति तथा क्षेत्रम्.नोडः.प्रकारः == "अङ्कः" {
+        प्रत्यानय अङ्कमूल्यम्(क्षेत्रम्.नोडः.मूल्यम्);
+    }
+    प्रत्यानय -१;
+}
 संघटन जेनोडः {
     प्रकारः: अक्षरमाला
     कुच्चयः: सूची<अक्षरमाला>
@@ -1111,9 +1121,11 @@
     हस्ताक्षरकुलम्: पूर्णाङ्क
     दस्तावेजितानि: पूर्णाङ्क
     अपूर्णसूची: सूची<अक्षरमाला>
+    आदेशकुलम्: पूर्णाङ्क
     नेमकुच्चयः: सूची<अक्षरमाला>
     नेमगणनाः: सूची<पूर्णाङ्क>
     मौलिकगणना: पूर्णाङ्क
+    तत्मूलकगणना: पूर्णाङ्क
     विस्तृतगणना: पूर्णाङ्क
     विस्तृतकुच्चयः: सूची<अक्षरमाला>
     विस्तृतगणनाः: सूची<पूर्णाङ्क>
@@ -2236,8 +2248,8 @@
     पङ्क्तयः.योजय("");
     पङ्क्तयः.योजय("## Native command catalog");
     पङ्क्तयः.योजय("");
-    पङ्क्तयः.योजय("- Total native commands in the Python reference catalog: **" + अङ्कपाठः(सङ्ग्रहः.मूलकुलम्) + "** (" + अङ्कपाठः(सङ्ग्रहः.हस्ताक्षरकुलम्) + " signatures; " + अङ्कपाठः(सङ्ग्रहः.दस्तावेजितानि) + " documented; " + अङ्कपाठः(दैर्घ्य(सङ्ग्रहः.अपूर्णसूची)) + " missing docs)");
-    पङ्क्तयः.योजय("- Original catalog entries preserved: **" + अङ्कपाठः(सङ्ग्रहः.मौलिकगणना) + "**");
+    पङ्क्तयः.योजय("- Total native commands in the command catalog: **" + अङ्कपाठः(सङ्ग्रहः.आदेशकुलम्) + "** (" + अङ्कपाठः(सङ्ग्रहः.हस्ताक्षरकुलम्) + " signatures; " + अङ्कपाठः(सङ्ग्रहः.दस्तावेजितानि) + " documented; " + अङ्कपाठः(दैर्घ्य(सङ्ग्रहः.अपूर्णसूची)) + " missing docs)");
+    पङ्क्तयः.योजय("- Original catalog entries preserved: **" + अङ्कपाठः(सङ्ग्रहः.तत्मूलकगणना) + "**");
     पङ्क्तयः.योजय("- Expanded commands added: **" + अङ्कपाठः(सङ्ग्रहः.विस्तृतगणना) + "**");
     पङ्क्तयः.योजय("- Sanskrit source round-trip failures on expanded commands: **" + अङ्कपाठः(दैर्घ्य(सङ्ग्रहः.परिपथविफलाः)) + "**");
     पङ्क्तयः.योजय("");
@@ -2352,16 +2364,15 @@
     पङ्क्तयः.योजय("");
     पङ्क्तयः.योजय("## Honest reading of this audit");
     पङ्क्तयः.योजय("");
-    पङ्क्तयः.योजय("The audit counts what is present; it does not turn the Python reference");
-    पङ्क्तयः.योजय("toolchain into a self-hosted implementation. The symbol registry is a real,");
-    पङ्क्तयः.योजय("tested Python-reference component with native PEACOCK JSON serialization and");
-    पङ्क्तयः.योजय("byte-parity regression coverage; the expanded command catalog is now native");
-    पङ्क्तयः.योजय("in the सङ्कलक compiler as well. The");
-    पङ्क्तयः.योजय("standalone सङ्कलक compiler remains a separate, Linux x86-64, fixed-point");
-    पङ्क्तयः.योजय("native path covering the original 174 natives and — since the native catalog");
-    पङ्क्तयः.योजय("increment — the 1,153 expanded commands. The portable module count and");
-    पङ्क्तयः.योजय("the third-party import scan are deliberately reported in full so gaps are");
-    पङ्क्तयः.योजय("visible rather than hidden.");
+    पङ्क्तयः.योजय("The audit counts what is present; it does not turn the toolchain");
+    पङ्क्तयः.योजय("into a self-hosted implementation by assertion. The native toolchain (सङ्कलक),");
+    पङ्क्तयः.योजय("the symbol registry and the command catalog are PEACOCK-source components; the");
+    पङ्क्तयः.योजय("registry carries native PEACOCK JSON serialization with byte-parity regression");
+    पङ्क्तयः.योजय("coverage, and the command catalog is resolved natively in the सङ्कलक compiler");
+    पङ्क्तयः.योजय("(1,327 commands at 0.17.0). The standalone सङ्कलक compiler remains a separate,");
+    पङ्क्तयः.योजय("Linux x86-64, fixed-point native path. The portable module count and the");
+    पङ्क्तयः.योजय("third-party import scan (the two evidence oracles under tools/evidence/) are");
+    पङ्क्तयः.योजय("deliberately reported in full so gaps are visible rather than hidden.");
     पङ्क्तयः.योजय("");
     प्रत्यानय संयोजनम्(पङ्क्तयः, "\n");
 }
@@ -2384,7 +2395,7 @@
     }
     यत्न {
         स्थापय भ्रमः = भ्रमणसङ्ग्रहः();
-        स्थापय सङ्ग्रहः = संग्रहः([], [], ०, [], [], [], [], [], ०, [], [], ०, ०, ०, [], [], [], ०, ०, [], [], [], ०, ०, ०, ०, ०, [], [], [], [], असत्य, [], [], [], [], [], [], असत्य, ०, ०, [], [], ०, [], [], [], [], ०, ०, ०, ०, [], [], [], [], असत्य, ०, ०, ०, [], [], []);
+        स्थापय सङ्ग्रहः = संग्रहः([], [], ०, [], [], [], [], [], ०, [], [], ०, ०, ०, [], ०, [], [], ०, ०, ०, [], [], [], ०, ०, ०, ०, ०, [], [], [], [], असत्य, [], [], [], [], [], [], असत्य, ०, ०, [], [], ०, [], [], [], [], ०, ०, ०, ०, [], [], [], [], असत्य, ०, ०, ०, [], [], []);
         सङ्ग्रहः.पथाः = भ्रमः.पथाः;
         सङ्ग्रहः.आकाराः = भ्रमः.आकाराः;
         स्थापय परिवर्तनीय कुलयोगः = ०;
@@ -2395,6 +2406,8 @@
         सङ्ग्रह_क्षेत्राणि(सङ्ग्रहः, खाता);
         सङ्ग्रह_आयाताः(सङ्ग्रहः);
         स्थापय आदेशफलम् = पार्सफल_निर्माणम्(पाठ्यः("research/commands.json"));
+                सङ्ग्रहः.आदेशकुलम् = जङ्गम_अङ्क(आदेशफलम्.मूलम्, "total_native_count");
+        सङ्ग्रहः.तत्मूलकगणना = जङ्गम_अङ्क(आदेशफलम्.मूलम्, "root_native_count_before_expansion");
         सङ्ग्रह_मूलसूची(सङ्ग्रहः, आदेशफलम्.मूलम्);
         स्थापय प्रतीकफलम् = पार्सफल_निर्माणम्(पाठ्यः("peacock/math/data/symbols.json"));
         सङ्ग्रह_प्रतीकानि(सङ्ग्रहः, प्रतीकफलम्.मूलम्);
@@ -2409,10 +2422,10 @@
         सङ्ग्रहः.परीक्षकपरिणामाः.योजय(बीजजाँचम्("tools/generate_command_catalog.सूत्र", ["--check"]));
         सङ्ग्रहः.परीक्षकपरिणामाः.योजय(बीजजाँचम्("tools/generate_grammar.सूत्र", ["--check"]));
         सङ्ग्रहः.सीमाः = [
-            "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-            "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.",
-            "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
-            "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
+            "The native toolchain (सङ्कलक compiler, मयूर VM, PEACOCK CLI — all PEACOCK source) is the authoritative implementation. The Python reference implementation was retired in slice 22 (4ec7c4c); only tools/evidence/elfrun.py and wipe_patterns.py remain Python, as deliberately retained independent oracles for the wipe/constant-time evidence scans, outside the build, runtime and test-runner path.",
+            "The standalone सङ्कलक compiler resolves the command catalog natively (1,327 commands at 0.17.0), including the expanded अङ्क/तर्क families; the symbol registry (2,185 entries) has a native PEACOCK JSON emitter checked byte-for-byte against its data tables.",
+            "C sources and the checked-in native seed are the bootstrap substrate: the seed (bootstrap/seed.c) and the shared runtime ABI (peacock/native/runtime.c, bootstrap/vm.c) back the VM path. The compiler emits native machine code (ELF64/PE/Mach-O) without any external assembler, linker or language runtime; the seed is isolated to the bootstrap chain and documented in bootstrap/README.md.",
+            "Windows ACL evidence boundary (2026-12-28): the test harness invokes the system icacls utility on Windows-only branches (the kunchika key-file permission checks in run.सूत्र). These branches are unreachable on POSIX — the suite runs green without them — but no native PEACOCK ACL builtin exists; NTFS permission API calls cannot be executed or verified in this POSIX environment, so this boundary is documented rather than claimed as eliminated.",
             "Current-source local fixed-point and native execution verification is Linux x86-64. Linux AArch64 has cross-build/header evidence and historical emulation results from an earlier source, not current-source execution evidence; Windows/macOS and Linux AArch64 execution remain subject to hosted runners or explicit emulation. Cross-builds and header inspection alone are not target-execution evidence."
         ];
         स्थापय मूलम् = वस्तुनिर्माणम्(सङ्ग्रहः);
