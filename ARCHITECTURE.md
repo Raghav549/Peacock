@@ -1,5 +1,18 @@
 # PEACOCK Architecture
 
+> **स्थितिसूचकम् (status notice, 2026-12-28):** sections 2–6 and 7 of this
+> document still describe the retired Python implementation (the
+> `peacock/compiler`, `runtime`, `platforms`, `intelligence`, `frontend`,
+> `vyakarana` modules were deleted in CHANGELOG slice 22). The actual current
+> architecture is native end to end: PEACOCK sources are compiled by the
+> native सङ्कलक (built through the seed→stage bootstrap chain, `bootstrap/
+> Makefile`), run directly as machine code or on the mayura VM
+> (`bootstrap/vm.c`, `peacock/native/runtime.c`), with the standard library in
+> `bootstrap/portable/*.सूत्र` and all first-party tooling in `tools/*.सूत्र`.
+> Sections 7 ("Bootstrap and self-hosting"), 10 ("Testing strategy") and the
+> dependency ledger in `research/foreign-code-ledger.txt` are accurate. A full
+> rewrite of the stale sections is in progress.
+
 The [bootstrap compiler](bootstrap/compiler.सूत्र) lowers computation grants to native calls. The [C stack ABI](bootstrap/bootstrap.h) inherits scope on entry and the [VM](bootstrap/vm.c) stores the same state per guest frame. The [standalone compiler](docs/sankalak.md) has its own runtime.
 
 The [experimental direct compiler](docs/direct.md) rebuilds its PKB image in PEACOCK and emits standalone x86-64 programs for Windows and Linux. The standalone profile covers recursive calls, integer arithmetic, short-circuit conditions, bounded integer lists and text output. The compiler itself runs on the C-backed VM.
