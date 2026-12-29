@@ -63,3 +63,37 @@ independent review.
    present both readings; no "solved Pāṇini" claim.
 6. Kawabata 2026 → superconducting track stays a *citations-only* research
    note with zero hardware claims.
+
+## Śiva-sūtra primary verification (2026-12-28 · branch arena/16783694-peacock)
+
+The Pāṇinian track's pratyāhāra engine had been built from received knowledge
+with no primary-source check in-repo. This pass verified it against the served
+primary text and recorded the one interpretive question it exposed.
+
+**Source.** Kāśikāvṛtti opening — the fourteen Śiva sūtras with Jayāditya's
+own vṛtti — GRETIL e-text, data entry Mari Minamino, from Aryendra Sharma's
+*Kāśikā* edition (Osmania University Sanskrit Academy 1969–1985):
+<https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/1_gram/jvkasixu.htm>
+(fetched 2026-12-28). All fourteen sūtras read against the served vṛtti
+commentary; the section closes `iti pratyāhāraprakaraṇam`. The served sūtra 11
+reads `kha pha dha ḍha tha ca ṭa ta v` where the received text is
+`खफछठथचटतव्`; assessed as a CSX transcription shift (छ/ठ one code-point
+step before ध/ढ), corroborated by the phoneme arrangement (voiced aspirates
+already in sūtra 9 `घढधष्`) and the universal received reading. The
+repository keeps the received form; the variant is recorded in the module
+comment and `research/primary-texts.md`.
+
+**Result.** The module's fourteen-string data matches the primary text.
+`व्याकरण_शिvसूत्राणि()` (new in `bootstrap/portable/व्याकरण.सूत्र`) exposes
+the strings programmatically; `tests/native/शिvसूत्र.सूत्र` pins them plus the
+classic expansions (अच् 9, यण् 4, झश् 10, झल् 24, हल् 33) and three fault
+paths. The वल् expansion was deliberately **not** asserted: mechanically its
+इत् marker reaches sūtra 14's ल् (32 spans) while traditional usage (6.1.66
+`लोपो व्योर्वलि`) is व र ल; the Kāśikā's own gloss on 6.1.66 has not been
+fetched, so the interpretive question stays open and documented. No claim is
+made about which reading Pāṇini's grammar requires.
+
+**Trust.** Primary source (edition-bearing e-text) for the sūtra text; the
+expansions tested are the classic traditional lists, which the served
+Kāśikāvṛtti vṛtti entries corroborate. The वल् decision is recorded as
+unresolved rather than resolved by assumption.
