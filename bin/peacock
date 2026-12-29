@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
-# PEACOCK native CLI entry point. The implementation is the native driver
-# (tools/peacock.सूत्र, built by `make -f bootstrap/Makefile tools` as
-# build/native/peacock); if the binary is absent it is built on first use.
+# Native CLI launcher; build the driver on first use.
+# The implementation is tools/peacock.सूत्र, built as build/native/peacock.
+# Keep legacy translation here; forwarding and backend validation live there.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 BIN="$ROOT/build/native/peacock"
@@ -9,28 +9,34 @@ if [ ! -x "$BIN" ]; then
     mkdir -p "$ROOT/build/native"
     make -C "$ROOT" -f bootstrap/Makefile tools >/dev/null
 fi
-# The compiled runtime reserves --grant/--root in argv for its own host
-# sandbox policy: a driver launched with --grant may not spawn the VM.
-# So for the run-family commands the legacy Python spellings are
-# translated here, before exec, to the driver's --capability/--sandbox-root.
-cmd=""
+# Find global backend flags before the command, skipping their values.
+cmd=
+have_sankalak=false
+have_vm=false
+seen=false
 skip=false
 for a in "$@"; do
     if [ "$skip" = true ]; then skip=false; continue; fi
     case "$a" in
-        --sankalak|--vm) skip=true ;;
+        --sankalak) have_sankalak=true; skip=true ;;
+        --vm) have_vm=true; skip=true ;;
         --*) ;;
-        *) cmd="$a"; break ;;
+        *) cmd=$a; break ;;
     esac
 done
+# The first -- changes seen to forwarded; the final branch then copies
+# every remaining token verbatim, including empty strings and later -- tokens.
+# Translate legacy run options only before the forwarding delimiter.
 case "$cmd" in
 run|train|infer|agent|scene)
     n=$#
     i=0
-    seen=false
+    skip=false
     while [ "$i" -lt "$n" ]; do
         a=$1; shift
-        if [ "$a" = "$cmd" ] && [ "$seen" = false ]; then
+        if [ "$skip" = true ]; then
+            skip=false; set -- "$@" "$a"
+        elif [ "$a" = "$cmd" ] && [ "$seen" = false ]; then
             seen=true; set -- "$@" "$a"
         elif [ "$seen" = true ]; then
             case "$a" in
@@ -38,9 +44,12 @@ run|train|infer|agent|scene)
                 --grant=*) set -- "$@" "--capability" "${a#--grant=}" ;;
                 --root) set -- "$@" "--sandbox-root" ;;
                 --root=*) set -- "$@" "--sandbox-root" "${a#--root=}" ;;
-                --) seen=false; set -- "$@" "$a" ;;
+                --) seen=forwarded; set -- "$@" "$a" ;;
                 *) set -- "$@" "$a" ;;
             esac
+        elif [ "$seen" = false ]; then
+            set -- "$@" "$a"
+            case "$a" in --sankalak|--vm) skip=true ;; esac
         else
             set -- "$@" "$a"
         fi
@@ -48,36 +57,27 @@ run|train|infer|agent|scene)
     done
     ;;
 esac
-# The driver resolves its backends relative to the working directory by
-# default; point them at this checkout's build products (unless the user
-# already passed --sankalak/--vm) so the shim works from any directory.
-have_sankalak=false
-have_vm=false
-for a in "$@"; do
-    case "$a" in
-        --sankalak) have_sankalak=true ;;
-        --vm) have_vm=true ;;
-    esac
-done
+# Explicit backend paths are never replaced by a search result.
+# Default backends are checkout-relative; explicit paths stay with the driver.
 if [ "$have_sankalak" = false ]; then
     set -- --sankalak "$ROOT/build/native/sankalak" "$@"
 fi
+# Forwarded source runs use AOT and need no default VM.
 if [ "$have_vm" = false ]; then
-    set -- --vm "$ROOT/build/native/peacockvm" "$@"
+    case "$cmd:$seen" in
+        run:forwarded|train:forwarded|infer:forwarded|agent:forwarded|scene:forwarded) ;;
+        *) set -- --vm "$ROOT/build/native/peacockvm" "$@" ;;
+    esac
 fi
-# The compiled runtime only enables its loopback server natives when
-# --listen is present in argv (the driver consumes and discards the
-# token); the run-command --serve/--ui-serve backends need it.
-if [ "$cmd" = "run" ]; then
+# Serve backends need the host listen flag, never a child's token.
+if [ "$cmd" = run ]; then
     serving=false
     for a in "$@"; do
-        if [ "$a" = "--" ]; then break; fi
+        if [ "$a" = -- ]; then break; fi
         case "$a" in
             --serve|--ui-serve|--serve=*|--ui-serve=*) serving=true ;;
         esac
     done
-    if [ "$serving" = true ]; then
-        set -- --listen "$@"
-    fi
+    if [ "$serving" = true ]; then set -- --listen "$@"; fi
 fi
 exec "$BIN" "$@"

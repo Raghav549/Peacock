@@ -11,11 +11,10 @@ never painted, filtered or composited by hand.
 
 ## Reproduction recipe
 
-The native `run` backend does not forward program arguments after `--`
-yet (documented limitation), and `चित्र.रक्ष` needs `--output` in the
-program's argv. The recipe actually used for every render below is
-therefore: compile with the seed compiler + portable library, then run
-the resulting native executable with `--output`:
+Native `run` forwards arguments after `--` for `.सूत्र` sources through
+the AOT backend. `चित्र.रक्ष` needs `--output` in the program's argv, so
+the showcase recipe below runs the resulting native executable directly
+with that host option:
 
 ```bash
 build/seed-bin --library bootstrap/library.inc \

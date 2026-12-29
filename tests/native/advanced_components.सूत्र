@@ -1,0 +1,96 @@
+// Native integration tests for the embedded database, cooperative scheduler,
+// and deterministic profiler.  All algorithms execute as PEACOCK source.
+प्रकरण उन्नतघटकपरीक्षा
+उपयोग कोषः
+उपयोग समकालः
+उपयोग परीक्षकः
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+
+    // Embedded key-value CRUD and explicit missing-key behavior.
+    स्थापय कोषमानः = कोष_नव();
+    कोष_स्थापय(कोषमानः, "name", "मयूर");
+    कोष_स्थापय(कोषमानः, "empty", "");
+    कोष_स्थापय(कोषमानः, "unicode", "संस्कृतम्\nद्वितीयपङ्क्तिः");
+    निश्चिनु(कोष_आकार(कोषमानः) == ३, "database size");
+    निश्चिनु(कोष_प्राप्य(कोषमानः, "name") == "मयूर", "database read");
+    निश्चिनु(कोष_प्राप्य_वा(कोषमानः, "missing", "default") == "default", "database default");
+    निश्चिनु(कोष_लोप(कोषमानः, "empty"), "database delete");
+    निश्चिनु(न कोष_अस्ति(कोषमानः, "empty"), "database deleted");
+    निश्चिनु(कोष_आकार(कोषमानः) == २, "database size after delete");
+    निश्चिनु(कोष_क्रमकुञ्जिकाः(कोषमानः)[०] == "name", "database sorted keys");
+
+    // A snapshot rollback restores both records and version.
+    स्थापय लेनदेन = कोष_लेनदेन_आरम्भ(कोषमानः);
+    कोष_स्थापय(कोषमानः, "name", "नूतन");
+    कोष_स्थापय(कोषमानः, "temporary", "value");
+    निश्चिनु(कोष_लेनदेन_सक्रिय(लेनदेन), "transaction active");
+    कोष_लेनदेन_पश्चात्(लेनदेन, कोषमानः);
+    निश्चिनु(कोष_प्राप्य(कोषमानः, "name") == "मयूर", "transaction rollback");
+    निश्चिनु(न कोष_अस्ति(कोषमानः, "temporary"), "transaction rollback delete");
+    निश्चिनु(न कोष_लेनदेन_सक्रिय(लेनदेन), "transaction closed");
+
+    // Commit retains the writes made through the database object.
+    स्थापय लेनदेनद्वितीय = कोष_लेनदेन_आरम्भ(कोषमानः);
+    कोष_स्थापय(कोषमानः, "name", "प्रतिज्ञा");
+    कोष_लेनदेन_प्रतिज्ञा(लेनदेनद्वितीय);
+    निश्चिनु(कोष_प्राप्य(कोषमानः, "name") == "प्रतिज्ञा", "transaction commit");
+
+    // Persistent format round-trips Unicode and empty values without any
+    // delimiter ambiguity.  The test runs in the native test output directory.
+    स्थापय सञ्चिकापथः = "advanced-kv.txt";
+    यदि सञ्चय.अस्ति(सञ्चिकापथः) { सञ्चय.लोपः(सञ्चिकापथः); }
+    कोष_लेखन(कोषमानः, सञ्चिकापथः);
+    स्थापय पठितकोशः = कोष_पठन(सञ्चिकापथः);
+    निश्चिनु(कोष_प्राप्य(पठितकोशः, "name") == "प्रतिज्ञा", "persistent read");
+    निश्चिनु(कोष_प्राप्य(पठितकोशः, "unicode") == "संस्कृतम्\nद्वितीयपङ्क्तिः", "persistent Unicode");
+    निश्चिनु(दैर्घ्य(पठितकोशः.प्रविष्टयः) == २, "persistent record count");
+    कोष_स्थापय(पठितकोशः, "empty", "");
+    कोष_लेखन(पठितकोशः, सञ्चिकापथः);
+    स्थापय पठितकोशद्वितीय = कोष_पठन(सञ्चिकापथः);
+    निश्चिनु(कोष_प्राप्य(पठितकोशद्वितीय, "empty") == "", "persistent empty value");
+    सञ्चय.लोपः(सञ्चिकापथः);
+
+    // Round-robin order and zero-work task completion.
+    स्थापय अनुसूची = समकाल_नव();
+    समकाल_योजय(अनुसूची, १०, २);
+    समकाल_योजय(अनुसूची, २०, १);
+    समकाल_योजय(अनुसूची, ३०, ०);
+    निश्चिनु(समकाल_चरण(अनुसूची) == १०, "schedule first");
+    निश्चिनु(समकाल_चरण(अनुसूची) == २०, "schedule second");
+    निश्चिनु(समकाल_चरण(अनुसूची) == ३०, "schedule zero work");
+    निश्चिनु(समकाल_चरण(अनुसूची) == १०, "schedule fourth");
+    निश्चिनु(समकाल_पूर्ण(अनुसूची), "schedule complete");
+    निश्चिनु(अनुसूची.घडी == ४, "schedule ticks");
+    निश्चिनु(समकाल_चरण(अनुसूची) == ० - १, "schedule idle");
+
+    // Cancellation and bounded draining are explicit, not hidden failures.
+    स्थापय निरस्तसूची = समकाल_नव();
+    समकाल_योजय(निरस्तसूची, १, ३);
+    निश्चिनु(समकाल_निरस्त(निरस्तसूची, १), "cancel task");
+    निश्चिनु(समकाल_पूर्ण(निरस्तसूची), "cancelled complete");
+    निश्चिनु(समकाल_सर्व(निरस्तसूची, ५) == ०, "cancelled drain");
+    स्थापय सीमितसूची = समकाल_नव();
+    समकाल_योजय(सीमितसूची, १, ३);
+    निश्चिनु(समकाल_सर्व(सीमितसूची, १) == ० - १, "bounded timeout");
+    निश्चिनु(समकाल_सर्व(सीमितसूची, ५) == २, "bounded resume");
+
+    // Deterministic profiler events, open-event duration, aggregation, reset.
+    स्थापय मापनः = परीक्षक_नव();
+    स्थापय घटना = परीक्षक_आरम्भ(मापनः, "compile");
+    परीक्षक_चरण(मापनः, ७);
+    परीक्षक_अन्त(मापनः, घटना);
+    निश्चिनु(परीक्षक_अवधि(मापनः, घटना) == ७, "profiler duration");
+    स्थापय खुला = परीक्षक_आरम्भ(मापनः, "compile");
+    परीक्षक_चरण(मापनः, ३);
+    निश्चिनु(परीक्षक_अवधि(मापनः, खुला) == ३, "profiler open duration");
+    परीक्षक_अन्त(मापनः, खुला);
+    स्थापय सारांशः = परीक्षक_सारांश(मापनः, "compile");
+    निश्चिनु(सारांशः[०] == २ तथा सारांशः[१] == १०, "profiler summary");
+    निश्चिनु(दैर्घ्य(परीक्षक_प्रतिवेदन(मापनः)) == २, "profiler report");
+    परीक्षक_रीसेट(मापनः);
+    निश्चिनु(मापनः.घडी == ० तथा दैर्घ्य(मापनः.घटनाः) == ०, "profiler reset");
+
+    मुद्रय("advanced_components: ok");
+}

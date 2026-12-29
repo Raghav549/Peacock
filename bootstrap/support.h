@@ -348,6 +348,76 @@ static int fs_rename_file(const char *oldp, const char *newp) {
 #endif
 #endif
 
+/* Host cwd is a query, not a filesystem capability grant.  Keep the buffer
+ * bounded on Windows and grow it on POSIX when ERANGE is reported. */
+static inline PValue host_current_directory(void) {
+#ifdef _WIN32
+    const DWORD capacity = 32768;
+    wchar_t *wide = p_alloc((size_t)capacity * sizeof(*wide));
+    DWORD length = GetCurrentDirectoryW(capacity, wide);
+    if (!length || length >= capacity) p_fail("PE5002", "cannot determine current working directory");
+    int bytes = WideCharToMultiByte(CP_UTF8, 0, wide, (int)length, NULL, 0, NULL, NULL);
+    if (bytes <= 0) p_fail("PE5002", "cannot encode current working directory");
+    char *utf8 = p_alloc((size_t)bytes + 1);
+    if (!WideCharToMultiByte(CP_UTF8, 0, wide, (int)length, utf8, bytes, NULL, NULL))
+        p_fail("PE5002", "cannot encode current working directory");
+    utf8[bytes] = 0;
+    return p_string(utf8, (size_t)bytes);
+#else
+    size_t capacity = 256;
+    for (;;) {
+        char *buffer = p_alloc(capacity);
+        if (getcwd(buffer, capacity)) return p_cstring(buffer);
+        int error = errno;
+        p_free(buffer);
+        if (error != ERANGE || capacity > 1024 * 1024) p_fail("PE5002", "cannot determine current working directory");
+        capacity *= 2;
+    }
+#endif
+}
+
+/* Host environment lookup is also a query, not a capability grant: scan the
+ * entry environment vector on POSIX and call GetEnvironmentVariableW on
+ * Windows.  A missing variable yields the empty string, never an error; a
+ * value larger than the bounded buffer is treated the same way, matching the
+ * native backend's fixed-window contract. */
+static inline PValue host_environment_value(const char *name) {
+#ifdef _WIN32
+    int wname_units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name, -1, NULL, 0);
+    if (wname_units <= 0) p_fail("PE5002", "cannot encode environment variable name");
+    wchar_t *wname = p_alloc((size_t)wname_units * sizeof(*wname));
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name, -1, wname, wname_units))
+        p_fail("PE5002", "cannot encode environment variable name");
+    DWORD capacity = 1024;
+    for (;;) {
+        wchar_t *wide = p_alloc((size_t)capacity * sizeof(*wide));
+        DWORD length = GetEnvironmentVariableW(wname, wide, capacity);
+        if (!length) return p_cstring("");  /* missing (ENVVAR_NOT_FOUND) or empty value */
+        if (length < capacity) {
+            int bytes = WideCharToMultiByte(CP_UTF8, 0, wide, (int)length, NULL, 0, NULL, NULL);
+            if (bytes <= 0) p_fail("PE5002", "cannot encode environment variable value");
+            char *utf8 = p_alloc((size_t)bytes + 1);
+            if (!WideCharToMultiByte(CP_UTF8, 0, wide, (int)length, utf8, bytes, NULL, NULL))
+                p_fail("PE5002", "cannot encode environment variable value");
+            utf8[bytes] = 0;
+            return p_string(utf8, (size_t)bytes);
+        }
+        if (capacity >= 32768) return p_cstring("");
+        capacity *= 2;
+    }
+#else
+    extern char **environ;
+    size_t name_length = strlen(name);
+    for (char **entry = environ; entry && *entry; ++entry) {
+        const char *item = *entry;
+        if (!strncmp(item, name, name_length) && item[name_length] == '=') {
+            return p_cstring(item + name_length + 1);
+        }
+    }
+    return p_cstring("");
+#endif
+}
+
 /* Grants are inherited on entry and never copied back to the caller. */
 static int compute_scope[P_MAX_CALL_DEPTH+1];
 static inline PValue kernel_native(const char *name, int count, PValue *args) {
@@ -377,6 +447,8 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
             memcmp(cap->data,"गणना",cap->length)) p_fail("PE4002","missing computation permission");
         return p_unit();
     }
+    if (count==0 && !strcmp(name,"process.cwd")) return host_current_directory();
+    if (count==1 && !strcmp(name,"process.env")) return host_environment_value(p_require_string(args[0],"expected string")->data);
     if (count==1 && !strcmp(name,"process.random_bytes")) {
         int64_t n=p_require_int(args[0],"expected integer");
         if (n<0 || n>65536) p_fail("PE4002","random byte count out of range");

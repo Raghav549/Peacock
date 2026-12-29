@@ -11,6 +11,12 @@
     }
 }
 
+कार्य अपेक्षाध्वजा(नाम: अक्षरमाला, मानम्: सत्यता) -> एकक {
+    यदि मानम् { प्रत्यानय; }
+    मुद्रय("FAIL " + नाम);
+    प्रक्रिया.निर्गमनम्(१);
+}
+
 कार्य मुख्य() -> एकक {
     अधिकार सञ्चय;
     स्थापय त = प्रक्रिया.तर्कावली();
@@ -18,6 +24,19 @@
     यदि दैर्घ्य(त) > १ तथा त[१] == "child" {
         मुद्रय("child " + पाठ्यीकरण(दैर्घ्य(त)) + " [" + त.संयोजय("|") + "]");
         प्रक्रिया.निर्गमनम्(४० + दैर्घ्य(त));
+    }
+    यदि दैर्घ्य(त) > २ तथा त[१] == "envchild" {
+        // The spawn primitive starts children with its own environment
+        // vector (empty on POSIX); the working directory is always inherited
+        // through execve/CreateProcessW.  Only context-free invariants here:
+        // the cwd must match the parent's argument and an absent variable
+        // must read as "" on every platform.
+        यदि त[२] != प्रक्रिया.वर्तमाननिर्देशिका() {
+            मुद्रय("child cwd=[" + प्रक्रिया.वर्तमाननिर्देशिका() + "] parent=[" + त[२] + "]");
+            प्रक्रिया.निर्गमनम्(४१);
+        }
+        यदि प्रक्रिया.पर्यावरणमूल्यम्("PEACOCK_DEFINITELY_ABSENT_42") != "" { प्रक्रिया.निर्गमनम्(४२); }
+        प्रक्रिया.निर्गमनम्(४४);
     }
     स्थापय स्वयम् = त[०];
     स्थापय सङ्केतः = प्रक्रिया.धावनम्(स्वयम्, [स्वयम्, "child", "दो शब्दौ", ""]);
@@ -45,5 +64,17 @@
         प्रति ख मध्ये ०..क { तर्काः.योजय("t"); }
         अपेक्षा("sequence", प्रक्रिया.धावनम्(स्वयम्, तर्काः), ४२ + क);
     }
-    मुद्रय("process: ok (26 checks)");
+    // cwd/env queries: the native backend reads the process's own entry
+    // state (envp from the initial stack or the saved macOS argument;
+    // GetEnvironmentVariableW on Windows), never /proc or a host env spawn.
+    स्थापय निर्देशिका = प्रक्रिया.वर्तमाननिर्देशिका();
+    अपेक्षाध्वजा("cwd nonempty", दैर्घ्य(निर्देशिका) > ०);
+    अपेक्षाध्वजा("cwd absolute", निर्देशिका[०] == "/" वा (दैर्घ्य(निर्देशिका) > २ तथा निर्देशिका[१] == ":"));
+    अपेक्षाध्वजा("env missing is empty", प्रक्रिया.पर्यावरणमूल्यम्("PEACOCK_DEFINITELY_ABSENT_42") == "");
+    स्थापय मार्गः = प्रक्रिया.पर्यावरणमूल्यम्("PATH");
+    अपेक्षाध्वजा("env stable across lookups", प्रक्रिया.पर्यावरणमूल्यम्("PATH") == मार्गः);
+    // The spawned child must land in the same directory and read the same
+    // missing-variable contract, whatever environment the spawn passed.
+    अपेक्षा("child cwd and env contract", प्रक्रिया.धावनम्(स्वयम्, [स्वयम्, "envchild", निर्देशिका]), ४४);
+    मुद्रय("process: ok (31 checks)");
 }

@@ -76,10 +76,10 @@ Limitations, stated plainly:
   than silent.
 - Native AOT executables are **not sandboxed**. Capability flags apply to
   the VM/driver path, not to a compiled binary running as your user.
-- Program arguments after `--` are not forwarded by the native `run`
-  backend yet; this is a functionality gap, not a policy bypass (the
-  driver rejects unexpected trailing arguments rather than ignoring
-  them).
+- Native `run` forwards program arguments after `--` only for `.सूत्र`
+  sources through the AOT backend; other artifact types remain unsupported.
+  This is not a policy bypass: forwarded tokens are opaque program argv,
+  and host runtime options must be supplied before the delimiter.
 
 ## Cryptography — experimental, unaudited
 

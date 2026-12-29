@@ -888,7 +888,8 @@
         प्रक्रिया.त्रुटिलेखनम्("usage: run PATH-TO-SANKALAK [OUT-DIR] [TARGET]\n");
         प्रक्रिया.निर्गमनम्(२);
     }
-    स्थापय संकलकः = तर्काः[०];
+    स्थापय प्रारंभनिर्देशिका = वर्तमानीनिर्देशिका(".");
+    स्थापय संकलकः = पूर्णपथः(तर्काः[०], प्रारंभनिर्देशिका);
     स्थापय मूलः = मूलम्();
     स्थापय परिवर्तनीय आउटः = मूलः + "/build/native-tests";
     यदि दैर्घ्य(तर्काः) > १ { आउटः = तर्काः[१]; }
@@ -932,6 +933,11 @@
     चक्रम्(धावनक्षेत्रे((आउटः + "/arguments" + विस्तारः), ["one", "two words", ""], आउटः, "/dev/null", आउटः + "/arguments.out", मूलः, विधा) == ०);
     सञ्चय.पाठ्यलेखन(आउटः + "/arguments.expected", "arg:one\narg:two words\narg:\n");
     तुलनचक्रम्(आउटः + "/arguments.out", आउटः + "/arguments.expected", "arguments.out", "arguments.expected");
+    // A bare leading -- is user argv for existing native tools, not an
+    // implicit host boundary.  The CLI uses a separate private boundary.
+    फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/arguments" + विस्तारः), ["--", "fit-val.txt"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "arg:--\narg:fit-val.txt\n");
 
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/neural_roundtrip.सूत्र", आउटः + "/neural_roundtrip" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/neural_roundtrip" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
@@ -956,6 +962,11 @@
 
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/security.सूत्र", आउटः + "/security" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/security" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    // Advanced native components: transactional database, cooperative
+    // scheduler, deterministic profiler, and persistent format round-trip.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/advanced_components.सूत्र", आउटः + "/advanced_components" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/advanced_components" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
 
     // 3. bitwise, rename, integer, serialization and cryptography
     लोपनम्(आउटः + "/द्वयङ्क-गुप्तम्.दत्त");
@@ -1209,7 +1220,7 @@
     स्थापय प्रक्रियाकार्यक्रमः = "./process" + विस्तारः;
     कोडः = धावनक्षेत्रद्वयम्(प्रक्रियाकार्यक्रमः, [प्रक्रियाकार्यक्रमः], आउटः, "/dev/null", आउटः + "/process.out", आउटः + "/process.err", आउटः, मूलः, विधा);
     स्थापय प्रक्रियापाठः = पङ्क्तिपठन(आउटः + "/process.out");
-    यदि कोडः != ० वा न पङ्क्तिसमः(प्रक्रियापाठः, "process: ok (26 checks)") {
+    यदि कोडः != ० वा न पङ्क्तिसमः(प्रक्रियापाठः, "process: ok (31 checks)") {
         प्रक्रिया.लेखनम्("--- process test failed (exit " + अङ्कपाठः(कोडः) + "); its output follows ---\n");
         प्रक्रिया.लेखनम्(प्रक्रियापाठः);
         प्रक्रिया.लेखनम्(पङ्क्तिपठन(आउटः + "/process.err"));
@@ -1229,7 +1240,9 @@
     //    the model; the checked-in model must reproduce byte-for-byte
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tools/assistant-train.सूत्र", आउटः + "/assistant-train" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, []) == ०);
     स्थापय सूत्रपथाः: सूची<अक्षरमाला> = [];
-    फलम् = चलाओसाङ्गः(साधन("git"), ["ls-files", "-z", "--", "*.सूत्र"], "/dev/null", मूलः);
+    // Include working-tree sources as well as tracked ones: a new native
+    // module must be tested before it is staged or committed.
+    फलम् = चलाओसाङ्गः(साधन("git"), ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.सूत्र"], "/dev/null", मूलः);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
     स्थापय प्रदत्तम् = फलम्[१].विभाजय(पाठ्य.सङ्ख्याक्षर(०));
     प्रति पथः मध्ये प्रदत्तम् {
@@ -1265,6 +1278,55 @@
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tools/peacock.सूत्र", आउटः + "/peacock" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, ["--library", मूलः + "/bootstrap/library.inc", "--library", मूलः + "/bootstrap/grammar.inc"]) == ०);
     प्रक्रिया.लेखनम्("== peacock driver built\n");
     स्थापय चालनपथः = आउटः + "/peacock" + विस्तारः;
+    // The source runner must forward argv after -- through native AOT,
+    // including whitespace and empty arguments, without a shell shim.
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one", "two words", ""], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "arg:one\narg:two words\narg:\n");
+    // Option-like tokens, Unicode, empty strings, and later delimiters are
+    // opaque program argv.  The driver adds only its internal boundary.
+    स्थापय परिवर्तनीय आगामितर्काः: सूची<अक्षरमाला> = ["--sankalak", संकलकः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one", "two words", "", "सञ्चय", "--flag", "-x", "--", "run", "--vm", "--sankalak", "--listen", "--grant= सञ्चय"];
+    स्थापय परिवर्तनीय आगामिफलम्: अक्षरमाला = "arg:one\narg:two words\narg:\narg:सञ्चय\narg:--flag\narg:-x\narg:--\narg:run\narg:--vm\narg:--sankalak\narg:--listen\narg:--grant= सञ्चय\n";
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, आगामितर्काः, आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == आगामिफलम्);
+    आगामितर्काः = ["--sankalak", संकलकः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "--grant", "सञ्चय", "--root", ".", "--", "--listen", "run"];
+    आगामिफलम् = "arg:--grant\narg:सञ्चय\narg:--root\narg:.\narg:--\narg:--listen\narg:run\n";
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, आगामितर्काः, आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == आगामिफलम्);
+    आगामितर्काः = ["--sankalak", संकलकः, "run", मूलः + "/tests/native/arguments.सूत्र", "--"];
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, आगामितर्काः, आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "");
+    // A delimiter in the first forwarded position is data too.
+    आगामितर्काः = ["--sankalak", संकलकः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "--", "", "two words", "सञ्चय", "--"];
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, आगामितर्काः, आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "arg:--\narg:\narg:two words\narg:सञ्चय\narg:--\n");
+    // An explicitly named missing backend is an error, never a fallback.
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--vm", आउटः + "/no-such-vm", "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
+    // A valid explicitly selected VM remains compatible with the AOT path.
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "arg:one\n");
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", आउटः + "/no-such-sankalak", "check", मूलः + "/tests/native/arguments.सूत्र"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", आउटः + "/no-such-sankalak", "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
+    // Embedded module tables are found relative to the selected compiler,
+    // not relative to the caller's working directory.
+    स्थापय उन्नतस्रोतः = मूलः + "/tests/native/advanced_components.सूत्र";
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "check", उन्नतस्रोतः], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "OK " + उन्नतस्रोतः + "\n");
+    स्थापय आगामिनिर्गमः = आउटः + "/cli-advanced-native" + विस्तारः;
+    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "native", उन्नतस्रोतः, "-o", आगामिनिर्गमः], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    फलम् = धावनक्षेत्रसाङ्गः(आगामिनिर्गमः, [], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "advanced_components: ok\n");
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--version"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     प्रक्रिया.लेखनम्("== cli --version rc=" + फलम्[०] + "\n");
     यदि दैर्घ्य(फलम्[१]) > ० { प्रक्रिया.लेखनम्("cliout1: " + पङ्क्तयः(फलम्[१])[०] + "\n"); प्रक्रिया.लेखनम्("cliout<<\n" + फलम्[१] + "\n>>\n"); }
@@ -1478,6 +1540,10 @@
     फलम् = धावनक्षेत्रसाङ्गः(मूलः + "/bin/peacock", ["run", आउटः + "/cli-fmt.सूत्र", "--grant", "सञ्चय"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
     चक्रम्(पङ्क्तिसमावेशः(फलम्[१], "साधारणम्"));
+    // The shim must not rewrite tokens after the forwarding delimiter.
+    फलम् = धावनक्षेत्रसाङ्गः(मूलः + "/bin/peacock", ["run", मूलः + "/tests/native/arguments.सूत्र", "--", "--", "two words", "", "--grant", "सञ्चय", "--", "--listen", "run"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+    चक्रम्(फलम्[१] == "arg:--\narg:two words\narg:\narg:--grant\narg:सञ्चय\narg:--\narg:--listen\narg:run\n");
 
     // run --json envelope (slice 17): steps/calls report 0 natively,
     // the rest of the envelope matches the Python carrier's shape.
