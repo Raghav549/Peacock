@@ -1,4 +1,8 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <math.h>
+#include <time.h>
 #ifndef _WIN32
 #include <errno.h>
 #include <fcntl.h>
@@ -446,6 +450,29 @@ static inline PValue kernel_native(const char *name, int count, PValue *args) {
         if (!compute_scope[p_call_depth] || cap->length!=sizeof("गणना")-1 ||
             memcmp(cap->data,"गणना",cap->length)) p_fail("PE4002","missing computation permission");
         return p_unit();
+    }
+    if (count==0 && !strcmp(name,"process.monotonic_ms")) {
+        /* Monotonic millisecond clock for measurement (वज्रचक्र यन्त्रपरीक्षक).
+         * CLOCK_MONOTONIC on POSIX, GetTickCount64 on Windows; -1 when the
+         * host cannot provide it.  Never used for entropy or security. */
+#ifdef _WIN32
+        return p_int((int64_t)GetTickCount64());
+#else
+        struct timespec ts;
+        if (clock_gettime(CLOCK_MONOTONIC,&ts)!=0) return p_int(-1);
+        return p_int((int64_t)ts.tv_sec*1000 + (int64_t)ts.tv_nsec/1000000);
+#endif
+    }
+    if (count==0 && !strcmp(name,"process.cpu_count")) {
+        /* Online logical processor count; -1 when undeterminable. */
+#ifdef _WIN32
+        SYSTEM_INFO si;
+        GetSystemInfo(&si);
+        return p_int(si.dwNumberOfProcessors ? (int64_t)si.dwNumberOfProcessors : -1);
+#else
+        long n=sysconf(_SC_NPROCESSORS_ONLN);
+        return p_int(n>0 ? (int64_t)n : -1);
+#endif
     }
     if (count==0 && !strcmp(name,"process.cwd")) return host_current_directory();
     if (count==1 && !strcmp(name,"process.env")) return host_environment_value(p_require_string(args[0],"expected string")->data);

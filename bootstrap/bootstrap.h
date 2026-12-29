@@ -6,6 +6,9 @@
 #ifndef PEACOCK_PARSER
 #define PEACOCK_PARSER 0
 #endif
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "host.h"
 
 static PStack operands;

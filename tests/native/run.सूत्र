@@ -1180,6 +1180,42 @@
     // both, and requires identical transcripts.  It needs a C toolchain with
     // a working PATH, which the suite's sandboxed spawn does not provide.
 
+    // 3z. the वज्रचक्र heterogeneous-computing stack: core device/vector
+    //     model with मायास्मृति paging, the वज्रसङ्कलक IR compiler with
+    //     SPIR-V emission, प्रज्ञाशक्ति attention/checkpointed training,
+    //     विश्वरूप ray/4D rendering, रश्मिपथ BVH acceleration, and the
+    //     स्वानुकूलन measured selection engine.  CPU/simulator semantics
+    //     only; physical-GPU performance is not claimed by these tests.
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/वज्रचक्र.सूत्र", आउटः + "/vajrachakra" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/vajrachakra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/वज्रसङ्कलक.सूत्र", आउटः + "/vajrasankalaka" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/vajrasankalaka" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/प्रज्ञाशक्ति.सूत्र", आउटः + "/prajnashakti" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/prajnashakti" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/विश्वरूप.सूत्र", आउटः + "/vishvarupa" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/vishvarupa" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/रश्मिपथ.सूत्र", आउटः + "/rashmipatha" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/rashmipatha" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/स्वानुकूलन.सूत्र", आउटः + "/svanukulana" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/svanukulana" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/सहस्रगति.सूत्र", आउटः + "/sahasragati" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/sahasragati" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/यन्त्रपरीक्षक.सूत्र", आउटः + "/yantraparikshaka" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/yantraparikshaka" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/भौतिकी.सूत्र", आउटः + "/bhautiki" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/bhautiki" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/संरचना.सूत्र", आउटः + "/sanrachana" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/sanrachana" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
     // 4. the signing tool end to end: keygen, sign (the signature is
     //    the stdout), verify, public extraction, tamper refusal,
     //    keygen-overwrite refusal, and the POSIX / Windows key-file
@@ -1665,5 +1701,5 @@
     स्थापय प्रकटनम् = सञ्चय.पाठ्यपठन(आउटः + "/cli-pres/manifest.json");
     चक्रम्(पङ्क्तिसमावेशः(प्रकटनम्, "\"frames\": []"));
     }
-    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, numerical-calculus, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
+    प्रक्रिया.लेखनम्("native registry, neural, binary64/resume, exact-rational, tensor, security, bitwise, integer, serialization, cryptography, prosody, astronomy, mantra-symbolic, manuscript-collation, inference, orbital-mechanics, statistics, number-theory, exact-algebra, geometry, numerical-calculus, builtin-parity, memory-wipe, differential, signing-tool, artifact, digest-parity, process, assistant, vajrachakra-heterogeneous, native CLI, and protected-source driver regressions: ok (" + लक्ष्यम् + ")\n");
 }
