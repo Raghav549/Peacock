@@ -1,6 +1,6 @@
 {
   "about": "Historical mathematical algorithms implemented in bootstrap/portable/प्राचीनगणितम्.सूत्र. The counts in the documentation come from this file and are checked by tests/unit/test_algorithm_registry.py.",
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "evidence": "Secondary literature was read as abstracts, first pages or search excerpts on the date above. No manuscript was consulted. Loci marked 'not checked' could not be confirmed.",
   "classes": {
     "vedic": "Vedic auxiliary literature",
@@ -759,6 +759,16 @@
       "rule": "१.१३: \"तासां त्रिकचतुस्कयोर्द्वादशिकपञ्चिकयोः पनिकाष्टिकयोः सप्तिकचतुर्विंशिकयोर्द्वादशिकपञ्चत्रिंशिकयोः पञ्चदशिकषट्त्रिंशिकयोरित्येतासूपलब्धिः\" — षड् द्वयोः पादयोः pairs with their diagonals (Pythagorean triples): 3-4-5, 5-12-13, 8-15-17, 7-24-25, 12-35-37, 15-36-39. Each is verified natively by exact integer arithmetic (a² + b² = c²) in tests/native/अङ्कशास्त्रम्.सूत्र.",
       "source_url": "https://sa.m.wikisource.org/wiki/बौधायनशुल्बसूत्रम् (primary; section 1.13 fetched 2026-12-28); secondary witness: https://eternalraga.com/en/scriptures/vedangas/baudhayana-sulbasutra (accessed 2026-12-28, Devanagari verbatim as on Wikisource)",
       "note": "Primary-source observation: the 15-36-39 entry is a NON-primitive triple (3 × (5-12-13)). The BSS list is illustrative of the diagonal rule (1.12), not a strict primitive-only list; PEACOCK's generator produces primitive triples by formula a=m²−n², b=2mn, c=m²+n² (m>n, coprime, opposite parity), and the attested list is verified against it element-wise by exact arithmetic rather than by demanding the list be primitive-only. The first three attested triples are already covered by the pre-existing generator tests; 7-24-25, 12-35-37 and the non-primitive 15-36-39 are newly pinned here. Negative paths (3-4-6, 1-1-1, 15-36-38, 2-3-8) assert a²+b² ≠ c². The wikisource mobile host served sections 1–8 on 2026-12-28; later re-fetch attempts failed (host error), so the 1.13 text was cross-checked against the eternalraga mirror, which preserves the Wikisource Devanagari verbatim."
+    },
+    {
+      "id": "GAN-040",
+      "name": "सन्धि-परिषेकः (Sandhi verification, primary Aṣṭādhyāyī)",
+      "source": "Aṣṭādhyāyī 6.1.77, 6.1.87, 6.1.88, 6.1.101 (संस्कृतम्, primary)",
+      "class": "attested",
+      "implementation": "bootstrap/portable/व्याकरण.सूत्र::सन्dhiनिर्णयः, व्याकरण_संधि, व्याकरण_संधिसूत्र; sandhi-kośa table in bootstrap/grammar.inc; verification tests/native/संधि.सूत्र",
+      "rule": "Sandhi rules cited by the engine (6.1.77 इको यणचि, 6.1.87 आद्गुणः, 6.1.88 वृद्धिरेचि, 6.1.101 अकः सवर्णे दीर्घः) are verified against the served primary Aṣṭādhyāyī corpus peacock/vyakarana/data/ashtadhyayi.json (3983 sūtras). Each test pair asserts the sandhi result, the cited sūtra number, and the served primary text via vyakarana_सूत्र(). 13 pairs tested; ki+ya hal-sandhi-before-consonant is a documented coverage boundary (engine raises सन्dhiः अनुपलब्धः).",
+      "source_url": "peacock/vyakarana/data/ashtadhyayi.json (served primary corpus, 3983 sūtras)",
+      "notes": "Primary-text verification: all cited sūtra texts confirmed matching the served corpus before test construction. Sandhi engine reads the 1326-entry सन्dhiकोशः table from grammar.inc (offset ~515180). Test requires both library.inc and grammar.inc."
     }
   ]
 }

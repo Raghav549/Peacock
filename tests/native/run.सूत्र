@@ -1269,6 +1269,13 @@
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/शिवसूत्र.सूत्र", आउटः + "/shivasutra" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/shivasutra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
 
+    // sandhi verification — requires both library.inc (core) and grammar.inc
+    // (sandhi-kośa table lives there). Cited sutras verified against the served
+    // primary Aṣṭādhyāyī corpus (ashtadhyayi.json, 3983 sutras).
+    स्थापय व्याकरणतर्काः: सूची<अक्षरमाला> = ["--library", मूलः + "/bootstrap/library.inc", "--library", मूलः + "/bootstrap/grammar.inc"];
+    चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/संधि.सूत्र", आउटः + "/sandhi" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, व्याकरणतर्काः) == ०);
+    चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/sandhi" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
+
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/numeral-literals.सूत्र", आउटः + "/numeral-literals" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);
     चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/numeral-literals" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);
 
