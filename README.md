@@ -255,10 +255,10 @@ foreign-code guard green. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Known limitations
 
-- Program arguments after `--` are not forwarded by the native `run`
-  backend yet; programs that need flags (e.g. `--output`) should be run
-  as native executables or through the VM path. Documented in
-  [`docs/showcase.md`](docs/showcase.md).
+- Native `run` forwards program arguments after `--` for `.सूत्र` sources
+  through the AOT backend. Other artifact types remain unsupported;
+  programs that need host runtime flags (e.g. `--output`) should still be
+  run as native executables. See [`docs/showcase.md`](docs/showcase.md).
 - The native profiles accept a subset of the reference language
   (explicit differences in [`docs/sankalak.md`](docs/sankalak.md));
   rejecting a construct in a subset profile does not change the language.

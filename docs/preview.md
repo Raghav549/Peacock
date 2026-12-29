@@ -113,8 +113,8 @@ have passed, and check `SHA256SUMS` before extracting. Archives are
 
 ## Known limitations
 
-- Program arguments after `--` are not forwarded by the native `run`
-  backend (explicit rejection, not silent loss).
+- Native `run` forwards arguments after `--` for `.सूत्र` sources through
+  the AOT backend; other artifact types remain unsupported.
 - macOS native-execution evidence pending (see table above).
 - VM/native profile subset boundaries are documented in
   [`sankalak.md`](sankalak.md); commands not yet ported fail explicitly.

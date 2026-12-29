@@ -106,7 +106,15 @@
     स्थापय प्रत्ययाः: सूची<अक्षरमाला> = [];
     यदि दैर्घ्य(स्पष्टः) > ० {
         यदि सञ्चय.अस्ति(स्पष्टः) { प्रत्यानय स्पष्टः; }
-        यदि सञ्चय.अस्ति(स्पष्टः + ".exe") { प्रत्यानय स्पष्टः + ".exe"; }
+        // Windows may supply the executable suffix implicitly, but POSIX
+        // must never turn a missing explicit path into a sibling .exe.
+        स्थापय लक्ष्यः = यन्त्र.लक्ष्यम्();
+        यदि (लक्ष्यः == २ वा लक्ष्यः == ३) तथा सञ्चय.अस्ति(स्पष्टः + ".exe") {
+            प्रत्यानय स्पष्टः + ".exe";
+        }
+        // An explicit backend is a path, not a request to silently use a
+        // different installation found later in the search list.
+        प्रत्यानय "";
     }
     प्रति निर्द मध्ये ["build/native/", "native/", "./", "/usr/local/bin/", "/usr/bin/", "/bin/", "/opt/homebrew/bin/"] {
         प्रत्ययाः.योजय(निर्द);
@@ -120,6 +128,144 @@
         सूचकः += १;
     }
     प्रत्यानय फलम्;
+}
+
+// Return the directory preceding a path marker.  This lets the native CLI
+// find its embedded standard library when it is invoked from another working
+// directory, without relying on a shell wrapper or an environment variable.
+कार्य पथ_उपसर्ग_निष्कासनम्(पथः: अक्षरमाला, चिन्हः: अक्षरमाला) -> अक्षरमाला {
+    स्थापय परिवर्तनीय स्थानम् = -१;
+    स्थापय परिवर्तनीय क = ०;
+    यावत् क + दैर्घ्य(चिन्हः) <= दैर्घ्य(पथः) {
+        यदि उपपाठः(पथः, क, क + दैर्घ्य(चिन्हः)) == चिन्हः { स्थानम् = क; }
+        क += १;
+    }
+    यदि स्थानम् < ० { प्रत्यानय ""; }
+    प्रत्यानय उपपाठः(पथः, ०, स्थानम्) + "/";
+}
+
+// The compiler needs the same embedded module tables as the driver.  Keep
+// these as arguments rather than baking a checkout path into an executable.
+कार्य संकलक_पुस्तकालयतर्काः(संकलकः: अक्षरमाला) -> सूची<अक्षरमाला> {
+    अधिकार सञ्चय;
+    स्थापय मूलानि: सूची<अक्षरमाला> = [];
+    स्थापय परिवर्तनीय व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/build/native/");
+    यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
+    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/bin/");
+    यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
+    // Prefer the checkout containing the selected compiler.  The working
+    // directory is only a fallback for a relative compiler invocation.
+    मूलानि.योजय("");
+    मूलानि.योजय("./");
+    प्रति मूल मध्ये मूलानि {
+        स्थापय परिवर्तनीय उपसर्गः = मूल;
+        यदि दैर्घ्य(उपसर्गः) == ० { उपसर्गः = ""; }
+        अन्यथा यदि उपसर्गः[दैर्घ्य(उपसर्गः) - १] != "/" { उपसर्गः += "/"; }
+        स्थापय पुस्तकालयः = उपसर्गः + "bootstrap/library.inc";
+        स्थापय व्याकरणम् = उपसर्गः + "bootstrap/grammar.inc";
+        यदि सञ्चय.अस्ति(पुस्तकालयः) वा सञ्चय.अस्ति(व्याकरणम्) {
+            स्थापय फ: सूची<अक्षरमाला> = [];
+            यदि सञ्चय.अस्ति(पुस्तकालयः) {
+                फ.योजय("--library"); फ.योजय(पुस्तकालयः);
+            }
+            यदि सञ्चय.अस्ति(व्याकरणम्) {
+                फ.योजय("--library"); फ.योजय(व्याकरणम्);
+            }
+            प्रत्यानय फ;
+        }
+    }
+    प्रत्यानय [];
+}
+
+// Resolve a sibling sankalak when --vm names the normal native backend.
+// This preserves the old shim's ability to work from any directory while
+// keeping all option translation in native PEACOCK code.
+कार्य संकलक_सम्बन्धी(यन्त्रम्: अक्षरमाला) -> अक्षरमाला {
+    प्रति प्रत्ययाः मध्ये ["peacockvm.exe", "peacockvm"] {
+        यदि अन्त्यपरीक्षा(यन्त्रम्, प्रत्ययाः) {
+            स्थापय आधारः = उपपाठः(यन्त्रम्, ०, दैर्घ्य(यन्त्रम्) - दैर्घ्य(प्रत्ययाः));
+            यदि प्रत्ययाः == "peacockvm.exe" { प्रत्यानय आधारः + "sankalak.exe"; }
+            प्रत्यानय आधारः + "sankalak";
+        }
+    }
+    प्रत्यानय "";
+}
+
+// Complete compiler command, including the embedded modules used by the
+// repository's portable library.  Local project imports remain beside the
+// source as before.
+कार्य संकलक_आदेशम्(संकलकः: अक्षरमाला, सञ्चिका: अक्षरमाला, निर्गमः: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय फ = संकलक_पुस्तकालयतर्काः(संकलकः);
+    फ.योजय(सञ्चिका); फ.योजय("-o"); फ.योजय(निर्गमः);
+    प्रत्यानय फ;
+}
+
+// Check-only invocation has no output path, but uses the same embedded
+// module tables as an AOT build.
+कार्य संकलक_परीक्षा_आदेशम्(संकलकः: अक्षरमाला, सञ्चिका: अक्षरमाला) -> सूची<अक्षरमाला> {
+    स्थापय फ: सूची<अक्षरमाला> = ["--check"];
+    स्थापय पुस्तकालयतर्काः = संकलक_पुस्तकालयतर्काः(संकलकः);
+    प्रति तर्क मध्ये पुस्तकालयतर्काः { फ.योजय(तर्क); }
+    फ.योजय(सञ्चिका);
+    प्रत्यानय फ;
+}
+
+// Execute a source program with its own argv through the verified native AOT
+// backend.  The VM backend remains the default for ordinary runs; this path
+// is needed only when the user supplies arguments after --.
+कार्य अॉट_धावनम्(सञ्चिका: अक्षरमाला, यन्त्रम्: अक्षरमाला, संकलकस्पष्टः: अक्षरमाला, कार्यक्रमतर्काः: सूची<अक्षरमाला>) -> पूर्णाङ्क {
+    अधिकार सञ्चय;
+    // Forwarding uses AOT rather than the VM, but an explicitly named VM is
+    // still a backend selection: never ignore a missing path and fall back.
+    यदि दैर्घ्य(यन्त्रम्) > ० {
+        स्थापय चयनितयन्त्रम् = साधनखोजः("peacockvm", यन्त्रम्);
+        यदि दैर्घ्य(चयनितयन्त्रम्) == ० {
+            साधनाभावः("peacockvm", "vm", यन्त्रम्);
+            प्रत्यानय २;
+        }
+    }
+    स्थापय परिवर्तनीय संकलकः = "";
+    यदि दैर्घ्य(संकलकस्पष्टः) > ० {
+        संकलकः = साधनखोजः("sankalak", संकलकस्पष्टः);
+    } अन्यथा {
+        संकलकः = संकलक_सम्बन्धी(यन्त्रम्);
+        यदि दैर्घ्य(संकलकः) == ० { संकलकः = साधनखोजः("sankalak", ""); }
+    }
+    यदि दैर्घ्य(संकलकः) == ० {
+        साधनाभावः("sankalak", "sankalak", संकलकस्पष्टः);
+        प्रत्यानय २;
+    }
+    यदि न सञ्चय.अस्ति(संकलकः) {
+        साधनाभावः("sankalak", "sankalak", संकलकस्पष्टः);
+        प्रत्यानय २;
+    }
+    स्थापय यादृच्छिकाः = प्रक्रिया.यादृच्छिकाष्टकाः(८);
+    स्थापय अस्थायी = ".pkcli-aot-" + गूढलेख_षोडशपाठः(यादृच्छिकाः);
+    स्थापय निर्माणः = चलाओसङ्गः(संकलकः, संकलक_आदेशम्(संकलकः, सञ्चिका, अस्थायी));
+    यदि दैर्घ्य(निर्माणः[१]) > ० { प्रक्रिया.लेखनम्(निर्माणः[१]); }
+    स्थापय निर्मितकोडः = अङ्कमूल्यम्(निर्माणः[०]);
+    यदि निर्मितकोडः == -१ {
+        यत्न { सञ्चय.लोपः(अस्थायी); } गृह्ण (द) { }
+        त्रुटिः("sankalak build timed out");
+        प्रत्यानय ३;
+    }
+    यदि निर्मितकोडः != ० {
+        यत्न { सञ्चय.लोपः(अस्थायी); } गृह्ण (द) { }
+        प्रत्यानय १;
+    }
+    स्थापय परिवर्तनीय कोडः = ३;
+    यत्न {
+        // Add a private two-token boundary.  The leading delimiter stops
+        // host-policy parsing; the runtime removes both private tokens from
+        // process.args, leaving every user token (including a leading --) exact.
+        स्थापय शिशुतर्काः: सूची<अक्षरमाला> = ["--", "--peacock-forwarded-argv"];
+        प्रति तर्क मध्ये कार्यक्रमतर्काः { शिशुतर्काः.योजय(तर्क); }
+        कोडः = प्रक्रिया.धावनम्(अस्थायी, शिशुतर्काः);
+    } गृह्ण (द) {
+        त्रुटिः("cannot execute native program '" + सञ्चिका + "': " + द);
+    }
+    यत्न { सञ्चय.लोपः(अस्थायी); } गृह्ण (द) { }
+    प्रत्यानय कोडः;
 }
 
 // Spawn with redirected stdin/stdout files; the exit code, or -1 after
@@ -214,7 +360,7 @@
         "Run options: --capability सञ्चय,गणना,दृश्य,सञ्जाल  --sandbox-root DIR  --max-steps N",
         "  (the runtime reserves --grant/--root in argv for its own host policy;",
         "   the CLI therefore spells the child program's flags --capability/--sandbox-root)",
-        "Program arguments after -- are not supported by the native run backend yet."
+        "Program arguments after -- are supported for .सूत्र sources through the native AOT backend."
     ];
     प्रति पङ्क्तिः मध्ये पङ्क्तयः {
         यदि त्रुटौ { प्रक्रिया.त्रुटिलेखनम्(पङ्क्तिः + "\n"); }
@@ -302,7 +448,7 @@
     यदि सञ्चय.प्रकारः(सञ्चिका) == ० { त्रुटिः("cannot read '" + सञ्चिका + "'"); प्रत्यानय २; }
     स्थापय संकलकः = साधनखोजः("sankalak", स्पष्टः);
     यदि दैर्घ्य(संकलकः) == ० { साधनाभावः("sankalak", "sankalak", स्पष्टः); प्रत्यानय २; }
-    स्थापय सङ्गः = चलाओसङ्गः(संकलकः, ["--check", सञ्चिका]);
+    स्थापय सङ्गः = चलाओसङ्गः(संकलकः, संकलक_परीक्षा_आदेशम्(संकलकः, सञ्चिका));
     स्थापय कोडः = अङ्कमूल्यम्(सङ्गः[०]);
     यदि कोडः == ० {
         यदि न शान्तम् { प्रक्रिया.लेखनम्("OK " + सञ्चिका + "\n"); }
@@ -4078,18 +4224,18 @@
     प्रत्यानय सत्य;
 }
 
-कार्य आदेशधावनम्(तर्काः: सूची<अक्षरमाला>, स्पष्टः: अक्षरमाला) -> पूर्णाङ्क {
+कार्य आदेशधावनम्(तर्काः: सूची<अक्षरमाला>, स्पष्टः: अक्षरमाला, संकलकस्पष्टः: अक्षरमाला) -> पूर्णाङ्क {
     अधिकार सञ्चय;
-    स्थापय कोडः = आदेशधावनमूलम्(तर्काः, स्पष्टः);
+    स्थापय कोडः = आदेशधावनमूलम्(तर्काः, स्पष्टः, संकलकस्पष्टः);
     यत्न { सञ्चय.लोपः(".pkcli-बीज.pkb"); } गृह्ण (द) { स्थापय नगण्यः = ०; }
     प्रत्यानय कोडः;
 }
 
-कार्य आदेशधावनमूलम्(तर्काः: सूची<अक्षरमाला>, स्पष्टः: अक्षरमाला) -> पूर्णाङ्क {
+कार्य आदेशधावनमूलम्(तर्काः: सूची<अक्षरमाला>, स्पष्टः: अक्षरमाला, संकलकस्पष्टः: अक्षरमाला) -> पूर्णाङ्क {
     अधिकार सञ्चय;
-    // Split program arguments at the first "--" (the mayura VM cannot
-    // receive them yet; rejected after validation, together with the
-    // backend presentation/LLM flags below).
+    // Split program arguments at the first "--".  Source programs use the
+    // native AOT backend for forwarded argv; the mayura VM path remains for
+    // ordinary runs without program arguments.
     स्थापय परिवर्तनीय विभाजकः = -१;
     स्थापय परिवर्तनीय सूचकः = ०;
     यावत् सूचकः < दैर्घ्य(तर्काः) {
@@ -4131,7 +4277,8 @@
     सूचकः = ०;
     यावत् सूचकः < अन्तः {
         स्थापय वर्तमानम् = तर्काः[सूचकः];
-        यदि वर्तमानम् == "--capability" {
+        यदि वर्तमानम् == "--listen" { }
+        अन्यथा यदि वर्तमानम् == "--capability" {
             यदि सूचकः + १ < अन्तः { अनुदानानि.योजय(तर्काः[सूचकः + १]); सूचकः += १; }
             अन्यथा { दोषः = "--capability requires a value"; }
         } अन्यथा यदि वर्तमानम् == "--sandbox-root" {
@@ -4237,9 +4384,21 @@
     }
     स्थापय अनुदानदोषः_ = अनुदानदोषः(अनुदानानि);
     यदि दैर्घ्य(अनुदानदोषः_) > ० { त्रुटिः(अनुदानदोषः_); प्रत्यानय २; }
-    यदि अन्तः + १ < दैर्घ्य(तर्काः) {
-        त्रुटिः("program arguments after -- are not supported by the native run backend yet");
-        प्रत्यानय २;
+    यदि विभाजकः != -१ {
+        यदि दैर्घ्य(सञ्चिका) == ० { त्रुटिः("run requires a .सूत्र, .pkb or .बीज file"); प्रत्यानय २; }
+        यदि न अन्त्यपरीक्षा(सञ्चिका, ".सूत्र") {
+            त्रुटिः("program arguments after -- currently require a .सूत्र source file");
+            प्रत्यानय २;
+        }
+        यदि सञ्चय.प्रकारः(सञ्चिका) == ० {
+            त्रुटिः("cannot read '" + सञ्चिका + "': [Errno 2] No such file or directory: '" + सञ्चिका + "'");
+            प्रत्यानय २;
+        }
+        यदि सञ्चय.प्रकारः(सञ्चिका) == २ {
+            त्रुटिः("cannot read '" + सञ्चिका + "': [Errno 21] Is a directory: '" + सञ्चिका + "'");
+            प्रत्यानय २;
+        }
+        प्रत्यानय अॉट_धावनम्(सञ्चिका, स्पष्टः, संकलकस्पष्टः, शेषतर्काः(तर्काः, विभाजकः + १));
     }
     यदि दैर्घ्य(सञ्चिका) == ० { त्रुटिः("run requires a .सूत्र, .pkb or .बीज file"); प्रत्यानय २; }
     मूलसञ्चिका = सञ्चिका;
@@ -5150,28 +5309,12 @@
     प्रत्यानय परिणामः;
 }
 
-// A native tool cannot read the process environment through a
-// library call; /proc/self/environ carries this process's own
-// environment (NUL-separated NAME=value entries), like the bench
-// slice's /proc reads.  Missing variable yields "".
+// The process's own environment via the host process.env builtin, which
+// walks the entry envp vector on POSIX and calls GetEnvironmentVariableW on
+// Windows.  A missing variable yields "", like the previous /proc-based
+// slice, without needing the storage permission or /proc at all.
 कार्य निर्माण_पर्यावरणमूल्यम्(नाम: अक्षरमाला) -> अक्षरमाला {
-    अधिकार सञ्चय;
-    स्थापय परिवर्तनीय फलम् = "";
-    यत्न {
-        स्थापय बाइटाः = सञ्चय.अष्टकपठन("/proc/self/environ");
-        स्थापय पाठः = गूढलेख_अष्टकपाठः(बाइटाः);
-        स्थापय विभाजकम् = पाठ्य.सङ्ख्याक्षर(०);
-        स्थापय खण्डाः = विभाजनम्(पाठः, विभाजकम्);
-        स्थापय परिवर्तनीय स = ०;
-        यावत् स < दैर्घ्य(खण्डाः) {
-            स्थापय खण्डः = खण्डाः[स];
-            यदि दैर्घ्य(खण्डः) >= दैर्घ्य(नाम) + १ तथा उपपाठः(खण्डः, ०, दैर्घ्य(नाम) + १) == नाम + "=" {
-                फलम् = उपपाठः(खण्डः, दैर्घ्य(नाम) + १, दैर्घ्य(खण्डः));
-            }
-            स += १;
-        }
-    } गृह्ण (द) { फलम् = ""; }
-    प्रत्यानय फलम्;
+    प्रत्यानय प्रक्रिया.पर्यावरणमूल्यम्(नाम);
 }
 
 संघटन निर्माण_संकलनफलम् {
@@ -5420,7 +5563,7 @@
     यदि सञ्चय.प्रकारः(सञ्चिका) == ० { त्रुटिः("cannot read '" + सञ्चिका + "'"); प्रत्यानय २; }
     स्थापय संकलकः = साधनखोजः("sankalak", स्पष्टः);
     यदि दैर्घ्य(संकलकः) == ० { साधनाभावः("sankalak", "sankalak", स्पष्टः); प्रत्यानय २; }
-    स्थापय सङ्गः = चलाओसङ्गः(संकलकः, [सञ्चिका, "-o", निर्गमः]);
+    स्थापय सङ्गः = चलाओसङ्गः(संकलकः, संकलक_आदेशम्(संकलकः, सञ्चिका, निर्गमः));
     स्थापय कोडः = अङ्कमूल्यम्(सङ्गः[०]);
     यदि दैर्घ्य(सङ्गः[१]) > ० { प्रक्रिया.लेखनम्(सङ्गः[१]); }
     यदि कोडः == -१ { त्रुटिः("sankalak build timed out"); प्रत्यानय ३; }
@@ -20759,21 +20902,16 @@
 
 कार्य मुख्य() -> एकक {
     स्थापय परिवर्तनीय तर्काः = प्रक्रिया.तर्कावली();
-    // The AOT runtime honours --listen (enabling the loopback server
-    // natives) but leaves the token in argv; bin/peacock injects it
-    // for --serve/--ui-serve runs.  Consume and discard it here.
-    स्थापय परिवर्तनीय शुद्धतर्काः: सूची<अक्षरमाला> = [];
-    प्रति तर्कः मध्ये तर्काः {
-        यदि तर्कः != "--listen" { शुद्धतर्काः.योजय(तर्कः); }
-    }
-    तर्काः = शुद्धतर्काः;
+    // Host-only options are consumed only before the command.  In particular,
+    // a --listen token after the run delimiter belongs to the child program.
     स्थापय परिवर्तनीय संकलकस्पष्टः = "";
     स्थापय परिवर्तनीय यन्त्रस्पष्टः = "";
     स्थापय परिवर्तनीय सूचकः = ०;
     स्थापय परिवर्तनीय समाप्तम् = असत्य;
     यावत् सूचकः < दैर्घ्य(तर्काः) तथा न समाप्तम् {
         स्थापय वर्तमानम् = तर्काः[सूचकः];
-        यदि वर्तमानम् == "--sankalak" {
+        यदि वर्तमानम् == "--listen" { सूचकः += १; }
+        अन्यथा यदि वर्तमानम् == "--sankalak" {
             यदि सूचकः + १ < दैर्घ्य(तर्काः) { संकलकस्पष्टः = तर्काः[सूचकः + १]; सूचकः += २; }
             अन्यथा { त्रुटिः("--sankalak requires a PATH value"); प्रक्रिया.निर्गमनम्(२); }
         } अन्यथा यदि वर्तमानम् == "--vm" {
@@ -20792,7 +20930,7 @@
     } अन्यथा यदि शेषाः[०] == "check" {
         कोडः = आदेशपरीक्षा(शेषतर्काः(शेषाः, १), संकलकस्पष्टः);
     } अन्यथा यदि शेषाः[०] == "run" {
-        कोडः = आदेशधावनम्(शेषतर्काः(शेषाः, १), यन्त्रस्पष्टः);
+        कोडः = आदेशधावनम्(शेषतर्काः(शेषाः, १), यन्त्रस्पष्टः, संकलकस्पष्टः);
     } अन्यथा यदि शेषाः[०] == "build" {
         कोडः = आदेशनिर्माणम्(शेषतर्काः(शेषाः, १), यन्त्रस्पष्टः);
     } अन्यथा यदि शेषाः[०] == "native" {

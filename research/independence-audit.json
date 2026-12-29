@@ -3,27 +3,27 @@
   "areas": {
     "c_and_h_sources": {
       "files": 14,
-      "lines": 8375
+      "lines": 8469
     },
     "peacock_sources_examples": {
       "files": 37,
       "lines": 1236
     },
     "peacock_sources_portable": {
-      "files": 40,
-      "lines": 17120
+      "files": 43,
+      "lines": 17738
     },
     "peacock_sources_sankalak": {
       "files": 23,
-      "lines": 13132
+      "lines": 13529
     },
     "peacock_sources_selfhost": {
       "files": 18,
       "lines": 6006
     },
     "peacock_sources_total": {
-      "files": 209,
-      "lines": 89863
+      "files": 218,
+      "lines": 92006
     },
     "peacock_sources_website": {
       "files": 2,
@@ -42,7 +42,7 @@
       "lines": 648
     }
   },
-  "bytes_total": 39706757,
+  "bytes_total": 40328957,
   "core_artifacts": {
     "c_compiler_needed_for_c_vm_and_c_tests": true,
     "pyproject_build_requires": [],
@@ -50,19 +50,19 @@
     "sankalak_native_seed_bytes": 133389,
     "sankalak_native_seed_present": true,
     "sankalak_source_files": 23,
-    "sankalak_source_lines": 13132
+    "sankalak_source_lines": 13529
   },
   "documented_boundaries": [
-    "The Python reference toolchain (compiler, type checker, VM, standard library, tests) is the authoritative implementation for the expanded command catalog and symbol registry.",
-    "The standalone सङ्कलक compiler resolves the original 174 catalogued natives through their PEACOCK library implementations and now implements the 1,153 expanded अङ्क/तर्क commands natively (index passed as a compile-time constant to a PEACOCK runtime function); the 2,185-entry symbol registry remains the Python reference artifact, with native PEACOCK JSON emission checked byte-for-byte against it.",
-    "C sources and the checked-in native seed remain part of the bootstrap path; rebuilding the C VM or running C-gated tests needs a C compiler, and X11/OpenCL/PowerShell tests are hardware/tool gated.",
-    "assistant/neural.py imports torch as an optional assistant dependency; the core pyproject runtime dependency list is empty.",
+    "The native toolchain (सङ्कलक compiler, मयूर VM, PEACOCK CLI — all PEACOCK source) is the authoritative implementation. The Python reference implementation was retired in slice 22 (4ec7c4c); only tools/evidence/elfrun.py and wipe_patterns.py remain Python, as deliberately retained independent oracles for the wipe/constant-time evidence scans, outside the build, runtime and test-runner path.",
+    "The standalone सङ्कलक compiler resolves the command catalog natively (1,327 commands at 0.17.0), including the expanded अङ्क/तर्क families; the symbol registry (2,185 entries) has a native PEACOCK JSON emitter checked byte-for-byte against its data tables.",
+    "C sources and the checked-in native seed are the bootstrap substrate: the seed (bootstrap/seed.c) and the shared runtime ABI (peacock/native/runtime.c, bootstrap/vm.c) back the VM path. The compiler emits native machine code (ELF64/PE/Mach-O) without any external assembler, linker or language runtime; the seed is isolated to the bootstrap chain and documented in bootstrap/README.md.",
+    "Windows ACL evidence boundary (2026-12-28): the test harness invokes the system icacls utility on Windows-only branches (the kunchika key-file permission checks in run.सूत्र). These branches are unreachable on POSIX — the suite runs green without them — but no native PEACOCK ACL builtin exists; NTFS permission API calls cannot be executed or verified in this POSIX environment, so this boundary is documented rather than claimed as eliminated.",
     "Current-source local fixed-point and native execution verification is Linux x86-64. Linux AArch64 has cross-build/header evidence and historical emulation results from an earlier source, not current-source execution evidence; Windows/macOS and Linux AArch64 execution remain subject to hosted runners or explicit emulation. Cross-builds and header inspection alone are not target-execution evidence."
   ],
   "extensions": {
     "(none)": {
-      "bytes": 53789,
-      "files": 9
+      "bytes": 48653,
+      "files": 8
     },
     ".beej": {
       "bytes": 2790,
@@ -73,7 +73,7 @@
       "files": 1
     },
     ".c/.h": {
-      "bytes": 178742,
+      "bytes": 182801,
       "files": 14
     },
     ".cmd": {
@@ -93,7 +93,7 @@
       "files": 1
     },
     ".inc": {
-      "bytes": 5264443,
+      "bytes": 5321207,
       "files": 7
     },
     ".java": {
@@ -105,7 +105,7 @@
       "files": 2
     },
     ".json": {
-      "bytes": 3799815,
+      "bytes": 3816836,
       "files": 16
     },
     ".m": {
@@ -113,7 +113,7 @@
       "files": 1
     },
     ".md": {
-      "bytes": 1522087,
+      "bytes": 1520084,
       "files": 118
     },
     ".plist": {
@@ -145,19 +145,19 @@
       "files": 1
     },
     ".tsv": {
-      "bytes": 16963088,
+      "bytes": 17312321,
       "files": 1
     },
     ".txt": {
-      "bytes": 241693,
-      "files": 6
+      "bytes": 242822,
+      "files": 7
     },
     ".xml": {
       "bytes": 595,
       "files": 1
     },
     ".yml/.yaml": {
-      "bytes": 23817,
+      "bytes": 23911,
       "files": 7
     },
     ".zip": {
@@ -165,11 +165,11 @@
       "files": 1
     },
     ".सूत्र": {
-      "bytes": 9927993,
-      "files": 209
+      "bytes": 10129032,
+      "files": 218
     }
   },
-  "files_total": 440,
+  "files_total": 449,
   "native_catalog": {
     "catalog_sanskrit_roundtrip_failures": [],
     "documented_natives": 1153,
@@ -191,7 +191,7 @@
     "signatures_total": 1153
   },
   "portable_library": {
-    "embedded_module_count": 36,
+    "embedded_module_count": 39,
     "embedded_modules": [
       "गति",
       "गणनयन्त्र",
@@ -228,9 +228,12 @@
       "अङ्कशास्त्रम्",
       "बीजगणितम्",
       "क्षेत्रगणितम्",
-      "कलनम्"
+      "कलनम्",
+      "कोषः",
+      "समकालः",
+      "परीक्षकः"
     ],
-    "library_inc_bytes": 3023719,
+    "library_inc_bytes": 3080483,
     "portable_entry_programs": [
       "attention",
       "depth",
@@ -244,7 +247,7 @@
       "train"
     ],
     "portable_missing_importable_modules": [],
-    "portable_module_count": 40,
+    "portable_module_count": 43,
     "portable_modules": [
       "attention",
       "depth",
@@ -255,6 +258,7 @@
       "अष्टकक्रम",
       "आलेखम्",
       "कलनम्",
+      "कोषः",
       "क्षेत्रगणितम्",
       "खगोलः",
       "गणनयन्त्र",
@@ -268,6 +272,7 @@
       "दृश्य",
       "ध्यानम्",
       "न्यायः",
+      "परीक्षकः",
       "पाण्डुलिपिः",
       "प्राचीनगणितम्",
       "बीजकोश",
@@ -283,6 +288,7 @@
       "शिक्षणम्",
       "सङ्केतसूची",
       "सङ्ख्यमात्रिका",
+      "समकालः",
       "सांख्यिकी",
       "सूक्ष्माङ्क",
       "सेवक"
