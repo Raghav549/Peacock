@@ -1459,9 +1459,13 @@
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--vm", आउटः + "/no-such-vm", "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
     // A valid explicitly selected VM remains compatible with the AOT path.
-    फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
-    चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
-    चक्रम्(फलम्[१] == "arg:one\n");
+    // (Runs only when the C VM backend is present; the VM-backended CLI
+    // block below applies the same presence guard.)
+    यदि सञ्चय.अस्ति(मूलः + "/build/native/peacockvm" + विस्तारः) {
+        फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", संकलकः, "--vm", मूलः + "/build/native/peacockvm" + विस्तारः, "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+        चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
+        चक्रम्(फलम्[१] == "arg:one\n");
+    }
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", आउटः + "/no-such-sankalak", "check", मूलः + "/tests/native/arguments.सूत्र"], आउटः, "/dev/null", आउटः, मूलः, विधा);
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == २);
     फलम् = धावनक्षेत्रसाङ्गः(चालनपथः, ["--sankalak", आउटः + "/no-such-sankalak", "run", मूलः + "/tests/native/arguments.सूत्र", "--", "one"], आउटः, "/dev/null", आउटः, मूलः, विधा);

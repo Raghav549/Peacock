@@ -1646,17 +1646,19 @@
     यदि मूलन्र == ३१८ { प्रत्यानय ५५७; }
     यदि मूलन्र == १००१ { प्रत्यानय ५५७; }    // Windows-only descriptor query
     यदि मूलन्र == १००७ { प्रत्यानय ५५७; }    // Windows-only environment query: ENOSYS
-    यदि मूलन्र == २२८ { प्रत्यानय ३३७; }      // clock_gettime
-    यदि मूलन्र == १९९ { प्रत्यानय १५४; }      // sysconf
+    यदि मूलन्र == २२८ { प्रत्यानय ५५७; }      // clock_gettime: no Darwin syscall (runtime reports -1)
+    यदि मूलन्र == १९९ { प्रत्यानय ५५७; }      // sysconf: no Darwin syscall (runtime reports -1)
     यदि मूलन्र == २०४ { प्रत्यानय ५५७; }      // sched_getaffinity: no Darwin syscall (runtime uses sysconf there)
     यदि मूलन्र == १०१८ वा मूलन्र == १०१९ { प्रत्यानय ५५७; } // Windows-only clock / processor query: ENOSYS
     यदि मूलन्र == ३३ { प्रत्यानय ९०; }      // dup2
     यदि मूलन्र == ४२ { प्रत्यानय ९८; }      // connect
     यदि मूलन्र == ६२ { प्रत्यानय ३७; }      // kill
-    यदि मूलन्र == ८४ { प्रत्यानय ३३७; }     // rmdir
+    यदि मूलन्र == ८४ { प्रत्यानय १३७; }     // rmdir
     यदि मूलन्र == ८० { प्रत्यानय १२; }      // chdir
-    यदि मूलन्र == ८८ { प्रत्यानय ८८; }      // symlink
+    यदि मूलन्र == ८८ { प्रत्यानय ५७; }      // symlink
     यदि मूलन्र == २१७ { प्रत्यानय ३४४; }    // getdirentries
+    यदि मूलन्र == ३२४ { प्रत्यानय ४६३; }      // openat (Darwin userspace getcwd walk)
+    यदि मूलन्र == ३२५ { प्रत्यानय ३३९; }      // fstat64 (Darwin userspace getcwd walk)
     यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ { प्रत्यानय ५५७; } // Windows-only
     प्रत्यानय -२;
 }
@@ -1683,7 +1685,7 @@
     यदि मूलन्र == ५० { प्रत्यानय २०१; }
     यदि मूलन्र == ५१ { प्रत्यानय २०४; }
     यदि मूलन्र == ६० { प्रत्यानय ९३; }
-    यदि मूलन्र == ७९ { प्रत्यानय ७९; }       // getcwd
+    यदि मूलन्र == ७९ { प्रत्यानय १७; }       // getcwd (asm-generic १७, not x86-64 ७९)
     यदि मूलन्र == ८३ { प्रत्यानय ३४; }       // mkdirat
     यदि मूलन्र == ८७ { प्रत्यानय ३५; }       // unlinkat
     यदि मूलन्र == ८९ { प्रत्यानय ७८; }       // readlinkat
@@ -1699,8 +1701,8 @@
     यदि मूलन्र == १००१ { प्रत्यानय १००१; }   // Windows-only descriptor query: ENOSYS
     यदि मूलन्र == १००७ { प्रत्यानय १००७; }   // Windows-only environment query: ENOSYS
     यदि मूलन्र == २२८ { प्रत्यानय ११३; }      // clock_gettime
-    यदि मूलन्र == १९९ { प्रत्यानय १९९; }      // sysconf
-    यदि मूलन्र == २०४ { प्रत्यानय २०४; }      // sched_getaffinity
+    यदि मूलन्र == १९९ { प्रत्यानय १००१; }      // sysconf: no syscall; Darwin-branch only
+    यदि मूलन्र == २०४ { प्रत्यानय १२३; }      // sched_getaffinity
     यदि मूलन्र == १०१८ वा मूलन्र == १०१९ { प्रत्यानय १०१८; } // Windows-only clock / processor query: ENOSYS
     यदि मूलन्र == ३३ { प्रत्यानय २४; }      // dup2 -> dup3(old,new,0)      // dup2
     यदि मूलन्र == ४२ { प्रत्यानय २०३; }     // connect
@@ -1708,6 +1710,8 @@
     यदि मूलन्र == ८० { प्रत्यानय ४९; }      // chdir
     यदि मूलन्र == ८८ { प्रत्यानय ३६; }     // symlink -> symlinkat
     यदि मूलन्र == २१७ { प्रत्यानय ६१; }     // getdents64
+    यदि मूलन्र == ३२४ { प्रत्यानय ५६; }      // openat (only reached from the Darwin branch)
+    यदि मूलन्र == ३२५ { प्रत्यानय ८०; }      // fstat (only reached from the Darwin branch)
     यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ { प्रत्यानय १००२; } // Windows-only: ENOSYS
     प्रत्यानय -२;
 }
@@ -2355,14 +2359,15 @@
 कार्य उ_विन्डोवर्तमाननिर्देशिका(उ: उत्पादकः, व: वृक्षः) -> एकक {
     स्थापय सं = उ.सं;
     प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
-    // Source slot 2 is the destination and slot 3 is its byte capacity.
-    स_भारय(सं, ०, ४, ६४);
+    // Source slot 1 is the destination and slot 2 is its byte capacity
+    // (the six slots sit at rsp+80, rsp+64, ... before the outgoing area).
+    स_भारय(सं, ०, ४, ८०);
     उ_सार्वलिख(उ, ६४८०८, ०);
-    स_भारय(सं, ०, ४, ४८);
+    स_भारय(सं, ०, ४, ६४);
     उ_सार्वलिख(उ, ६४८१६, ०);
     // Allocate 2*capacity bytes and root both input and output objects.
-    स_भारय(सं, ०, ४, ६४);
-    स_भारय(सं, १, ४, ४८);
+    स_भारय(सं, ०, ४, ८०);
+    स_भारय(सं, १, ४, ६४);
     उ_प्र(उ);
     स_चालय(सं, ०, १);
     उ_प्र(उ);
@@ -2371,7 +2376,11 @@
     स_गणना(सं, १३३, ०, ०);
     स्थापय रिक्तम् = स_कूर्दशर्तः(सं, ४);
     // GetCurrentDirectoryW(wide_buffer, capacity_in_UTF16_code_units).
-    उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [-१६४८००, -१६४८१६], असत्य);
+    // Stage both values into source slots 1/2: the value descriptors [१, २]
+    // pass them, whereas negative descriptors would pass global addresses.
+    उ_सार्वभारय(उ, ०, ६४८००); स_लिख(सं, ४, ८०, ०);
+    उ_सार्वभारय(उ, ०, ६४८१६); स_लिख(सं, ४, ६४, ०);
+    उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [१, २], असत्य);
     स_निम्न३२(सं, ०);
     उ_सार्वलिख(उ, ६४८२४, ०);
     // Convert and copy: (wide, destination, wide_length, byte_capacity).
@@ -2518,6 +2527,7 @@
     // clock_gettime/sysconf/sched_getaffinity are POSIX; the runtime branches
     // to GetTickCount64/GetSystemInfo on Windows and never issues these there.
     यदि मूलन्र == २२८ वा मूलन्र == १९९ वा मूलन्र == २०४ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; }
+    यदि मूलन्र == ३२४ वा मूलन्र == ३२५ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // Darwin getcwd walk only
     क्षिप "उत्पादनदोषः: असमर्थित Win32 सिस्कसंख्या " + पाठ्यीकरण(मूलन्र);
 }
 
