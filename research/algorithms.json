@@ -769,6 +769,16 @@
       "rule": "Sandhi rules cited by the engine (6.1.77 इको यणचि, 6.1.87 आद्गुणः, 6.1.88 वृद्धिरेचि, 6.1.101 अकः सवर्णे दीर्घः) are verified against the served primary Aṣṭādhyāyī corpus peacock/vyakarana/data/ashtadhyayi.json (3983 sūtras). Each test pair asserts the sandhi result, the cited sūtra number, and the served primary text via vyakarana_सूत्र(). 13 pairs tested; ki+ya hal-sandhi-before-consonant is a documented coverage boundary (engine raises सन्dhiः अनुपलब्धः).",
       "source_url": "peacock/vyakarana/data/ashtadhyayi.json (served primary corpus, 3983 sūtras)",
       "notes": "Primary-text verification: all cited sūtra texts confirmed matching the served corpus before test construction. Sandhi engine reads the 1326-entry सन्dhiकोशः table from grammar.inc (offset ~515180). Test requires both library.inc and grammar.inc."
+    },
+    {
+      "id": "GAN-041",
+      "name": "कुट्टक-चक्रवाल-परीक्षणम् (Kuṭṭaka and Cakravāla verification)",
+      "source": "Āryabhaṭīya 2.30-2.32 (संस्कृतम्, primary)",
+      "class": "attested",
+      "implementation": "bootstrap/portable/प्राचीनगणितम्.सूत्र::प्राचीनगणितम्_कुट्टकः, प्राचीनगणितम्_चक्रवालम्; verification tests/native/प्राचीनगणितम्परीक्षण.सूत्र",
+      "rule": "Kuṭṭaka (Pulverizer) solves hara*y - bhajya*x = kṣepa via reverse-quotient recursion then forward substitution (Āryabhaṭīya 2.30-2.32). Cakravāla solves y^2 - N*r^2 = 1 via the cyclic method. 5 kuṭṭaka cases tested with exact integer results; 1 insoluble case (6,4,3: gcd=2, 3%2!=0) verified to raise; 3 cakravāla cases tested (N=2, N=61, N=7) with exact big-integer results verified via mahasaṅkhyā_pāṭhyam() text comparison.",
+      "source_url": "GRETIL Āryabhaṭīya 2.30-2.32 (primary Sanskrit text)",
+      "notes": "Kuṭṭaka expected values independently verified against exact integer arithmetic (hara*y - bhajya*x = kṣepa convention). Cakravāla N=61 yields [1766319049, 226153980], the fundamental solution to y^2 - 61*r^2 = 1. Test requires library.inc (which embeds the ancient-math module) and mahasaṅkhyā module for big-number text conversion."
     }
   ]
 }
