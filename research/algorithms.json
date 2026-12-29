@@ -726,6 +726,28 @@
       ],
       "rule": "॥३५॥: 'पञ्चसप्तनवराशिकादिके अन्योऽन्यपक्षनयनं फलच्छिदाम्। संविधाय बहुराशिजे वधे स्वल्पराशिवधभाजिते फलम्॥' — in a barter or chained proportion of five, seven, nine quantities etc., the fruit is the product of one side's quantities divided by the product of the other side's. Generalized here as इच्छाफलम् = Πफलपक्षः ÷ Πछेदपक्षः over fraction lists (त्रैराशिकम् is the case [तत्फलम्, इच्छा]/[प्रमाणम्]; interest पञ्चराशिकम् is [वृद्धिः, इच्छाकालः, इच्छाराशिः]/[प्रमाणराशिः, प्रमाणकालः]). भाण्डप्रतिभाण्डम् (goods-for-goods exchange) applies the विपर्यय: the two sides exchanged.",
       "note": "Attested vectors verified: the भाण्डप्रतिभाण्ड example (300 mangoes per dramma, 30 pomegranates per paṇa — 'पणेन' singular instrumental — with the page's own परिभाषा ॥२॥ dramma=16 paṇas) gives 10 mangoes = 16 pomegranates; the interest example ('मसि शतस्य यदि पञ्च...', read as a monthly interest of five on a principal of one hundred; the 'कलान्तरम्' wording is partially ambiguous) gives sixty for a year and eighty for sixteen months. The सप्तराशिक cloth example (विस्तारे त्रिकराः...) was NOT implemented as a test vector: its reading ('द्रूपैः अष्टौ लभन्ते शतम्') requires Colebrooke's answer to disambiguate and has not been independently verified yet. Fractions cross-reduced before each multiplication per भिन्नपरिकर्म ॥७॥; every component capped at 2^31 and products guarded against 64-bit wrap (faults instead). Empty sides allowed (identity 1/1); a zero in the divisor side faults; in the व्यस्त inversion a zero fruit-side faults."
+    },
+    {
+      "id": "GAN-038",
+      "name": "वर्गमण्डलविधयः",
+      "title": "Baudhāyana's square-circle transformations",
+      "functions": [
+        "वर्गमण्डलव्यासः",
+        "मण्डलवर्गपार्श्वम्",
+        "मण्डलवर्गनित्यम्"
+      ],
+      "class": "original-sanskrit",
+      "work": "Baudhāyana Śulbasūtra",
+      "author": "Baudhāyana",
+      "date": "conventionally c. 800-600 BCE (date uncertain; see secondary literature)",
+      "locus": "बौधायनशुल्बसूत्रम् १.९, १.१०, १.११ (sa.wikisource.org/wiki/बौधायनशुल्बसूत्रम्, fetched via sa.m.wikisource.org, accessed 2026-12-28); loci checked against the served text (not a manuscript)",
+      "references": [
+        "sa.wikisource.org/wiki/बौधायनशुल्बसूत्रम् (accessed 2026-12-28)",
+        "datta1932science (The Science of the Śulba, interpretations used as secondary support; not re-read this session)",
+        "thibaut1875baudhayana (Thibaut's translation; not re-read this session)"
+      ],
+      "rule": "१.९ (square→circle): lay the half-diagonal (अक्ष्णयार्धम्) east from the centre; the circle is drawn with the overhang's third added: व्यासः = पार्श्वम् + (अक्ष्णयार्धम् − पार्श्वम्/२)/३ = पार्श्वम्·(२+द्विकरणी)/३, i.e. 1393·पार्श्वम्/1224 with the Śulba √2 = 577/408 (GAN-001). १.१० (circle→square): remove 28/29 of one eighth of the diameter and remove one sixth of that eighth diminished by its own eighth ('भागस्य च षष्ठमष्टमभागोनम्'): पार्श्वम् = व्यासः·(1 − 28/232 − 7/384) = 9589·व्यासः/11136. १.११ ('अपि वा', the perpetual square-maker 'सैषा नित्या चतुरश्रकरणी'): पार्श्वम् = १३·व्यासः/१५.",
+      "note": "Exact rational implementations of the served sūtra text. Derived evidence (computed, not quoted): the implied circumference constant 4·पार्श्व²/व्यास² is 5992704/1940449 ≈ 3.08847 for १.९, 91948921/31002624 ≈ 2.96584 for १.१०, and 676/225 ≈ 3.00444 for १.११; asserted as integer products in the test. The two directional rules are independent approximations, not inverses (Baudhāyana offers १.११ as 'अपि वा' alternative); no roundtrip equality is claimed. The १.९ overhang reading (radius = half-side plus one third of the half-diagonal's excess over the half-side) follows the standard published interpretation (Datta, Thibaut — used as secondary support, not re-read this session); the sūtra text is compressed and an alternative literal reading (radius = half-diagonal plus a third of the overhang) is geometrically impossible (implied constant ≈ 1.66), so the standard reading is the only self-consistent one. १.१०'s reading follows the served text directly (both quantities taken away from the diameter); its implied constant ≈ 2.966 is recorded as derived, with no claim about which published value it matches."
     }
   ]
 }
