@@ -1839,10 +1839,11 @@
         उ_सिस्कअर्ग(उ, व, १);
         उ_सिस्कशून्यम्(उ, ४);
     } अन्यथा यदि मूलन्र == ८८ तथा आर्कः == १ {
-        // symlinkat(oldpath, newpath, AT_FDCWD): the asm-generic table has
-        // no plain symlink, and the dirfd is the third argument.
-        उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
+        // symlinkat(AT_FDCWD, oldpath, newpath): like every asm-generic
+        // *at call the dirfd is the FIRST argument; the asm-generic table
+        // has no plain symlink.
         स_स्थिरम्(सं, ०, -१००); उ_प्र(उ);
+        उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
         उ_सिस्कशून्यम्(उ, ३);
     } अन्यथा {
         प्रति क्र मध्ये १..७ { उ_सिस्कअर्ग(उ, व, क्र); }
