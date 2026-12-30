@@ -1284,18 +1284,24 @@
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", आउटः + "/kunchika-insecure.out", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(पङ्क्तिसमावेशः(पङ्क्तिपठन(आउटः + "/kunchika-insecure.out"), "रीतिः ०६०० अपेक्षिता"));
+        प्रक्रिया.लेखनम्("KPROBE-A\n");
         चक्रम्(सञ्चय.विधिस्थापनम्(आउटः + "/kunchika-test.key", ३८४));
+        प्रक्रिया.लेखनम्("KPROBE-B\n");
         चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);
+        प्रक्रिया.लेखनम्("KPROBE-C\n");
         चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-test.key", आउटः + "/kunchika-link.key"));
+        प्रक्रिया.लेखनम्("KPROBE-D\n");
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-link.key", "kunchika-test.txt"], आउटः, "/dev/null", आउटः + "/kunchika-link.out", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(पङ्क्तिसमावेशः(पङ्क्तिपठन(आउटः + "/kunchika-link.out"), "सङ्केतबन्धः"));
+        प्रक्रिया.लेखनम्("KPROBE-F\n");
         लोपनम्(आउटः + "/kunchika-link.key");
         लोपनम्(आउटः + "/kunchika-dangling.key");
         चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-target.key", आउटः + "/kunchika-dangling.key"));
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["keygen", "kunchika-dangling.key"], आउटः, "/dev/null", "/dev/null", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(न सञ्चय.अस्ति(आउटः + "/kunchika-target.key"));
+        प्रक्रिया.लेखनम्("KPROBE-H\n");
         लोपनम्(आउटः + "/kunchika-link.key");
         लोपनम्(आउटः + "/kunchika-dangling.key");
     }
