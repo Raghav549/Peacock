@@ -1768,7 +1768,7 @@
     // AArch64 Linux (लक्ष्य १) goes through the generic syscall path with an
     // explicit AT_FDCWD first argument; the emitter's special symlinkat
     // branch is not used there any more.
-    यदि तन्त्रः == १ { फलम् = यन्त्र.आह्वानम्(८८, -१००, पता१, पता२, ०, ०, ०); }
+    यदि तन्त्रः == १ { फलम् = यन्त्र.आह्वानम्(३६, पता१, पता२, ०, ०, ०, ०); }
     अन्यथा { फलम् = यन्त्र.आह्वानम्(८८, पता१, पता२, ०, ०, ०, ०); }
     यदि फलम् != ० {
         स्थापय फल२ = यन्त्र.आह्वानम्(८८, पता२, पता१, ०, ०, ०, ०);
