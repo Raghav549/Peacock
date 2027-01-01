@@ -18345,6 +18345,8 @@
 	प्रक्रिया.त्रुटिलेखनम्("   = note: " + खण्डाः[टिप्पसूचकः] + "\\n");	1
 	प्रक्रिया.त्रुटिलेखनम्("   | " + स्रोतपंक्तिः + "\\n");	1
 	प्रक्रिया.त्रुटिलेखनम्("  --> line " + पाठ्यीकरण(पंक्तिः) + ", column " + पाठ्यीकरण(स्तम्भः) + "\\n");	1
+	प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG1 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-link.key]\\n");	1
+	प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG2 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-dangling.key]\\n");	1
 	प्रक्रिया.त्रुटिलेखनम्("== cli MACDBG prog=" + कार्यक्रमः + " rc=" + पाठ्यीकरण(कोडः) + " err=[" + उपपाठः(पाठः, आरम्भः, लम्बः) + "]\\n");	1
 	प्रक्रिया.त्रुटिलेखनम्("== cli SEC10A pack-compiled\\n");	1
 	प्रक्रिया.त्रुटिलेखनम्("== cli SEC10B pack-ran\\n");	1
@@ -69542,7 +69544,7 @@
 चक्रम्(धावनक्षेत्रे((आउटः + "/symbol-registry" + विस्तारः), ["dump-json"], आउटः, "/dev/null", आउटः + "/symbol-registry.json", मूलः, विधा) == ०);	तुलनचक्रम्(मूलः + "/peacock/math/data/symbols.json", आउटः + "/symbol-registry.json", मूलः + "/peacock/math/data/symbols.json", "symbol-registry.json");	1
 चक्रम्(धावनक्षेत्रे((आउटः + "/symbol_registry_dump" + विस्तारः), [], आउटः, "/dev/null", आउटः + "/symbol-registry-dump.txt", मूलः, विधा) == ०);	चक्रम्(नवनिगणना(पङ्क्तिपठन(आउटः + "/symbol-registry-dump.txt")) == २१८५);	1
 चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["keygen", "kunchika-test.key"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	सञ्चय.पाठ्यलेखन(आउटः + "/kunchika-test.txt", "सत्यमेव जयते\\n");	1
-चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-test.key", आउटः + "/kunchika-link.key"));	1
+चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG1 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-link.key]\\n");	1
 चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["verify", "kunchika-test.key", "kunchika-test.txt", हस्ताक्षरम्], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	स्थापय सार्वजनिकफलम् = धावनक्षेत्रसाङ्गः(कुञ्चिका, ["public", "kunchika-test.key"], आउटः, "/dev/null", आउटः, मूलः, विधा);	1
 चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["verify", सार्वजनिकमूल्यम्, "kunchika-test.txt", हस्ताक्षरम्], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	चक्रम्(अन्तयोजनम्(आउटः + "/kunchika-test.txt", १२०));	1
 चक्रम्(न सञ्चय.अस्ति(आउटः + "/kunchika-target.key"));	लोपनम्(आउटः + "/kunchika-link.key");	1
@@ -76753,6 +76755,8 @@
 प्रक्रिया.त्रुटिलेखनम्("   = note: " + खण्डाः[टिप्पसूचकः] + "\\n");	टिप्पसूचकः += १;	1
 प्रक्रिया.त्रुटिलेखनम्("   | " + स्रोतपंक्तिः + "\\n");	स्थापय परिवर्तनीय शेषम् = दैर्घ्य(स्रोतपंक्तिः) - स्तम्भः + १;	1
 प्रक्रिया.त्रुटिलेखनम्("  --> line " + पाठ्यीकरण(पंक्तिः) + ", column " + पाठ्यीकरण(स्तम्भः) + "\\n");	प्रक्रिया.त्रुटिलेखनम्("   | " + स्रोतपंक्तिः + "\\n");	1
+प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG1 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-link.key]\\n");	चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-test.key", आउटः + "/kunchika-link.key"));	1
+प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG2 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-dangling.key]\\n");	चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-target.key", आउटः + "/kunchika-dangling.key"));	1
 प्रक्रिया.त्रुटिलेखनम्("== cli SEC10A pack-compiled\\n");	फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/assistant-pack" + विस्तारः), ["assistant-data.inc", मूलः + "/assistant/weights.inc", मूलः + "/assistant/head.inc", मूलः + "/assistant/model.tsv"], आउटः, "/dev/null", आउटः, मूलः, विधा);	1
 प्रक्रिया.त्रुटिलेखनम्("== cli SEC10B pack-ran\\n");	चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);	1
 प्रक्रिया.त्रुटिलेखनम्("== cli SEC11 built\\n");	स्थापय चालनपथः = आउटः + "/peacock" + विस्तारः;	1
@@ -92728,7 +92732,7 @@
 लॉगिट[इ] = गणित.घाताङ्क(लॉगिट[इ] - अधिकतम);	योग += लॉगिट[इ];	1
 लॉगिट[इ] = योग;	यदि योग > लॉगिट[उत्तम] { उत्तम = इ; }	1
 लॉगिटानि: सूची<दशमलव>	विशेषताः: सूची<दशमलव>	1
-लोपनम्(आउटः + "/kunchika-dangling.key");	चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-target.key", आउटः + "/kunchika-dangling.key"));	1
+लोपनम्(आउटः + "/kunchika-dangling.key");	प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG2 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-dangling.key]\\n");	1
 लोपनम्(आउटः + "/kunchika-link.key");	लोपनम्(आउटः + "/kunchika-dangling.key");	2
 लोपनम्(आउटः + "/kunchika-test.key");	लोपनम्(आउटः + "/kunchika-test.txt");	1
 लोपनम्(आउटः + "/kunchika-test.txt");	चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["keygen", "kunchika-test.key"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	1
