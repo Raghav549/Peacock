@@ -108,6 +108,9 @@
 कार्य निर्देशिकालोपः(पथः: अक्षरमाला) -> सत्यता {
     अधिकार सञ्चय;
     स्थापय परिवर्तनीय प्रवेशाः: सूची<अक्षरमाला> = [];
+    // A nonexistent path may yield an empty listing rather than a throw
+    // (Windows FindFirstFile returns no matches); only delete existing dirs.
+    यदि सञ्चय.प्रकारः(पथः) == ० { प्रत्यानय सत्य; }
     यत्न {
         प्रवेशाः = सञ्चय.विधासूचिका(पथः);
     } गृह्ण (द) {
