@@ -1319,6 +1319,7 @@
         चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);
         प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG1 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-link.key]\n");
         चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-test.key", आउटः + "/kunchika-link.key"));
+        प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG7 first-ok\n");
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-link.key", "kunchika-test.txt"], आउटः, "/dev/null", आउटः + "/kunchika-link.out", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(पङ्क्तिसमावेशः(पङ्क्तिपठन(आउटः + "/kunchika-link.out"), "सङ्केतबन्धः"));
@@ -1326,6 +1327,7 @@
         लोपनम्(आउटः + "/kunchika-dangling.key");
         प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG2 out=[" + आउटः + "] link=[" + आउटः + "/kunchika-dangling.key]\n");
         चक्रम्(सञ्चय.सङ्केतबन्धः("kunchika-target.key", आउटः + "/kunchika-dangling.key"));
+        प्रक्रिया.त्रुटिलेखनम्("== cli LINKDBG8 second-ok\n");
         कोडः = धावनक्षेत्रे(कुञ्चिका, ["keygen", "kunchika-dangling.key"], आउटः, "/dev/null", "/dev/null", मूलः, विधा);
         चक्रम्(कोडः == २);
         चक्रम्(न सञ्चय.अस्ति(आउटः + "/kunchika-target.key"));
