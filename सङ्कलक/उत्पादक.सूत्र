@@ -2405,16 +2405,12 @@
     उ_सार्वभारय(उ, ०, ६४८००);
     स_गणना(सं, १३३, ०, ०);
     स्थापय रिक्तम् = स_कूर्दशर्तः(सं, ४);
-    // GetCurrentDirectoryW(wide_buffer, capacity_in_UTF16_code_units).
-    // Stage both values into source slots 1/2: the value descriptors [१, २]
-    // pass them, whereas negative descriptors would pass global addresses.
-    उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [७, ७], असत्य);
-    उ_आधार(उ, "आधार_विन्डोकॉलचिह्नम्", ०);
-    उ_सार्वभारय(उ, ०, ६४८००); स_लिख(सं, ४, ८०, ०);
-    उ_सार्वभारय(उ, ०, ६४८१६); स_लिख(सं, ४, ६४, ०);
+    // GetCurrentDirectoryW(capacity_in_UTF16_code_units, wide_buffer):
+    // Win32 takes the length first.  Stage capacity into source slot 1
+    // (rsp+80) and the wide buffer into slot 2 (rsp+64); [१, २] pass them.
+    उ_सार्वभारय(उ, ०, ६४८१६); स_लिख(सं, ४, ८०, ०);
+    उ_सार्वभारय(उ, ०, ६४८००); स_लिख(सं, ४, ६४, ०);
     उ_आधार(उ, "आधार_विन्डोस्टेजचिह्नम्", ०);
-    उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [१, ७], असत्य);
-    उ_आधार(उ, "आधार_विन्डोकॉलचिह्नम्", ०);
     उ_विन्डोआह्वानम्_स्थित_सह(उ, ८, [१, २], असत्य);
     उ_आधार(उ, "आधार_विन्डोकॉलचिह्नम्", ०);
     स_निम्न३२(सं, ०);
