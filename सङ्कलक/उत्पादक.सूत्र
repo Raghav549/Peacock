@@ -1659,7 +1659,7 @@
     यदि मूलन्र == २१७ { प्रत्यानय ३४४; }    // getdirentries
     यदि मूलन्र == ३२४ { प्रत्यानय ४६३; }      // openat (Darwin userspace getcwd walk)
     यदि मूलन्र == ३२५ { प्रत्यानय ३३९; }      // fstat64 (Darwin userspace getcwd walk)
-    यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ वा मूलन्र == ९९० वा मूलन्र == ९९१ वा मूलन्र == ९९२ वा मूलन्र == ९९३ वा मूलन्र == ९९४ वा मूलन्र == ९९७ वा मूलन्र == ९९८ वा मूलन्र == ९९९ { प्रत्यानय ५५७; } // Windows-only + TEMP probes
+    यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ { प्रत्यानय ५५७; } // Windows-only
     प्रत्यानय -२;
 }
 
@@ -1709,14 +1709,6 @@
     यदि मूलन्र == ६२ { प्रत्यानय १२९; }     // kill
     यदि मूलन्र == ८० { प्रत्यानय ४९; }      // chdir
     यदि मूलन्र == ८८ { प्रत्यानय ३६; }     // symlink -> symlinkat
-    यदि मूलन्र == ९९८ { प्रत्यानय ३७; }       // TEMP probe: raw nr 37
-    यदि मूलन्र == ९९९ { प्रत्यानय २६६; }      // TEMP probe: raw nr 266
-    यदि मूलन्र == ९९० { प्रत्यानय २६५; }       // TEMP probe: raw nr 265
-    यदि मूलन्र == ९९१ { प्रत्यानय २६७; }       // TEMP probe: raw nr 267
-    यदि मूलन्र == ९९२ { प्रत्यानय २६८; }       // TEMP probe: raw nr 268
-    यदि मूलन्र == ९९३ { प्रत्यानय २६९; }       // TEMP probe: raw nr 269
-    यदि मूलन्र == ९९४ { प्रत्यानय ३८; }        // TEMP probe: raw nr 38
-    यदि मूलन्र == ९९७ { प्रत्यानय ८८; }        // TEMP probe: raw nr 88
     यदि मूलन्र == २१७ { प्रत्यानय ६१; }     // getdents64
     यदि मूलन्र == ३२४ { प्रत्यानय ५६; }      // openat (only reached from the Darwin branch)
     यदि मूलन्र == ३२५ { प्रत्यानय ८०; }      // fstat (only reached from the Darwin branch)
@@ -1759,10 +1751,11 @@
         प्रत्यानय;
     }
     // Abstract ३६: symlink with an explicit per-target syscall number.
-    // AArch64 Linux needs asm-generic symlinkat(old, new, AT_FDCWD) with
-    // nr 36; unlike the other *at calls the dirfd is the LAST argument,
-    // so AT_FDCWD must be pushed third (putting it first made the kernel
-    // read the target string from address -100 and fail with EFAULT).
+    // AArch64 Linux needs asm-generic symlinkat(oldname, newdfd, newname)
+    // with nr 36: the kernel's dirfd is the MIDDLE argument, unlike the
+    // POSIX symlinkat(target, linkpath, dirfd) order that glibc hides.
+    // AT_FDCWD must therefore be pushed second; first or third made the
+    // kernel read a string from address -100 and fail with EFAULT.
     // The generic ८८ mapping produced a wrong number in the arm-built
     // compiler, so the wrapper uses this abstract only on that target.
     यदि मूलन्र == ३६ {
@@ -1772,8 +1765,9 @@
         अन्यथा यदि आर्कः == १ { नवन्र = ३६; }
         स_स्थिरम्(सं, ०, नवन्र); उ_प्र(उ);
         यदि आर्कः == १ तथा ओएसः == ० {
-            उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
+            उ_सिस्कअर्ग(उ, व, १);
             स_स्थिरम्(सं, ०, -१००); उ_प्र(उ);
+            उ_सिस्कअर्ग(उ, व, २);
             उ_सिस्कशून्यम्(उ, ३);
         } अन्यथा {
             उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
@@ -2535,7 +2529,6 @@
     यदि मूलन्र == ५१ { उ_विन्डोआह्वानम्(उ, व, २३, [१, २, ३]); उ_विन्डोइंटिफलम्(उ); प्रत्यानय; }
     यदि मूलन्र == ८९ { उ_विन्डोनोप्(उ, व, ०); प्रत्यानय; } // non-symlink path fallback; see Windows path TODO
     यदि मूलन्र == ३६ वा मूलन्र == ८८ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // CreateSymbolicLinkW is not lowered; the runtime refuses first
-    यदि मूलन्र == ९९० वा मूलन्र == ९९१ वा मूलन्र == ९९२ वा मूलन्र == ९९३ वा मूलन्र == ९९४ वा मूलन्र == ९९७ वा मूलन्र == ९९८ वा मूलन्र == ९९९ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // TEMP symlink probes
     यदि मूलन्र == ८० { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // chdir: POSIX-only dead code (fork child never runs on Windows)
     यदि मूलन्र == ९१ { उ_विन्डोनोप्(उ, व, ०); प्रत्यानय; } // Windows ACLs are not Unix mode bits
     यदि मूलन्र == ९९ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // conservative allocator fallback
