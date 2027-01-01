@@ -1751,9 +1751,12 @@
         प्रत्यानय;
     }
     // Abstract ३६: symlink with an explicit per-target syscall number.
-    // AArch64 Linux needs symlinkat(AT_FDCWD, old, new) with nr 36; the
-    // generic ८८ mapping produced a wrong number in the arm-built compiler,
-    // so the wrapper uses this abstract only on that target.
+    // AArch64 Linux needs asm-generic symlinkat(old, new, AT_FDCWD) with
+    // nr 36; unlike the other *at calls the dirfd is the LAST argument,
+    // so AT_FDCWD must be pushed third (putting it first made the kernel
+    // read the target string from address -100 and fail with EFAULT).
+    // The generic ८८ mapping produced a wrong number in the arm-built
+    // compiler, so the wrapper uses this abstract only on that target.
     यदि मूलन्र == ३६ {
         स्थापय सं = उ.सं;
         स्थापय परिवर्तनीय नवन्र = ८६;
@@ -1761,8 +1764,8 @@
         अन्यथा यदि आर्कः == १ { नवन्र = ३६; }
         स_स्थिरम्(सं, ०, नवन्र); उ_प्र(उ);
         यदि आर्कः == १ तथा ओएसः == ० {
-            स_स्थिरम्(सं, ०, -१००); उ_प्र(उ);
             उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
+            स_स्थिरम्(सं, ०, -१००); उ_प्र(उ);
             उ_सिस्कशून्यम्(उ, ३);
         } अन्यथा {
             उ_सिस्कअर्ग(उ, व, १); उ_सिस्कअर्ग(उ, व, २);
