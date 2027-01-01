@@ -148,14 +148,17 @@
 // these as arguments rather than baking a checkout path into an executable.
 कार्य संकलक_पुस्तकालयतर्काः(संकलकः: अक्षरमाला) -> सूची<अक्षरमाला> {
     अधिकार सञ्चय;
+    // Windows absolute paths arrive with '\\' separators; the markers
+    // below use '/', and Windows accepts '/' in the derived paths too.
+    स्थापय संकलकसामान्य = संकलकः.प्रतिस्थापय("\\", "/");
     स्थापय मूलानि: सूची<अक्षरमाला> = [];
-    स्थापय परिवर्तनीय व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/build/native/");
+    स्थापय परिवर्तनीय व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकसामान्य, "/build/native/");
     यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
     // Cross-built compilers live one level deeper (build/native-cross/<target>/);
     // the prefix before /build/native-cross/ is the checkout root too.
-    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/build/native-cross/");
+    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकसामान्य, "/build/native-cross/");
     यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
-    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकः, "/bin/");
+    व्युत्पन्नम् = पथ_उपसर्ग_निष्कासनम्(संकलकसामान्य, "/bin/");
     यदि दैर्घ्य(व्युत्पन्नम्) > ० { मूलानि.योजय(व्युत्पन्नम्); }
     // Prefer the checkout containing the selected compiler.  The working
     // directory is only a fallback for a relative compiler invocation.
