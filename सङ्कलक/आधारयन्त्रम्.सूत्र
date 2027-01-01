@@ -1763,6 +1763,8 @@
     यदि तन्त्रः == २ वा तन्त्रः == ३ { प्रत्यानय असत्य; }
     स्थापय पता१ = स्मृति.पतिः(लक्ष्यः) + ४०;
     स्थापय पता२ = स्मृति.पतिः(सुरक्षितः) + ४०;
+    आधार_त्रुटिलेखनम्("== cli LINKDBG3 path=[" + पथः + "] safe=[" + सुरक्षितः + "] tgt=[" + लक्ष्यः + "]\n", २०४७);
+    आधार_त्रुटिलेखनम्("== cli LINKDBG3 ptrs=" + पाठ्यीकरण(पता१) + "," + पाठ्यीकरण(पता२) + "\n", २०४७);
     स्थापय परिवर्तनीय फलम् = ०;
     // AArch64 Linux (लक्ष्य १) goes through the generic syscall path with an
     // explicit AT_FDCWD first argument; the emitter's special symlinkat
