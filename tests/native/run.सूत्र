@@ -1426,7 +1426,9 @@
     // 10. the assistant section, then its claimed-line twin
     प्रक्रिया.लेखनम्("== assistant section\n");
     चक्रम्(संकलनम्(संकलकः, मूलः + "/tools/assistant-pack.सूत्र", आउटः + "/assistant-pack" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, []) == ०);
+    प्रक्रिया.त्रुटिलेखनम्("== cli SEC10A pack-compiled\n");
     फलम् = धावनक्षेत्रसाङ्गः((आउटः + "/assistant-pack" + विस्तारः), ["assistant-data.inc", मूलः + "/assistant/weights.inc", मूलः + "/assistant/head.inc", मूलः + "/assistant/model.tsv"], आउटः, "/dev/null", आउटः, मूलः, विधा);
+    प्रक्रिया.त्रुटिलेखनम्("== cli SEC10B pack-ran\n");
     चक्रम्(अङ्कमूल्यम्(फलम्[०]) == ०);
     सञ्चय.पाठ्यलेखन(आउटः + "/assistant-pack.out", फलम्[१]);
     चक्रम्(पङ्क्तिसमावेशः(फलम्[१], "172 vocab"));
