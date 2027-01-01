@@ -1659,7 +1659,7 @@
     यदि मूलन्र == २१७ { प्रत्यानय ३४४; }    // getdirentries
     यदि मूलन्र == ३२४ { प्रत्यानय ४६३; }      // openat (Darwin userspace getcwd walk)
     यदि मूलन्र == ३२५ { प्रत्यानय ३३९; }      // fstat64 (Darwin userspace getcwd walk)
-    यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ वा मूलन्र == ९९८ वा मूलन्र == ९९९ { प्रत्यानय ५५७; } // Windows-only + TEMP probes
+    यदि मूलन्र == १००२ वा मूलन्र == १००३ वा मूलन्र == १००४ वा मूलन्र == १००६ वा मूलन्र >= ९९० { प्रत्यानय ५५७; } // Windows-only + TEMP probes
     प्रत्यानय -२;
 }
 
@@ -1711,6 +1711,12 @@
     यदि मूलन्र == ८८ { प्रत्यानय ३६; }     // symlink -> symlinkat
     यदि मूलन्र == ९९८ { प्रत्यानय ३७; }       // TEMP probe: raw nr 37
     यदि मूलन्र == ९९९ { प्रत्यानय २६६; }      // TEMP probe: raw nr 266
+    यदि मूलन्र == ९९० { प्रत्यानय २६५; }       // TEMP probe: raw nr 265
+    यदि मूलन्र == ९९१ { प्रत्यानय २६७; }       // TEMP probe: raw nr 267
+    यदि मूलन्र == ९९२ { प्रत्यानय २६८; }       // TEMP probe: raw nr 268
+    यदि मूलन्र == ९९३ { प्रत्यानय २६९; }       // TEMP probe: raw nr 269
+    यदि मूलन्र == ९९४ { प्रत्यानय ३८; }        // TEMP probe: raw nr 38
+    यदि मूलन्र == ९९७ { प्रत्यानय ८८; }        // TEMP probe: raw nr 88
     यदि मूलन्र == २१७ { प्रत्यानय ६१; }     // getdents64
     यदि मूलन्र == ३२४ { प्रत्यानय ५६; }      // openat (only reached from the Darwin branch)
     यदि मूलन्र == ३२५ { प्रत्यानय ८०; }      // fstat (only reached from the Darwin branch)
@@ -2529,7 +2535,7 @@
     यदि मूलन्र == ५१ { उ_विन्डोआह्वानम्(उ, व, २३, [१, २, ३]); उ_विन्डोइंटिफलम्(उ); प्रत्यानय; }
     यदि मूलन्र == ८९ { उ_विन्डोनोप्(उ, व, ०); प्रत्यानय; } // non-symlink path fallback; see Windows path TODO
     यदि मूलन्र == ३६ वा मूलन्र == ८८ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // CreateSymbolicLinkW is not lowered; the runtime refuses first
-    यदि मूलन्र == ९९८ वा मूलन्र == ९९९ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // TEMP symlink probes
+    यदि मूलन्र >= ९९० { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // TEMP symlink probes
     यदि मूलन्र == ८० { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // chdir: POSIX-only dead code (fork child never runs on Windows)
     यदि मूलन्र == ९१ { उ_विन्डोनोप्(उ, व, ०); प्रत्यानय; } // Windows ACLs are not Unix mode bits
     यदि मूलन्र == ९९ { उ_विन्डोनोप्(उ, व, -१); प्रत्यानय; } // conservative allocator fallback
