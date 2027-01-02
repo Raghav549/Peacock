@@ -10983,7 +10983,6 @@
 	चक्रम्(चलाओकोडः(साधन("icacls"), [आउटः + "/kunchika-test.key", "/grant", "Everyone:(R)"], "/dev/null", "/dev/null") == ०);	1
 	चक्रम्(दैर्घ्य(सार्वजनिकमूल्यम्) == ६४);	1
 	चक्रम्(दैर्घ्य(हस्ताक्षरम्) == १२८);	1
-	चक्रम्(धावनक्षेत्रद्वयम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः + "/sahasragati-samanantara.out", आउटः + "/sahasragati-samanantara.err", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/advanced_components" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/ankashastra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/antarjala" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
@@ -11036,6 +11035,7 @@
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/vishvarupa" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/wipe" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/yantraparikshaka" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
+	चक्रम्(धावनक्षेत्रप्रदर्शनम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रे((आउटः + "/arguments" + विस्तारः), ["one", "two words", ""], आउटः, "/dev/null", आउटः + "/arguments.out", मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रे((आउटः + "/digest_parity" + विस्तारः), [], आउटः, "/dev/null", आउटः + "/digest-parity.out", मूलः, विधा) == ०);	1
 	चक्रम्(धावनक्षेत्रे((आउटः + "/symbol-registry" + विस्तारः), ["dump-json"], आउटः, "/dev/null", आउटः + "/symbol-registry.json", मूलः, विधा) == ०);	1
@@ -18604,6 +18604,7 @@
 	प्रक्रिया.लेखनम्("private seed stored in the keyfile (keep it private; chmod 600)\\n");	1
 	प्रक्रिया.लेखनम्("protected-source driver: " + अङ्कपाठः(आकारः(आउट + "/mayura" + विस्तारः)) + " bytes -> " + आउट + "/mayura\\n");	1
 	प्रक्रिया.लेखनम्("public " + गूढलेख_षोडशपाठः(सार्वजनिका) + "\\n");	1
+	प्रक्रिया.लेखनम्("run sahasragati-samanantara\\n");	1
 	प्रक्रिया.लेखनम्("runtime: PEACOCK native runtime (sankalak-generated); no Python dependency\\n");	1
 	प्रक्रिया.लेखनम्("seed: " + अङ्कपाठः(आकारः(बीजः)) + " bytes compressed, " + अङ्कपाठः(आकारः(कर्मस्थलम् + "/first/stage1")) + " bytes, sha256 " + शासुम(बीजः, कर्मस्थलम्) + "\\n");	1
 	प्रक्रिया.लेखनम्("seed: current (the checked-in seed is this bare fixed point, " + अङ्कपाठः(आकारः(आउट + "/stage1" + विस्तारः)) + " bytes)\\n");	1
@@ -69744,7 +69745,6 @@
 चक्रम्(चलाओकोडः(साधन("icacls"), [आउटः + "/kunchika-test.key", "/grant", "Everyone:(R)"], "/dev/null", "/dev/null") == ०);	कोडः = धावनक्षेत्रे(कुञ्चिका, ["sign", "kunchika-test.key", "kunchika-test.txt"], आउटः, "/dev/null", आउटः + "/kunchika-insecure.out", मूलः, विधा);	1
 चक्रम्(दैर्घ्य(सार्वजनिकमूल्यम्) == ६४);	चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["verify", सार्वजनिकमूल्यम्, "kunchika-test.txt", हस्ताक्षरम्], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	1
 चक्रम्(दैर्घ्य(हस्ताक्षरम्) == १२८);	चक्रम्(धावनक्षेत्रे(कुञ्चिका, ["verify", "kunchika-test.key", "kunchika-test.txt", हस्ताक्षरम्], आउटः, "/dev/null", "/dev/null", मूलः, विधा) == ०);	1
-चक्रम्(धावनक्षेत्रद्वयम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः + "/sahasragati-samanantara.out", आउटः + "/sahasragati-samanantara.err", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/यन्त्रपरीक्षक.सूत्र", आउटः + "/yantraparikshaka" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/advanced_components" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	लोपनम्(आउटः + "/द्वयङ्क-गुप्तम्.दत्त");	1
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/ankashastra" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/बीजगणितम्.सूत्र", आउटः + "/bijaganita" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/antarjala" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/सेवायन्त्र.सूत्र", आउटः + "/sevayantra" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
@@ -69797,6 +69797,7 @@
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/vishvarupa" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/रश्मिपथ.सूत्र", आउटः + "/rashmipatha" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/wipe" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(निर्देशिकालोपः(आउटः + "/crypto-fixtures"));	1
 चक्रम्(धावनक्षेत्रप्रदर्शनम्((आउटः + "/yantraparikshaka" + विस्तारः), [], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/भौतिकी.सूत्र", आउटः + "/bhautiki" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
+चक्रम्(धावनक्षेत्रप्रदर्शनम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	चक्रम्(संकलनम्(संकलकः, मूलः + "/tests/native/यन्त्रपरीक्षक.सूत्र", आउटः + "/yantraparikshaka" + विस्तारः, [], मूलः, मूलः, विधा, लक्ष्यम्, पुस्तकालयतर्काः) == ०);	1
 चक्रम्(धावनक्षेत्रे((आउटः + "/arguments" + विस्तारः), ["one", "two words", ""], आउटः, "/dev/null", आउटः + "/arguments.out", मूलः, विधा) == ०);	सञ्चय.पाठ्यलेखन(आउटः + "/arguments.expected", "arg:one\\narg:two words\\narg:\\n");	1
 चक्रम्(धावनक्षेत्रे((आउटः + "/digest_parity" + विस्तारः), [], आउटः, "/dev/null", आउटः + "/digest-parity.out", मूलः, विधा) == ०);	चक्रम्(पङ्क्तिसमावेशः(पङ्क्तिपठन(आउटः + "/digest-parity.out"), "(204 "));	1
 चक्रम्(धावनक्षेत्रे((आउटः + "/symbol-registry" + विस्तारः), ["dump-json"], आउटः, "/dev/null", आउटः + "/symbol-registry.json", मूलः, विधा) == ०);	तुलनचक्रम्(मूलः + "/peacock/math/data/symbols.json", आउटः + "/symbol-registry.json", मूलः + "/peacock/math/data/symbols.json", "symbol-registry.json");	1
@@ -77201,6 +77202,7 @@
 प्रक्रिया.लेखनम्("private seed stored in the keyfile (keep it private; chmod 600)\\n");	प्रत्यानय ०;	1
 प्रक्रिया.लेखनम्("protected-source driver: " + अङ्कपाठः(आकारः(आउट + "/mayura" + विस्तारः)) + " bytes -> " + आउट + "/mayura\\n");	} गृह्ण (द) {	1
 प्रक्रिया.लेखनम्("public " + गूढलेख_षोडशपाठः(सार्वजनिका) + "\\n");	प्रक्रिया.लेखनम्("private seed stored in the keyfile (keep it private; chmod 600)\\n");	1
+प्रक्रिया.लेखनम्("run sahasragati-samanantara\\n");	चक्रम्(धावनक्षेत्रप्रदर्शनम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः, मूलः, विधा) == ०);	1
 प्रक्रिया.लेखनम्("runtime: PEACOCK native runtime (sankalak-generated); no Python dependency\\n");	प्रत्यानय ०;	1
 प्रक्रिया.लेखनम्("seed: " + अङ्कपाठः(आकारः(बीजः)) + " bytes compressed, " + अङ्कपाठः(आकारः(कर्मस्थलम् + "/first/stage1")) + " bytes, sha256 " + शासुम(बीजः, कर्मस्थलम्) + "\\n");	प्रक्रिया.लेखनम्("compiler from the new seed is identical: " + अङ्कपाठः(आकारः(कर्मस्थलम् + "/second/sankalak")) + " bytes, sha256 " + शासुम(कर्मस्थलम् + "/second/sankalak", कर्मस्थलम्) + "\\n");	1
 प्रक्रिया.लेखनम्("seed: current (the checked-in seed is this bare fixed point, " + अङ्कपाठः(आकारः(आउट + "/stage1" + विस्तारः)) + " bytes)\\n");	} अन्यथा यदि बीजजाँचः == "--require-current-seed" {	1
@@ -109117,7 +109119,7 @@
 स्थापय सहदत्तम् = ष(क्षे[३]);	स्थापय मुद्रितम् = ष(क्षे[४]);	1
 स्थापय सहभाग = विभाग_ग्रन्थि("participate-well", "How to help well", "The most valuable contributions improve real compiler/runtime behavior and add regression evidence.", [	जालिका([	1
 स्थापय सहभागिता = विभाग_ग्रन्थि("participate", "Build with the project", "PEACOCK is a public, early-stage repository. Contributions should preserve working code, tests and honest status labels.", [	जालिका([	1
-स्थापय सहस्रकार्यक्रमः = "./sahasragati-samanantara" + विस्तारः;	चक्रम्(धावनक्षेत्रद्वयम्(सहस्रकार्यक्रमः, [सहस्रकार्यक्रमः], आउटः, "/dev/null", आउटः + "/sahasragati-samanantara.out", आउटः + "/sahasragati-samanantara.err", आउटः, मूलः, विधा) == ०);	1
+स्थापय सहस्रकार्यक्रमः = "./sahasragati-samanantara" + विस्तारः;	प्रक्रिया.लेखनम्("run sahasragati-samanantara\\n");	1
 स्थापय सहायकः = "./peacock-sahayak" + विस्तारः;	सञ्चय.पाठ्यलेखन(आउटः + "/fix-in.txt", "कार्य मुख्य() {\\n    मुद्रय(\\"test\\") // comment\\n}\\n");	1
 स्थापय सहायकः = रश्मि_क्रॉस(मूलान्तरम्, किनारअ);	स्थापय पैराम२ = त्रिबलम्(दिशा, सहायकः) * इन्व;	1
 स्थापय सहायकः = विन्यासः[१];	स्थापय दुर्गमः = "कार्य मुख्य() {\\n    मुद्रय(\\"test\\") // comment\\n}\\n";	1
