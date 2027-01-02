@@ -1,0 +1,24 @@
+// वज्रचित्रणम् — वज्रचक्र/विश्वरूप evidence render (see docs/वज्रचक्र.md).
+//
+// Renders the विश्वरूप sample scene on the CPU ray tracer and writes
+// a real PNG through चित्र_रक्ष.  The native runtime's चित्र_रक्ष
+// requires the host --output flag and a NEW destination path:
+//
+//   build/seed-bin --library bootstrap/library.inc \
+//     examples/showcase/वज्रचित्रणम्.सूत्र -o /tmp/vajra-render
+//   /tmp/vajra-render --output docs/assets/showcase/vajra-render.png
+//
+// (build/seed-bin = bootstrap/native/sankalak-linux-x86_64.gz
+// decompressed.  Output is deterministic: same scene + program =
+// byte-identical PNG.)
+
+प्रकरण वज्रचित्रणप्रयोग
+उपयोग विश्वरूप
+उपयोग चित्र
+
+कार्य मुख्य() -> एकक {
+    अधिकार सञ्चय;
+    स्थापय दृश्य = विश्व_नमूनादृश्य();
+    स्थापय फलम् = विश्व_चित्रण(दृश्य, ३२०, २४०, १६);
+    चित्र_रक्ष(फलम्.चित्रः, "वज्रचित्रणम्");
+}

@@ -36,6 +36,7 @@ compiler as `build/native/sankalak`.)
 | `scene3d.png` (320×200) | `examples/scene3d.सूत्र` | Cube + sphere primitive scene with in-source assertion `त्रिभुजसंख्या == ५८८` | `3D triangles: 588` |
 | `demo-art.png` (960×540) | `examples/showcase/demo_art.सूत्र` | 2D canvas: vertical gradients, glow (प्रभा), dawn light (उषोद्युति), circles and star field — the aurora/crescent composition | — |
 | `mandelbrot.png` (720×480) | `examples/showcase/mandelbrot.सूत्र` | Per-pixel escape-time computation written directly into the चित्र pixel list (packed `0xRRGGBB`), PNG-encoded by चित्र.रक्ष | `mandelbrot pixels: 345600` |
+| `vajra-render.png` (320×240) | `examples/showcase/वज्रचित्रणम्.सूत्र` | वज्रचक्र `विश्वरूप` CPU ray tracer sample scene (strip budget 16), PNG via `चित्र_रक्ष`; deterministic — re-render byte-identical (SHA-256 `03dc41b4…`, 231,903 bytes, 0.297s on the tranche-4 sandbox) | — |
 | `terminal.txt` | live commands 2026-12-28 | `version`, `run hello`, `colour --to oklab`, `tokens`, signed `build`, Devanagari Fibonacci (`devanagari-fib.सूत्र`, fib(88) = ११०००८७७७८३६६१०१९३१), SHA-256 + Ed25519 (`crypto-demo.सूत्र`) | verbatim stdout |
 
 Crypto honesty notes: `crypto-demo.सूत्र` uses a **fixed, published
